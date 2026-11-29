@@ -18,25 +18,48 @@ const answerOptions: Array<{ value: ScreeningAnswer; label: string }> = [
   { value: "unknown", label: "NIE WIEM" },
 ];
 
+type QuestionCategory = "indication" | "history" | "safety";
+
+const questionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  {
+    id: "indication",
+    title: "1. Ustal, czy pacjent ma wskazanie",
+    description: "Zacznij od wieku i chorób zwiększających ryzyko.",
+    questionIds: ["adult-19-plus", "age-50-plus-pneumo", "risk-factor-pneumo", "high-risk-pneumo", "transplant-pneumo"],
+  },
+  {
+    id: "history",
+    title: "2. Sprawdź historię szczepień",
+    description: "Ustal preparat, daty dawek i potwierdź informacje w dokumentacji.",
+    questionIds: ["any-pneumo-vaccine", "prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20-21", "prior-pcv10-or-other", "interval-12m-pneumo", "interval-8w-pneumo", "pneumo-documentation"],
+  },
+  {
+    id: "safety",
+    title: "3. Oceń bezpieczeństwo podania",
+    description: "Na końcu sprawdź stan pacjenta, alergie i ryzyko związane z podaniem.",
+    questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"],
+  },
+];
+
 const questionTileLabels: Record<string, string> = {
-  "acute-severe-illness": "Samopoczucie i gorączka",
-  "severe-allergy-to-product": "Ciężka reakcja alergiczna",
-  "uncertain-allergy-history": "Historia alergii",
-  "bleeding-risk": "Krzepnięcie i leki",
-  "adult-19-plus": "Wiek pacjenta",
-  "age-50-plus-pneumo": "Wiek 50+",
-  "risk-factor-pneumo": "Choroby przewlekłe i ryzyko",
-  "high-risk-pneumo": "Czynniki wysokiego ryzyka",
-  "transplant-pneumo": "Przeszczepienie",
-  "any-pneumo-vaccine": "Wcześniejsze szczepienia",
-  "prior-pcv13": "Prevenar 13",
-  "prior-pcv15": "Vaxneuvance",
-  "prior-ppsv23": "Pneumovax 23",
-  "prior-pcv20-21": "Prevenar 20 / Capvaxive",
-  "prior-pcv10-or-other": "Inny preparat lub niepewna historia",
-  "interval-12m-pneumo": "Odstęp 12 miesięcy",
-  "interval-8w-pneumo": "Odstęp 8 tygodni",
-  "pneumo-documentation": "Dokumentacja szczepień",
+  "acute-severe-illness": "Gorączka lub ostra choroba",
+  "severe-allergy-to-product": "Ciężka reakcja po szczepionce",
+  "uncertain-allergy-history": "Niejasna historia alergii",
+  "bleeding-risk": "Zaburzenia krzepnięcia i leki",
+  "adult-19-plus": "Czy pacjent jest dorosły?",
+  "age-50-plus-pneumo": "Wiek 50 lat lub więcej",
+  "risk-factor-pneumo": "Choroby przewlekłe i czynniki ryzyka",
+  "high-risk-pneumo": "Niedobór odporności, implant lub wyciek PMR",
+  "transplant-pneumo": "Przeszczepienie komórek krwiotwórczych",
+  "any-pneumo-vaccine": "Czy były wcześniejsze szczepienia?",
+  "prior-pcv13": "PCV13 · Prevenar 13",
+  "prior-pcv15": "PCV15 · Vaxneuvance",
+  "prior-ppsv23": "PPSV23 · Pneumovax 23",
+  "prior-pcv20-21": "PCV20 / PCV21",
+  "prior-pcv10-or-other": "Inny lub nieznany preparat",
+  "interval-12m-pneumo": "Czy minęło 12 miesięcy?",
+  "interval-8w-pneumo": "Czy minęło 8 tygodni?",
+  "pneumo-documentation": "Potwierdzenie w dokumentacji",
 };
 
 const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
@@ -137,13 +160,25 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           <strong>O co chcesz zapytać?</strong>
           <span>{unansweredQuestions.length} dostępnych pytań</span>
         </div>
-        <div className="pneumo-question-grid">
-          {unansweredQuestions.map((question, index) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)} aria-label={"Zapytaj pacjenta: " + question.text}>
-            <span>{index + 1}</span>
-            <strong>{questionTileLabels[question.id] ?? question.text}</strong>
-            <small>{question.purpose}</small>
-            <b>Zapytaj <i aria-hidden="true">→</i></b>
-          </button>)}
+        <div className="pneumo-question-categories">
+          {questionCategories.map((category) => {
+            const categoryQuestions = category.questionIds
+              .map((id) => unansweredQuestions.find((question) => question.id === id))
+              .filter((question): question is typeof unansweredQuestions[number] => Boolean(question));
+            if (categoryQuestions.length === 0) return null;
+            return <section className="pneumo-question-category" key={category.id}>
+              <div className="pneumo-category-heading">
+                <div><h3>{category.title}</h3><p>{category.description}</p></div>
+                <span>{categoryQuestions.length}</span>
+              </div>
+              <div className="pneumo-question-grid">
+                {categoryQuestions.map((question) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)} aria-label={"Zapytaj pacjenta: " + question.text}>
+                  <strong>{questionTileLabels[question.id] ?? question.text}</strong>
+                  <b>Zapytaj <i aria-hidden="true">→</i></b>
+                </button>)}
+              </div>
+            </section>;
+          })}
         </div>
       </div>}
       {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => setSelectedQuestionId(null)}>← Wybierz inne pytanie</button>}
