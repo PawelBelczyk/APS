@@ -506,3 +506,27 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
  .visit-summary-strip>div:last-child{grid-column:1/-1}
  .decision-overview{padding:15px 13px}
 }
+
+/* Persistent patient context — compact at-a-glance facts */
+.patient-context-strip{display:grid;gap:12px;padding:15px 16px;border:1px solid #e3eae2;border-radius:14px;background:linear-gradient(135deg,#f8fbf7 0%,#fff 100%);box-shadow:0 4px 16px rgba(48,57,48,.035)}
+.patient-context-heading{display:flex;align-items:center;gap:10px;min-width:0}
+.patient-context-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;border-radius:11px;background:#e8f0e7;font-size:17px}
+.patient-context-heading>div{display:grid;gap:3px;min-width:0}
+.patient-context-heading>div strong{font:700 12px Manrope;color:#35483a}
+.patient-context-heading>div small{font-size:10px;color:#7b887e}
+.patient-context-caption{margin-left:auto;font-size:8px;letter-spacing:1px;font-weight:800;color:#87988a}
+.patient-context-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.patient-context-facts>div{display:grid;align-content:start;gap:4px;min-width:0;padding:10px;border:1px solid #e9eee7;border-radius:10px;background:rgba(255,255,255,.82)}
+.patient-context-facts>div>span{font-size:9px;font-weight:700;color:#7c897e}
+.patient-context-facts>div>strong{font:800 17px Manrope;color:#49694f}
+.patient-context-facts>div>small{font-size:9px;line-height:1.45;color:#879188;overflow-wrap:anywhere}
+.patient-context-alerts{display:flex;flex-wrap:wrap;gap:7px}
+.patient-context-alerts span{padding:6px 9px;border-radius:8px;background:#fff5e8;color:#8b623b;font-size:9px;font-weight:700;line-height:1.4}
+.patient-context-footnote{font-size:9px;line-height:1.5;color:#8a958b}
+.patient-record-panel{margin-top:-3px}
+@media(max-width:600px){
+ .patient-context-strip{padding:12px;gap:10px}
+ .patient-context-facts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .patient-context-caption{font-size:7px;letter-spacing:.6px}
+ .patient-context-facts>div{padding:9px}
+}
