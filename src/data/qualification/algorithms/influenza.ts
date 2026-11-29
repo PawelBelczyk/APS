@@ -85,7 +85,7 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
         showWhen: { questionId: "adult-18-plus-flu", answer: "yes" },
       },
       {
-        id: "flu-product-confirmed", evidenceRequirement: "patient_reported_allowed" as const,
+        id: "flu-product-confirmed", evidenceRequirement: "documented" as const,
         text: "Czy ustalono konkretny preparat i sezonową wersję oraz sprawdzono aktualną ChPL?",
         purpose: "Potwierdź wiek rejestracyjny, skład, przeciwwskazania, dawkowanie, drogę podania, serię, termin ważności i warunki przechowywania. Nie przenoś informacji między produktami ani sezonami.",
         showWhen: { questionId: "adult-18-plus-flu", answer: "yes" },
