@@ -262,15 +262,34 @@ function mapVaccinationAnswers(
     aliases.some((alias) => normalized(record.vaccine).includes(normalized(alias))
       || normalized(record.productId).includes(normalized(alias))),
   );
-  if (relevant.length === 0) return answers;
-
   const documented = relevant.filter((record) => record.status === "documented");
   const reported = relevant.filter((record) => record.status === "patient_reported");
   const hasAnyKnownDose = documented.length > 0 || reported.length > 0;
   const completeDocumentedHistory = facts.vaccinationHistory.completeness === "complete"
-    && relevant.every((record) => record.status === "documented");
-  const hasDocumentedHistory = documented.length > 0;
+    && records.every((record) => record.status === "documented");
 
+  if (relevant.length === 0) {
+    if (completeDocumentedHistory) setAnswer(answers, algorithmId, "previous-dose", "no");
+    if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
+      if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
+    }
+    if (algorithmId === "shingrix") {
+      if (completeDocumentedHistory) setAnswer(answers, algorithmId, "shingrix-dose-history", "no");
+    }
+    if (algorithmId === "tick-borne-encephalitis") {
+      if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-history", "no");
+    }
+    if (algorithmId === "priorix-mmr" && completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "mmr-complete-series", "no");
+    }
+    if ((algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") && completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "no");
+    }
+    if (algorithmId === "tetanus-post-exposure-adults" && completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "primary-series-complete", "no");
+    }
+    return answers;
+  }
   if (hasAnyKnownDose) {
     for (const id of ["previous-dose", "flu-current-season-dose", "covid-current-season-dose"]) {
       // Pytania o konkretny sezon nie są rozstrzygane na podstawie samego faktu
@@ -309,7 +328,10 @@ function mapVaccinationAnswers(
     else if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
   }
 
-  if (algorithmId === "shingrix" && hasAnyKnownDose) setAnswer(answers, algorithmId, "shingrix-dose-history", "yes");
+  if (algorithmId === "shingrix") {
+    if (hasAnyKnownDose) setAnswer(answers, algorithmId, "shingrix-dose-history", "yes");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "shingrix-dose-history", "no");
+  }
   if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && hasAnyKnownDose) setAnswer(answers, algorithmId, "previous-dose", "yes");
 
   if (algorithmId === "tick-borne-encephalitis") {
@@ -320,7 +342,31 @@ function mapVaccinationAnswers(
     if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
   }
 
+  const exactDocumentedDates = documented
+    .filter((record) => record.date.precision === "exact" && record.date.value)
+    .map((record) => record.date.value as string)
+    .sort();
+  const latestExactDate = exactDocumentedDates.at(-1);
+  const elapsedYears = latestExactDate ? (() => {
+    const doseDate = new Date(`${latestExactDate}T00:00:00Z`);
+    const now = new Date();
+    let years = now.getUTCFullYear() - doseDate.getUTCFullYear();
+    if (now.getUTCMonth() < doseDate.getUTCMonth()
+      || now.getUTCMonth() === doseDate.getUTCMonth() && now.getUTCDate() < doseDate.getUTCDate()) years -= 1;
+    return years;
+  })() : null;
+  const elapsedDays = latestExactDate
+    ? Math.floor((Date.now() - new Date(`${latestExactDate}T00:00:00Z`).getTime()) / 86_400_000)
+    : null;
+
+  if (algorithmId === "pneumococci-adults" && completeDocumentedHistory && elapsedDays !== null && elapsedDays >= 0) {
+    setAnswer(answers, algorithmId, "interval-12m-pneumo", elapsedDays >= 365 ? "yes" : "no");
+    if (elapsedDays < 365) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
+  }
   if (algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") {
+    if (completeDocumentedHistory && elapsedYears !== null) {
+      setAnswer(answers, algorithmId, "last-dose-over-10y-pertussis", elapsedYears >= 10 ? "yes" : "no");
+    }
     const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
     if (completeDocumentedHistory && (highestRecordedDose >= 3 || documented.length >= 3)) {
       setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "yes");
@@ -337,6 +383,11 @@ function mapVaccinationAnswers(
     }
   }
   if (algorithmId === "tetanus-post-exposure-adults") {
+    if (completeDocumentedHistory && elapsedYears !== null) {
+      setAnswer(answers, algorithmId, "last-dose-over-10y", elapsedYears > 10 ? "yes" : "no");
+      setAnswer(answers, algorithmId, "last-dose-5-10y", elapsedYears >= 5 && elapsedYears <= 10 ? "yes" : "no");
+      setAnswer(answers, algorithmId, "last-dose-under-5y", elapsedYears < 5 ? "yes" : "no");
+    }
     const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
     if (completeDocumentedHistory && (highestRecordedDose >= 3 || documented.length >= 3)) {
       setAnswer(answers, algorithmId, "primary-series-complete", "yes");
