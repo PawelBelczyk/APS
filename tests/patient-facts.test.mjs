@@ -690,3 +690,35 @@ test("wspólny mapper obsługuje wszystkie zarejestrowane algorytmy i nie zwraca
     }
   }
 });
+
+
+test("samo zgłoszenie łagodnej dolegliwości nie oznacza umiarkowanej lub ostrej choroby w ścieżce KZM", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const mildIllness = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      currentIllness: {
+        value: "Lekki katar bez gorączki.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Wywiad." },
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(mildIllness)["tbe-acute-illness"], undefined);
+
+  const acuteIllness = {
+    ...mildIllness,
+    facts: {
+      ...mildIllness.facts,
+      currentIllness: {
+        value: "Ostra infekcja z gorączką 39°C i dreszczami.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Wywiad." },
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(acuteIllness)["tbe-acute-illness"], "yes");
+});
