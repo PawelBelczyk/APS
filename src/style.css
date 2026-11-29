@@ -144,3 +144,16 @@ textarea::placeholder{color:#a7afa8}
 @media(max-width:900px){.work-area{grid-template-columns:1fr}.side-column{grid-template-columns:1fr 1fr}.side-panel{min-width:0}}
 @media(max-width:620px){.app-header{height:61px;padding:0 15px}.header-meta{font-size:0;gap:0}.header-meta .demo-dot{margin-right:7px}.header-divider{display:none}.workspace{padding:23px 13px}.welcome-row{align-items:flex-start}.welcome-row h1{font-size:23px}.welcome-row p{font-size:11px;line-height:1.5;max-width:280px}.quiet-button{font-size:0;padding:9px}.quiet-button .icon{font-size:15px}.journey{padding:14px}.journey-heading>div{display:grid;gap:4px}.stage-list{gap:4px}.stage-item{flex-direction:column;justify-content:center;gap:5px;font-size:8px;text-align:center}.stage-marker{width:23px;height:23px}.patient-strip{gap:9px;padding:11px}.patient-avatar{width:38px;height:38px}.patient-main{min-width:0}.patient-purpose{display:none}.visit-status{margin-left:auto;font-size:7px;padding:5px 7px}.work-main{padding:17px 14px}.step-heading{gap:8px}.step-heading h2{font-size:17px}.step-heading p{font-size:10px}.step-count{font-size:8px;padding:5px 6px}.question-list{grid-template-columns:1fr}.question-card{min-height:57px}.work-footer{align-items:flex-start;flex-direction:column}.primary-button{align-self:flex-end}.side-column{grid-template-columns:1fr}.disclaimer{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Learning resources */
+.resources-intro{font-size:9px;line-height:1.55;color:#849087;margin:-4px 0 11px}
+.resource-list{display:grid;gap:7px}
+.resource-link{display:grid;gap:4px;padding:10px;border:1px solid #eee9e2;border-radius:8px;text-decoration:none;background:#fff;transition:border-color .15s,background .15s}
+.resource-link:hover{border-color:#e6b184;background:#fffaf5}
+.resource-category{font-size:7px;font-weight:800;letter-spacing:.8px;color:#b56b35}
+.resource-link strong{font-size:9px;line-height:1.4;color:#48574d}
+.resource-link small{font-size:8px;line-height:1.45;color:#879188}
+.resource-arrow{font-size:8px;font-weight:700;color:var(--orange-dark);margin-top:2px}
+@media(max-width:900px){.resources-panel{grid-column:1/-1}.resource-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.resource-list{grid-template-columns:1fr}}
