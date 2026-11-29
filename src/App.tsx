@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
-import { evaluateAlgorithm, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
+import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
@@ -43,7 +43,7 @@ export default function App() {
           ? qualificationAlgorithms.find((item) => item.id === (requestedVaccine.includes("cervarix") ? "cervarix" : "gardasil-9")) ?? null
           : null;
   const algorithmVisibleQuestions = activeAlgorithm
-    ? activeAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
+    ? getVisibleAlgorithmQuestions(activeAlgorithm, algorithmAnswers)
     : [];
   const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
     && algorithmVisibleQuestions.every((item) => algorithmAnswers[item.id] !== undefined);
