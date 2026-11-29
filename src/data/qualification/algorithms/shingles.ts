@@ -14,7 +14,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Szczepionka rekombinowana, z adiuwantem. EMA opisuje stosowanie u dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach druga dawka może być podana wcześniej lub później zgodnie z ChPL.",
       questions: [
-        ...commonQuestions,
+        ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
           id: "age-50-plus",
           text: "Czy pacjent ma co najmniej 50 lat?",
