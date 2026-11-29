@@ -47,3 +47,11 @@ export type QualificationAlgorithm = {
   sources: Array<{ label: string; url: string; sections: string[] }>;
   learningPoints?: string[];
 };
+
+/** Resolves the evidence level while legacy questions are being migrated to explicit metadata. */
+export function requiresDocumentedEvidence(
+  question: Pick<AlgorithmQuestion, "evidenceRequirement" | "text" | "purpose">,
+): boolean {
+  if (question.evidenceRequirement) return question.evidenceRequirement === "documented";
+  return /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`);
+}
