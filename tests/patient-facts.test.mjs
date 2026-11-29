@@ -123,13 +123,13 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   const answers = getKnownPatientAnswers(mixedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
-  assert.equal(answers["prior-pcv20-21"], "yes");
+  assert.equal(answers["prior-pcv20-21"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
 
 
-test("deklaracja wcześniejszego PCV natychmiast uzupełnia znany produkt, ale nie potwierdza dokumentacji", () => {
+test("deklaracja wcześniejszego PCV sygnalizuje historię, ale nie potwierdza konkretnego produktu", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-052");
   assert.ok(patient?.facts);
   const reportedDose = {
@@ -151,7 +151,7 @@ test("deklaracja wcześniejszego PCV natychmiast uzupełnia znany produkt, ale n
   };
   const answers = getKnownPatientAnswers(updatedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20-21"], "yes");
+  assert.equal(answers["prior-pcv20-21"], undefined);
   assert.equal(answers["prior-pcv13"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["pneumo-documentation"], undefined);
@@ -294,7 +294,7 @@ test("zapisany tydzień ciąży uzupełnia pytanie o ciążę i właściwe okno 
   };
   const answers = getKnownPatientAnswers(pregnantPatient);
   assert.equal(answers["pregnant"], "yes");
-  assert.equal(answers["gestational-week"], "yes");
+  assert.equal(answers["gestational-week"], undefined);
 });
 
 test("zapis aktualnej infekcji uzupełnia pytanie o ostrą chorobę, ale brak wpisu nie daje odpowiedzi przeczącej", () => {
@@ -748,4 +748,45 @@ test("każde pytanie zarejestrowanych algorytmów deklaruje jawny poziom wymagan
       .map((question) => `${algorithm.id}:${question.id}`),
   );
   assert.deepEqual(missing, []);
+});
+
+
+test("deklaracja ciężkiej reakcji na konkretny preparat nie staje się automatycznie potwierdzonym przeciwwskazaniem", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const reportedAllergyPatient = {
+    ...patient,
+    qualificationAlgorithmId: "covid19-adults",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "Spikevax", reaction: "anafilaksja" },
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent zgłasza ciężką reakcję po preparacie." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(reportedAllergyPatient);
+  assert.notEqual(answers["severe-allergy-to-product"], "yes");
+  assert.equal(answers["uncertain-allergy-history"], "yes");
+});
+
+test("deklarowany tydzień ciąży nie wypełnia pytania wymagającego potwierdzenia dokumentacją", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const pregnantPatient = {
+    ...patient,
+    qualificationAlgorithmId: "abrysvo",
+    facts: {
+      ...patient.facts,
+      pregnancyWeek: {
+        value: 32,
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjentka podała tydzień ciąży." },
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(pregnantPatient);
+  assert.equal(answers["pregnant"], "yes");
+  assert.equal(answers["gestational-week"], undefined);
 });
