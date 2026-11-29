@@ -643,3 +643,50 @@ test("deklarowana alergia na jajo jest wykorzystywana, ale brak opisu reakcji ni
   assert.equal(answers["tbe-fsme-egg-allergy"], "yes");
   assert.equal(answers["tbe-severe-egg-allergy"], "unknown");
 });
+
+
+test("wspólny mapper obsługuje wszystkie zarejestrowane algorytmy i nie zwraca obcych identyfikatorów pytań", async () => {
+  const { qualificationAlgorithms } = await import("../src/data/qualificationAlgorithms.ts");
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const algorithm of qualificationAlgorithms) {
+    const profile = {
+      ...patient,
+      qualificationAlgorithmId: algorithm.id,
+      facts: {
+        ...patient.facts,
+        conditions: [
+          { value: "diabetes", status: "documented", source: { kind: "medical_record", description: "Test." } },
+          { value: "severe_immunodeficiency", status: "documented", source: { kind: "medical_record", description: "Test." } },
+          { value: "healthcare_worker", status: "documented", source: { kind: "medical_record", description: "Test." } },
+          { value: "active_herpes_zoster", status: "documented", source: { kind: "medical_record", description: "Test." } },
+        ],
+        allergies: [{
+          value: { allergen: "białko jaja", reaction: "anafilaksja" },
+          status: "documented",
+          source: { kind: "medical_record", description: "Test." },
+        }],
+        medications: [{
+          value: { name: "prednizon", activeIngredient: "prednizon" },
+          status: "documented",
+          source: { kind: "medical_record", description: "Test." },
+        }],
+        pregnancyWeek: {
+          value: 30,
+          status: "documented",
+          source: { kind: "medical_record", description: "Test." },
+        },
+        currentIllness: {
+          value: "Ostra infekcja z gorączką.",
+          status: "patient_reported",
+          source: { kind: "patient_statement", description: "Test." },
+        },
+      },
+    };
+    const answers = getKnownPatientAnswers(profile);
+    const validIds = new Set(algorithm.questions.map((question) => question.id));
+    for (const questionId of Object.keys(answers)) {
+      assert.ok(validIds.has(questionId), `Obcy identyfikator ${questionId} w algorytmie ${algorithm.id}`);
+    }
+  }
+});
