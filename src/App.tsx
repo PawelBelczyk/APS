@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
+import { evaluateAlgorithm, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
+import ShingrixQualification from "./components/ShingrixQualification";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -29,6 +31,20 @@ const procedure = [
 export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
+  const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>({});
+  const shingrixAlgorithm = patient.requestedVaccine.toLowerCase().includes("półpaśc")
+    ? qualificationAlgorithms.find((item) => item.id === "shingrix") ?? null
+    : null;
+  const algorithmVisibleQuestions = shingrixAlgorithm
+    ? shingrixAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
+    : [];
+  const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
+    && algorithmVisibleQuestions.every((item) => algorithmAnswers[item.id] !== undefined);
+  const algorithmEvaluation = shingrixAlgorithm ? evaluateAlgorithm(shingrixAlgorithm, algorithmAnswers) : null;
+  const algorithmChoice: Choice | null = algorithmEvaluation
+    ? algorithmEvaluation.outcome === "medical_review" ? "consult"
+      : algorithmEvaluation.outcome === "proceed_to_full_assessment" ? "proceed" : "hold"
+    : null;
   const [phase, setPhase] = useState<Phase>("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
@@ -49,9 +65,10 @@ export default function App() {
   const [ownVaccineSignature, setOwnVaccineSignature] = useState("");
   const [ownVaccineStatementAccepted, setOwnVaccineStatementAccepted] = useState(false);
 
-  const correctChoice: Choice = ownVaccineEvent ? "hold" : patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold";
+  const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
   const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
-  const progress = useMemo(() => Math.round((asked.length / patient.interviewQuestions.length) * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [asked.length, phase, showProcedure, procedureStep, patient.interviewQuestions.length]);
+  const conversationProgress = shingrixAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
+  const progress = useMemo(() => Math.round(conversationProgress * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [conversationProgress, phase, showProcedure, procedureStep]);
 
   function ask(id: string) {
     setActiveQuestion(id);
@@ -65,6 +82,8 @@ export default function App() {
       setFeedback(
         ownVaccineEvent
           ? "Prawidłowo. Wstrzymaj wykorzystanie preparatu do czasu niezależnego potwierdzenia zgodności z ChPL, wiarygodnych warunków transportu i przechowywania, integralności opakowania, serii, terminu ważności oraz zgodności z procedurą placówki. Oświadczenie pacjenta nie jest dowodem zachowania łańcucha chłodniczego."
+          : algorithmEvaluation
+          ? algorithmEvaluation.explanation + " Wynik algorytmu jest wyłącznie wskazówką edukacyjną; przed decyzją sprawdź aktualną polską ChPL, wskazanie, dokumentację i zakres uprawnień."
           : value === "consult"
           ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
           : value === "redirect"
@@ -93,6 +112,7 @@ export default function App() {
     setOwnVaccineEvent(Math.random() < 0.3);
     setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
     setOwnVaccineSignature(""); setOwnVaccineStatementAccepted(false);
+    setAlgorithmAnswers({});
   }
 
   return <main className="game-shell">
@@ -104,7 +124,7 @@ export default function App() {
     {phase === "welcome" && <section className="game-card welcome-card">
       <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
       <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
-      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => setSelectedPatientId(event.target.value)}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
+      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { setSelectedPatientId(event.target.value); setAlgorithmAnswers({}); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
       <details className="vaccine-catalog">
         <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
         <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
@@ -152,6 +172,14 @@ export default function App() {
     </section>
     <section className="game-card">
       {phase === "conversation" && <>
+{shingrixAlgorithm ? <ShingrixQualification
+          algorithm={shingrixAlgorithm}
+          answers={algorithmAnswers}
+          onAnswer={(questionId, answer) => setAlgorithmAnswers((current) => ({ ...current, [questionId]: answer }))}
+          evaluation={algorithmEvaluation!}
+          allAnswered={algorithmAllAnswered}
+          onContinue={() => setPhase("decision")}
+        /> : <>
         <div className="game-section-head"><span className="game-eyebrow">KWESTIONARIUSZ I WYWIAD</span><h2>Przeprowadź wywiad zdrowotny</h2><p>Przejdź przez wszystkie obszary. Odpowiedzi pacjenta odsłaniają informacje istotne dla dalszej oceny.</p><div className="questionnaire-banner"><span>FORMULARZ DLA TEGO SZCZEPIENIA</span><strong>{patient.questionnaireTitle}</strong><small>Wersja edukacyjna — odpowiedzi pacjenta są częścią symulowanego przypadku.</small></div></div>
         <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div></div>
         {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Dodatkowa informacja od pacjenta</strong><p>Pacjent przyniósł szczepionkę nabytą poza punktem szczepień. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie zostało wypełnione i podpisane w symulacji — nadal wymaga niezależnej weryfikacji warunków przechowywania i transportu." : "Oświadczenie nie zostało jeszcze podpisane. Nie wolno traktować preparatu jako gotowego do użycia."}</p></div>}<div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
@@ -160,10 +188,11 @@ export default function App() {
           <div className="patient-answer" aria-live="polite"><span className="answer-label">{question ? "ODPOWIEDŹ PACJENTA" : "TWOJA ROZMOWA"}</span><p>{question ? question.answer : "Wybierz pytanie po lewej stronie, aby rozpocząć wywiad."}</p>{question && <div className="answer-relevance"><strong>Dlaczego to ważne?</strong>{question.relevance}</div>}</div>
         </div>
         <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} zebranych informacji</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
-      </>}
+
+        </>}      </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
-        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
+        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && shingrixAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{shingrixAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
         <div className="game-decision-list">
           <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
           <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span><b>→</b></button>
