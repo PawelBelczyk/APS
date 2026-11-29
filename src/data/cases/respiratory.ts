@@ -275,7 +275,7 @@ export const respiratoryPatients: PatientCase[] = [
     }),
   makeExpandedCase({
     id: "patient-056", name: "Katarzyna Wójcik", age: 32, vaccine: "Szczepienie przeciw RSV — Abrysvo",
-    qualificationAlgorithmId: "abrysvo", expectedOutcome: "need_more_information",
+    qualificationAlgorithmId: "abrysvo", expectedOutcome: "proceed",
     questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz wywiadu — grypa / RSV / COVID-19",
     intro: "Jestem w ciąży i chciałabym zapytać o szczepienie, które może chronić moje dziecko przed RSV.",
     health: "Czuję się dobrze, ciąża przebiega bez powikłań.", fever: "Nie mam gorączki.",
