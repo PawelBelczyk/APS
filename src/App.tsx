@@ -228,12 +228,7 @@ export default function App() {
       </div>
       <div className="learning-further"><strong>Materiały źródłowe</strong>{furtherMaterials.map((material) => <a key={material.title} href={material.url} target="_blank" rel="noreferrer">{material.title} ↗</a>)}</div>
     </section>
-    <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
-  </main>;
-}
-
-
-/* Natural pharmacy-counter dialogue: one question at a time */
+    <style>{`
 .pharmacy-conversation{display:grid;gap:14px}
 .conversation-counter{display:flex;justify-content:space-between;align-items:center;color:#9a8b7b;font-size:9px;font-weight:800;letter-spacing:.9px}
 .conversation-counter strong{color:#c85c0c;font:800 12px Manrope}
@@ -247,3 +242,7 @@ export default function App() {
 .conversation-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:4px}
 .conversation-hint{margin:0;color:#9a9187;font-size:10px;line-height:1.5}
 @media(max-width:600px){.pharmacist-prompt{margin-left:12px}.conversation-controls{align-items:stretch}.conversation-controls button{flex:1}}
+    `}</style>
+    <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
+  </main>;
+}
