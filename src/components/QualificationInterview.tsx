@@ -228,8 +228,8 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const misinterpretedQuestions = visibleQuestions.filter((question) => answers[question.id] !== undefined && patient.patientResponses?.[question.id] && answers[question.id] !== patient.patientResponses[question.id].answer);
 
   function savePatientResponse() {
-    if (!selectedQuestion || !selectedResponse) return;
-    const answerToSave = selectedAnswer ?? selectedResponse.answer;
+    if (!selectedQuestion || !selectedResponse || selectedAnswer === null) return;
+    const answerToSave = selectedAnswer;
     const previousAnswer = answers[selectedQuestion.id];
     const answerChanged = previousAnswer !== answerToSave;
     const clearIds = answerChanged
@@ -279,14 +279,15 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       <div className="pneumo-history-content" aria-live="polite">
         {askedQuestionIds.map((id) => {
           const question = algorithm.questions.find((item) => item.id === id);
+          if (!question) return null;
           const response = patient.patientResponses?.[id]?.response ?? "Nie udało się ustalić tej informacji.";
           const recordedAnswer = answers[id];
           const answerLabel = getInterviewAnswerOptions(question).find((option) => option.value === recordedAnswer)?.label ?? "Brak zapisanej interpretacji";
-          return question ? <article className="pneumo-history-item" key={id}>
+          return <article className="pneumo-history-item" key={id}>
             <span>FARMACEUTA</span><p>{question.text}</p>
             <span>PACJENT</span><p>„{response}”</p>
             <small>Interpretacja farmaceuty: {answerLabel}</small>
-          </article> : null;
+          </article>;
         })}
       </div>
     </details>}
