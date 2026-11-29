@@ -7,8 +7,12 @@ export type AlgorithmOutcome =
   | "verify_eligibility"
   | "proceed_to_full_assessment";
 
+export type EvidenceRequirement = "patient_reported_allowed" | "documented";
+
 export type AlgorithmQuestion = {
   id: string;
+  /** Minimal evidence level required before patient facts can prefill this question. */
+  evidenceRequirement?: EvidenceRequirement;
   text: string;
   purpose: string;
   required?: boolean;
