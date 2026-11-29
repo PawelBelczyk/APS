@@ -647,3 +647,33 @@ test("scenariusze pneumokokowe ćwiczą różne ścieżki decyzji algorytmu", ()
     assert.equal(evaluateAlgorithm(algorithm, answers).outcome, outcome, patientId);
   }
 });
+
+
+test("grypa i COVID-19 korzystają z dialogu pacjenta z odpowiedziami przypisanymi do pytań algorytmu", () => {
+  for (const algorithmId of ["influenza-adults", "covid19-adults"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, "brak algorytmu " + algorithmId);
+    const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
+    assert.ok(cases.length > 0);
+    for (const patient of cases) {
+      assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi dialogowych");
+      const responseIds = new Set(Object.keys(patient.patientResponses));
+      for (const question of algorithm.questions) {
+        assert.ok(responseIds.has(question.id), patient.id + ": brak odpowiedzi dla " + question.id);
+        const response = patient.patientResponses[question.id];
+        assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź " + question.id);
+        assert.ok(["yes", "no", "unknown"].includes(response.answer), patient.id + ": błędna odpowiedź " + question.id);
+      }
+    }
+  }
+});
+
+test("wiek pacjenta jest mapowany bezpośrednio, a brak informacji klinicznej pozostaje unknown", () => {
+  const fluCases = patients.filter((patient) => patient.qualificationAlgorithmId === "influenza-adults");
+  const covidCases = patients.filter((patient) => patient.qualificationAlgorithmId === "covid19-adults");
+  const minor = covidCases.find((patient) => patient.age < 18);
+  const adult = fluCases.find((patient) => patient.age >= 18);
+  assert.equal(minor?.patientResponses?.["covid-adult-18-plus"].answer, "no");
+  assert.equal(adult?.patientResponses?.["adult-18-plus-flu"].answer, "yes");
+  assert.equal(adult?.patientResponses?.["flu-product-confirmed"].answer, "unknown");
+});
