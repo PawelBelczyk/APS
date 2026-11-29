@@ -31,6 +31,21 @@ export type PatientConditionCode =
   | "csf_leak"
   | "smoking"
   | "alcohol_use_disorder"
+  | "severe_immunodeficiency"
+  | "hpv_infection"
+  | "active_herpes_zoster"
+  | "history_herpes_zoster"
+  | "guillain_barre_syndrome"
+  | "myocarditis_after_covid_vaccine"
+  | "pericarditis_after_covid_vaccine"
+  | "thrombocytopenia"
+  | "coagulation_disorder"
+  | "progressive_neurological_disease"
+  | "encephalopathy_after_pertussis_vaccine"
+  | "guillain_barre_after_tetanus_toxoid"
+  | "neurological_disease"
+  | "healthcare_worker"
+  | "long_term_care_resident"
   | "other";
 
 export type PatientAllergyFact = {
