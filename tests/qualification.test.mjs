@@ -467,6 +467,34 @@ test("algorytm krztuśca kieruje ciężarne do POZ i nie utożsamia ciąży z pr
   assert.notEqual(rule?.outcome, "do_not_vaccinate");
 });
 
+test("krztusiec rozróżnia standardowe okno ciąży, wyjątek przedwczesnego porodu i zbyt wczesny termin", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tdap-boostrix-adults");
+  assert.ok(algorithm);
+  const base = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  base["adult-18-plus-pertussis"] = "yes";
+  base["pregnancy-pertussis"] = "yes";
+  base["pregnancy-week-27-36-pertussis"] = "yes";
+  let result = evaluateAlgorithm(algorithm, base);
+  assert.equal(result.outcome, "medical_review");
+  assert.ok(result.matchedRuleIds.includes("pertussis-pregnancy"));
+
+  base["pregnancy-week-27-36-pertussis"] = "no";
+  base["pregnancy-preterm-exception-pertussis"] = "yes";
+  result = evaluateAlgorithm(algorithm, base);
+  assert.equal(result.outcome, "medical_review");
+  assert.ok(result.matchedRuleIds.includes("pertussis-pregnancy-preterm-exception"));
+
+  base["pregnancy-preterm-exception-pertussis"] = "no";
+  result = evaluateAlgorithm(algorithm, base);
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("pertussis-pregnancy-outside-window"));
+
+  base["pregnancy-preterm-exception-pertussis"] = "unknown";
+  result = evaluateAlgorithm(algorithm, base);
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.ok(result.unansweredRequiredQuestions.includes("pregnancy-preterm-exception-pertussis"));
+});
+
 test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepełnego cyklu", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tdap-adacel-adults");
   assert.ok(algorithm);
