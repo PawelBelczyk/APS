@@ -74,7 +74,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
-  const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);
+  const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);\n  const isPneumococcal = algorithm.id === "pneumococci-adults";\n  const categories = isPneumococcal ? questionCategories : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
@@ -105,7 +105,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
   return <section className="algorithm-module">
     <div className="game-section-head">
-      <span className="game-eyebrow">ROZMOWA · PNEUMOKOKI</span>
+      <span className="game-eyebrow">ROZMOWA · {algorithm.vaccine}</span>
       <h2>Przeprowadź wywiad z pacjentem</h2>
       <p>To Ty prowadzisz rozmowę. Wybierz pytanie, wysłuchaj odpowiedzi i zdecyduj, o co warto dopytać.</p>
     </div>
@@ -161,7 +161,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           <span>{unansweredQuestions.length} pytań do uzupełnienia</span>
         </div>
         <div className="pneumo-question-categories">
-          {questionCategories.map((category) => {
+          {categories.map((category) => {
             const categoryQuestions = category.questionIds
               .map((id) => visibleQuestions.find((question) => question.id === id))
               .filter((question): question is typeof visibleQuestions[number] => Boolean(question));
@@ -217,7 +217,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  if (algorithm.id === "pneumococci-adults") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
