@@ -293,7 +293,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       )}
 
             <VaccinationHistory
-        algorithm={algorithm} currentQuestion={currentQuestion} patient={patient}
+        algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
         vaccineProduct={vaccineProduct} setVaccineProduct={setVaccineProduct}
         vaccineDate={vaccineDate} setVaccineDate={setVaccineDate}
         vaccineDatePrecision={vaccineDatePrecision} setVaccineDatePrecision={setVaccineDatePrecision}
