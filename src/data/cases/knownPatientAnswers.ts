@@ -6,7 +6,7 @@ import type {
   PatientMedicationFact,
   PatientFact,
 } from "./patientFacts";
-import type { ScreeningAnswer } from "../qualification/types";
+import { requiresDocumentedEvidence, type ScreeningAnswer } from "../qualification/types";
 import { qualificationAlgorithms } from "../qualificationAlgorithms";
 
 const algorithmById = new Map(qualificationAlgorithms.map((algorithm) => [algorithm.id, algorithm]));
@@ -71,12 +71,7 @@ function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string
 
 function questionRequiresDocumentation(algorithmId: string, questionId: string): boolean {
   const question = algorithmById.get(algorithmId)?.questions.find((item) => item.id === questionId);
-  if (!question) return false;
-  if (question.evidenceRequirement) return question.evidenceRequirement === "documented";
-
-  // Transitional compatibility: migrate legacy questions to explicit metadata
-  // before removing text-based inference. Keep existing behavior unchanged meanwhile.
-  return /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`);
+  return question ? requiresDocumentedEvidence(question) : false;
 }
 
 function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
