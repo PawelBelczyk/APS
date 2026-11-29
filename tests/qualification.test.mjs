@@ -922,3 +922,26 @@ test("każde pytanie wszystkich algorytmów ma trzy jawne, kontekstowe możliwo�
     }
   }
 });
+
+
+test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają ogólnej etykiety", () => {
+  const cases = [
+    { id: "gestational-week", text: "Który to tydzień ciąży?", expected: "tydzień ciąży został ustalony" },
+    { id: "abrysvo-age", text: "Ile lat ma pacjent?", expected: "kryterium wieku" },
+    { id: "covid-current-season-dose", text: "Czy pacjent otrzymał dawkę w tym sezonie?", expected: "już dawkę w tym sezonie" },
+    { id: "flu-recent-infection", text: "Czy pacjent chorował na grypę w tym sezonie?", expected: "chorowałem/am niedawno" },
+    { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV?", expected: "rozpoznane zakażenie HPV" },
+    { id: "active-zoster", text: "Czy pacjent ma obecnie aktywny półpasiec?", expected: "obecnie objawy półpaśca" },
+    { id: "past-zoster", text: "Czy pacjent przebył półpasiec?", expected: "przebyłem/am półpasiec" },
+    { id: "hpv-funding", text: "Czy pacjent ma uprawnienie do finansowania?", expected: "uprawnienie do finansowania" },
+    { id: "covid-long-term-care", text: "Czy pacjent mieszka w placówce opieki długoterminowej?", expected: "mieszkam w takiej placówce" },
+    { id: "adult-obesity", text: "Czy pacjent ma otyłość?", expected: "mam rozpoznaną otyłość" },
+    { id: "blood-products", text: "Czy podano krew lub immunoglobuliny?", expected: "preparat krwi lub immunoglobulinę" },
+    { id: "product-confirmed", text: "Czy potwierdzono preparat i jego dokumentację?", expected: "preparat i jego dokumentacja są potwierdzone" },
+  ];
+  for (const question of cases) {
+    const options = getInterviewAnswerOptions(question);
+    assert.ok(options.some((item) => item.label.toLocaleLowerCase("pl").includes(question.expected)), question.id);
+    assert.ok(!options.every((item) => item.label.includes("ta informacja mnie dotyczy")), question.id + " używa ogólnego fallbacku");
+  }
+});
