@@ -126,8 +126,8 @@ export function evaluateAlgorithm(
   }
 
   return {
-    outcome: "proceed_to_full_assessment",
-    explanation: "Nie wykryto przesłanki uruchamiającej regułę blokującą w tym ograniczonym algorytmie. To nie jest ostateczna kwalifikacja ani zgoda na podanie — wykonaj pełną ocenę, sprawdź aktualną ChPL i uprawnienia.",
+    outcome: "verify_eligibility",
+    explanation: "Nie dopasowano żadnej jawnej reguły decyzyjnej. Brak wykrytego przeciwwskazania nie potwierdza jeszcze wskazania, właściwego schematu ani możliwości kontynuowania. Zweryfikuj dane pacjenta, historię szczepień i aktualne zalecenia przed przejściem do pełnej oceny.",
     matchedRuleIds: [],
     unansweredRequiredQuestions: [],
   };
