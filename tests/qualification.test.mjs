@@ -707,3 +707,30 @@ test("dialog HPV zachowuje rozróżnienie wieku, ciąży i nieznanej dokumentacj
   assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-previous-doses"].answer, "no");\n  assert.equal(byId.get("patient-038")?.patientResponses?.["hpv-pregnancy"].answer, "unknown");\n  assert.equal(byId.get("patient-038")?.patientResponses?.["hpv-existing-infection"].answer, "yes");\n  assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-pregnancy"].answer, "yes");\n  assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-existing-infection"].answer, "unknown");
   assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-funding"].answer, "unknown");
 });
+
+
+test("KZM korzysta z rozmowy pacjenta dla wszystkich widocznych pytań", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis");
+  assert.ok(algorithm);
+  const cases = patients.filter((patient) => patient.qualificationAlgorithmId === "tick-borne-encephalitis");
+  assert.equal(cases.length, 4);
+  for (const patient of cases) {
+    assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+    const answers = Object.fromEntries(Object.entries(patient.patientResponses).map(([id, value]) => [id, value.answer]));
+    for (const question of getVisibleAlgorithmQuestions(algorithm, answers)) {
+      const response = patient.patientResponses[question.id];
+      assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+      assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+      assert.ok(["yes", "no", "unknown"].includes(response.answer));
+    }
+  }
+});
+
+test("KZM rozróżnia nieznaną historię dawek, potwierdzony brak szczepień i ciężką alergię na białko jaja", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  assert.equal(byId.get("patient-017")?.patientResponses?.["tbe-dose-history"].answer, "unknown");
+  assert.equal(byId.get("patient-033")?.patientResponses?.["tbe-dose-history"].answer, "no");
+  assert.equal(byId.get("patient-034")?.patientResponses?.["tbe-dose-records"].answer, "no");
+  assert.equal(byId.get("patient-035")?.patientResponses?.["tbe-severe-egg-allergy"].answer, "yes");
+  assert.equal(byId.get("patient-035")?.patientResponses?.["tbe-near-exposure"].answer, "unknown");
+});
