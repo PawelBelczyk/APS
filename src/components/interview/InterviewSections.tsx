@@ -5,6 +5,11 @@ import type { AlgorithmQuestion } from "../../data/qualification/types";
 
 type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
 type Evidence = { label: string; status: "documented" | "patient_reported" | "unknown"; source: string };
+function getEvidenceStatusLabel(status: Evidence["status"]) {
+  if (status === "documented") return "Udokumentowane w scenariuszu";
+  if (status === "patient_reported") return "Deklaracja pacjenta — do potwierdzenia";
+  return "Niepotwierdzone";
+}
 const vaccineProducts = [
   { id: "pcv13", name: "Prevenar 13" }, { id: "pcv15", name: "Vaxneuvance" },
   { id: "pcv20", name: "Prevenar 20" }, { id: "pcv21", name: "Capvaxive" },
@@ -130,7 +135,7 @@ type InterviewQuestionProps = {
 };
 export function InterviewQuestion(props: InterviewQuestionProps) {
   const { allAnswered, isEditing, currentQuestion, patientResponse, patient, questionEvidence, answeredCount, requiredQuestions, onSaveInformation, onReturnToCurrent } = props;
-  return (
+  return (<>
 {(!allAnswered || isEditing) && currentQuestion && patientResponse && (
         <article className="algorithm-current-question pneumo-selected-question">
           <div className="pneumo-picker-heading">
@@ -187,7 +192,7 @@ export function InterviewQuestion(props: InterviewQuestionProps) {
           )}
         </article>
       )}
-  );
+  </>);
 }
 
 type InterviewSummaryProps = {
