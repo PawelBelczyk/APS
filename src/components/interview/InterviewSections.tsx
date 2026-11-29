@@ -1,7 +1,14 @@
 import type { PatientCase } from "../../data/cases/shared";
-import type { PatientFacts } from "../../data/cases/patientFacts";
 import type { AlgorithmEvaluation, QualificationAlgorithm, ScreeningAnswer } from "../../data/qualificationAlgorithms";
 import type { AlgorithmQuestion } from "../../data/qualification/types";
+
+const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
+  do_not_vaccinate: "Nie podawać — przeciwwskazanie do wyjaśnienia",
+  defer_and_reassess: "Odroczyć i ponownie ocenić",
+  medical_review: "Wymagana konsultacja medyczna",
+  verify_eligibility: "Wymagana dodatkowa weryfikacja",
+  proceed_to_full_assessment: "Można przejść do pełnej oceny",
+};
 
 type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
 type Evidence = { label: string; status: "documented" | "patient_reported" | "unknown"; source: string };
