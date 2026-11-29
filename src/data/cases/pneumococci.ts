@@ -4,6 +4,7 @@ import { makeQuestions } from "./shared";
 export const pneumococciPatients: PatientCase[] = [
   {
       id: "patient-010", name: "Krystyna Duda", age: 71, requestedVaccine: "Szczepienie przeciw pneumokokom",
+      qualificationAlgorithmId: "pneumococci-adults",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
       publicIntroduction: "Mam przewlekłą chorobę płuc. Lekarz wspominał, że warto zaszczepić się przeciw pneumokokom.",
       medicalHistory: { diseases: ["Przewlekła choroba płuc"], medications: ["Leczenie przewlekłe — do ustalenia"], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -17,6 +18,7 @@ export const pneumococciPatients: PatientCase[] = [
     name: "Janina Kowalska",
     age: 68,
     requestedVaccine: "Szczepienie przeciw pneumokokom",
+      qualificationAlgorithmId: "pneumococci-adults",
     questionnaireId: "general",
     questionnaireTitle: "Wywiad ukierunkowany — pneumokoki u dorosłych",
     publicIntroduction: "Dzień dobry. Mam 68 lat i słyszałam, że w moim wieku warto zaszczepić się przeciw pneumokokom. Nie wiem jednak, którą szczepionkę wybrać.",
