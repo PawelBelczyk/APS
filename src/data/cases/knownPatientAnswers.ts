@@ -424,10 +424,6 @@ function mapVaccinationAnswers(
       || now.getUTCMonth() === doseDate.getUTCMonth() && now.getUTCDate() < doseDate.getUTCDate()) years -= 1;
     return years;
   })() : null;
-  const elapsedDays = latestExactDate
-    ? Math.floor((Date.now() - new Date(`${latestExactDate}T00:00:00Z`).getTime()) / 86_400_000)
-    : null;
-
   if (algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") {
     if (completeDocumentedHistory && elapsedYears !== null) {
       setAnswer(answers, algorithmId, "last-dose-over-10y-pertussis", elapsedYears >= 10 ? "yes" : "no");
