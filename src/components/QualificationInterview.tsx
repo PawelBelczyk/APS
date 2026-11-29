@@ -20,6 +20,12 @@ const answerOptions: Array<{ value: ScreeningAnswer; label: string }> = [
 
 type QuestionCategory = "indication" | "history" | "safety";
 
+const hpvQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek, oczekiwania pacjenta i sytuacja kliniczna.", questionIds: ["hpv-age-eligible", "hpv-adult-over26", "hpv-existing-infection", "hpv-funding"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Ustal preparat, daty i liczbę dawek oraz wiek przy pierwszej dawce.", questionIds: ["hpv-previous-doses", "hpv-dose-records", "hpv-same-product", "hpv-first-dose-age-under15"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo", description: "Ciąża, odporność, alergie, ostra choroba i bezpieczeństwo iniekcji.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "hpv-immunosuppression", "hpv-pregnancy", "bleeding-risk", "hpv-syncope"] },
+];
+
 const questionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
   {
     id: "indication",
@@ -218,7 +224,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
