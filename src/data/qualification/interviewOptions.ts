@@ -88,9 +88,9 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
 
   if (/hpv-funding|funding/.test(id)) {
     return [
-      option("yes", "Tak, mam potwierdzone uprawnienie do finansowania", "Sprawdź aktualne kryteria programu i dokumenty."),
-      option("no", "Nie, nie mam potwierdzonego uprawnienia", "Ustal koszt i ewentualne inne możliwości."),
-      option("unknown", "Nie wiem, czy przysługuje mi finansowanie", "Zweryfikuj aktualne zasady i uprawnienia."),
+      option("yes", "Tak, chcę sprawdzić możliwość finansowania", "Zweryfikuj aktualny program, refundację i kryteria."),
+      option("no", "Nie, nie potrzebuję finansowania", "Pacjent akceptuje odpłatność, jeśli szczepienie będzie wskazane."),
+      option("unknown", "Nie wiem, jakie są możliwości finansowania", "Wyjaśnij aktualne zasady i dostępność."),
     ];
   }
 
