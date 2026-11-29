@@ -4,7 +4,8 @@ import { patients } from "../src/data/patients.ts";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "../src/data/caseDecision.ts";
 import {
   evaluateAlgorithm,
-  getDependentQuestionIds,\n  getVisibleAlgorithmQuestions,
+  getDependentQuestionIds,
+  getVisibleAlgorithmQuestions,
   qualificationAlgorithms,
   routineQualificationAlgorithms,
   postExposureQualificationAlgorithms,
