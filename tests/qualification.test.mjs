@@ -1,10 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
-import { getCaseDecisionChoice } from "../src/data/caseDecision.ts";
+import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "../src/data/caseDecision.ts";
 import {
   evaluateAlgorithm,
-  getVisibleAlgorithmQuestions,
+  getDependentQuestionIds,\n  getVisibleAlgorithmQuestions,
   qualificationAlgorithms,
   routineQualificationAlgorithms,
   postExposureQualificationAlgorithms,
@@ -796,4 +796,51 @@ test("dialog RSV rozdziela ciążową ścieżkę Abrysvo od Arexvy", () => {
   assert.equal(byId.get("patient-057")?.patientResponses?.pregnant.answer, "no");
   assert.equal(byId.get("patient-025")?.patientResponses?.["age-60-plus"].answer, "yes");
   assert.equal(byId.get("patient-025")?.patientResponses?.["pregnancy-arexvy"].answer, "no");
+});
+
+
+test("pytania zależne są czyszczone rekurencyjnie, ale pytania niezależne pozostają", () => {
+  const algorithm = makeFixture();
+  assert.deepEqual(getDependentQuestionIds(algorithm, "parent"), ["child", "grandchild"]);
+  assert.deepEqual(getDependentQuestionIds(algorithm, "child"), ["grandchild"]);
+  assert.deepEqual(getDependentQuestionIds(algorithm, "independent"), []);
+});
+
+test("wynik algorytmu jest mapowany na jedną decyzję gracza", () => {
+  assert.equal(getAlgorithmDecisionChoice("do_not_vaccinate"), "hold");
+  assert.equal(getAlgorithmDecisionChoice("defer_and_reassess"), "hold");
+  assert.equal(getAlgorithmDecisionChoice("verify_eligibility"), "hold");
+  assert.equal(getAlgorithmDecisionChoice("medical_review"), "consult");
+  assert.equal(getAlgorithmDecisionChoice("proceed_to_full_assessment"), "proceed");
+});
+
+test("scenariusze z dialogiem mają zgodny cel edukacyjny i wynik algorytmu", () => {
+  const mismatches = [];
+  for (const patient of patients) {
+    if (!patient.qualificationAlgorithmId || !patient.patientResponses) continue;
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    if (!algorithm) {
+      mismatches.push({ patient: patient.id, issue: "missing algorithm" });
+      continue;
+    }
+    const answers = Object.fromEntries(
+      Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]),
+    );
+    const evaluation = evaluateAlgorithm(algorithm, answers);
+    const algorithmChoice = getAlgorithmDecisionChoice(evaluation.outcome);
+    const caseChoice = getCaseDecisionChoice(patient.expectedOutcome);
+    if (algorithmChoice !== caseChoice) {
+      mismatches.push({
+        patient: patient.id,
+        algorithm: algorithm.id,
+        algorithmOutcome: evaluation.outcome,
+        algorithmChoice,
+        caseOutcome: patient.expectedOutcome,
+        caseChoice,
+        matchedRules: evaluation.matchedRuleIds,
+        unanswered: evaluation.unansweredRequiredQuestions,
+      });
+    }
+  }
+  assert.deepEqual(mismatches, [], "Niespójne scenariusze: " + JSON.stringify(mismatches));
 });
