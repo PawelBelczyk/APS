@@ -294,6 +294,29 @@ function mapVaccinationAnswers(
     if (algorithmId === "tetanus-post-exposure-adults" && completeDocumentedHistory) {
       setAnswer(answers, algorithmId, "primary-series-complete", "no");
     }
+    if (algorithmId === "abrysvo") {
+      const recentTdap = records.some((record) =>
+        ["tdap", "adacel", "boostrix"].some((term) =>
+          normalized(record.vaccine + " " + record.productId).includes(term),
+        )
+        && record.status === "documented"
+        && record.date.precision === "exact"
+        && !!record.date.value
+        && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) >= 0
+        && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) <= 14 * 86_400_000,
+      );
+      if (recentTdap) setAnswer(answers, algorithmId, "tdap-recent-or-planned", "yes");
+    }
+    if (algorithmId === "influenza-adults") {
+      const recentOtherVaccine = records.some((record) =>
+        record.status === "documented"
+        && record.date.precision === "exact"
+        && !!record.date.value
+        && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) >= 0
+        && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) <= 14 * 86_400_000,
+      );
+      if (recentOtherVaccine) setAnswer(answers, algorithmId, "recent-other-vaccine-flu", "yes");
+    }
     return answers;
   }
   if (hasAnyKnownDose) {
