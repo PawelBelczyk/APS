@@ -27,6 +27,12 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           purpose: "Po szczepieniu MMR należy unikać zajścia w ciążę przez okres wskazany w aktualnej ChPL (dla Priorix 1 miesiąc).",
         },
         {
+          id: "priorix-confirmed-severe-immunodeficiency",
+          text: "Czy lekarz rozpoznał u pacjenta ciężki niedobór odporności komórkowej lub złożony niedobór odporności?",
+          purpose: "Potwierdzony ciężki niedobór odporności jest przeciwwskazaniem do żywej szczepionki Priorix. To pytanie doprecyzowuje ogólną informację o immunosupresji.",
+          showWhen: { questionId: "severe-immunodeficiency", answer: "yes" },
+        },
+        {
           id: "mmr-complete-series",
           text: "Czy pacjent ma udokumentowane dwie dawki szczepionki MMR?",
           purpose: "Dwie udokumentowane dawki są dowodem uodpornienia i zwykle nie wymagają kolejnej dawki. Jeśli nie ma pełnej dokumentacji, ustal dokładną liczbę i daty dawek oraz ewentualne potwierdzenie przebycia choroby przed ustaleniem schematu.",
@@ -86,6 +92,13 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           outcome: "do_not_vaccinate",
           explanation: "Ciąża jest przeciwwskazaniem do podania Priorix. Nie podawaj szczepionki; odrocz decyzję do czasu po ciąży i ponownie oceń wskazanie.",
           source: "Polska ChPL Priorix, punkty 4.3 i 4.6.",
+        },
+        {
+          id: "priorix-severe-immunodeficiency",
+          when: [{ questionId: "priorix-confirmed-severe-immunodeficiency", answer: "yes" }],
+          outcome: "do_not_vaccinate",
+          explanation: "Potwierdzony ciężki niedobór odporności komórkowej lub złożony niedobór odporności jest przeciwwskazaniem do Priorix. Nie podawaj żywej szczepionki; skieruj pacjenta do lekarza prowadzącego.",
+          source: "Polska ChPL Priorix, punkt 4.3.",
         },
         {
           id: "pregnancy-plans",
