@@ -1051,6 +1051,39 @@ test("Arexvy uwzględnia rekomendację PSO 2027 dla osób 50+ oraz 18+ z grup ry
   assert.equal(evaluateAlgorithm(algorithm, pregnant).outcome, "medical_review");
 });
 
+
+test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako przeciwwskazania", () => {
+  const abrysvo = qualificationAlgorithms.find((item) => item.id === "abrysvo");
+  const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
+  assert.ok(abrysvo && arexvy);
+
+  const pregnant = Object.fromEntries(abrysvo.questions.map((question) => [question.id, "no"]));
+  pregnant.pregnant = "yes";
+  pregnant["gestational-week"] = "yes";
+  pregnant["tdap-recent-or-planned"] = "yes";
+  let result = evaluateAlgorithm(abrysvo, pregnant);
+  assert.equal(result.outcome, "medical_review");
+  assert.ok(result.matchedRuleIds.includes("tdap-rsv-short-interval"));
+
+  pregnant["tdap-recent-or-planned"] = "no";
+  result = evaluateAlgorithm(abrysvo, pregnant);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+
+  const abrysvoImmunosuppressed = Object.fromEntries(abrysvo.questions.map((question) => [question.id, "no"]));
+  abrysvoImmunosuppressed["abrysvo-age-50-plus"] = "yes";
+  abrysvoImmunosuppressed.immunocompromised = "yes";
+  result = evaluateAlgorithm(abrysvo, abrysvoImmunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("abrysvo-immunocompromised"));
+
+  const arexvyImmunosuppressed = Object.fromEntries(arexvy.questions.map((question) => [question.id, "no"]));
+  arexvyImmunosuppressed["age-50-plus"] = "yes";
+  arexvyImmunosuppressed["immunosuppression-arexvy"] = "yes";
+  result = evaluateAlgorithm(arexvy, arexvyImmunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("arexvy-immunosuppression"));
+});
+
 test("PEP tężca wiąże opóźnienie zaopatrzenia i otyłość z oceną dawki LIT", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
   assert.ok(algorithm);
