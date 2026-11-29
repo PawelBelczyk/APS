@@ -760,7 +760,7 @@ test("deklaracja ciężkiej reakcji na konkretny preparat nie staje się automat
     facts: {
       ...patient.facts,
       allergies: [{
-        value: { allergen: "spikevax-xfg", reaction: "anafilaksja" },
+        value: { allergen: "Spikevax XFG 50 µg/0,5 ml — sezon 2026/2027", reaction: "anafilaksja" },
         status: "patient_reported",
         source: { kind: "patient_statement", description: "Pacjent zgłasza ciężką reakcję po preparacie." },
       }],
