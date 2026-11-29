@@ -1,5 +1,5 @@
 import type { PatientCase } from "./shared";
-import { makeExpandedCase } from "./shared";
+import { buildHpvPatientResponses, makeExpandedCase } from "./shared";
 
 export const hpvPatients: PatientCase[] = [
   makeExpandedCase({
@@ -72,3 +72,8 @@ export const hpvPatients: PatientCase[] = [
     learningPoints: ["Cervarix należy odroczyć do zakończenia ciąży.", "Ciąża nie jest powodem do rozpoczynania szczepienia HPV.", "Po porodzie można ponownie ocenić wskazania i schemat."]
   })
 ];
+
+
+for (const patient of hpvPatients) {
+  patient.patientResponses = buildHpvPatientResponses(patient);
+}
