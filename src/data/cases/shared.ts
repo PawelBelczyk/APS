@@ -185,7 +185,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
   const chronic = text(get("chronic-immune"));
   const acute = text(get("current-health")) + " " + text(get("fever"));
   const allergy = text(get("severe-allergy")) + " " + text(get("allergy"));
-  const hasPrevious = /nie otrzyma|nie byłam|nie byłem|nigdy/i.test(previous) ? "no" : /otrzyma|dawka|Gardasil|Cervarix/i.test(previous) ? "yes" : "unknown";
+  const hasPrevious = /nie otrzyma|nie przyjmowałam|nie przyjmowałem|nie byłam|nie byłem|nigdy/i.test(previous) ? "no" : /otrzyma|dawka|Gardasil|Cervarix/i.test(previous) ? "yes" : "unknown";
   const product = patient.qualificationAlgorithmId === "gardasil-9" ? "Gardasil 9" : "Cervarix";
   const recordConfirmed = hasPrevious === "yes" && new RegExp(product, "i").test(previous);
   const values: Record<string, PatientInterviewResponse> = {
