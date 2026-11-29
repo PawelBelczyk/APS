@@ -81,13 +81,6 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           source: "Polska ChPL Priorix, punkt 4.2 i 4.4.",
         },
         {
-          id: "priorix-previous-dose",
-          when: [{ questionId: "previous-dose", answer: "yes" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent otrzymał wcześniej szczepionkę MMR. Ustal liczbę i daty dawek oraz dokumentację odporności; nie zakładaj, że jedna wcześniejsza dawka oznacza pełny schemat.",
-          source: "PSO 2027, część III.L; Priorix ChPL, punkt 4.2.",
-        },
-        {
           id: "priorix-pregnancy",
           when: [{ questionId: "pregnancy", answer: "yes" }],
           outcome: "do_not_vaccinate",
