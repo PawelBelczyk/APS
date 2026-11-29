@@ -677,3 +677,33 @@ test("wiek pacjenta jest mapowany bezpośrednio, a brak informacji klinicznej po
   assert.equal(adult?.patientResponses?.["adult-18-plus-flu"].answer, "yes");
   assert.equal(adult?.patientResponses?.["flu-product-confirmed"].answer, "unknown");
 });
+
+
+test("Gardasil 9 i Cervarix korzystają z dialogu pacjenta dla wszystkich widocznych pytań", () => {
+  for (const algorithmId of ["gardasil-9", "cervarix"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, "brak algorytmu " + algorithmId);
+    const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
+    assert.ok(cases.length > 0);
+    for (const patient of cases) {
+      assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+      const answers = Object.fromEntries(Object.entries(patient.patientResponses).map(([id, value]) => [id, value.answer]));
+      const visible = getVisibleAlgorithmQuestions(algorithm, answers);
+      for (const question of visible) {
+        const response = patient.patientResponses[question.id];
+        assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+        assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+        assert.ok(["yes", "no", "unknown"].includes(response.answer), patient.id + ": nieprawidłowa odpowiedź " + question.id);
+      }
+    }
+  }
+});
+
+test("dialog HPV zachowuje rozróżnienie wieku, ciąży i nieznanej dokumentacji", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  assert.equal(byId.get("patient-036")?.patientResponses?.["hpv-age-eligible"].answer, "yes");
+  assert.equal(byId.get("patient-036")?.patientResponses?.["hpv-first-dose-age-under15"].answer, "yes");
+  assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-pregnancy"].answer, "yes");
+  assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-previous-doses"].answer, "no");
+  assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-funding"].answer, "unknown");
+});
