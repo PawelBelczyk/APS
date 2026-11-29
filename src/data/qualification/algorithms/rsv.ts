@@ -106,6 +106,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka oraz weryfikacja aktualnego ostrzeżenia w ChPL. Nie traktuj samego wywiadu jako automatycznego przeciwwskazania.",
           source: "Abrysvo ChPL, punkt 4.4 — sprawdzić aktualną wersję",
         },
+        {
+          id: "abrysvo-previous-dose",
+          when: [{ questionId: "previous-dose", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent zgłasza wcześniejszą dawkę RSV. Nie ustalono potrzeby rutynowego ponownego szczepienia; sprawdź nazwę preparatu, datę, dokumentację i aktualne zalecenia przed rozważeniem kolejnej dawki.",
+          source: "Abrysvo ChPL, punkt 4.2; PSO 2027, część II.B.",
+        },
       ],
       alwaysVerify: [
         "Aktualna polska ChPL Abrysvo, zwłaszcza punkty 4.1, 4.2, 4.4 i 6.6.",
@@ -210,6 +217,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           outcome: "medical_review",
           explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka oraz sprawdzenie aktualnego ostrzeżenia w ChPL.",
           source: "Arexvy ChPL, punkt 4.4 — sprawdzić aktualną wersję",
+        },
+        {
+          id: "arexvy-previous-dose",
+          when: [{ questionId: "previous-dose", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent zgłasza wcześniejszą dawkę RSV. Nie ustalono potrzeby rutynowego ponownego szczepienia; sprawdź nazwę preparatu, datę, dokumentację i aktualne zalecenia przed rozważeniem kolejnej dawki.",
+          source: "Arexvy ChPL, punkt 4.2; PSO 2027, część II.B.",
         },
       ],
       alwaysVerify: [
