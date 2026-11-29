@@ -154,41 +154,61 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 }
 
 function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const documented = facts.allergies.filter((fact) => fact.status === "documented").map((fact) => fact.value);
+  const relevantFacts = facts.allergies.filter((fact) => fact.status !== "unknown");
+  const allergies = relevantFacts.map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = algorithmById.get(algorithmId);
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
-  const anyEggAllergy = documented.some((allergy) => allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]));
-  const neomycinAllergy = documented.some((allergy) => allergyMatches(allergy, ["neomycyna", "neomycin"]));
-  const unclearAllergy = facts.allergies.some((fact) =>
-    (fact.status === "unknown" || !fact.value.reaction?.trim())
-    && allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
+  const eggAllergies = allergies.filter((allergy) =>
+    allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
   );
-  if (unclearAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
+  const neomycinAllergies = allergies.filter((allergy) =>
+    allergyMatches(allergy, ["neomycyna", "neomycin"]),
+  );
 
-  if (anyEggAllergy) {
+  if (eggAllergies.length > 0) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
-      if (questionId !== "neomycin" && questionId !== "tbe-severe-egg-allergy") {
+      if (questionId === "neomycin" || questionId === "tbe-severe-egg-allergy") continue;
+      if (questionId === "egg-allergy" && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+        setAnswer(answers, algorithmId, questionId, "unknown");
+      } else {
         setAnswer(answers, algorithmId, questionId, "yes");
       }
     }
+    if (algorithmId === "tick-borne-encephalitis"
+      && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+      setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "unknown");
+    }
   }
+
   if (algorithmId === "tick-borne-encephalitis") {
-    const severeEggReaction = documented.some((allergy) =>
-      allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"])
-      && severeReaction(allergy),
-    );
+    const severeEggReaction = eggAllergies.some(severeReaction);
     if (severeEggReaction) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "yes");
   }
-  if (neomycinAllergy) setAnswer(answers, algorithmId, "neomycin", "yes");
+
+  if (neomycinAllergies.some(severeReaction)) {
+    setAnswer(answers, algorithmId, "neomycin", "yes");
+  } else if (neomycinAllergies.some((allergy) => !allergy.reaction?.trim())) {
+    setAnswer(answers, algorithmId, "neomycin", "unknown");
+  }
 
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
   // jednoznacznym wskazaniu preparatu/składnika oraz ciężkiej reakcji.
-  const productSpecificReaction = documented.some((allergy) =>
-    allergyMatches(allergy, productTerms.filter(Boolean)) && severeReaction(allergy),
+  const productSpecificAllergies = allergies.filter((allergy) =>
+    allergyMatches(allergy, productTerms.filter(Boolean)),
   );
-  if (productSpecificReaction) setAnswer(answers, algorithmId, "severe-allergy-to-product", "yes");
+  if (productSpecificAllergies.some(severeReaction)) {
+    setAnswer(answers, algorithmId, "severe-allergy-to-product", "yes");
+  } else if (productSpecificAllergies.some((allergy) => !allergy.reaction?.trim())) {
+    setAnswer(answers, algorithmId, "severe-allergy-to-product", "unknown");
+  }
+
+  const unclearRelevantAllergy = facts.allergies.some((fact) =>
+    (fact.status === "unknown" || !fact.value.reaction?.trim())
+    && allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
+  );
+  if (unclearRelevantAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
 
   return answers;
 }
