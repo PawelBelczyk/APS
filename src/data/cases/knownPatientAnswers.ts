@@ -290,13 +290,13 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   if (!description.trim()) return answers;
   // Nie interpretuj negacji jako obecności objawu (np. „bez gorączki”).
   const positiveDescription = description
-    .replace(/bez\\s+(?:wysokiej\\s+)?temperatury/g, "")
-    .replace(/bez\\s+goraczki/g, "")
-    .replace(/bez\\s+dreszczy/g, "")
-    .replace(/nie\\s+ma\\s+goraczki/g, "")
-    .replace(/nie\\s+wystepuje\\s+goraczka/g, "");
-  // Dla ogólnego pytania o ostrą chorobę wymagamy sygnałów ciężkości;
-  // dla pytania KZM o umiarkowaną/ostrą infekcję wystarcza jawny wpis aktualnej choroby.
+    .replace(/bez\s+(?:wysokiej\s+)?temperatury/g, "")
+    .replace(/bez\s+goraczki/g, "")
+    .replace(/bez\s+dreszczy/g, "")
+    .replace(/nie\s+ma\s+goraczki/g, "")
+    .replace(/nie\s+wystepuje\s+goraczka/g, "");
+  // Dla obu pytań wymagamy sygnałów, które rzeczywiście wskazują na umiarkowaną
+  // lub ostrą chorobę; sam lekki objaw nie wystarcza.
   const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
   const moderateOrAcuteSignals = [
     ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
