@@ -1086,6 +1086,34 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
   assert.ok(result.matchedRuleIds.includes("arexvy-immunosuppression"));
 });
 
+
+test("pneumokoki uwzględniają PSO 2027 u osób 50–64 lata po PCV13 lub PPSV23", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+
+  const afterPcv13 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  afterPcv13["adult-19-plus"] = "yes";
+  afterPcv13["age-50-plus-pneumo"] = "yes";
+  afterPcv13["any-pneumo-vaccine"] = "yes";
+  afterPcv13["prior-pcv13"] = "yes";
+  afterPcv13["interval-12m-pneumo"] = "yes";
+  afterPcv13["pneumo-documentation"] = "yes";
+  let result = evaluateAlgorithm(algorithm, afterPcv13);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-interval-ok"));
+
+  const afterPpsv23 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  afterPpsv23["adult-19-plus"] = "yes";
+  afterPpsv23["age-50-plus-pneumo"] = "yes";
+  afterPpsv23["any-pneumo-vaccine"] = "yes";
+  afterPpsv23["prior-ppsv23"] = "yes";
+  afterPpsv23["interval-12m-pneumo"] = "yes";
+  afterPpsv23["pneumo-documentation"] = "yes";
+  result = evaluateAlgorithm(algorithm, afterPpsv23);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("pneumo-prior-ppsv23-interval-ok"));
+});
+
 test("PEP tężca wiąże opóźnienie zaopatrzenia i otyłość z oceną dawki LIT", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
   assert.ok(algorithm);
