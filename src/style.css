@@ -208,3 +208,23 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
   font: inherit;
 }
 .scenario-picker small { color: var(--muted, #64748b); }
+
+
+.own-vaccine-event{display:grid;gap:12px;margin:18px 0;padding:18px;border:1px solid #e8c99e;border-radius:14px;background:#fffaf2}
+.own-vaccine-event h2{margin:0;color:#35443a;font:800 19px Manrope}
+.own-vaccine-event h3{margin:5px 0 0;color:#35443a;font:800 14px Manrope;line-height:1.45}
+.own-vaccine-event p{margin:0;color:#59665d;font-size:12px;line-height:1.65}
+.own-vaccine-intro{font-style:italic}
+.own-vaccine-warning{padding:12px 14px;border-left:3px solid #d88a32;border-radius:7px;background:#fff0d9;color:#76501f;font-size:12px;line-height:1.6}
+.own-vaccine-warning strong{display:block;margin-bottom:3px}
+.own-vaccine-fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:9px}
+.own-vaccine-fields label,.own-vaccine-signature{display:grid;gap:5px;color:#59665d;font-size:11px;font-weight:700}
+.own-vaccine-fields input,.own-vaccine-signature input{width:100%;min-width:0;padding:10px;border:1px solid #dfd8cc;border-radius:8px;background:#fff;color:#35443a;font:inherit}
+.own-vaccine-confirm{display:flex;align-items:flex-start;gap:9px;color:#46564b;font-size:12px;line-height:1.5}
+.own-vaccine-confirm input{margin-top:3px}
+.own-vaccine-date{color:#7d776d;font-size:10px}
+.own-vaccine-legal{padding-top:10px;border-top:1px solid #eadfce;font-size:10px!important;color:#766d60!important}
+.own-vaccine-dialogue{margin:12px 0;padding:12px 14px;border:1px solid #e8c99e;border-radius:10px;background:#fffaf2;color:#59665d;font-size:12px;line-height:1.6}
+.own-vaccine-dialogue strong{display:block;margin-bottom:4px;color:#8b581e}
+.own-vaccine-dialogue p{margin:0}
+@media(max-width:650px){.own-vaccine-fields{grid-template-columns:1fr}.own-vaccine-event{padding:14px}.own-vaccine-event h2{font-size:17px}}
