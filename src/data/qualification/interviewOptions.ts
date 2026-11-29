@@ -262,6 +262,22 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/neomycin/.test(id)) {
+    return [
+      option("yes", "Tak, wystąpiła ciężka reakcja nadwrażliwości na neomycynę", "To może być przeciwwskazanie do Priorix; ustal dokładny rodzaj reakcji."),
+      option("no", "Nie, nie wystąpiła ciężka reakcja (lub była to tylko kontaktowa reakcja skórna)", "Kontaktowe zapalenie skóry po neomycynie samo w sobie nie jest przeciwwskazaniem."),
+      option("unknown", "Nie znam rodzaju ani ciężkości reakcji", "Nie podawaj szczepionki przed wyjaśnieniem historii."),
+    ];
+  }
+
+  if (/tbe-severe-egg-allergy/.test(id)) {
+    return [
+      option("yes", "Tak, po jajach lub białkach kurzych wystąpiła ciężka reakcja", "Np. anafilaksja, duszność lub obrzęk gardła — wymaga oceny specjalistycznej."),
+      option("no", "Nie, nie wystąpiła ciężka reakcja", "Zwykła alergia lub dodatni test nie oznaczają automatycznie takiego samego ryzyka."),
+      option("unknown", "Nie znam ciężkości reakcji", "Ustal objawy, czas wystąpienia i zastosowane leczenie."),
+    ];
+  }
+
   if (/allerg|alerg|nadwrażliw|anafilaks|neomycin|egg/.test(key)) {
     return [
       option("yes", "Tak, wystąpiła reakcja alergiczna", "Opisz objawy, czas wystąpienia i zastosowane leczenie."),
