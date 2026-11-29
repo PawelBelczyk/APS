@@ -13,7 +13,7 @@ export class PharmacyScene extends Phaser.Scene {
   }
 
   create() {
-    this.add.image(500, 300, 'pharmacy-map').setDisplaySize(1000, 667);
+    this.add.image(500, 300, 'pharmacy-map').setDisplaySize(900, 600);
 
     this.add.text(18, 18, 'RUCH: STRZAŁKI  |  ZWIEDZAJ APTEKĘ', {
       fontFamily: 'Arial, sans-serif',
