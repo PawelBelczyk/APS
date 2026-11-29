@@ -472,6 +472,8 @@ test("krztusiec rozróżnia standardowe okno ciąży, wyjątek przedwczesnego po
   assert.ok(algorithm);
   const base = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
   base["adult-18-plus-pertussis"] = "yes";
+  base["primary-series-complete-pertussis"] = "yes";
+  base["last-dose-over-10y-pertussis"] = "no";
   base["pregnancy-pertussis"] = "yes";
   base["pregnancy-week-27-36-pertussis"] = "yes";
   let result = evaluateAlgorithm(algorithm, base);
