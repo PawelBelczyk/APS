@@ -235,6 +235,10 @@ test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
     "patient-014": "influenza-adults",
     "patient-015": "influenza-adults",
     "patient-016": "influenza-adults",
+    "patient-003": "covid19-adults",
+    "patient-006": "covid19-adults",
+    "patient-008": "covid19-adults",
+    "patient-011": "covid19-adults",
   };
   for (const [patientId, algorithmId] of Object.entries(expected)) {
     assert.equal(byId.get(patientId)?.qualificationAlgorithmId, algorithmId, patientId);
@@ -307,6 +311,50 @@ test("alergia na białko jaja nie jest automatycznie regułą blokującą w algo
     algorithm.rules.some((rule) =>
       rule.outcome === "do_not_vaccinate"
       && rule.when.some((condition) => condition.questionId === "egg-allergy-flu"),
+    ),
+    false,
+  );
+});
+
+
+test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "covid19-adults");
+  assert.ok(algorithm, "brak algorytmu COVID-19");
+  assert.match(algorithm.product, /Spikevax XFG/);
+  const questionIds = new Set(algorithm.questions.map((question) => question.id));
+  for (const id of [
+    "covid-adult-18-plus",
+    "covid-current-season-dose",
+    "covid-severe-immunodeficiency",
+    "covid-risk-group",
+    "covid-pregnancy",
+    "covid-myocarditis-history",
+    "covid-recent-infection",
+    "covid-product-confirmed",
+  ]) {
+    assert.ok(questionIds.has(id), "brak pytania " + id);
+  }
+  const ruleIds = new Set(algorithm.rules.map((rule) => rule.id));
+  for (const id of [
+    "covid-under-18",
+    "covid-already-vaccinated-this-season",
+    "covid-severe-immunodeficiency-review",
+    "covid-myocarditis-after-dose",
+    "covid-product-not-confirmed",
+  ]) {
+    assert.ok(ruleIds.has(id), "brak reguły " + id);
+  }
+});
+
+test("immunosupresja i ciąża nie są automatycznymi przeciwwskazaniami w algorytmie COVID-19", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "covid19-adults");
+  assert.ok(algorithm);
+  assert.equal(
+    algorithm.rules.some((rule) =>
+      rule.outcome === "do_not_vaccinate"
+      && rule.when.some((condition) =>
+        ["covid-severe-immunodeficiency", "covid-pregnancy", "covid-risk-group"].includes(condition.questionId),
+      ),
     ),
     false,
   );
