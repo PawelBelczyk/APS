@@ -68,6 +68,9 @@ const commonAlwaysVerify = [
 export const hpvAlgorithms: QualificationAlgorithm[] = [
   {
     id: "gardasil-9",
+      pathway: "routine",
+      vaccineType: "recombinant",
+      productId: "gardasil-9",
     vaccine: "HPV",
     product: "Gardasil 9",
     version: "1.0.0",
@@ -92,6 +95,9 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
   },
   {
     id: "cervarix",
+      pathway: "routine",
+      vaccineType: "recombinant",
+      productId: "cervarix",
     vaccine: "HPV",
     product: "Cervarix",
     version: "1.0.0",
