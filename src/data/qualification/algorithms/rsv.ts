@@ -3,8 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const rsvAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "abrysvo", evidenceRequirement: "documented",
-      pathway: "routine",
+      id: "abrysvo",pathway: "routine",
       vaccineType: "recombinant",
       productId: "abrysvo",
       vaccine: "RSV",
@@ -160,8 +159,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
     },
   {
-      id: "arexvy", evidenceRequirement: "documented",
-      pathway: "routine",
+      id: "arexvy",pathway: "routine",
       vaccineType: "recombinant",
       productId: "arexvy",
       vaccine: "RSV",
