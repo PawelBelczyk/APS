@@ -26,6 +26,29 @@ const hpvQuestionCategories: Array<{ id: QuestionCategory; title: string; descri
   { id: "safety", title: "3. Oceń bezpieczeństwo", description: "Ciąża, odporność, alergie, ostra choroba i bezpieczeństwo iniekcji.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "hpv-immunosuppression", "hpv-pregnancy", "bleeding-risk", "hpv-syncope"] },
 ];
 
+const pertussisQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek, kontakt z niemowlętami i praca w ochronie zdrowia.", questionIds: ["adult-18-plus-pertussis", "contact-infant-pertussis", "healthcare-worker-pertussis"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Pełny cykl podstawowy i odstęp od ostatniej dawki przypominającej.", questionIds: ["primary-series-complete-pertussis", "last-dose-over-10y-pertussis"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Ciąża, reakcje neurologiczne, choroby układu nerwowego, alergie i ryzyko krwawienia.", questionIds: ["pregnancy-pertussis", "encephalopathy-after-pertussis", "gbs-after-tetanus-toxoid", "progressive-neuro-disease-pertussis", "product-confirmed-pertussis", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"] },
+];
+
+const pertussisQuestionTileLabels: Record<string, string> = {
+  "adult-18-plus-pertussis": "Wiek pacjenta",
+  "contact-infant-pertussis": "Kontakt z niemowlęciem",
+  "healthcare-worker-pertussis": "Praca w ochronie zdrowia",
+  "primary-series-complete-pertussis": "Pełny cykl podstawowy",
+  "last-dose-over-10y-pertussis": "Odstęp od ostatniej dawki",
+  "pregnancy-pertussis": "Ciąża",
+  "encephalopathy-after-pertussis": "Encefalopatia po szczepieniu",
+  "gbs-after-tetanus-toxoid": "Zespół Guillaina-Barrégo",
+  "progressive-neuro-disease-pertussis": "Choroba neurologiczna",
+  "product-confirmed-pertussis": "Potwierdzenie preparatu",
+  "acute-severe-illness": "Gorączka lub ostra choroba",
+  "severe-allergy-to-product": "Ciężka reakcja alergiczna",
+  "uncertain-allergy-history": "Niejasna historia alergii",
+  "bleeding-risk": "Ryzyko krwawienia",
+};
+
 const kzmQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
   { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Ekspozycja na kleszcze, wiek i termin planowanej aktywności.", questionIds: ["tbe-exposure", "tbe-age", "tbe-near-exposure"] },
   { id: "history", title: "2. Sprawdź historię szczepień", description: "Preparat, wcześniejsze dawki i dokumentacja — schematy FSME-IMMUN i Encepur są różne.", questionIds: ["tbe-product", "tbe-fsme-product", "tbe-age-16", "tbe-dose-history", "tbe-dose-records"] },
@@ -106,13 +129,16 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const isPneumococcal = algorithm.id === "pneumococci-adults";
   const isHpv = algorithm.id === "gardasil-9" || algorithm.id === "cervarix";
   const isKzm = algorithm.id === "tick-borne-encephalitis";
+  const isPertussis = algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults";
   const categories = isPneumococcal
     ? questionCategories
     : isHpv
       ? hpvQuestionCategories
       : isKzm
         ? kzmQuestionCategories
-        : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
+        : isPertussis
+          ? pertussisQuestionCategories
+          : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
@@ -220,7 +246,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                     key={question.id}
                     onClick={() => setSelectedQuestionId(question.id)}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
-                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
+                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
                       ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia · zmień" : "✓ Odpowiedź zapisana · zmień"}</small>
                       : <b>Zapytaj <i aria-hidden="true">→</i></b>}
@@ -254,7 +280,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
