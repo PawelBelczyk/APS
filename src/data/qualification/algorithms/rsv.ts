@@ -9,12 +9,17 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       productId: "abrysvo",
       vaccine: "RSV",
       product: "Abrysvo",
-      version: "0.1.0",
+      version: "0.2.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Rekombinowana, dwuwalentna szczepionka RSV. ChPL: czynne uodparnianie dorosłych od 18 lat oraz szczepienie w ciąży między 24. a 36. tygodniem. PSO 2027 zaleca szczepienie osobom od 50 lat oraz osobom od 18 lat ze zwiększonym ryzykiem; dla ciężarnych to odrębna ścieżka ochrony niemowlęcia.",
       questions: [
         ...commonQuestions,
+        {
+          id: "adult-18-plus-rsv",
+          text: "Czy pacjent ukończył 18 lat?",
+          purpose: "Apteczna ścieżka szczepień RSV dotyczy osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu szczepień dzieci.",
+        },
         {
           id: "pregnant",
           text: "Czy pacjentka jest w ciąży?",
@@ -63,6 +68,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
       rules: [
         ...commonRules,
+        {
+          id: "rsv-under-18-pharmacy",
+          when: [{ questionId: "adult-18-plus-rsv", answer: "no" }],
+          outcome: "medical_review",
+          explanation: "Pacjent nie ukończył 18 lat. Apteczna ścieżka szczepień RSV dotyczy osób dorosłych; skieruj do POZ lub punktu szczepień dzieci.",
+          source: "GIS — wykaz szczepień realizowanych w aptekach; PSO 2027.",
+        },
         {
           id: "pregnancy",
           when: [{ questionId: "pregnant", answer: "yes" }, { questionId: "gestational-week", answer: "yes" }],
@@ -220,8 +232,8 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         {
           id: "arexvy-under-18",
           when: [{ questionId: "pregnancy-arexvy", answer: "no" }, { questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-plus", answer: "no" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent nie ukończył 18 lat. Nie stosuj ścieżki dla dorosłych; Arexvy nie jest wskazane do stosowania u dzieci i młodzieży.",
+          outcome: "medical_review",
+          explanation: "Pacjent nie ukończył 18 lat. Nie stosuj aptecznej ścieżki dla dorosłych; skieruj do POZ lub punktu szczepień dzieci, gdzie lekarz oceni wskazanie i dobierze postępowanie.",
           source: "Arexvy ChPL, punkt 4.1.",
         },
         {
