@@ -1,4 +1,5 @@
 import type { PatientCase } from "./shared";
+import { makeQuestions } from "./shared";
 
 export const pneumococciPatients: PatientCase[] = [
   {
