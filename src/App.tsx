@@ -1,172 +1,105 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
 
-type Step = "arrival" | "interview" | "decision" | "summary";
-type Decision = "complete" | "consult" | "hold";
-
-const steps: { id: Step; label: string }[] = [
-  { id: "arrival", label: "Przyjęcie" },
-  { id: "interview", label: "Wywiad" },
-  { id: "decision", label: "Decyzja" },
-  { id: "summary", label: "Podsumowanie" },
-];
-
-const arrivalChecks = [
-  "Potwierdź tożsamość pacjentki i sprawdź, czy ma ukończone 18 lat.",
-  "Ustal, o jakie szczepienie i jaki preparat chodzi.",
-  "Poproś o wypełnienie aktualnego kwestionariusza przed szczepieniem.",
-];
-
-const resources = [
-  ["Wytyczne GIS i GIF dla punktów szczepień", "Kontrola serii, łańcucha chłodniczego i przygotowania preparatu.", "https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien"],
-  ["GIS — szczepienia zalecane w aptekach", "Kto może kwalifikować i wykonywać szczepienia oraz podstawowy przebieg wizyty.", "https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki"],
-  ["Ministerstwo Zdrowia — apteki i POZ", "Zakres uprawnień i zasady realizacji świadczeń.", "https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz"],
-  ["NFZ — szczepienia w aptece 2026", "Katalog szczepień i zasady finansowania.", "https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html"],
-  ["Dziennik Ustaw — dokumentacja medyczna", "Podstawa formalna dokumentowania badania kwalifikacyjnego i szczepienia.", "https://dziennikustaw.gov.pl/D2026000139101.pdf"],
-  ["Szczepienia.info — NIZP PZH", "Materiały edukacyjne dla personelu i pacjentów.", "https://szczepienia.pzh.gov.pl/"],
-  ["Zaszczep się wiedzą", "Kampania edukacyjna: rozmowa z pacjentem, fakty i mity.", "https://zaszczepsiewiedza.pl/"],
-];
-
-const afterQualification = [
-  "Przed rozpoczęciem pracy sprawdź komunikaty GIF dotyczące wstrzymania lub wycofania serii.",
-  "Zweryfikuj udokumentowane warunki przechowywania i ewentualne odchylenia temperatury.",
-  "Przed podaniem potwierdź pacjenta, nazwę i dawkę preparatu, serię, termin ważności, stan opakowania, wygląd, dawkę, drogę i miejsce podania.",
-  "Przygotuj stanowisko, sprzęt i wyposażenie ratunkowe zgodnie z procedurą placówki.",
-  "Przeprowadź higienę rąk, potwierdź zgodność preparatu z dokumentacją i uzyskaj zgodę pacjenta.",
-  "Wykonaj szczepienie zgodnie z aktualną ChPL, przeszkoleniem i procedurą placówki.",
-  "Zaleć pacjentowi pozostanie na obserwacji — standardowo około 15 minut; czas może być dłuższy zależnie od sytuacji i procedur.",
-  "Uzupełnij wymaganą dokumentację, w tym e-Kartę Szczepień: badanie kwalifikacyjne, datę i godzinę, preparat, serię, dawkę, drogę i miejsce podania.",
+type Phase = "welcome" | "conversation" | "decision" | "outcome";
+type Choice = "hold" | "consult" | "proceed";
+const procedure = [
+  ["Sprawdź komunikaty GIF i serię preparatu", "Upewnij się, że seria nie została wstrzymana ani wycofana."],
+  ["Zweryfikuj łańcuch chłodniczy", "Sprawdź udokumentowane warunki przechowywania i ewentualne odchylenia."],
+  ["Sprawdź preparat", "Potwierdź nazwę, dawkę, serię, termin ważności, opakowanie, wygląd i drogę podania."],
+  ["Przygotuj stanowisko i wyposażenie ratunkowe", "Postępuj zgodnie z procedurą placówki."],
+  ["Przeprowadź higienę rąk i przygotuj sprzęt", "Rękawiczki nie zastępują higieny rąk."],
+  ["Potwierdź zgodę i wykonaj świadczenie", "Wyłącznie po pozytywnej kwalifikacji, zgodnie z ChPL i zakresem uprawnień."],
+  ["Zapewnij obserwację", "Standardowo około 15 minut; czas zależy od preparatu, sytuacji i procedur."],
+  ["Uzupełnij dokumentację", "W tym e-Kartę Szczepień zgodnie z aktualnymi wymaganiami."],
 ];
 
 export default function App() {
   const patient = patients[0];
-  const [step, setStep] = useState<Step>("arrival");
-  const [arrivalDone, setArrivalDone] = useState<string[]>([]);
-  const [revealed, setRevealed] = useState<string[]>([]);
+  const [phase, setPhase] = useState<Phase>("welcome");
+  const [asked, setAsked] = useState<string[]>([]);
   const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
-  const [decision, setDecision] = useState<Decision | null>(null);
+  const [choice, setChoice] = useState<Choice | null>(null);
+  const [feedback, setFeedback] = useState("");
+  const [score, setScore] = useState(0);
+  const [mistakes, setMistakes] = useState(0);
+  const [procedureStep, setProcedureStep] = useState(0);
   const [showProcedure, setShowProcedure] = useState(false);
 
-  const stepIndex = steps.findIndex((item) => item.id === step);
-  const activeQuestionData = patient.interviewQuestions.find((item) => item.id === activeQuestion);
-  const allArrivalDone = arrivalDone.length === arrivalChecks.length;
-  const allInterviewDone = revealed.length === patient.interviewQuestions.length;
-  const progress = useMemo(() => {
-    const total = arrivalChecks.length + patient.interviewQuestions.length + 1;
-    const done = arrivalDone.length + revealed.length + (decision ? 1 : 0);
-    return Math.round((done / total) * 100);
-  }, [arrivalDone.length, revealed.length, decision, patient.interviewQuestions.length]);
+  const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
+  const progress = useMemo(() => Math.round((asked.length / patient.interviewQuestions.length) * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [asked.length, phase, showProcedure, procedureStep, patient.interviewQuestions.length]);
 
-  function openQuestion(id: string) {
+  function ask(id: string) {
     setActiveQuestion(id);
-    setRevealed((current) => current.includes(id) ? current : [...current, id]);
+    setAsked((current) => current.includes(id) ? current : [...current, id]);
   }
-
+  function decide(value: Choice) {
+    setChoice(value);
+    const correct = value === "hold";
+    if (correct) {
+      setScore((n) => n + 10);
+      setFeedback("Dobra decyzja. Nie przechodzisz automatycznie do podania. Najpierw trzeba ustalić konkretny preparat, sprawdzić jego ChPL i uzupełnić brakujące informacje.");
+    } else {
+      setMistakes((n) => n + 1);
+      setFeedback(value === "consult" ? "To ostrożne postępowanie, ale w tym scenariuszu najpierw można uzupełnić brakujące dane. Konsultacja będzie właściwa, jeśli po ich zebraniu pozostaną wątpliwości." : "Zatrzymaj się. Nie ma podstaw do przejścia do podania: nie ustalono konkretnego preparatu ani nie wyjaśniono w pełni historii szczepień.");
+    }
+    setPhase("outcome");
+  }
   function reset() {
-    setStep("arrival");
-    setArrivalDone([]);
-    setRevealed([]);
-    setActiveQuestion(null);
-    setDecision(null);
-    setShowProcedure(false);
+    setPhase("welcome"); setAsked([]); setActiveQuestion(null); setChoice(null);
+    setFeedback(""); setScore(0); setMistakes(0); setProcedureStep(0); setShowProcedure(false);
   }
 
-  const decisionMessage = decision === "complete"
-    ? "Nie przechodź dalej. W tym scenariuszu nie wskazano konkretnego preparatu, a wcześniejsze szczepienie i reakcje wymagają doprecyzowania. Sam brak zgłoszonej ciężkiej reakcji nie wystarcza do automatycznej kwalifikacji."
-    : decision === "consult"
-      ? "To właściwy wybór, jeśli po uzupełnieniu wywiadu pozostają wątpliwości wymagające konsultacji lub dodatkowej oceny."
-      : decision === "hold"
-        ? "Prawidłowo. Wstrzymujesz przejście do podania. Najpierw ustal konkretny preparat, zweryfikuj jego ChPL i uzupełnij brakujące informacje."
-        : "";
-
-  return (
-    <main className="app-shell">
-      <header className="topbar">
-        <a className="brand" href="#" aria-label="Punkt szczepień — początek">
-          <span className="brand-icon">+</span><span><strong>Punkt szczepień</strong><small>SYMULATOR EDUKACYJNY</small></span>
-        </a>
-        <button className="reset-button" onClick={reset}>Nowa wizyta ↻</button>
-      </header>
-
-      <section className="intro">
-        <div><span className="eyebrow">WIZYTA SZKOLENIOWA · PRZYPADEK 01</span><h1>Obsługa pacjentki</h1></div>
-        <div className="progress-summary"><strong>{progress}%</strong><span>postępu</span></div>
-      </section>
-
-      <nav className="stepper" aria-label="Etapy wizyty">
-        {steps.map((item, index) => <button key={item.id} className={`step-tab ${step === item.id ? "current" : ""} ${index < stepIndex ? "done" : ""}`} disabled={index > stepIndex} onClick={() => setStep(item.id)}>
-          <span>{index < stepIndex ? "✓" : index + 1}</span>{item.label}
-        </button>)}
-      </nav>
-
-      <section className="patient-card">
-        <div className="patient-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
-        <div className="patient-details"><strong>{patient.name}, {patient.age} lata</strong><span>{patient.requestedVaccine}</span></div>
-        <span className="patient-status">WIZYTA W TOKU</span>
-      </section>
-
-      <section className="main-card">
-        {step === "arrival" && <>
-          <div className="card-heading"><span className="eyebrow">KROK 1 Z 4</span><h2>Przyjęcie pacjentki</h2><p>Rozpocznij od formalności. Zaznacz czynność po jej wykonaniu.</p></div>
-          <div className="patient-speech">„{patient.publicIntroduction}”</div>
-          <div className="action-list">
-            {arrivalChecks.map((item, index) => <label className={`action-row ${arrivalDone.includes(item) ? "selected" : ""}`} key={item}>
-              <input type="checkbox" checked={arrivalDone.includes(item)} onChange={() => setArrivalDone((current) => current.includes(item) ? current.filter((x) => x !== item) : [...current, item])}/>
-              <span className="checkmark">{arrivalDone.includes(item) ? "✓" : index + 1}</span><span>{item}</span>
-            </label>)}
-          </div>
-          <div className="card-footer"><span>{arrivalDone.length}/{arrivalChecks.length} wykonanych czynności</span><button className="primary-button" disabled={!allArrivalDone} onClick={() => setStep("interview")}>Rozpocznij wywiad →</button></div>
-        </>}
-
-        {step === "interview" && <>
-          <div className="card-heading"><span className="eyebrow">KROK 2 Z 4</span><h2>Wywiad i kwestionariusz</h2><p>Zbieraj informacje. Odpowiedź pacjentki pojawi się po wybraniu pytania.</p></div>
-          <div className="question-list">
-            {patient.interviewQuestions.map((question, index) => <button key={question.id} className={`question-button ${activeQuestion === question.id ? "active" : ""} ${revealed.includes(question.id) ? "answered" : ""}`} onClick={() => openQuestion(question.id)}>
-              <span className="question-index">{revealed.includes(question.id) ? "✓" : index + 1}</span><span>{question.question}</span><span className="question-arrow">{activeQuestion === question.id ? "⌄" : "›"}</span>
-            </button>)}
-          </div>
-          <div className="answer-panel">
-            <strong>{activeQuestionData ? "Odpowiedź pacjentki" : "Rozpocznij rozmowę"}</strong>
-            <p>{activeQuestionData ? activeQuestionData.answer : "Zadawaj pytania po kolei. Możesz wrócić do każdej odpowiedzi."}</p>
-            {activeQuestionData && <small>{activeQuestionData.relevance}</small>}
-          </div>
-          <div className="card-footer"><span>{revealed.length}/{patient.interviewQuestions.length} zebranych odpowiedzi</span><button className="primary-button" disabled={!allInterviewDone} onClick={() => setStep("decision")}>Przejdź do decyzji →</button></div>
-        </>}
-
-        {step === "decision" && <>
-          <div className="card-heading"><span className="eyebrow">KROK 3 Z 4</span><h2>Co robisz po wywiadzie?</h2><p>Nie podejmuj decyzji na podstawie samego ogólnego wrażenia.</p></div>
-          <div className="case-facts">
-            <strong>Informacje wymagające doprecyzowania</strong>
-            <ul><li>Nie ustalono nazwy konkretnej szczepionki.</li><li>Pacjentka nie pamięta dat i nazw wcześniejszych preparatów.</li><li>Nie ma jeszcze podstaw do odniesienia wywiadu do ChPL konkretnego produktu.</li></ul>
-          </div>
-          <div className="decision-options">
-            <button className={decision === "hold" ? "decision-option chosen" : "decision-option"} onClick={() => setDecision("hold")}><strong>Wstrzymuję dalsze czynności</strong><span>Uzupełniam dane i sprawdzam konkretny preparat przed kwalifikacją.</span></button>
-            <button className={decision === "consult" ? "decision-option chosen" : "decision-option"} onClick={() => setDecision("consult")}><strong>Kieruję do dodatkowej konsultacji</strong><span>Gdy pojawiają się wątpliwości, których nie można wyjaśnić w ramach moich kompetencji.</span></button>
-            <button className={decision === "complete" ? "decision-option chosen" : "decision-option"} onClick={() => setDecision("complete")}><strong>Przechodzę do podania szczepionki</strong><span>Wybór sprawdzający — czy dostępne dane rzeczywiście na to pozwalają?</span></button>
-          </div>
-          {decision && <div className={`feedback ${decision === "hold" || decision === "consult" ? "good" : "warning"}`}><strong>{decision === "hold" ? "Prawidłowa decyzja" : decision === "consult" ? "Ostrożne postępowanie" : "Zatrzymaj się — brakuje podstaw"}</strong><p>{decisionMessage}</p></div>}
-          <div className="card-footer"><span>Wybierz postępowanie zgodne z zebranymi danymi.</span><button className="primary-button" disabled={!decision} onClick={() => setStep("summary")}>Zobacz podsumowanie →</button></div>
-        </>}
-
-        {step === "summary" && <>
-          <div className="card-heading"><span className="eyebrow">KROK 4 Z 4</span><h2>Wizyta zatrzymana przed podaniem</h2><p>To realistyczny wynik tego przypadku — nie każda wizyta kończy się szczepieniem.</p></div>
-          <div className="outcome-banner"><strong>Nie podawaj jeszcze szczepionki.</strong><p>Najpierw ustal preparat, sprawdź jego aktualną ChPL i uzupełnij dane niezbędne do badania kwalifikacyjnego.</p></div>
-          <h3>Co należy zrobić dalej?</h3>
-          <ol className="next-steps"><li>Ustalić nazwę preparatu, wskazanie i schemat dawkowania.</li><li>Zweryfikować przeciwwskazania i środki ostrożności według aktualnej ChPL.</li><li>Wyjaśnić niepewne informacje o wcześniejszych szczepieniach i reakcjach.</li><li>Przeprowadzić i udokumentować badanie kwalifikacyjne przez osobę uprawnioną.</li><li>Dopiero po pozytywnej kwalifikacji przejść do kontroli preparatu i wykonania świadczenia.</li></ol>
-          <button className="disclosure-button" onClick={() => setShowProcedure((value) => !value)}>{showProcedure ? "Ukryj" : "Pokaż"} pełny przebieg po pozytywnej kwalifikacji <span>{showProcedure ? "−" : "+"}</span></button>
-          {showProcedure && <div className="procedure-reference"><p>Lista kontrolna do nauki. Rzeczywiste czynności wykonuje się według aktualnych przepisów, ChPL, zakresu uprawnień i procedury placówki.</p><ol>{afterQualification.map((item) => <li key={item}>{item}</li>)}</ol></div>}
-          <div className="learning-points"><strong>Najważniejsza lekcja</strong><p>{patient.explanation}</p>{patient.learningPoints.map((point) => <p key={point}>• {point}</p>)}</div>
-          <div className="card-footer"><span>Przypadek szkoleniowy zakończony.</span><button className="primary-button" onClick={reset}>Rozpocznij ponownie ↻</button></div>
-        </>}
-      </section>
-
-      <details className="resources">
-        <summary>Źródła i materiały referencyjne</summary>
-        <p>Dokumenty instytucji publicznych są punktem odniesienia. Materiały kampanii służą edukacji pacjenta. W razie rozbieżności pierwszeństwo mają przepisy, aktualna ChPL i procedury placówki.</p>
-        {resources.map(([title, description, url]) => <a href={url} target="_blank" rel="noreferrer" key={title}><strong>{title}</strong><span>{description}</span></a>)}
-      </details>
-
-      <footer className="disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje przepisów, aktualnej ChPL, szkolenia ani procedur placówki.</footer>
-    </main>
-  );
+  return <main className="game-shell">
+    <header className="game-topbar">
+      <a className="game-brand" href="#" onClick={(event) => event.preventDefault()}><span className="game-brand-mark">+</span><span><strong>Punkt szczepień</strong><small>SYMULATOR EDUKACYJNY</small></span></a>
+      <div className="game-top-actions"><span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
+    </header>
+    {phase !== "welcome" && <div className="game-progress"><div style={{ width: progress + "%" }} /></div>}
+    {phase === "welcome" && <section className="game-card welcome-card">
+      <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
+      <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
+      <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
+      <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij rozmowę <span>→</span></button>
+    </section>}
+    {phase !== "welcome" && <><section className="game-patient-strip">
+      <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
+      <div><strong>{patient.name}, {patient.age} lata</strong><span>{patient.requestedVaccine}</span></div>
+      <span className="visit-live">WIZYTA W TOKU</span>
+    </section>
+    <section className="game-card">
+      {phase === "conversation" && <>
+        <div className="game-section-head"><span className="game-eyebrow">ROZMOWA Z PACJENTEM</span><h2>Co chcesz ustalić?</h2><p>Wybierz pytanie. Pacjent odpowie, a Ty zobaczysz, dlaczego ta informacja ma znaczenie.</p></div>
+        <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name}</small><p>„{patient.publicIntroduction}”</p></div></div>
+        <div className="conversation-layout">
+          <div className="question-choices">{patient.interviewQuestions.map((item, index) => <button key={item.id} className={activeQuestion === item.id ? "conversation-question active" : asked.includes(item.id) ? "conversation-question answered" : "conversation-question"} onClick={() => ask(item.id)}><span>{asked.includes(item.id) ? "✓" : index + 1}</span>{item.question}<b>{activeQuestion === item.id ? "⌄" : "›"}</b></button>)}</div>
+          <div className="patient-answer" aria-live="polite"><span className="answer-label">{question ? "ODPOWIEDŹ PACJENTA" : "TWOJA ROZMOWA"}</span><p>{question ? question.answer : "Wybierz pytanie po lewej stronie, aby rozpocząć wywiad."}</p>{question && <div className="answer-relevance"><strong>Dlaczego to ważne?</strong>{question.relevance}</div>}</div>
+        </div>
+        <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} zebranych informacji</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
+      </>}
+      {phase === "decision" && <>
+        <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
+        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p></div>
+        <div className="game-decision-list">
+          <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Uzupełniam informacje i sprawdzam konkretny preparat.</small></span><b>→</b></button>
+          <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na dodatkową konsultację</strong><small>Gdy po zebraniu danych pozostają wątpliwości.</small></span><b>→</b></button>
+          <button className="risky-choice" onClick={() => decide("proceed")}><span className="decision-icon">!</span><span><strong>Przechodzę do podania</strong><small>Decyduję, że zebrane informacje wystarczają.</small></span><b>→</b></button>
+        </div>
+      </>}
+      {phase === "outcome" && <>
+        <div className="game-section-head"><span className="game-eyebrow">INFORMACJA ZWROTNA</span><h2>{choice === "hold" ? "Dobra decyzja — bezpieczeństwo przede wszystkim" : choice === "consult" ? "Ostrożne postępowanie" : "Zatrzymaj się — brakuje podstaw"}</h2></div>
+        <div className={choice === "hold" ? "decision-feedback success" : "decision-feedback caution"}><strong>{choice === "hold" ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong><p>{feedback}</p></div>
+        <div className="learning-box"><strong>Wnioski z przypadku</strong>{patient.learningPoints.map((point) => <p key={point}>• {point}</p>)}</div>
+        <div className="game-section-head procedure-heading"><span className="game-eyebrow">CO DALEJ?</span><h2>Przebieg po pozytywnej kwalifikacji</h2><p>Ta lista jest dostępna jako ćwiczenie proceduralne. W tym przypadku nie oznacza zgody na podanie szczepionki.</p></div>
+        <button className="procedure-toggle" onClick={() => setShowProcedure((value) => !value)}>{showProcedure ? "Zwiń procedurę" : "Przećwicz kolejne czynności"} <span>{showProcedure ? "−" : "+"}</span></button>
+        {showProcedure && <div className="procedure-game">
+          <div className="procedure-count">KROK {Math.min(procedureStep + 1, procedure.length)} / {procedure.length}</div>
+          {procedureStep < procedure.length ? <><h3>{procedure[procedureStep][0]}</h3><p>{procedure[procedureStep][1]}</p><button className="game-primary" onClick={() => setProcedureStep((n) => Math.min(n + 1, procedure.length))}>Rozumiem, następny krok →</button></> : <div className="procedure-complete">✓ Zapoznałeś się z pełną listą czynności.</div>}
+        </div>}
+        <div className="game-card-footer"><span>Wynik: {score} pkt · Błędne decyzje: {mistakes}</span><button className="game-primary" onClick={reset}>Rozpocznij ponownie ↻</button></div>
+      </>}
+    </section></>}
+    <details className="game-sources"><summary>Materiały edukacyjne i źródła</summary><p>Zakres czynności zależy od aktualnych przepisów, ChPL, kompetencji i procedur placówki.</p><a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer">GIS/GIF — wytyczne dla punktów szczepień</a><a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer">GIS — szczepienia zalecane w aptekach</a><a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer">Ministerstwo Zdrowia — świadczenia w aptekach</a></details>
+    <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
+  </main>;
 }
