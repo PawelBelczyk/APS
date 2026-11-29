@@ -446,3 +446,63 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
  .algorithm-result-actions .game-primary{width:100%;margin:0}
  .algorithm-result-actions .algorithm-back{align-self:flex-start}
 }
+
+/* Start, decision and outcome screens — focused clinical workspace */
+.welcome-card{padding:clamp(22px,4vw,40px);background:linear-gradient(145deg,#fff 0%,#fbfcf9 100%)}
+.welcome-hero-copy{max-width:720px}
+.welcome-card h1{max-width:680px;font-size:clamp(27px,4vw,38px);line-height:1.16;letter-spacing:-1.1px;margin:12px 0}
+.welcome-card>p,.welcome-hero-copy>p{max-width:650px;font-size:13px;line-height:1.75;color:#68776d}
+.scenario-select-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:20px;margin:24px 0 18px;padding:18px;border:1px solid #e6ebe4;border-radius:14px;background:#f7faf6}
+.scenario-picker{display:grid;gap:8px;min-width:0}
+.scenario-picker>span{font-size:9px;letter-spacing:.9px;font-weight:800;color:#718075}
+.scenario-picker select{width:100%;min-height:46px;padding:10px 38px 10px 12px;border:1px solid #dce5da;border-radius:10px;background:#fff;color:#34443a;font:600 12px 'DM Sans',sans-serif}
+.scenario-picker small{font-size:10px;color:#859187}
+.scenario-meta{display:flex;gap:13px;padding-bottom:3px}
+.scenario-meta span{display:grid;gap:4px;color:#a0a99f;font-size:9px;font-weight:700}
+.scenario-meta b{font-size:10px;color:#53675a}
+.pre-visit-note{padding:12px 14px;border:1px solid #e9ece6;border-radius:11px;background:#fff;color:#69766c}
+.pre-visit-note summary{font-size:11px;font-weight:700;cursor:pointer}
+.pre-visit-note p,.pre-visit-note a{font-size:10px;line-height:1.6;color:#78857b}
+.pre-visit-note a{color:#557b60}
+.welcome-scene{background:linear-gradient(140deg,#f3f7f1,#e8f0e7);border-color:#e1eade;min-height:155px}
+.scene-counter{background:#66866d;letter-spacing:.7px}
+.welcome-card>.game-primary{min-width:190px;margin-top:18px;min-height:46px;background:#547d5d}
+.welcome-card>.game-primary:hover:not(:disabled){background:#41694a}
+.decision-overview{padding:18px 20px;border:1px solid #e3eae2;border-radius:14px;background:#f8faf7}
+.decision-overview-heading{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.decision-overview-heading>div{display:grid;gap:3px}
+.decision-overview-heading strong{font-size:13px;color:#35483a}
+.decision-overview-heading small{font-size:10px;color:#7e8b80}
+.summary-icon{width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#e8f0e7;color:#557b60;font-weight:800}
+.decision-overview>p{font-size:12px;line-height:1.7;color:#647267}
+.algorithm-decision-summary{margin-top:14px;padding:15px 16px;border:1px solid #e6e9df;border-radius:11px;background:#fff}
+.algorithm-decision-summary .summary-kicker{display:block;margin-bottom:7px;font-size:8px;letter-spacing:1px;font-weight:800;color:#8b7655}
+.algorithm-decision-summary>strong{display:block;font:700 14px Manrope;color:#415c47}
+.algorithm-decision-summary>p{font-size:11px;line-height:1.65;color:#68756b}
+.algorithm-decision-summary details{margin-top:10px;border-top:1px solid #edf0e9;padding-top:9px}
+.algorithm-decision-summary summary{cursor:pointer;font-size:10px;font-weight:700;color:#66766a}
+.algorithm-decision-summary li{font-size:10px;line-height:1.6;color:#758176;margin:5px 0}
+.outcome-heading h2{font-size:clamp(22px,3vw,29px)}
+.outcome-heading>p{font-size:11px;color:#7b887e}
+.visit-summary-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.visit-summary-strip>div{display:grid;gap:5px;padding:13px 14px;border:1px solid #e7ebe5;border-radius:11px;background:#fafbf9}
+.visit-summary-strip small{font-size:8px;letter-spacing:.8px;font-weight:800;color:#8a978c}
+.visit-summary-strip strong{font-size:12px;color:#405547}
+.learning-box{padding:18px 19px;border:1px solid #e3ebe2;border-radius:13px;background:#f7faf6}
+.learning-box>strong{font:700 14px Manrope;color:#405b47}
+.learning-intro{font-size:10px;color:#7d897f;margin:6px 0 12px!important}
+.learning-takeaway{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid #e7eee6}
+.learning-takeaway>span{font:800 10px Manrope;color:#8ca38d;padding-top:2px}
+.learning-takeaway p{margin:0;font-size:11px;line-height:1.65;color:#5e6d61}
+@media(max-width:650px){
+ .welcome-card{padding:21px 15px}
+ .scenario-select-card{grid-template-columns:1fr;gap:13px;padding:14px}
+ .scenario-meta{justify-content:space-between;border-top:1px solid #e5ebe3;padding-top:12px}
+ .welcome-scene{min-height:125px;padding:12px}
+ .scene-person span{font-size:42px}
+ .scene-counter{top:14px;font-size:8px}
+ .welcome-card>.game-primary{width:100%}
+ .visit-summary-strip{grid-template-columns:1fr 1fr}
+ .visit-summary-strip>div:last-child{grid-column:1/-1}
+ .decision-overview{padding:15px 13px}
+}
