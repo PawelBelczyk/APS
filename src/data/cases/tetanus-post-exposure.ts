@@ -55,7 +55,7 @@ export const tetanusPostExposurePatients: PatientCase[] = [
     age: 34,
     vaccine: "Ocena potrzeby profilaktyki tężca po powierzchownym skaleczeniu",
     qualificationAlgorithmId: "tetanus-post-exposure-adults",
-    expectedOutcome: "redirect",
+    expectedOutcome: "out_of_scope",
     questionnaireId: "tetanus-post-exposure",
     questionnaireTitle: "Kwestionariusz poekspozycyjny — mała rana",
     intro: "Podczas krojenia warzyw lekko skaleczyłam palec czystym nożem. Rana jest powierzchowna, od razu ją umyłam. Szczepiłam się przeciw tężcowi 3 lata temu.",
