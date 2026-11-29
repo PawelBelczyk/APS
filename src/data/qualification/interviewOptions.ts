@@ -280,9 +280,9 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
 
   if (/wound-over-24h/.test(id)) {
     return [
-      option("yes", "Tak, minęło ponad 24 godziny", "Od urazu upłynęła ponad doba."),
-      option("no", "Nie, minęło mniej niż 24 godziny", "Uraz jest świeższy."),
-      option("unknown", "Nie pamiętam, kiedy doszło do urazu", "Trzeba ustalić czas zranienia."),
+      option("yes", "Tak, ranę zaopatrzono z opóźnieniem ponad 24 godziny", "Od urazu do pierwszego zaopatrzenia rany minęła ponad doba."),
+      option("no", "Nie, rana została zaopatrzona w ciągu 24 godzin", "Nie stwierdzono takiego opóźnienia."),
+      option("unknown", "Nie wiem, kiedy rana została zaopatrzona", "Trzeba ustalić czas urazu i pierwszego zaopatrzenia."),
     ];
   }
 
