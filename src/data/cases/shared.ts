@@ -202,9 +202,9 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
     "hpv-immunosuppression": make(chronic),
     "hpv-pregnancy": {
-      answer: /jestem w ciąży|jestem ciężarna|podejrzewam ciążę|drugi trymestr/i.test(special) ? "yes"
+      answer: /ciąży|jestem ciężarna|podejrzewam ciążę/i.test(special) ? "yes"
         : /nie jestem w ciąży|nie jestem ciężarna/i.test(special) ? "no" : "unknown",
-      response: /jestem w ciąży|jestem ciężarna|podejrzewam ciążę|drugi trymestr/i.test(special) ? special
+      response: /ciąży|jestem ciężarna|podejrzewam ciążę/i.test(special) ? special
         : /nie jestem w ciąży|nie jestem ciężarna/i.test(special) ? special
         : "Nie przekazałam/przekazałem informacji o ciąży.",
     },
