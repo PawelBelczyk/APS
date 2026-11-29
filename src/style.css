@@ -180,3 +180,31 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .learning-further{display:grid;gap:7px;margin-top:10px;padding:13px 15px;background:#fff;border:1px solid #eee3d8;border-radius:11px}
 .learning-further strong{font:800 10px Manrope;color:#59665d;margin-bottom:2px}
 @media(max-width:650px){.learning-library-heading h2{font-size:17px}.learning-module summary{padding:12px}.learning-module-body{padding:12px}}
+
+
+.scenario-picker {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 12px;
+  background: var(--surface-soft, #f8fafc);
+}
+.scenario-picker > span {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--muted, #64748b);
+}
+.scenario-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 38px 12px 12px;
+  border: 1px solid var(--line, #d8dee8);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink, #263238);
+  font: inherit;
+}
+.scenario-picker small { color: var(--muted, #64748b); }
