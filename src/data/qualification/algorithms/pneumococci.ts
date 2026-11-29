@@ -29,7 +29,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         {
           id: "risk-factor-pneumo",
           text: "Jeśli pacjent ma 19–49 lat: czy występuje choroba lub sytuacja zwiększająca ryzyko zakażenia pneumokokowego?",
-          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
+          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
           showWhen: { questionId: "age-50-plus-pneumo", answer: "no" },
         },
         {
@@ -154,7 +154,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           id: "pneumo-prior-pcv13-interval-ok",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
           outcome: "proceed_to_full_assessment",
-          explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć PCV20/PCV21 albo PPSV23. Dotyczy to osób w wieku ≥65 lat oraz odpowiednich grup ryzyka w wieku 19–64 lat. Ustal wiek, dokładny czynnik ryzyka, dostępność, ChPL i aktualne zalecenia — nie wybieraj automatycznie preparatu.",
+          explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć PCV20/PCV21 albo PPSV23. Dotyczy to osób w wieku 50 lat i starszych niezależnie od dodatkowych czynników ryzyka oraz osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Ustal dokładną datę, wskazanie, dostępność, ChPL i aktualne zalecenia — nie wybieraj automatycznie preparatu.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
@@ -168,7 +168,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           id: "pneumo-prior-ppsv23-interval-ok",
           when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
           outcome: "proceed_to_full_assessment",
-          explanation: "U osoby w wieku ≥65 lat po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach. U młodszych dorosłych z grup ryzyka schemat wymaga indywidualnego potwierdzenia w aktualnych zaleceniach. Potwierdź wiek, wskazanie, datę, dostępność i ChPL.",
+          explanation: "Po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach u osób w wieku 50 lat i starszych oraz u osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Potwierdź wiek, wskazanie, datę, dostępność i ChPL; po HSCT obowiązuje odrębny schemat.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
