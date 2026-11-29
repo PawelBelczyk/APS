@@ -245,6 +245,8 @@ export const respiratoryPatients: PatientCase[] = [
   makeExpandedCase({
       id: "patient-025", name: "Robert Michalski", age: 69,
       vaccine: "Szczepienie przeciw RSV",
+      qualificationAlgorithmId: "arexvy",
+      expectedOutcome: "proceed",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz wywiadu — grypa / RSV / COVID-19",
       intro: "Mam 69 lat i przewlekłą chorobę płuc. Słyszałem o szczepieniu przeciw RSV.",
       health: "Obecnie czuję się stabilnie, bez infekcji.",
