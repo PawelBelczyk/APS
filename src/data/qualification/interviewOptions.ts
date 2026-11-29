@@ -222,6 +222,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/shingrix-dose-history/.test(id)) {
+    return [
+      option("yes", "Tak, otrzymałem/am już co najmniej jedną dawkę Shingrix", "Ustal, czy podano jedną czy dwie dawki i sprawdź ich daty."),
+      option("no", "Nie, nie otrzymałem/am jeszcze żadnej dawki Shingrix", "Można przejść do oceny rozpoczęcia pełnego schematu."),
+      option("unknown", "Nie pamiętam, ile dawek i kiedy otrzymałem/am", "Sprawdź dokumentację przed planowaniem kolejnej dawki."),
+    ];
+  }
+
   if (/previous-dose|previous-vaccine|dose-history|previous-doses|wcześniej.*szczep|wcześniejsz.*dawk|histori.*szczep|otrzyma.*szczep/.test(key)) {
     return [
       option("yes", "Tak, byłem/am już szczepiony/a", "Otrzymałem/am wcześniej co najmniej jedną dawkę."),
