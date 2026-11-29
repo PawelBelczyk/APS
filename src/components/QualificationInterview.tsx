@@ -16,6 +16,7 @@ type Props = {
   evaluation: AlgorithmEvaluation;
   allAnswered: boolean;
   onContinue: () => void;
+  onRecordVaccination: (record: { productId: string; productName: string; date: string; precision: "exact" | "approximate" }) => void;
 };
 
 const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
@@ -26,10 +27,23 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
+function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [vaccineProduct, setVaccineProduct] = useState("pcv13");
+  const [vaccineDate, setVaccineDate] = useState("");
+  const [vaccineDatePrecision, setVaccineDatePrecision] = useState<"exact" | "approximate">("approximate");
+  const [vaccinationSaved, setVaccinationSaved] = useState(false);
+  const vaccineProducts = [
+    { id: "pcv13", name: "Prevenar 13" },
+    { id: "pcv15", name: "Vaxneuvance" },
+    { id: "pcv20", name: "Prevenar 20" },
+    { id: "pcv21", name: "Capvaxive" },
+    { id: "ppsv23", name: "Pneumovax 23" },
+    { id: "pcv10", name: "Synflorix / PCV10" },
+    { id: "other", name: "Inny / nieznany preparat" },
+  ];
 
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const requiredQuestions = visibleQuestions.filter((question) => question.required !== false);
@@ -93,6 +107,50 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
           <p>„{patient.publicIntroduction}”</p>
         </div>
       </div>
+
+      {algorithm.id === "pneumococci-adults" && (
+        <details className="pneumo-dialogue-history">
+          <summary><span>Zapisz wcześniejsze szczepienie</span><i aria-hidden="true">⌄</i></summary>
+          <div className="pneumo-history-content">
+            <p>Jeśli pacjent wspomina o wcześniejszej dawce, zapisz nazwę preparatu i datę. Deklaracja pozostanie oznaczona jako niepotwierdzona do czasu sprawdzenia dokumentacji.</p>
+            <label className="interview-fact-field">
+              <span>Preparat</span>
+              <select value={vaccineProduct} onChange={(event) => { setVaccineProduct(event.target.value); setVaccinationSaved(false); }}>
+                {vaccineProducts.map((product) => <option key={product.id} value={product.id}>{product.name}</option>)}
+              </select>
+            </label>
+            <label className="interview-fact-field">
+              <span>Data podania (jeśli znana)</span>
+              <input type="date" value={vaccineDate} onChange={(event) => { setVaccineDate(event.target.value); setVaccinationSaved(false); }} />
+            </label>
+            <label className="interview-fact-field">
+              <span>Dokładność daty</span>
+              <select value={vaccineDatePrecision} onChange={(event) => setVaccineDatePrecision(event.target.value as "exact" | "approximate")}>
+                <option value="exact">Dokładna</option>
+                <option value="approximate">Przybliżona</option>
+              </select>
+            </label>
+            <button type="button" className="game-primary" onClick={() => {
+              const product = vaccineProducts.find((item) => item.id === vaccineProduct)!;
+              onRecordVaccination({ productId: product.id, productName: product.name, date: vaccineDate, precision: vaccineDatePrecision });
+              setVaccinationSaved(true);
+            }}>Zapisz w historii pacjenta</button>
+            {vaccinationSaved && <small role="status">Zapisano deklarację pacjenta. Wymaga potwierdzenia dokumentacją.</small>}
+            {(patient.facts?.vaccinationHistory.records.length ?? 0) > 0 && (
+              <div className="pneumo-history-content">
+                <strong>Wpisy w historii szczepień</strong>
+                {patient.facts!.vaccinationHistory.records.map((record, index) => (
+                  <article className="pneumo-history-item" key={record.productId + index}>
+                    <span>{record.productName}</span>
+                    <p>{record.date.description || "Data nieustalona"}</p>
+                    <small>{record.status === "documented" ? "Udokumentowane" : record.status === "patient_reported" ? "Deklaracja pacjenta — do potwierdzenia" : "Nieznane"}</small>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+        </details>
+      )}
 
       <div className="algorithm-progress">
         <span>USTALONE INFORMACJE</span>
