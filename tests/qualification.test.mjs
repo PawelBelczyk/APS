@@ -1,5 +1,5 @@
 import test from "node:test";
-import { classifyPatientStatement } from "../src/data/cases/shared.ts";
+import { classifyPatientStatement, classifyChronicRiskStatement, classifyImmunosuppressionStatement, classifySevereImmunodeficiencyStatement, classifyCovidRiskGroupStatement, buildAlgorithmPatientResponses } from "../src/data/cases/shared.ts";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice, isAlgorithmOutcomeCompatibleWithCase } from "../src/data/caseDecision.ts";
@@ -1609,4 +1609,49 @@ test("interpretacja wypowiedzi pacjenta nie zamienia braku wiedzy w odpowiedź N
   for (const [statement, expected] of cases) {
     assert.equal(classifyPatientStatement(statement), expected, statement);
   }
+});
+
+
+test("mapowanie chorób przewlekłych i immunosupresji rozdziela dwa niezależne fakty", () => {
+  const statement = "Mam cukrzycę typu 2 i astmę, ale nie przyjmuję leków immunosupresyjnych.";
+  assert.equal(classifyChronicRiskStatement(statement), "yes");
+  assert.equal(classifyImmunosuppressionStatement(statement), "no");
+});
+
+test("brak chorób przewlekłych i brak immunosupresji są rozpoznawane niezależnie", () => {
+  const statement = "Nie choruję przewlekle i nie przyjmuję leków immunosupresyjnych.";
+  assert.equal(classifyChronicRiskStatement(statement), "no");
+  assert.equal(classifyImmunosuppressionStatement(statement), "no");
+});
+
+test("stan po przeszczepieniu jest odrębnym sygnałem dla pytania o immunosupresję", () => {
+  const statement = "Jestem po przeszczepieniu nerki i stale przyjmuję leki immunosupresyjne.";
+  assert.equal(classifyImmunosuppressionStatement(statement), "yes");
+  assert.equal(classifyChronicRiskStatement(statement), "unknown");
+});
+
+test("samo leczenie immunosupresyjne nie potwierdza ciężkiego niedoboru odporności", () => {
+  assert.equal(classifyImmunosuppressionStatement("Przyjmuję leki immunosupresyjne."), "yes");
+  assert.equal(classifySevereImmunodeficiencyStatement("Przyjmuję leki immunosupresyjne."), "unknown");
+  assert.equal(classifySevereImmunodeficiencyStatement("Jestem w trakcie intensywnego leczenia immunosupresyjnego."), "yes");
+});
+
+test("mapowanie grypy i COVID-19 wykorzystuje odrębne kryteria kliniczne", () => {
+  const patient = {
+    age: 45,
+    qualificationAlgorithmId: "influenza-adults",
+    interviewQuestions: [{ id: "chronic-immune", answer: "Mam cukrzycę, ale nie przyjmuję leków immunosupresyjnych." }],
+  };
+  const flu = buildAlgorithmPatientResponses(patient);
+  assert.equal(flu["chronic-risk-flu"].answer, "yes");
+  assert.equal(flu["immunosuppression-flu"].answer, "no");
+
+  const covid = buildAlgorithmPatientResponses({ ...patient, qualificationAlgorithmId: "covid19-adults" });
+  assert.equal(covid["covid-risk-group"].answer, "yes");
+  assert.equal(covid["covid-severe-immunodeficiency"].answer, "unknown");
+});
+
+test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany", () => {
+  assert.equal(classifyChronicRiskStatement("Nie wiem, czy mam chorobę przewlekłą."), "unknown");
+  assert.equal(classifyImmunosuppressionStatement("Nie pamiętam, czy przyjmuję takie leki."), "unknown");
 });
