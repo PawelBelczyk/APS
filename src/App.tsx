@@ -32,15 +32,17 @@ export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>({});
-  const shingrixAlgorithm = patient.requestedVaccine.toLowerCase().includes("półpaśc")
+  const activeAlgorithm = patient.requestedVaccine.toLowerCase().includes("półpaśc")
     ? qualificationAlgorithms.find((item) => item.id === "shingrix") ?? null
-    : null;
-  const algorithmVisibleQuestions = shingrixAlgorithm
-    ? shingrixAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
+    : patient.requestedVaccine.toLowerCase().includes("pneumokok")
+      ? qualificationAlgorithms.find((item) => item.id === "pneumococci-adults") ?? null
+      : null;
+  const algorithmVisibleQuestions = activeAlgorithm
+    ? activeAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
     : [];
   const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
     && algorithmVisibleQuestions.every((item) => algorithmAnswers[item.id] !== undefined);
-  const algorithmEvaluation = shingrixAlgorithm ? evaluateAlgorithm(shingrixAlgorithm, algorithmAnswers) : null;
+  const algorithmEvaluation = activeAlgorithm ? evaluateAlgorithm(activeAlgorithm, algorithmAnswers) : null;
   const algorithmChoice: Choice | null = algorithmEvaluation
     ? algorithmEvaluation.outcome === "medical_review" ? "consult"
       : algorithmEvaluation.outcome === "proceed_to_full_assessment" ? "proceed" : "hold"
@@ -61,7 +63,7 @@ export default function App() {
   const [ownVaccineStatementAccepted, setOwnVaccineStatementAccepted] = useState(false);
 
   const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
-  const conversationProgress = shingrixAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
+  const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
   function ask(id: string) {
@@ -159,8 +161,8 @@ export default function App() {
     </section>
     <section className="game-card">
       {phase === "conversation" && <>
-{shingrixAlgorithm ? <ShingrixQualification
-          algorithm={shingrixAlgorithm}
+{activeAlgorithm ? <ShingrixQualification
+          algorithm={activeAlgorithm}
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
           evaluation={algorithmEvaluation!}
@@ -190,7 +192,7 @@ export default function App() {
       </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
-        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && shingrixAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{shingrixAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
+        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
         <div className="game-decision-list">
           <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
           <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span><b>→</b></button>
