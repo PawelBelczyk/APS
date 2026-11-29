@@ -205,6 +205,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     },
     "bleeding-risk": make(text(get("coagulation"))),
     "previous-dose": { answer: hasPrevious, response: previous || "Nie pamiętam wcześniejszych dawek." },
+    "hpv-adult-18-plus": { answer: age >= 18 ? "yes" : "no", response: `Mam ${age} lat.` },
     "hpv-age-eligible": { answer: age >= 9 ? "yes" : "no", response: `Mam ${age} lat.` },
     "hpv-adult-over26": { answer: age >= 27 ? "yes" : "no", response: `Mam ${age} lat.` },
     "hpv-first-dose-age-under15": { answer: age < 15 ? "yes" : "no", response: age < 15 ? "Pierwszą dawkę rozpoczęłam/rozpocząłem przed 15. urodzinami." : `Mam ${age} lat; cykl rozpoczynam po 15. urodzinach.` },
