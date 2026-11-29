@@ -106,6 +106,55 @@ export function makeExpandedCase(input: ExpandedCaseInput): PatientCase {
 }
 
 
+/**
+ * Konserwatywnie interpretuje krótką wypowiedź pacjenta.
+ * Brak wiedzy lub dokumentacji nigdy nie jest zamieniany na odpowiedź „nie”.
+ * Wypowiedzi niejednoznaczne pozostają „unknown”.
+ */
+export function classifyPatientStatement(value: string): ScreeningAnswer {
+  const normalized = value.trim().toLocaleLowerCase("pl").replace(/[.!?]+$/g, "");
+  if (!normalized) return "unknown";
+
+  // Unicode-aware boundaries: JavaScript's \b does not treat Polish letters as word characters.
+  const unknownPatterns = [
+    /(?<![\p{L}])nie wiem(?![\p{L}])/u,
+    /(?<![\p{L}])nie pamiętam(?![\p{L}])/u,
+    /(?<![\p{L}])nie potrafię (?:sobie )?(?:powiedzieć|ustalić|potwierdzić|przypomnieć)/u,
+    /(?<![\p{L}])nie jestem (?:pewien|pewna|pewny|pewności)/u,
+    /(?<![\p{L}])nie mam (?:teraz )?(?:pewności|informacji|danych|dokumentacji)/u,
+    /(?<![\p{L}])brak (?:danych|informacji|dokumentacji|pewności)/u,
+    /(?<![\p{L}])trudno (?:powiedzieć|ustalić)/u,
+    /(?<![\p{L}])nie znam (?:daty|nazwy|preparatu|szczegółów)/u,
+    /(?<![\p{L}])nie znam (?:alergii|chorób|leków)/u,
+    /(?<![\p{L}])nie przypominam sobie/u,
+  ];
+  if (unknownPatterns.some((pattern) => pattern.test(normalized))) return "unknown";
+
+  const negativePatterns = [
+    /(?<![\p{L}])nie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|miał(?:em|am|a|o)?|dotyczy)/u,
+    /(?<![\p{L}])nigdy(?![\p{L}])/u,
+    /(?<![\p{L}])brak(?![\p{L}])/u,
+    /(?<![\p{L}])żadn\p{L}*/u,
+    /(?<![\p{L}])bez objawów/u,
+    /(?<![\p{L}])czuję się dobrze/u,
+  ];
+  const positivePatterns = [
+    /(?<![\p{L}])tak(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])mam(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])wystąpił[ay]?(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])przyjmuję(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])choruję(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])otrzymał[ae]?m?(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])jestem(?![\p{L}])/u,
+  ];
+  const hasNegative = negativePatterns.some((pattern) => pattern.test(normalized));
+  const hasPositive = positivePatterns.some((pattern) => pattern.test(normalized));
+  if (hasNegative && hasPositive) return "unknown";
+  if (hasNegative) return "no";
+  if (hasPositive) return "yes";
+  return "unknown";
+}
+
 /** Tworzy deterministyczne odpowiedzi do dialogu na podstawie danych konkretnego przypadku.
  * Brak jednoznacznej informacji pozostaje "unknown" — nie zgadujemy odpowiedzi klinicznej.
  */
@@ -115,10 +164,7 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
   const from = (entry: InterviewQuestion | undefined): PatientInterviewResponse => {
     if (!entry) return { answer: "unknown", response: "Nie mam teraz pewności. Proszę sprawdzić to w mojej dokumentacji." };
     const value = entry.answer.trim();
-    const lower = value.toLocaleLowerCase("pl");
-    let answer: ScreeningAnswer = "unknown";
-    if (/\bnie\b|\bnigdy\b|\bbrak\b|\bżadn\w*\b|bez objawów|czuję się dobrze|nie znam alergii/i.test(lower)) answer = "no";
-    else if (/\btak\b|\bmam\b|wystąpił|wystąpiła|przyjmuję|choruję|otrzymałem|otrzymałam|jestem/i.test(lower)) answer = "yes";
+    const answer = classifyPatientStatement(value);
     return { answer, response: value };
   };
   const responses: Record<string, PatientInterviewResponse> = {};
@@ -180,12 +226,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
   const entries = patient.interviewQuestions;
   const get = (...ids: string[]) => entries.find((entry) => ids.includes(entry.id));
   const text = (entry: InterviewQuestion | undefined) => entry?.answer.trim() ?? "";
-  const classify = (value: string): ScreeningAnswer => {
-    const normalized = value.toLocaleLowerCase("pl");
-    if (/\bnie\b|\bnigdy\b|\bbrak\b|bez objawów|czuję się dobrze|nie znam alergii/i.test(normalized)) return "no";
-    if (/\btak\b|\bmam\b|wystąpił|wystąpiła|jestem|otrzymał|otrzymała/i.test(normalized)) return "yes";
-    return "unknown";
-  };
+  const classify = classifyPatientStatement;
   const make = (value: string): PatientInterviewResponse => ({
     answer: value ? classify(value) : "unknown",
     response: value || "Nie mam pewności. Proszę sprawdzić to w mojej dokumentacji.",
