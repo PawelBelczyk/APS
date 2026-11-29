@@ -33,6 +33,11 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "age-18-49", answer: "yes" },
         },
         {
+          id: "pregnancy-shingrix",
+          text: "Czy pacjentka jest w ciąży lub podejrzewa ciążę?",
+          purpose: "Brak danych klinicznych dotyczących stosowania Shingrix w ciąży; ChPL zaleca unikanie szczepienia w tym okresie.",
+        },
+        {
           id: "active-zoster",
           text: "Czy pacjent ma obecnie aktywny półpasiec lub objawy sugerujące aktywny epizod?",
           purpose: "Aktywna choroba wymaga odrębnej oceny i odroczenia szczepienia do czasu ustąpienia ostrego epizodu zgodnie z ChPL i zaleceniami.",
@@ -55,6 +60,13 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       ],
       rules: [
         ...commonRules,
+        {
+          id: "shingrix-pregnancy",
+          when: [{ questionId: "pregnancy-shingrix", answer: "yes" }],
+          outcome: "defer_and_reassess",
+          explanation: "Jako środek ostrożności należy unikać stosowania Shingrix podczas ciąży z powodu braku danych klinicznych. Odrocz szczepienie do czasu po ciąży i ponownie oceń wskazanie.",
+          source: "Shingrix ChPL, punkt 4.6; wersja EMA zaktualizowana 20.10.2026.",
+        },
         {
           id: "active-zoster",
           when: [{ questionId: "active-zoster", answer: "yes" }],
