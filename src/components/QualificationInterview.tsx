@@ -8,6 +8,7 @@ import {
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
+import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 
 type Props = {
   algorithm: QualificationAlgorithm;
@@ -299,97 +300,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </div>
       </div>
 
-      {patient.facts && (
-        <section className="patient-context-strip" aria-label="Najważniejsze informacje o pacjencie">
-          <div className="patient-context-heading">
-            <span className="patient-context-avatar">👤</span>
-            <div><strong>{patient.name}</strong><small>{patient.facts.age.value} lat · {patient.requestedVaccine}</small></div>
-            <span className="patient-context-caption">KONTEKST WIZYTY</span>
-          </div>
-          <div className="patient-context-facts">
-            <div><span>Rozpoznania</span><strong>{patient.facts.conditions.length}</strong><small>{patient.facts.conditions.length ? patient.facts.conditions.slice(0,2).map((fact) => fact.value.replaceAll("_"," ")).join(" · ") : "Brak wpisów"}</small></div>
-            <div><span>Alergie</span><strong>{patient.facts.allergies.length}</strong><small>{patient.facts.allergies.length ? patient.facts.allergies.slice(0,2).map((fact) => fact.value.allergen).join(" · ") : "Brak wpisów"}</small></div>
-            <div><span>Leki</span><strong>{patient.facts.medications.length}</strong><small>{patient.facts.medications.length ? patient.facts.medications.slice(0,2).map((fact) => fact.value.name).join(" · ") : "Brak wpisów"}</small></div>
-            <div><span>Szczepienia</span><strong>{patient.facts.vaccinationHistory.records.length}</strong><small>{patient.facts.vaccinationHistory.completeness === "complete" ? "Historia kompletna w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "Historia częściowa" : "Historia nieustalona"}</small></div>
-          </div>
-          {(patient.facts.pregnancyWeek || patient.facts.currentIllness) && <div className="patient-context-alerts">
-            {patient.facts.pregnancyWeek && <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>}
-            {patient.facts.currentIllness && <span>Aktualne dolegliwości: {patient.facts.currentIllness.value}</span>}
-          </div>}
-          <small className="patient-context-footnote">Wpisy mogą pochodzić z dokumentacji lub deklaracji pacjenta. Puste pole nie oznacza wykluczenia danego czynnika.</small>
-        </section>
-      )}
+      {patient.facts && <PatientContextSummary patient={patient} />}
 
       {patient.facts && (
-        <details className="pneumo-dialogue-history patient-record-panel">
-          <summary><span>Pełny profil i źródła informacji</span><i aria-hidden="true">⌄</i></summary>
-          <div className="pneumo-history-content">
-            <p><strong>Profil pacjenta w symulacji.</strong> Zawiera dane scenariusza i informacje zapisane podczas rozmowy. Każdy wpis zachowuje źródło; brak wpisu nie oznacza braku choroby, alergii ani szczepienia.</p>
-            <article className="pneumo-history-item">
-              <span>Wiek</span>
-              <p>{patient.facts.age.value} lat</p>
-              <small>{patient.facts.age.status === "documented" ? "Dane udokumentowane" : patient.facts.age.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
-            </article>
-            {patient.facts.conditions.map((fact, index) => (
-              <article className="pneumo-history-item" key={"condition-" + index}>
-                <span>Rozpoznanie: {fact.value.replaceAll("_", " ")}</span>
-                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
-                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("condition", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("condition", index)}>Usuń</button></div>
-              </article>
-            ))}
-            {patient.facts.allergies.map((fact, index) => (
-              <article className="pneumo-history-item" key={"allergy-" + index}>
-                <span>Alergia: {fact.value.allergen}</span>
-                {fact.value.reaction && <p>Reakcja: {fact.value.reaction}</p>}
-                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
-                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("allergy", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("allergy", index)}>Usuń</button></div>
-              </article>
-            ))}
-            {patient.facts.medications.map((fact, index) => (
-              <article className="pneumo-history-item" key={"medication-" + index}>
-                <span>Lek: {fact.value.name}</span>
-                {fact.value.purpose && <p>Cel stosowania: {fact.value.purpose}</p>}
-                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
-                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("medication", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("medication", index)}>Usuń</button></div>
-              </article>
-            ))}
-            {patient.facts.pregnancyWeek && (
-              <article className="pneumo-history-item">
-                <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>
-                <small>{patient.facts.pregnancyWeek.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjentkę — do potwierdzenia"}</small><div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("pregnancy", 0)}>Edytuj</button><button type="button" onClick={() => removePatientFact("pregnancy", 0)}>Usuń</button></div>
-              </article>
-            )}
-            {patient.facts.currentIllness && (
-              <article className="pneumo-history-item">
-                <span>Aktualny stan zdrowia: {patient.facts.currentIllness.value}</span>
-                <small>{patient.facts.currentIllness.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjenta — do potwierdzenia"}</small><div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("illness", 0)}>Edytuj</button><button type="button" onClick={() => removePatientFact("illness", 0)}>Usuń</button></div>
-              </article>
-            )}
-            <strong>Historia szczepień</strong>
-            {patient.facts.vaccinationHistory.records.length > 0
-              ? patient.facts.vaccinationHistory.records.map((record, index) => (
-                <article className="pneumo-history-item" key={"record-" + index}>
-                  <span>{record.productName}</span>
-                  <p>{record.date.description || "Data nieustalona"}</p>
-                  <small>{record.status === "documented" ? "Szczepienie udokumentowane" : record.status === "patient_reported" ? "Deklaracja pacjenta — do potwierdzenia" : "Status nieznany"}</small>
-                </article>
-              ))
-              : <p>Brak wpisów w dostępnej historii. Nie oznacza to potwierdzenia, że pacjent nie był szczepiony.</p>}
-            <small>Kompletność historii szczepień: {patient.facts.vaccinationHistory.completeness === "complete" ? "sprawdzona w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "częściowa" : "nieustalona"}.</small>
-            {(patient.facts.interviewAnswers?.length ?? 0) > 0 && (
-              <>
-                <strong>Odpowiedzi zapisane z rozmów</strong>
-                {patient.facts.interviewAnswers!.map((fact) => (
-                  <article className="pneumo-history-item" key={fact.questionId}>
-                    <span>{algorithm.questions.find((question) => question.id === fact.questionId)?.text ?? fact.questionId}</span>
-                    <p>„{fact.response}”</p>
-                    <small>{fact.status === "patient_reported" ? "Deklaracja pacjenta" : "Źródło nieustalone"} · {fact.source.description}</small>
-                  </article>
-                ))}
-              </>
-            )}
-          </div>
-        </details>
+        <PatientRecordPanel
+          patient={patient}
+          algorithm={algorithm}
+          onEditFact={beginEditFact}
+          onRemoveFact={removePatientFact}
+        />
       )}
 
       {algorithm.id === "pneumococci-adults" && currentQuestion
