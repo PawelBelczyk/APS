@@ -115,9 +115,9 @@ export function classifyPatientStatement(value: string): ScreeningAnswer {
   const unknownPatterns = [
     /\bnie wiem\b/,
     /\bnie pamiętam\b/,
-    /\bnie potrafię (?:powiedzieć|ustalić|potwierdzić|przypomnieć)/,
+    /\bnie potrafię (?:sobie )?(?:powiedzieć|ustalić|potwierdzić|przypomnieć)/,
     /\bnie jestem pewn(?:y|a|ości)\b/,
-    /\bnie mam (?:pewności|informacji|danych|dokumentacji)\b/,
+    /\bnie mam (?:teraz )?(?:pewności|informacji|danych|dokumentacji)\b/,
     /\bbrak (?:danych|informacji|dokumentacji|pewności)\b/,
     /\btrudno (?:powiedzieć|ustalić)\b/,
     /\bnie znam (?:daty|nazwy|preparatu|szczegółów)\b/,
