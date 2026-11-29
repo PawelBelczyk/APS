@@ -1108,3 +1108,23 @@ test("etykiety odpowiedzi odzwierciedlają treść pytań specjalistycznych", ()
     assert.ok(options.some((item) => item.label.toLocaleLowerCase("pl").includes(question.expected.toLocaleLowerCase("pl"))), question.id);
   }
 });
+
+
+test("KZM nie pozwala automatycznie podać kolejnej dawki bez weryfikacji produktu i historii", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["tbe-age"] = "yes";
+  answers["tbe-exposure"] = "yes";
+  answers["tbe-product"] = "yes";
+  answers["tbe-fsme-product"] = "no";
+  answers["tbe-dose-history"] = "yes";
+  answers["tbe-dose-records"] = "yes";
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.ok(result.matchedRuleIds.includes("tbe-prior-dose-history"));
+
+  answers["tbe-dose-history"] = "no";
+  answers["tbe-dose-records"] = "no";
+  assert.notEqual(evaluateAlgorithm(algorithm, answers).matchedRuleIds.includes("tbe-prior-dose-history"), true);
+});
