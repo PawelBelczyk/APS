@@ -31,15 +31,16 @@ Panel zawiera odnośniki do materiałów GIS/GIF, Ministerstwa Zdrowia, NIZP PZH
 
 ## Aktualny prototyp
 
-Główny ekran to nowoczesny panel apteczny z kartą pacjenta i etapami wizyty:
+Interfejs prowadzi przez jedną kartę i cztery kroki:
 
-1. **Wywiad** — stopniowe odkrywanie odpowiedzi pacjentki.
-2. **Ocena informacji** — wybór dalszego postępowania i informacja zwrotna.
-3. **Przygotowanie** — interaktywna lista kontrolna stanowiska.
-4. **Szczepienie** — edukacyjny przegląd etapów procedury.
-5. **Obserwacja i dokumentacja** — wnioski oraz notatka z symulacji.
+1. **Przyjęcie** — tożsamość, pełnoletność, cel wizyty i kwestionariusz.
+2. **Wywiad** — odpowiedzi pacjentki ujawniane podczas rozmowy.
+3. **Decyzja** — wybór dalszego postępowania z informacją zwrotną.
+4. **Podsumowanie** — uzasadnienie zatrzymania wizyty i lista dalszych czynności.
 
-Pierwszy scenariusz to Anna Nowak, 34 lata, zgłaszająca się z prośbą o szczepienie przeciw grypie. Odpowiedzi z wywiadu są pobierane z typowanego modułu `src/data/patients.ts`.
+Pierwszy scenariusz celowo kończy się przed podaniem szczepionki: nie określono konkretnego preparatu, a informacje o wcześniejszych szczepieniach wymagają doprecyzowania. Samo odhaczenie checklisty nie jest traktowane jako pozytywna kwalifikacja.
+
+W podsumowaniu znajduje się referencyjny przebieg czynności po pozytywnej kwalifikacji: kontrola serii i łańcucha chłodniczego, weryfikacja preparatu, wykonanie zgodnie z ChPL, obserwacja i dokumentacja. Szczegóły zależą od aktualnych przepisów, konkretnej szczepionki i procedur placówki.
 
 ## Struktura
 
