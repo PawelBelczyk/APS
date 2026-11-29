@@ -1,0 +1,242 @@
+import type { AlgorithmQuestion, AlgorithmRule, QualificationAlgorithm } from "../types";
+import { commonQuestions, commonRules } from "../shared";
+
+const pertussisQuestions: AlgorithmQuestion[] = [
+  ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+  {
+    id: "adult-18-plus-pertussis",
+    text: "Czy pacjent ukończył 18 lat?",
+    purpose: "Ten algorytm obejmuje wstępny przesiew dorosłych w aptecznym punkcie szczepień. Dzieci i młodzież wymagają odrębnej ścieżki zgodnej z PSO.",
+  },
+  {
+    id: "pregnancy-pertussis",
+    text: "Czy pacjentka jest obecnie w ciąży?",
+    purpose: "Szczepienie Tdap jest zalecane w każdej ciąży, standardowo po ukończeniu 27.–36. tygodnia. W uzasadnionych przypadkach zagrożenia porodem przedwczesnym lekarz może zdecydować o szczepieniu po 20. tygodniu. W Polsce finansowane szczepienie ciężarnych realizuje POZ, a nie apteka.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "primary-series-complete-pertussis",
+    text: "Czy pacjent otrzymał w przeszłości co najmniej 3 dawki szczepionki zawierającej składnik krztuścowy (szczepienie podstawowe)?",
+    purpose: "Przy pełnym szczepieniu podstawowym u dorosłych zaleca się dawkę przypominającą Tdap co 10 lat. Przy niepełnym lub nieznanym cyklu potrzebne jest odtworzenie historii i uzupełnienie szczepienia, a nie automatyczne potraktowanie wizyty jako zwykłego boostera.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "last-dose-over-10y-pertussis",
+    text: "Czy od ostatniej dawki szczepionki przeciw błonicy/tężcowi/krztuścowi minęło co najmniej 10 lat?",
+    purpose: "Pytanie dotyczy osób z udokumentowanym szczepieniem podstawowym. Ustal datę i rodzaj ostatniej dawki — Tdap, Td lub innego preparatu — w IKP lub dokumentacji.",
+    showWhen: { questionId: "primary-series-complete-pertussis", answer: "yes" },
+  },
+  {
+    id: "contact-infant-pertussis",
+    text: "Czy pacjent ma bliski kontakt z noworodkiem lub niemowlęciem do ukończenia 12. miesiąca życia?",
+    purpose: "Osobom z otoczenia małych dzieci zaleca się Tdap ze względu na ryzyko przeniesienia krztuśca na niemowlę. Sam kontakt nie zastępuje oceny historii dawek i odstępu.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "healthcare-worker-pertussis",
+    text: "Czy pacjent wykonuje zawód medyczny, szczególnie z kontaktem z noworodkami lub niemowlętami?",
+    purpose: "PSO 2026 zaleca Tdap personelowi medycznemu; dawka przypominająca jest zalecana co 10 lat.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "encephalopathy-after-pertussis",
+    text: "Czy w ciągu 7 dni po wcześniejszej szczepionce zawierającej składnik krztuścowy wystąpiła encefalopatia o nieznanej etiologii?",
+    purpose: "To przeciwwskazanie wymienione w ChPL preparatów Tdap. Ustal związek czasowy, dokumentację i dokładny przebieg zdarzenia.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "gbs-after-tetanus-toxoid",
+    text: "Czy w ciągu 6 tygodni po wcześniejszej szczepionce zawierającej toksoid tężcowy rozpoznano zespół Guillaina-Barrégo?",
+    purpose: "Wymaga indywidualnej oceny korzyści i ryzyka przed kolejną dawką preparatu zawierającego toksoid tężcowy.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "progressive-neuro-disease-pertussis",
+    text: "Czy występuje postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia?",
+    purpose: "Przy niestabilnej lub postępującej chorobie neurologicznej szczepienie należy odroczyć do czasu diagnostyki, ustalenia leczenia i stabilizacji.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+  {
+    id: "product-confirmed-pertussis",
+    text: "Czy potwierdzono dokładny preparat Tdap, jego serię, termin ważności i warunki przechowywania?",
+    purpose: "Adacel i Boostrix są odrębnymi produktami. Sprawdź aktualną ChPL wybranego preparatu; nie traktuj Tdap i Tdap-IPV jako automatycznie zamiennych.",
+    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+  },
+];
+
+const pertussisRules: AlgorithmRule[] = [
+  ...commonRules,
+  {
+    id: "pertussis-under-18",
+    when: [{ questionId: "adult-18-plus-pertussis", answer: "no" }],
+    outcome: "medical_review",
+    explanation: "Pacjent nie ukończył 18 lat. Nie stosuj aptecznego algorytmu dla dorosłych; skieruj do POZ w celu realizacji szczepień zgodnie z kalendarzem i historią dawek.",
+    source: "PSO 2026, część I.A — szczepienia obowiązkowe dzieci i młodzieży",
+  },
+  {
+    id: "pertussis-pregnancy",
+    when: [{ questionId: "pregnancy-pertussis", answer: "yes" }],
+    outcome: "medical_review",
+    explanation: "Szczepienie Tdap w ciąży jest zalecane w każdej ciąży, standardowo po ukończeniu 27.–36. tygodnia. W przypadku zagrożenia porodem przedwczesnym lekarz może rozważyć szczepienie po 20. tygodniu. W ramach PSO 2026 finansowane szczepienie ciężarnych realizuje POZ — apteka jest wyłączona z tej ścieżki finansowania. Skieruj pacjentkę do POZ/lekarza prowadzącego ciążę.",
+    source: "PSO 2026, część II.C oraz część IV — organizacja szczepień kobiet w ciąży",
+  },
+  {
+    id: "pertussis-primary-incomplete",
+    when: [{ questionId: "primary-series-complete-pertussis", answer: "no" }],
+    outcome: "medical_review",
+    explanation: "Pacjent nie ma potwierdzonego pełnego szczepienia podstawowego. Według zaleceń PZH należy rozważyć uzupełnienie cyklu 3 dawek w schemacie 0, 1, 6–12 miesięcy (pierwsza dawka Tdap, kolejne zwykle Td). Nie traktuj pojedynczego boostera jako kompletnego szczepienia podstawowego; dobór i realizację schematu potwierdź według aktualnej ChPL i PSO.",
+    source: "Szczepienia.Info — szczepienie przeciw krztuścowi u dorosłych; ChPL konkretnego produktu, punkt 4.2",
+  },
+  {
+    id: "pertussis-primary-unknown",
+    when: [{ questionId: "primary-series-complete-pertussis", answer: "unknown" }],
+    outcome: "verify_eligibility",
+    explanation: "Nie ustalono, czy pacjent otrzymał co najmniej 3 dawki szczepionki ze składnikiem krztuścowym. Spróbuj odtworzyć historię w IKP, dokumentacji POZ lub u poprzedniego świadczeniodawcy. Nie zakładaj pełnego cyklu na podstawie samego wieku.",
+    source: "Szczepienia.Info — szczepienie przeciw krztuścowi u dorosłych",
+  },
+  {
+    id: "pertussis-booster-not-due",
+    when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "no" }],
+    outcome: "verify_eligibility",
+    explanation: "Od ostatniej dawki nie minęło 10 lat. Standardowy odstęp przypominający Tdap u dorosłych wynosi 10 lat. Zweryfikuj dokładną datę, rodzaj poprzedniej dawki i ewentualne szczególne wskazania; nie planuj automatycznie kolejnej dawki.",
+    source: "PSO 2026, część II.B — szczepienia zalecane dorosłych",
+  },
+  {
+    id: "pertussis-booster-date-unknown",
+    when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "unknown" }],
+    outcome: "verify_eligibility",
+    explanation: "Nie ustalono daty ostatniej dawki. Przed decyzją odtwórz dokumentację i potwierdź odstęp; nie utożsamiaj braku pamięci z brakiem szczepienia.",
+    source: "PSO 2026, część II.B; ChPL wybranego preparatu, punkt 4.2",
+  },
+  {
+    id: "pertussis-booster-due",
+    when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "yes" }],
+    outcome: "proceed_to_full_assessment",
+    explanation: "Historia wskazuje na pełne szczepienie podstawowe i upłynięcie co najmniej 10 lat od ostatniej dawki. Można przejść do pełnej oceny Tdap, potwierdzić wskazanie, preparat, przeciwwskazania, uprawnienia, zgodę i dokumentację. To nie jest automatyczna zgoda na podanie.",
+    source: "PSO 2026, część II.B — szczepienie przypominające co 10 lat",
+  },
+  {
+    id: "pertussis-encephalopathy",
+    when: [{ questionId: "encephalopathy-after-pertussis", answer: "yes" }],
+    outcome: "do_not_vaccinate",
+    explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po poprzedniej szczepionce zawierającej antygeny krztuśca jest przeciwwskazaniem w ChPL. Nie podawaj preparatu Tdap w standardowej ścieżce; skieruj do oceny lekarskiej i weryfikacji dokumentacji.",
+    source: "Adacel ChPL, punkt 4.3; Boostrix ChPL, punkt 4.3",
+  },
+  {
+    id: "pertussis-gbs-after-tetanus",
+    when: [{ questionId: "gbs-after-tetanus-toxoid", answer: "yes" }],
+    outcome: "medical_review",
+    explanation: "GBS w ciągu 6 tygodni po szczepionce zawierającej toksoid tężcowy wymaga indywidualnej oceny korzyści i ryzyka przed kolejną dawką. Nie traktuj tego jako automatycznego przeciwwskazania bezwzględnego.",
+    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
+  },
+  {
+    id: "pertussis-progressive-neurological",
+    when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
+    outcome: "medical_review",
+    explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia wymagają oceny i stabilizacji przed szczepieniem.",
+    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
+  },
+  {
+    id: "pertussis-bleeding-risk",
+    when: [{ questionId: "bleeding-risk", answer: "yes" }],
+    outcome: "medical_review",
+    explanation: "Tdap podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla iniekcji domięśniowej.",
+    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
+  },
+  {
+    id: "pertussis-product-not-confirmed",
+    when: [{ questionId: "product-confirmed-pertussis", answer: "no" }],
+    outcome: "verify_eligibility",
+    explanation: "Nie potwierdzono produktu i warunków jego użycia. Wstrzymaj podanie do czasu sprawdzenia nazwy, dawki 0,5 ml, serii, terminu ważności, łańcucha chłodniczego i aktualnej ChPL.",
+    source: "Adacel ChPL, punkty 4.2 i 6.4; Boostrix ChPL, punkty 4.2 i 6.4",
+  },
+];
+
+const learningPoints = [
+  "Krztusiec jest zakażeniem Bordetella pertussis. Przebycie choroby ani szczepienie w dzieciństwie nie zapewniają odporności na całe życie.",
+  "Szczepionki dla dorosłych to preparaty skojarzone Tdap: bezkomórkowy składnik krztuśca ze zmniejszoną zawartością antygenów oraz składniki przeciw błonicy i tężcowi.",
+  "PSO 2026 zaleca dorosłym jedną dawkę przypominającą Tdap co 10 lat. Szczególne znaczenie ma personel medyczny i osoby z otoczenia niemowląt.",
+  "W każdej ciąży zaleca się Tdap po ukończeniu 27.–36. tygodnia; przy zagrożeniu porodem przedwczesnym lekarz może rozważyć dawkę po 20. tygodniu. W Polsce finansowana ścieżka ciężarnych prowadzi przez POZ, nie aptekę.",
+  "Przy nieznanym lub niepełnym szczepieniu podstawowym PZH opisuje uzupełnienie 3 dawek w schemacie 0, 1, 6–12 miesięcy; nie zakładaj, że pojedynczy booster uzupełnia cały cykl.",
+  "Adacel i Boostrix są odrębnymi produktami Tdap. Sprawdź ich aktualne ChPL, wskazania, przeciwwskazania, skład i warunki przechowywania.",
+  "Encefalopatia o nieznanej etiologii w ciągu 7 dni po wcześniejszej szczepionce z komponentem krztuścowym jest przeciwwskazaniem wymienionym w ChPL.",
+  "GBS po toksoidzie tężcowym, postępujące choroby neurologiczne, ciężkie reakcje po poprzedniej dawce i zaburzenia krzepnięcia wymagają indywidualnej oceny.",
+];
+
+const buildAlgorithm = (
+  id: string,
+  productId: string,
+  product: string,
+  productUrl: string,
+  productLabel: string,
+): QualificationAlgorithm => ({
+  id,
+  pathway: "routine",
+  vaccineType: "inactivated",
+  productId,
+  vaccine: "Błonica, tężec i krztusiec — dorośli",
+  product,
+  version: "0.1.0",
+  checkedAt: "2026-11-29",
+  status: "draft_requires_pharmacist_review",
+  indicationSummary: "Wstępny przesiew dorosłych do przypominającego szczepienia Tdap. W PSO 2026 zaleca się jedną dawkę przypominającą co 10 lat; przy niepełnym lub nieznanym szczepieniu podstawowym należy odtworzyć historię i zaplanować uzupełnienie cyklu. Algorytm nie obejmuje dzieci, szczepień ciężarnych w ścieżce aptecznej ani profilaktyki po zranieniu.",
+  questions: pertussisQuestions,
+  rules: pertussisRules,
+  alwaysVerify: [
+    "Wiek i zakres świadczenia: ten algorytm obejmuje osoby pełnoletnie. Dzieci i młodzież kieruj do POZ.",
+    "Historia szczepień: potwierdź co najmniej 3 dawki w szczepieniu podstawowym oraz datę i rodzaj ostatniej dawki. Przy nieznanej historii nie zakładaj pełnego cyklu.",
+    "Standardowa dawka przypominająca Tdap u dorosłych: 1 dawka co 10 lat zgodnie z PSO 2026.",
+    "Niepełny lub nieznany cykl: PZH opisuje 3 dawki w schemacie 0, 1, 6–12 miesięcy (pierwsza Tdap, kolejne zwykle Td). Nie ustalaj samodzielnie całego schematu bez weryfikacji ChPL i PSO.",
+    "Ciąża: Tdap zalecana w każdej ciąży po ukończeniu 27.–36. tygodnia; w zagrożeniu porodem przedwczesnym lekarz może rozważyć podanie po 20. tygodniu. Finansowane szczepienie ciężarnych jest realizowane w POZ, z wyłączeniem aptek.",
+    "Kontakt z noworodkiem/niemowlęciem i praca w ochronie zdrowia zwiększają znaczenie szczepienia, ale nie znoszą konieczności sprawdzenia odstępu i historii dawek.",
+    "Adacel: 0,5 ml domięśniowo, preparat przypominający; ChPL wskazuje, że nie należy stosować go w szczepieniu podstawowym. Boostrix: 0,5 ml domięśniowo, preparat przypominający. Sprawdź aktualną ChPL wybranego produktu.",
+    "Nie przenoś automatycznie danych z Tdap na Tdap-IPV (np. Boostrix Polio) — to odrębny produkt z dodatkowym antygenem polio i odrębną ChPL.",
+    "Przeciwwskazania: nadwrażliwość na składniki/pozostałości procesu produkcji oraz encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce z komponentem krztuścowym.",
+    "Ostra ciężka choroba z gorączką: odrocz. Łagodna infekcja bez istotnego pogorszenia nie jest automatycznym przeciwwskazaniem.",
+    "GBS w ciągu 6 tygodni po toksoidzie tężcowym i postępujące/niestabilne choroby neurologiczne wymagają indywidualnej oceny.",
+    "Małopłytkowość, zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe: oceń ryzyko krwawienia po podaniu domięśniowym.",
+    "Szczepionki Tdap są inaktywowane; immunosupresja może zmniejszać odpowiedź, ale nie jest automatycznym przeciwwskazaniem.",
+    "Zweryfikuj zgodę, serię, termin ważności, łańcuch chłodniczy, przygotowanie, obserwację po szczepieniu i dokumentację w e-Karcie Szczepień.",
+    "Ten algorytm dotyczy rutynowego szczepienia przypominającego. Zranienie, rana zabrudzona lub ryzyko tężca wymagają osobnego algorytmu poekspozycyjnego.",
+  ],
+  sources: [
+    {
+      label: "GIS / Ministerstwo Zdrowia — Program Szczepień Ochronnych 2026",
+      url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2025/85/oryginal/akt.pdf",
+      sections: ["II.B — szczepienia zalecane dorosłych", "II.C — szczepienia zalecane kobiet w ciąży", "II.D — personel medyczny", "IV — organizacja szczepień"],
+    },
+    {
+      label: "NIZP PZH — szczepienie przeciw krztuścowi u dorosłych i schemat",
+      url: "https://szczepienia.pzh.gov.pl/faq/jaka-szczepionke-przeciw-krztuscowi-mozna-podac-osobie-doroslej-i-w-jakim-schemacie/",
+      sections: ["rodzaje preparatów Tdap", "dawka przypominająca co 10 lat", "uzupełnienie szczepienia podstawowego", "ciąża"],
+    },
+    {
+      label: "NIZP PZH — krztusiec",
+      url: "https://szczepienia.pzh.gov.pl/szczepionki/krztusiec/",
+      sections: ["rodzaje szczepionek", "schemat szczepienia", "odporność po przechorowaniu i szczepieniu"],
+    },
+    {
+      label: productLabel,
+      url: productUrl,
+      sections: ["4.1", "4.2", "4.3", "4.4", "4.6", "6.4", "6.6"],
+    },
+  ],
+  learningPoints,
+});
+
+export const pertussisAlgorithms: QualificationAlgorithm[] = [
+  buildAlgorithm(
+    "tdap-adacel-adults",
+    "adacel",
+    "Adacel (Tdap) — dawka przypominająca dla dorosłych",
+    "https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf",
+    "Adacel — ChPL producenta, wersja 11.2025",
+  ),
+  buildAlgorithm(
+    "tdap-boostrix-adults",
+    "boostrix",
+    "Boostrix (Tdap) — dawka przypominająca dla dorosłych",
+    "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic",
+    "Boostrix — Rejestr Produktów Leczniczych",
+  ),
+];
