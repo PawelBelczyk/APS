@@ -1102,6 +1102,7 @@ test("etykiety odpowiedzi odzwierciedlają treść pytań specjalistycznych", ()
     { id: "hpv-first-dose-age-under15", text: "Czy pierwszą dawkę podano przed ukończeniem 15 lat?", expected: "przed 15. urodzinami" },
     { id: "hpv-funding", text: "Czy pacjent chce skorzystać z finansowania?", expected: "chcę sprawdzić możliwość finansowania" },
     { id: "flu-current-season-dose", text: "Czy pacjent otrzymał szczepienie w tym sezonie?", expected: "już dawkę w tym sezonie" },
+    { id: "shingrix-dose-history", text: "Czy pacjent otrzymał już dawkę Shingrix?", expected: "co najmniej jedną dawkę Shingrix" },
   ];
   for (const question of cases) {
     const options = getInterviewAnswerOptions(question);
