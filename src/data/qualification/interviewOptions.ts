@@ -22,6 +22,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
   const text = question.text.toLocaleLowerCase("pl");
   const key = id + " " + text;
 
+  if (/pregnancy-plans|plan.*ciąż|planuj.*ciąż/.test(key)) {
+    return [
+      option("yes", "Tak, planuję ciążę", "Uwzględnij planowany termin."),
+      option("no", "Nie planuję ciąży", "Nie dotyczy mnie to obecnie."),
+      option("unknown", "Nie mam jeszcze decyzji", "Wymaga doprecyzowania."),
+    ];
+  }
+
   if (/pregnan|ciąży|ciezar|ciężarn|karmieni/.test(key)) {
     return [
       option("yes", "Tak, jestem w ciąży", "Ta informacja dotyczy mnie."),
@@ -70,6 +78,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/blood-products|immunoglobulin|transfuz|preparat.*krwi|krew/.test(key)) {
+    return [
+      option("yes", "Tak, otrzymałem/am preparat krwi lub immunoglobulinę", "Ustal rodzaj preparatu i datę podania."),
+      option("no", "Nie, nie otrzymywałem/am takich preparatów", "Pacjent zaprzecza takiemu leczeniu."),
+      option("unknown", "Nie pamiętam", "Wymaga sprawdzenia dokumentacji."),
+    ];
+  }
+
   if (/product|preparat|vaccine-type|nazwa.*szczepion/.test(key)) {
     return [
       option("yes", "Tak, to ten preparat", "Nazwa produktu została potwierdzona."),
@@ -86,19 +102,19 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
-  if (/acute|illness|fever|gorącz|chorob|objaw|zakażen/.test(key)) {
-    return [
-      option("yes", "Tak, mam teraz objawy / gorączkę", "Ustal nasilenie i czas trwania objawów."),
-      option("no", "Nie, obecnie czuję się dobrze", "Pacjent nie zgłasza tych objawów."),
-      option("unknown", "Trudno mi to ocenić", "Stan wymaga dodatkowego ustalenia."),
-    ];
-  }
-
   if (/tetanus-symptoms/.test(id)) {
     return [
       option("yes", "Tak, mam takie objawy", "Szczękościsk, trudności w połykaniu lub skurcze mięśni."),
       option("no", "Nie, nie mam takich objawów", "Pacjent zaprzecza objawom tężca."),
       option("unknown", "Nie potrafię ocenić", "Objawy wymagają pilnej oceny medycznej."),
+    ];
+  }
+
+  if (/acute|illness|fever|gorącz|chorob|objaw|zakażen/.test(key)) {
+    return [
+      option("yes", "Tak, mam teraz objawy / gorączkę", "Ustal nasilenie i czas trwania objawów."),
+      option("no", "Nie, obecnie czuję się dobrze", "Pacjent nie zgłasza tych objawów."),
+      option("unknown", "Trudno mi to ocenić", "Stan wymaga dodatkowego ustalenia."),
     ];
   }
 
@@ -163,14 +179,6 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
       option("yes", "Tak, dotyczy mnie ta sytuacja", "Pacjent potwierdza wskazany czynnik lub narażenie."),
       option("no", "Nie, nie dotyczy mnie to", "Pacjent zaprzecza wskazanemu czynnikowi."),
       option("unknown", "Nie mam pewności", "Trzeba dopytać lub sprawdzić dokumentację."),
-    ];
-  }
-
-  if (/blood-products|immunoglobulin|transfuz|preparat.*krwi|krew/.test(key)) {
-    return [
-      option("yes", "Tak, otrzymałem/am preparat krwi lub immunoglobulinę", "Ustal rodzaj preparatu i datę podania."),
-      option("no", "Nie, nie otrzymywałem/am takich preparatów", "Pacjent zaprzecza takiemu leczeniu."),
-      option("unknown", "Nie pamiętam", "Wymaga sprawdzenia dokumentacji."),
     ];
   }
 
