@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
-import ShingrixQualification from "./components/ShingrixQualification";
+import QualificationInterview from "./components/ShingrixQualification";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -161,7 +161,7 @@ export default function App() {
     </section>
     <section className="game-card">
       {phase === "conversation" && <>
-{activeAlgorithm ? <ShingrixQualification
+{activeAlgorithm ? <QualificationInterview
           algorithm={activeAlgorithm}
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
