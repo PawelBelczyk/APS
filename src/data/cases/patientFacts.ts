@@ -44,6 +44,15 @@ export type PatientMedicationFact = {
   purpose?: string;
 };
 
+/** Zapis konkretnej odpowiedzi z rozmowy, zachowujący jej treść i pochodzenie. */
+export type PatientInterviewFact = {
+  questionId: string;
+  answer: "yes" | "no" | "unknown";
+  response: string;
+  status: "patient_reported";
+  source: PatientFactSource;
+};
+
 export type VaccinationDate = {
   /** ISO YYYY-MM-DD tylko gdy znana jest dokładna data. */
   value: string | null;
@@ -75,6 +84,8 @@ export type PatientFacts = {
   pregnancyWeek: PatientFact<number> | null;
   currentIllness: PatientFact<string> | null;
   vaccinationHistory: VaccinationHistory;
+  /** Odpowiedzi z rozmów zapisane dla danego pacjenta, niezależnie od algorytmu. */
+  interviewAnswers?: PatientInterviewFact[];
 };
 
 export function createScenarioFact<T>(value: T, description: string): PatientFact<T> {
@@ -110,5 +121,6 @@ export function createScenarioPatientFacts(input: {
       completeness: input.vaccinationHistoryCompleteness ?? "unknown",
       records: input.vaccinations ?? [],
     },
+    interviewAnswers: [],
   };
 }
