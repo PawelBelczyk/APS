@@ -28,10 +28,10 @@ export function getCaseDecisionChoice(outcome: QualificationOutcome): CaseDecisi
 export function getAlgorithmDecisionChoice(outcome: AlgorithmOutcome): CaseDecisionChoice {
   switch (outcome) {
     case "medical_review":
+    case "do_not_vaccinate":
       return "consult";
     case "proceed_to_full_assessment":
       return "proceed";
-    case "do_not_vaccinate":
     case "defer_and_reassess":
     case "verify_eligibility":
     default:
