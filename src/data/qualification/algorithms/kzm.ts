@@ -64,6 +64,12 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           purpose: "Ciężka nadwrażliwość na białka jaja/kurze ma znaczenie dla obu preparatów, ale zwykła alergia na jajo lub dodatni test nie oznaczają automatycznie takiego samego ryzyka. Sprawdź ChPL wybranego produktu.",
         },
         {
+          id: "tbe-fsme-egg-allergy",
+          text: "Czy pacjent ma jakąkolwiek alergię na białko jaja kurzego lub białka kurze?",
+          purpose: "W FSME-IMMUN ciężka reakcja anafilaktyczna jest przeciwwskazaniem, a łagodniejsza alergia wymaga szczególnej ostrożności i gotowości do leczenia reakcji alergicznej.",
+          showWhen: { questionId: "tbe-fsme-product", answer: "yes" },
+        },
+        {
           id: "tbe-neurological-history",
           text: "Czy występowała u Pani/Pana ciężka choroba neurologiczna, drgawki lub istotne następstwa neurologiczne?",
           purpose: "To nie jest automatyczne przeciwwskazanie. ChPL Encepur zaleca szczególną uwagę przy ciężkich chorobach neurologicznych w wywiadzie; ustal rozpoznanie, stabilność i konsultację, jeśli potrzebna.",
@@ -136,6 +142,13 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           source: "FSME-IMMUN 0,5 ml ChPL, punkty 4.3–4.4.",
         },
         {
+          id: "tbe-fsme-mild-egg-allergy",
+          when: [{ questionId: "tbe-fsme-product", answer: "yes" }, { questionId: "tbe-fsme-egg-allergy", answer: "yes" }, { questionId: "tbe-severe-egg-allergy", answer: "no" }],
+          outcome: "medical_review",
+          explanation: "Pacjent zgłasza alergię na białko jaja, ale nie opisuje ciężkiej reakcji anafilaktycznej. Dla FSME-IMMUN wymaga to szczególnej ostrożności, weryfikacji charakteru reakcji i zapewnienia możliwości natychmiastowego leczenia anafilaksji; nie traktuj tego jak zwykłego braku alergii.",
+          source: "FSME-IMMUN 0,5 ml ChPL, punkt 4.4.",
+        },
+        {
           id: "tbe-encepur-egg-allergy",
           when: [{ questionId: "tbe-fsme-product", answer: "no" }, { questionId: "tbe-encepur-egg-allergy", answer: "yes" }],
           outcome: "do_not_vaccinate",
@@ -180,6 +193,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
             { questionId: "tbe-fsme-product", answer: "yes" },
             { questionId: "tbe-dose-history", answer: "no" },
             { questionId: "tbe-severe-egg-allergy", answer: "no" },
+            { questionId: "tbe-fsme-egg-allergy", answer: "no" },
           ],
           outcome: "proceed_to_full_assessment",
           explanation: "Pacjent jest dorosły, ma istotną ekspozycję i rozpoczyna szczepienie FSME-IMMUN. Przejdź do pełnej oceny, sprawdź ChPL, zaplanuj trzy dawki i dobierz schemat standardowy lub przyspieszony. Pierwsza dawka nie daje natychmiastowej ochrony.",
