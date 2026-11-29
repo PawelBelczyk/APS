@@ -262,7 +262,7 @@ export class PharmacyScene extends Phaser.Scene {
     this.interviewCompleted = true;
 
     this.assessmentText.setText(
-      `WYNIK EDUKACYJNY: ${this.getOutcomeLabel(this.activePatient.expectedOutcome)}\\n${this.activePatient.explanation}`,
+      `WYNIK EDUKACYJNY: ${this.getOutcomeLabel(this.activePatient.expectedOutcome)}\n${this.activePatient.explanation}`,
     );
 
     this.answerText.setText(
