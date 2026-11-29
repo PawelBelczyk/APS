@@ -68,57 +68,73 @@ function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string
   return answers;
 }
 
-function documentedConditions(facts: PatientFacts): PatientConditionCode[] {
-  return facts.conditions
-    .filter((fact) => fact.status === "documented")
-    .map((fact) => fact.value);
+function questionRequiresDocumentation(algorithmId: string, questionId: string): boolean {
+  const question = algorithmById.get(algorithmId)?.questions.find((item) => item.id === questionId);
+  return question
+    ? /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`)
+    : false;
 }
 
 function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const conditions = documentedConditions(facts);
-  const has = (codes: PatientConditionCode[]) => conditions.some((code) => codes.includes(code));
   const answers: Record<string, ScreeningAnswer> = {};
-
-  const mappings: Array<[string, boolean]> = [
-    ["risk-factor-pneumo", has(chronicRiskConditions)],
-    ["high-risk-pneumo", has(highRiskPneumoConditions)],
-    ["transplant-pneumo", conditions.includes("hematopoietic_transplant")],
-    ["chronic-risk-flu", has(chronicRiskConditions)],
-    ["immunosuppression-flu", has(immuneConditions)],
-    ["covid-risk-group", has(immuneConditions) || has(chronicRiskConditions)],
-    ["hpv-immunosuppression", has(immuneConditions)],
-    ["immunosuppression", has(immuneConditions)],
-    ["abrysvo-increased-risk", has(immuneConditions) || has(chronicRiskConditions)],
-    ["increased-risk", has(immuneConditions) || has(chronicRiskConditions)],
-    ["immunocompromised", has(immuneConditions)],
-    ["immunosuppression-arexvy", has(immuneConditions)],
-    ["tbe-immunosuppression", has(immuneConditions)],
-    ["increased-zoster-risk", has(immuneConditions)],
-    ["immunodeficiency-review", has(["immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant"])],
-    ["covid-severe-immunodeficiency", conditions.includes("severe_immunodeficiency")],
-    ["priorix-confirmed-severe-immunodeficiency", conditions.includes("severe_immunodeficiency")],
-    ["severe-immunodeficiency", conditions.includes("severe_immunodeficiency")],
-    ["hpv-existing-infection", conditions.includes("hpv_infection")],
-    ["active-zoster", conditions.includes("active_herpes_zoster")],
-    ["past-zoster", conditions.includes("history_herpes_zoster")],
-    ["guillain-barre-history", conditions.includes("guillain_barre_syndrome")],
-    ["gb-history", conditions.includes("guillain_barre_syndrome")],
-    ["covid-myocarditis-history", has(["myocarditis_after_covid_vaccine", "pericarditis_after_covid_vaccine"])],
-    ["bleeding-risk", has(["thrombocytopenia", "coagulation_disorder"])],
-    ["progressive-neuro-disease-pertussis", conditions.includes("progressive_neurological_disease")],
-    ["encephalopathy-after-pertussis", conditions.includes("encephalopathy_after_pertussis_vaccine")],
-    ["gbs-after-tetanus-toxoid", conditions.includes("guillain_barre_after_tetanus_toxoid")],
-    ["tbe-neurological-history", conditions.includes("neurological_disease")],
-    ["covid-healthcare-worker", conditions.includes("healthcare_worker")],
-    ["healthcare-worker-pertussis", conditions.includes("healthcare_worker")],
-    ["covid-long-term-care", conditions.includes("long_term_care_resident")],
-    ["postpartum-flu", conditions.includes("postpartum")],
-    ["contact-infant-pertussis", conditions.includes("close_contact_with_infant")],
+  const has = (codes: PatientConditionCode[], questionId: string) =>
+    facts.conditions.some((fact) =>
+      codes.includes(fact.value)
+      && fact.status !== "unknown"
+      && (fact.status === "documented"
+        || algorithmId !== "pneumococci-adults" && !questionRequiresDocumentation(algorithmId, questionId)),
+    );
+  const mappings: Array<[string, PatientConditionCode[]]> = [
+    ["risk-factor-pneumo", chronicRiskConditions],
+    ["high-risk-pneumo", highRiskPneumoConditions],
+    ["transplant-pneumo", ["hematopoietic_transplant"]],
+    ["chronic-risk-flu", chronicRiskConditions],
+    ["immunosuppression-flu", immuneConditions],
+    ["covid-risk-group", [...immuneConditions, ...chronicRiskConditions]],
+    ["hpv-immunosuppression", immuneConditions],
+    ["immunosuppression", immuneConditions],
+    ["abrysvo-increased-risk", [...immuneConditions, ...chronicRiskConditions]],
+    ["increased-risk", [...immuneConditions, ...chronicRiskConditions]],
+    ["immunocompromised", immuneConditions],
+    ["immunosuppression-arexvy", immuneConditions],
+    ["tbe-immunosuppression", immuneConditions],
+    ["increased-zoster-risk", immuneConditions],
+    ["immunodeficiency-review", ["immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant"]],
+    ["covid-severe-immunodeficiency", ["severe_immunodeficiency"]],
+    ["priorix-confirmed-severe-immunodeficiency", ["severe_immunodeficiency"]],
+    ["severe-immunodeficiency", ["severe_immunodeficiency"]],
+    ["hpv-existing-infection", ["hpv_infection"]],
+    ["active-zoster", ["active_herpes_zoster"]],
+    ["past-zoster", ["history_herpes_zoster"]],
+    ["guillain-barre-history", ["guillain_barre_syndrome"]],
+    ["gb-history", ["guillain_barre_syndrome"]],
+    ["covid-myocarditis-history", ["myocarditis_after_covid_vaccine", "pericarditis_after_covid_vaccine"]],
+    ["bleeding-risk", ["thrombocytopenia", "coagulation_disorder"]],
+    ["progressive-neuro-disease-pertussis", ["progressive_neurological_disease"]],
+    ["encephalopathy-after-pertussis", ["encephalopathy_after_pertussis_vaccine"]],
+    ["gbs-after-tetanus-toxoid", ["guillain_barre_after_tetanus_toxoid"]],
+    ["tbe-neurological-history", ["neurological_disease"]],
+    ["covid-healthcare-worker", ["healthcare_worker"]],
+    ["healthcare-worker-pertussis", ["healthcare_worker"]],
+    ["covid-long-term-care", ["long_term_care_resident"]],
+    ["postpartum-flu", ["postpartum"]],
+    ["contact-infant-pertussis", ["close_contact_with_infant"]],
   ];
-  for (const [questionId, conditionPresent] of mappings) {
-    if (conditionPresent) setAnswer(answers, algorithmId, questionId, "yes");
+  for (const [questionId, codes] of mappings) {
+    if (has(codes, questionId)) setAnswer(answers, algorithmId, questionId, "yes");
   }
 
+  const pregnancy = facts.pregnancyWeek;
+  if (pregnancy && pregnancy.status !== "unknown"
+    && pregnancy.value >= 20
+    && facts.conditions.some((fact) =>
+      fact.value === "pregnancy_at_risk_of_preterm_birth"
+      && fact.status !== "unknown"
+      && (fact.status === "documented"
+        || !questionRequiresDocumentation(algorithmId, "pregnancy-preterm-exception-pertussis")),
+    )) {
+    setAnswer(answers, algorithmId, "pregnancy-preterm-exception-pertussis", "yes");
+  }
   return answers;
 }
 
