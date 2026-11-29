@@ -156,7 +156,6 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
   const from = (entry: InterviewQuestion | undefined): PatientInterviewResponse => {
     if (!entry) return { answer: "unknown", response: "Nie mam teraz pewności. Proszę sprawdzić to w mojej dokumentacji." };
     const value = entry.answer.trim();
-    const lower = value.toLocaleLowerCase("pl");
     const answer = classifyPatientStatement(value);
     return { answer, response: value };
   };
