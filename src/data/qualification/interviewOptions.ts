@@ -30,6 +30,94 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/gestational-week/.test(id)) {
+    return [
+      option("yes", "Tak, tydzień ciąży został ustalony", "Zapisz konkretny tydzień i porównaj go z aktualną ChPL."),
+      option("no", "Nie, nie znam dokładnego tygodnia", "Nie można jeszcze potwierdzić okna podania."),
+      option("unknown", "Nie pamiętam / muszę sprawdzić", "Wymaga potwierdzenia dokumentacji lub informacji od pacjentki."),
+    ];
+  }
+
+  if (/hpv-existing-infection/.test(id)) {
+    return [
+      option("yes", "Tak, mam rozpoznane zakażenie HPV", "Ustal rozpoznanie i pamiętaj, że szczepienie nie leczy istniejącego zakażenia."),
+      option("no", "Nie mam rozpoznanego zakażenia HPV", "Brak rozpoznanego zakażenia nie wyklucza potrzeby szczepienia."),
+      option("unknown", "Nie znam wyniku / nie mam pewności", "Wymaga wyjaśnienia, jeśli ma znaczenie dla rozmowy."),
+    ];
+  }
+
+  if (/recent-infection|covid-recent-infection|flu-recent-infection/.test(id)) {
+    return [
+      option("yes", "Tak, chorowałem/am niedawno", "Ustal datę rozpoznania, wyzdrowienia i aktualne zalecenia dotyczące odstępu."),
+      option("no", "Nie, nie chorowałem/am niedawno", "Pacjent zaprzecza niedawnemu zakażeniu."),
+      option("unknown", "Nie pamiętam daty lub rozpoznania", "Trzeba ustalić szczegóły."),
+    ];
+  }
+
+  if (/active-zoster/.test(id)) {
+    return [
+      option("yes", "Tak, mam obecnie objawy półpaśca", "Aktywny epizod wymaga odrębnej oceny."),
+      option("no", "Nie, nie mam obecnie półpaśca", "Ostry epizod nie występuje."),
+      option("unknown", "Nie wiem, czy to półpasiec", "Wymaga oceny medycznej."),
+    ];
+  }
+
+  if (/past-zoster/.test(id)) {
+    return [
+      option("yes", "Tak, przebyłem/am półpasiec", "Ustal, kiedy zakończył się ostry epizod."),
+      option("no", "Nie, nigdy nie chorowałem/am na półpasiec", "Pacjent zaprzecza przebyciu choroby."),
+      option("unknown", "Nie pamiętam / nie mam pewności", "Historia choroby wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/hpv-funding|funding/.test(id)) {
+    return [
+      option("yes", "Tak, mam potwierdzone uprawnienie do finansowania", "Sprawdź aktualne kryteria programu i dokumenty."),
+      option("no", "Nie, nie mam potwierdzonego uprawnienia", "Ustal koszt i ewentualne inne możliwości."),
+      option("unknown", "Nie wiem, czy przysługuje mi finansowanie", "Zweryfikuj aktualne zasady i uprawnienia."),
+    ];
+  }
+
+  if (/covid-long-term-care/.test(id)) {
+    return [
+      option("yes", "Tak, mieszkam w takiej placówce lub jestem jej opiekunem", "Ta sytuacja może mieć znaczenie dla wskazania."),
+      option("no", "Nie, nie dotyczy mnie opieka długoterminowa", "Pacjent nie należy do tej grupy."),
+      option("unknown", "Nie mam pewności, czy spełniam kryterium", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/contact-infant/.test(id)) {
+    return [
+      option("yes", "Tak, mam bliski kontakt z niemowlęciem", "Ustal wiek dziecka i charakter kontaktu."),
+      option("no", "Nie, nie mam takiego kontaktu", "Pacjent nie zgłasza bliskiego kontaktu z niemowlęciem."),
+      option("unknown", "Nie potrafię tego określić", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/healthcare-worker/.test(id)) {
+    return [
+      option("yes", "Tak, pracuję w ochronie zdrowia", "Ustal charakter pracy i kontakt z pacjentami."),
+      option("no", "Nie, nie pracuję w ochronie zdrowia", "Pacjent nie należy do tej grupy zawodowej."),
+      option("unknown", "Nie mam pewności, czy kryterium mnie dotyczy", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/near-exposure|tbe-near-exposure/.test(id)) {
+    return [
+      option("yes", "Tak, planuję ekspozycję w najbliższym czasie", "Ustal datę i charakter planowanej aktywności."),
+      option("no", "Nie, nie planuję takiej ekspozycji", "Brak bliskiej planowanej ekspozycji."),
+      option("unknown", "Nie mam jeszcze ustalonych planów", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/product-confirmed/.test(id)) {
+    return [
+      option("yes", "Tak, preparat i jego dokumentacja są potwierdzone", "Sprawdź nazwę, serię, termin ważności i warunki przechowywania."),
+      option("no", "Nie, preparat lub dokumentacja nie są potwierdzone", "Nie przechodź do podania bez weryfikacji."),
+      option("unknown", "Nie mam jeszcze tych informacji", "Trzeba sprawdzić opakowanie i dokumentację."),
+    ];
+  }
+
   if (/pregnan|ciąży|ciezar|ciężarn|karmieni/.test(key)) {
     return [
       option("yes", "Tak, jestem w ciąży", "Ta informacja dotyczy mnie."),
@@ -107,6 +195,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
       option("yes", "Tak, otrzymałem/am inną szczepionkę", "Ustal jej nazwę i datę podania."),
       option("no", "Nie, nie otrzymywałem/am innych szczepionek", "Nie było ostatnio innych szczepień."),
       option("unknown", "Nie pamiętam, jaki to był preparat", "Trzeba sprawdzić dokumentację."),
+    ];
+  }
+
+  if (/current-season-dose|already-vaccinated-this-season/.test(id)) {
+    return [
+      option("yes", "Tak, otrzymałem/am już dawkę w tym sezonie", "Ustal datę, preparat i liczbę dawek."),
+      option("no", "Nie, nie otrzymałem/am jeszcze dawki w tym sezonie", "Potwierdź to w dokumentacji."),
+      option("unknown", "Nie pamiętam / nie mam dokumentacji", "Trzeba zweryfikować historię szczepień."),
     ];
   }
 
