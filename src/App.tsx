@@ -1,15 +1,12 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { patients } from "./data/patients";
-import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
-import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
+import type { ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
-import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
 import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
+import { useVisit, type VisitPhase, type VisitChoice } from "./features/visit/useVisit";
 
-type Phase = "welcome" | "conversation" | "decision" | "outcome";
-type Choice = "hold" | "consult" | "proceed" | "redirect";
 const pharmacyVaccineCatalog = [
   "COVID-19", "Grypa", "Kleszczowe zapalenie mózgu (KZM)",
   "Błonica i tężec (szczepionka monowalentna lub dwuskładnikowa)",
@@ -40,90 +37,14 @@ export default function App() {
   const [patientFactsOverrides, setPatientFactsOverrides] = useState<Record<string, PatientFacts>>({});
   const basePatient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const patient = { ...basePatient, facts: patientFactsOverrides[basePatient.id] ?? basePatient.facts };
-  const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>(() => getKnownPatientAnswers(patients[0]));
-  const activeAlgorithm = patient.qualificationAlgorithmId
-    ? qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId) ?? null
-    : null;
-  const algorithmVisibleQuestions = activeAlgorithm
-    ? getVisibleAlgorithmQuestions(activeAlgorithm, algorithmAnswers)
-    : [];
-  const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
-    && algorithmVisibleQuestions.every((item) => item.required === false || algorithmAnswers[item.id] !== undefined);
-  const algorithmEvaluation = activeAlgorithm ? evaluateAlgorithm(activeAlgorithm, algorithmAnswers) : null;
-  const [phase, setPhase] = useState<Phase>("welcome");
-  const [resourcePanel, setResourcePanel] = useState<"knowledge" | "sources" | null>(null);
-  const [asked, setAsked] = useState<string[]>([]);
-  const [conversationIndex, setConversationIndex] = useState(0);
-  const [choice, setChoice] = useState<Choice | null>(null);
-  const [feedback, setFeedback] = useState("");
-  const [score, setScore] = useState(0);
-  const [mistakes, setMistakes] = useState(0);
-  const [decisionPointAwarded, setDecisionPointAwarded] = useState(false);
-  const [decisionMistakeRecorded, setDecisionMistakeRecorded] = useState(false);
-  const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
-
-  const correctChoice: Choice = algorithmEvaluation
-    ? getAlgorithmDecisionChoice(algorithmEvaluation.outcome)
-    : getCaseDecisionChoice(patient.expectedOutcome);
-  const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
-  const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
-
-  function ask(id: string) {
-    setAsked((current) => current.includes(id) ? current : [...current, id]);
-  }
-
-  function continueConversation() {
-    const currentQuestion = patient.interviewQuestions[conversationIndex];
-    if (!currentQuestion) return;
-    ask(currentQuestion.id);
-    setConversationIndex((index) => Math.min(index + 1, patient.interviewQuestions.length - 1));
-  }
-
-  function goBackToPreviousQuestion() {
-    setConversationIndex((index) => Math.max(index - 1, 0));
-  }
-
-  function finishConversation() {
-    const currentQuestion = patient.interviewQuestions[conversationIndex];
-    if (currentQuestion) ask(currentQuestion.id);
-    setPhase("decision");
-  }
-  function decide(value: Choice) {
-    setChoice(value);
-    const correct = value === correctChoice;
-    if (correct) {
-      if (!decisionPointAwarded) { setScore((n) => n + 10); setDecisionPointAwarded(true); }
-      setFeedback(
-        value === "consult"
-          ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
-          : value === "redirect"
-            ? "Prawidłowo. Najpierw trzeba potwierdzić właściwy zakres świadczenia i skierować pacjenta do odpowiedniego miejsca."
-            : value === "proceed"
-              ? "Prawidłowo — scenariusz pozwala kontynuować pełną kwalifikację, ale nie oznacza automatycznej zgody na podanie. Sprawdź preparat, ChPL i uprawnienia."
-              : algorithmEvaluation?.outcome === "defer_and_reassess"
-                ? "Prawidłowo. Odrocz dalsze postępowanie i ponownie oceń pacjenta po ustąpieniu przyczyny lub upływie wymaganego odstępu."
-                : "Prawidłowo. Wstrzymaj dalsze czynności do czasu uzupełnienia danych i weryfikacji wskazania, historii szczepień oraz dokumentacji."
-      );
-      if (ownVaccineEvent) {
-        setFeedback((current) => current + " Dodatkowo: nie używaj automatycznie preparatu przyniesionego przez pacjenta. Niezależnie od decyzji klinicznej oceń procedurę apteki i możliwość wiarygodnego potwierdzenia warunków transportu/przechowywania zgodnie z ChPL; w razie wątpliwości nie używaj tego preparatu.");
-      }
-    } else {
-      if (!decisionMistakeRecorded) { setMistakes((n) => n + 1); setDecisionMistakeRecorded(true); }
-      setFeedback(
-        value === "proceed"
-          ? "Nie przechodź do podania. W tym przypadku istnieje nierozstrzygnięty problem kliniczny lub formalny."
-          : "To ostrożna decyzja, ale nie jest najlepiej dopasowana do tego przypadku. Przeanalizuj wskazówki i uzasadnienie."
-      );
-    }
-    setPhase("outcome");
-  }
-
-  function reset() {
-    setPhase("welcome"); setAsked([]); setConversationIndex(0); setChoice(null);
-    setFeedback(""); setScore(0); setMistakes(0); setDecisionPointAwarded(false); setDecisionMistakeRecorded(false);
-    setOwnVaccineEvent(Math.random() < 0.3);
-    setAlgorithmAnswers(getKnownPatientAnswers(patient));
-  }
+  const visit = useVisit(patient, patientFactsOverrides, setPatientFactsOverrides);
+  const {
+    algorithmAnswers, setAlgorithmAnswers, activeAlgorithm, algorithmVisibleQuestions,
+    algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
+    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice,
+    continueConversation, goBackToPreviousQuestion, finishConversation, decide, reset,
+    selectPatient, recordAnswer,
+  } = visit;
 
   return <main className="game-shell">
     <header className="game-topbar">
@@ -137,7 +58,7 @@ export default function App() {
     {phase === "welcome" && <section className="game-card welcome-card">
       <div className="welcome-hero-copy"><span className="game-eyebrow">SYMULACJA PRACY W PUNKCIE SZCZEPIEŃ</span><h1>Bezpieczna decyzja zaczyna się od dobrej rozmowy.</h1>
       <p>Przećwicz wywiad z pacjentem, oceń dostępne informacje i wybierz właściwy kolejny krok. Nie każda wizyta musi zakończyć się szczepieniem.</p></div>
-      <div className="scenario-select-card"><label className="scenario-picker"><span>WYBIERZ PACJENTA DO SYMULACJI</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers({ ...nextPatient, facts: patientFactsOverrides[nextPatient.id] ?? nextPatient.facts })); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} przypadków szkoleniowych · wybierz dowolny, aby rozpocząć</small></label><div className="scenario-meta"><span>01 <b>Rozmowa</b></span><span>02 <b>Ocena</b></span><span>03 <b>Decyzja</b></span></div></div>
+      <div className="scenario-select-card"><label className="scenario-picker"><span>WYBIERZ PACJENTA DO SYMULACJI</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); selectPatient(nextPatient); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} przypadków szkoleniowych · wybierz dowolny, aby rozpocząć</small></label><div className="scenario-meta"><span>01 <b>Rozmowa</b></span><span>02 <b>Ocena</b></span><span>03 <b>Decyzja</b></span></div></div>
       <details className="vaccine-catalog">
         <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
         <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
@@ -220,16 +141,7 @@ export default function App() {
                 },
               ],
             };
-            setPatientFactsOverrides((current) => ({
-              ...current,
-              [patient.id]: updatedFacts,
-            }));
-            setAlgorithmAnswers((current) => {
-              const next = { ...current };
-              clearIds.forEach((id) => delete next[id]);
-              next[questionId] = answer;
-              return next;
-            });
+            recordAnswer(questionId, answer, clearIds, updatedFacts);
           }}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
