@@ -1,6 +1,16 @@
+import React from "react";
+import { createRoot } from "react-dom/client";
+import App from "./App";
+import "./style.css";
 
-import './style.css';
-import Phaser from 'phaser';
-import { gameConfig } from './game/config';
+const rootElement = document.getElementById("app");
 
-new Phaser.Game(gameConfig);
+if (!rootElement) {
+  throw new Error("Nie znaleziono elementu #app.");
+}
+
+createRoot(rootElement).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);
