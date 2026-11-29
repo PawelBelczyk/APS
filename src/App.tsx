@@ -4,7 +4,6 @@ import { getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
-import type { PatientCase } from "./data/cases/shared";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
 import type { PatientFacts, PatientVaccinationRecord, VaccinationDate } from "./data/cases/patientFacts";
 
