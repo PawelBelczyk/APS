@@ -4,6 +4,7 @@ import { getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
+import type { PatientCase } from "./data/cases/shared";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -29,10 +30,40 @@ const procedure = [
   ["Uzupełnij dokumentację", "W tym e-Kartę Szczepień zgodnie z aktualnymi wymaganiami."],
 ];
 
+
+
+/** Wstępnie wykorzystuje wyłącznie fakty jednoznacznie zapisane w profilu pacjenta.
+ * Brak rozpoznania w profilu nie jest traktowany jako potwierdzenie jego braku.
+ */
+function getKnownPatientAnswers(patient: PatientCase): Record<string, ScreeningAnswer> {
+  if (patient.qualificationAlgorithmId !== "pneumococci-adults") return {};
+
+  const answers: Record<string, ScreeningAnswer> = {
+    "adult-19-plus": patient.age >= 19 ? "yes" : "no",
+  };
+
+  if (patient.age >= 19) {
+    answers["age-50-plus-pneumo"] = patient.age >= 50 ? "yes" : "no";
+  }
+
+  const history = patient.medicalHistory.diseases.join(" ").toLocaleLowerCase("pl");
+  if (/przeszczepienie komórek krwiotwórczych|przeszczepienie szpiku|hsct/.test(history)) {
+    answers["transplant-pneumo"] = "yes";
+  }
+  if (/niedob[oó]r odporno|immunodefic|implant ślimakow|wyciek płynu mózgowo-rdzeniowego|wyciek pmr/.test(history)) {
+    answers["high-risk-pneumo"] = "yes";
+  }
+  if (/cukrzyc|astm|pochp|przewlekł.{0,30}(chorob|niewydolnoś)|niewydolnoś.{0,30}(serca|nerek|wątroby)|brak śledziony|aspleni|alkoholizm|palenie tytoniu/.test(history)) {
+    answers["risk-factor-pneumo"] = "yes";
+  }
+
+  return answers;
+}
+
 export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
-  const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>({});
+  const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>(() => getKnownPatientAnswers(patients[0]));
   const activeAlgorithm = patient.qualificationAlgorithmId
     ? qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId) ?? null
     : null;
@@ -123,7 +154,7 @@ export default function App() {
     {phase === "welcome" && <section className="game-card welcome-card">
       <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
       <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
-      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { setSelectedPatientId(event.target.value); setAlgorithmAnswers({}); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
+      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers(nextPatient)); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
       <details className="vaccine-catalog">
         <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
         <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
