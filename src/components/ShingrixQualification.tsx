@@ -65,6 +65,7 @@ export default function ShingrixQualification({ algorithm, answers, onAnswer, ev
       <strong>Przed podjęciem decyzji zawsze zweryfikuj:</strong>
       <ul>{algorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul>
       <p>To nie jest kompletna kwalifikacja. Sprawdź aktualną polską ChPL konkretnego opakowania, wskazanie, dokumentację dawek, stan pacjenta i zakres uprawnień.</p>
+      <div className="algorithm-source-links"><strong>Źródła do weryfikacji</strong>{algorithm.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} · pkt {source.sections.join(", ")} ↗</a>)}</div>
     </div>
     <div className="game-card-footer">
       <span>{answeredCount} z {visibleQuestions.length} odpowiedzi · „NIE WIEM” wymaga wyjaśnienia</span>
