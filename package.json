@@ -1,18 +1,21 @@
 {
-  "name": "20v",
+  "name": "vaccination-quest",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "preview": "vite preview"
   },
+  "dependencies": {
+    "react": "^19.1.1",
+    "react-dom": "^19.1.1"
+  },
   "devDependencies": {
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
-  },
-  "dependencies": {
-    "phaser": "^4.2.1"
   }
 }
