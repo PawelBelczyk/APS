@@ -132,8 +132,17 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
 
   if (anyEggAllergy) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
-      if (questionId !== "neomycin") setAnswer(answers, algorithmId, questionId, "yes");
+      if (questionId !== "neomycin" && questionId !== "tbe-severe-egg-allergy") {
+        setAnswer(answers, algorithmId, questionId, "yes");
+      }
     }
+  }
+  if (algorithmId === "tick-borne-encephalitis") {
+    const severeEggReaction = documented.some((allergy) =>
+      allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"])
+      && severeReaction(allergy),
+    );
+    if (severeEggReaction) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "yes");
   }
   if (neomycinAllergy) setAnswer(answers, algorithmId, "neomycin", "yes");
 
@@ -204,7 +213,6 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   const ranges: Array<[string, boolean]> = [
     ["gestational-week", week >= 24 && week <= 36],
     ["pregnancy-week-27-36-pertussis", week >= 27 && week <= 36],
-    ["pregnancy-preterm-exception-pertussis", week >= 20 && week < 27],
   ];
   for (const [questionId, matches] of ranges) {
     setAnswer(answers, algorithmId, questionId, matches ? "yes" : "no");
@@ -220,7 +228,7 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   if (!description.trim()) return answers;
   // Dla ogólnego pytania o ostrą chorobę wymagamy sygnałów ciężkości;
   // dla pytania KZM o umiarkowaną/ostrą infekcję wystarcza jawny wpis aktualnej choroby.
-  const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka", "ostry", "ostra infekcja"];
+  const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
   if (severeSignals.some((signal) => description.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
@@ -293,7 +301,7 @@ function mapVaccinationAnswers(
   if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "hpv-previous-doses", "yes");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
-    if (hasDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
+    if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
     const matchingProduct = relevant.some((record) => normalized(record.productId) === expectedProduct);
     const otherProduct = relevant.some((record) => normalized(record.productId) !== expectedProduct);
@@ -306,7 +314,7 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "tick-borne-encephalitis") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "tbe-dose-history", "yes");
-    if (hasDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-records", "yes");
+    if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-records", "yes");
     const knownProduct = relevant.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
     if (knownProduct) setAnswer(answers, algorithmId, "tbe-product", "yes");
     if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
@@ -314,16 +322,27 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") {
     const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
-    if (highestRecordedDose >= 3 || documented.length >= 3) {
+    if (completeDocumentedHistory && (highestRecordedDose >= 3 || documented.length >= 3)) {
       setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "yes");
     } else if (completeDocumentedHistory) {
       setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "no");
     }
   }
+  if (algorithmId === "priorix-mmr") {
+    const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
+    if (completeDocumentedHistory && (highestRecordedDose >= 2 || documented.length >= 2)) {
+      setAnswer(answers, algorithmId, "mmr-complete-series", "yes");
+    } else if (completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "mmr-complete-series", "no");
+    }
+  }
   if (algorithmId === "tetanus-post-exposure-adults") {
     const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
-    if (highestRecordedDose >= 3 || documented.length >= 3) setAnswer(answers, algorithmId, "primary-series-complete", "yes");
-    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "primary-series-complete", "no");
+    if (completeDocumentedHistory && (highestRecordedDose >= 3 || documented.length >= 3)) {
+      setAnswer(answers, algorithmId, "primary-series-complete", "yes");
+    } else if (completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "primary-series-complete", "no");
+    }
   }
   return answers;
 }
