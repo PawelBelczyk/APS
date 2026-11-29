@@ -301,7 +301,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           <div><small>{patient.name} · PACJENT</small><p>„{selectedResponse.response}”</p></div>
         </div>
         <div className="answer-relevance"><strong>Znaczenie kliniczne</strong>{selectedQuestion.purpose}</div>
-        <div className="interview-answer-prompt">Jak zapisujesz tę informację z wywiadu?</div>
+        <div className="interview-answer-prompt">Co wynika z odpowiedzi pacjenta?</div>
         <div className="algorithm-answer-options contextual-answer-options" role="group" aria-label={"Interpretacja odpowiedzi pacjenta: " + selectedQuestion.text}>
           {selectedAnswerOptions.map((option) => <button type="button" key={option.value}
             className={selectedAnswer === option.value ? "selected" : ""}
@@ -352,7 +352,8 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           })}
         </div>
       </div>}
-      {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => setSelectedQuestionId(null)}>← Wybierz inne pytanie</button>}
+      {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => { setSelectedQuestionId(null); setSelectedAnswer(null); }}>← Wybierz inne pytanie</button>}
+      {allAnswered && reviewMode && !selectedQuestion && <button type="button" className="game-primary" onClick={() => setReviewMode(false)}>Zakończ przegląd i wróć do wyniku →</button>}
     </>}
 
     {allAnswered && !reviewMode && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
