@@ -108,6 +108,63 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </div>
       </div>
 
+      {patient.facts && (
+        <details className="pneumo-dialogue-history patient-record-panel">
+          <summary><span>Dane z dokumentacji pacjenta</span><i aria-hidden="true">⌄</i></summary>
+          <div className="pneumo-history-content">
+            <p><strong>Symulacja dostępu do P1.</strong> To informacje dostępne przed rozmową. Brak wpisu nie oznacza, że pacjent nie ma danej choroby, alergii lub przyjmuje określone leki.</p>
+            <article className="pneumo-history-item">
+              <span>Wiek</span>
+              <p>{patient.facts.age.value} lat</p>
+              <small>{patient.facts.age.status === "documented" ? "Dane udokumentowane" : patient.facts.age.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+            </article>
+            {patient.facts.conditions.map((fact, index) => (
+              <article className="pneumo-history-item" key={"condition-" + index}>
+                <span>Rozpoznanie: {fact.value.replaceAll("_", " ")}</span>
+                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+              </article>
+            ))}
+            {patient.facts.allergies.map((fact, index) => (
+              <article className="pneumo-history-item" key={"allergy-" + index}>
+                <span>Alergia: {fact.value.allergen}</span>
+                {fact.value.reaction && <p>Reakcja: {fact.value.reaction}</p>}
+                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+              </article>
+            ))}
+            {patient.facts.medications.map((fact, index) => (
+              <article className="pneumo-history-item" key={"medication-" + index}>
+                <span>Lek: {fact.value.name}</span>
+                {fact.value.purpose && <p>Cel stosowania: {fact.value.purpose}</p>}
+                <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+              </article>
+            ))}
+            {patient.facts.pregnancyWeek && (
+              <article className="pneumo-history-item">
+                <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>
+                <small>{patient.facts.pregnancyWeek.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjentkę — do potwierdzenia"}</small>
+              </article>
+            )}
+            {patient.facts.currentIllness && (
+              <article className="pneumo-history-item">
+                <span>Aktualny stan zdrowia: {patient.facts.currentIllness.value}</span>
+                <small>{patient.facts.currentIllness.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjenta — do potwierdzenia"}</small>
+              </article>
+            )}
+            <strong>Historia szczepień</strong>
+            {patient.facts.vaccinationHistory.records.length > 0
+              ? patient.facts.vaccinationHistory.records.map((record, index) => (
+                <article className="pneumo-history-item" key={"record-" + index}>
+                  <span>{record.productName}</span>
+                  <p>{record.date.description || "Data nieustalona"}</p>
+                  <small>{record.status === "documented" ? "Szczepienie udokumentowane" : record.status === "patient_reported" ? "Deklaracja pacjenta — do potwierdzenia" : "Status nieznany"}</small>
+                </article>
+              ))
+              : <p>Brak wpisów w dostępnej historii. Nie oznacza to potwierdzenia, że pacjent nie był szczepiony.</p>}
+            <small>Kompletność historii szczepień: {patient.facts.vaccinationHistory.completeness === "complete" ? "sprawdzona w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "częściowa" : "nieustalona"}.</small>
+          </div>
+        </details>
+      )}
+
       {algorithm.id === "pneumococci-adults" && (
         <details className="pneumo-dialogue-history">
           <summary><span>Zapisz wcześniejsze szczepienie</span><i aria-hidden="true">⌄</i></summary>
