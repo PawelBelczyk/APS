@@ -238,6 +238,22 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/tbe-product/.test(id)) {
+    return [
+      option("yes", "Tak, znam nazwę preparatu", "W następnym pytaniu wskaż, czy to FSME-IMMUN, czy Encepur."),
+      option("no", "Nie wiem, który preparat podano", "Nie wyliczaj schematu bez ustalenia produktu."),
+      option("unknown", "Nie mogę potwierdzić nazwy preparatu", "Sprawdź dokumentację lub opakowanie."),
+    ];
+  }
+
+  if (/tbe-fsme-product/.test(id)) {
+    return [
+      option("yes", "Tak, to FSME-IMMUN 0,5 ml dla dorosłych", "Sprawdź granicę wieku 16 lat i schemat tego produktu."),
+      option("no", "Nie, to Encepur Adults", "Sprawdź granicę wieku 12 lat i odrębny schemat Encepur."),
+      option("unknown", "Nie mogę rozróżnić tych preparatów", "Nie kontynuuj wyliczania dawek bez identyfikacji produktu."),
+    ];
+  }
+
   if (/product|preparat|vaccine-type|nazwa.*szczepion/.test(key)) {
     return [
       option("yes", "Tak, to ten preparat", "Nazwa produktu została potwierdzona."),
