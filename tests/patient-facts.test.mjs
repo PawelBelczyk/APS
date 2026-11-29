@@ -564,3 +564,20 @@ test("brak reakcji alergicznej daje nierozstrzygniętą informację tylko dla al
   };
   assert.equal(getKnownPatientAnswers(unrelatedAllergy)["uncertain-allergy-history"], undefined);
 });
+
+
+test("fabryka profilu pozwala inicjalizować wszystkie kategorie faktów pacjenta", async () => {
+  const { createScenarioPatientFacts, createScenarioFact } = await import("../src/data/cases/patientFacts.ts");
+  const facts = createScenarioPatientFacts({
+    age: 34,
+    allergies: [createScenarioFact({ allergen: "neomycyna", reaction: "anafilaksja" }, "Dokumentacja alergologiczna.")],
+    medications: [createScenarioFact({ name: "metotreksat", activeIngredient: "metotreksat" }, "Lista leków.")],
+    pregnancyWeek: createScenarioFact(28, "Dokumentacja prowadzącego ciążę."),
+    currentIllness: createScenarioFact("Ostra infekcja z gorączką.", "Wywiad i dokumentacja."),
+    vaccinationHistoryCompleteness: "complete",
+  });
+  assert.equal(facts.allergies[0].value.allergen, "neomycyna");
+  assert.equal(facts.medications[0].value.activeIngredient, "metotreksat");
+  assert.equal(facts.pregnancyWeek.value, 28);
+  assert.match(facts.currentIllness.value, /gorączką/);
+});
