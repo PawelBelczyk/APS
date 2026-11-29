@@ -53,3 +53,60 @@ test("niekompletna lub mieszana historia nie generuje automatycznych odpowiedzi 
   assert.equal(answers["prior-pcv13"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
 });
+
+
+test("częściowa historia z potwierdzoną dawką nie oznacza braku innych preparatów", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-052");
+  assert.ok(patient?.facts);
+  const partialPatient = {
+    ...patient,
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "partial",
+        records: [patient.facts.vaccinationHistory.records[0]],
+      },
+    },
+  };
+
+  const answers = getKnownPatientAnswers(partialPatient);
+  assert.equal(answers["any-pneumo-vaccine"], "yes");
+  assert.equal(answers["prior-pcv13"], "yes");
+  assert.equal(answers["prior-pcv15"], undefined);
+  assert.equal(answers["prior-ppsv23"], undefined);
+  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-pcv10-or-other"], undefined);
+});
+
+test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-052");
+  assert.ok(patient?.facts);
+  const documentedDose = patient.facts.vaccinationHistory.records[0];
+  const patientReportedDose = {
+    ...documentedDose,
+    productId: "pcv20",
+    productName: "Prevenar 20",
+    status: "patient_reported",
+    source: {
+      kind: "patient_statement",
+      description: "Pacjent pamięta szczepienie, ale nie ma potwierdzenia w dokumentacji.",
+    },
+  };
+  const mixedPatient = {
+    ...patient,
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [documentedDose, patientReportedDose],
+      },
+    },
+  };
+
+  const answers = getKnownPatientAnswers(mixedPatient);
+  assert.equal(answers["any-pneumo-vaccine"], "yes");
+  assert.equal(answers["prior-pcv13"], "yes");
+  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-ppsv23"], undefined);
+  assert.equal(answers["prior-pcv10-or-other"], undefined);
+});
