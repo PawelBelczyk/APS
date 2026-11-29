@@ -139,7 +139,16 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
     add("flu-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
     responses["age-60-plus-flu"] = { answer: patient.age >= 60 ? "yes" : "no", response: patient.age >= 60 ? `Mam ${patient.age} lat.` : `Mam ${patient.age} lat, czyli mniej niż 60.` };
     add("pregnancy-flu", find("pregnancy"));
-    add("postpartum-flu", find("special-context", "special"));
+    const postpartumText = find("special-context", "special")?.answer.trim() ?? "";
+    const postpartumLower = postpartumText.toLocaleLowerCase("pl");
+    responses["postpartum-flu"] = {
+      answer: /połogu|po porodzie|urodziłam|urodziłem/.test(postpartumLower)
+        ? "yes"
+        : /nie jestem w połogu|nie dotyczy połogu|nie rodziłam|nie rodziłem/.test(postpartumLower)
+          ? "no"
+          : "unknown",
+      response: postpartumText || "Nie przekazałam informacji o okresie połogu.",
+    };
     add("egg-allergy-flu", find("allergy", "allergy-components"));
     add("gbs-after-flu-vaccine", find("neurological"));
     add("immunosuppression-flu", find("chronic-diseases", "chronic-immune"));
