@@ -25,6 +25,9 @@ export default function App() {
   const [mistakes, setMistakes] = useState(0);
   const [procedureStep, setProcedureStep] = useState(0);
   const [showProcedure, setShowProcedure] = useState(false);
+  const [identityChecked, setIdentityChecked] = useState(false);
+  const [privacyDelivered, setPrivacyDelivered] = useState(false);
+  const [questionnaireIssued, setQuestionnaireIssued] = useState(false);
 
   const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
   const progress = useMemo(() => Math.round((asked.length / patient.interviewQuestions.length) * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [asked.length, phase, showProcedure, procedureStep, patient.interviewQuestions.length]);
@@ -48,6 +51,7 @@ export default function App() {
   function reset() {
     setPhase("welcome"); setAsked([]); setActiveQuestion(null); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0); setProcedureStep(0); setShowProcedure(false);
+    setIdentityChecked(false); setPrivacyDelivered(false); setQuestionnaireIssued(false);
   }
 
   return <main className="game-shell">
@@ -60,7 +64,17 @@ export default function App() {
       <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
       <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
       <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
-      <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij rozmowę <span>→</span></button>
+      <div className="intake-panel">
+        <div className="intake-heading"><span className="intake-icon">▤</span><div><strong>Rejestracja i dokumenty</strong><small>PRZED ROZPOCZĘCIEM WYWIADU</small></div></div>
+        <div className="intake-grid">
+          <label className={identityChecked ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={identityChecked} onChange={(e) => setIdentityChecked(e.target.checked)}/><span className="intake-tick">{identityChecked ? "✓" : "1"}</span><span><strong>Tożsamość i wiek</strong><small>Potwierdzono dane pacjenta i pełnoletność.</small></span></label>
+          <label className={questionnaireIssued ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={questionnaireIssued} onChange={(e) => setQuestionnaireIssued(e.target.checked)}/><span className="intake-tick">{questionnaireIssued ? "✓" : "2"}</span><span><strong>Kwestionariusz</strong><small>Przekazano pacjentowi aktualny kwestionariusz wstępnego wywiadu.</small></span></label>
+          <label className={privacyDelivered ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={privacyDelivered} onChange={(e) => setPrivacyDelivered(e.target.checked)}/><span className="intake-tick">{privacyDelivered ? "✓" : "3"}</span><span><strong>Informacja o prywatności</strong><small>Pacjent otrzymał informację o administratorze, celu i zasadach przetwarzania danych.</small></span></label>
+        </div>
+        <div className="privacy-note"><strong>Informacja RODO, nie „zgoda RODO”</strong><p>To potwierdzenie przekazania informacji o przetwarzaniu danych. Podstawa przetwarzania danych związanych ze świadczeniem zdrowotnym wynika z właściwych przepisów i nie powinna być automatycznie zastępowana zgodą pacjenta.</p><a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta — pacjent.gov.pl ↗</a></div>
+        <div className="consent-separation"><span>ⓘ</span><p><strong>Zgoda na szczepienie to osobny krok.</strong> Pacjent powinien otrzymać zrozumiałe informacje o świadczeniu i mieć możliwość wyrażenia zgody lub odmowy. W tym scenariuszu nie przechodzimy do podania bez zakończenia kwalifikacji.</p></div>
+      </div>
+      <button className="game-primary" disabled={!identityChecked || !questionnaireIssued || !privacyDelivered} onClick={() => setPhase("conversation")}>Przejdź do wywiadu <span>→</span></button>
     </section>}
     {phase !== "welcome" && <><section className="game-patient-strip">
       <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
@@ -69,8 +83,8 @@ export default function App() {
     </section>
     <section className="game-card">
       {phase === "conversation" && <>
-        <div className="game-section-head"><span className="game-eyebrow">ROZMOWA Z PACJENTEM</span><h2>Co chcesz ustalić?</h2><p>Wybierz pytanie. Pacjent odpowie, a Ty zobaczysz, dlaczego ta informacja ma znaczenie.</p></div>
-        <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name}</small><p>„{patient.publicIntroduction}”</p></div></div>
+        <div className="game-section-head"><span className="game-eyebrow">KWESTIONARIUSZ I WYWIAD</span><h2>Przeprowadź wywiad zdrowotny</h2><p>Przejdź przez wszystkie obszary. Odpowiedzi pacjenta odsłaniają informacje istotne dla dalszej oceny.</p></div>
+        <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div></div><div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
         <div className="conversation-layout">
           <div className="question-choices">{patient.interviewQuestions.map((item, index) => <button key={item.id} className={activeQuestion === item.id ? "conversation-question active" : asked.includes(item.id) ? "conversation-question answered" : "conversation-question"} onClick={() => ask(item.id)}><span>{asked.includes(item.id) ? "✓" : index + 1}</span>{item.question}<b>{activeQuestion === item.id ? "⌄" : "›"}</b></button>)}</div>
           <div className="patient-answer" aria-live="polite"><span className="answer-label">{question ? "ODPOWIEDŹ PACJENTA" : "TWOJA ROZMOWA"}</span><p>{question ? question.answer : "Wybierz pytanie po lewej stronie, aby rozpocząć wywiad."}</p>{question && <div className="answer-relevance"><strong>Dlaczego to ważne?</strong>{question.relevance}</div>}</div>
