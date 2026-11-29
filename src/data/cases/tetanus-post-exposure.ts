@@ -1,4 +1,4 @@
-import type { PatientCase } from "./shared";
+import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { makeExpandedCase } from "./shared";
 
 export const tetanusPostExposurePatients: PatientCase[] = [
@@ -143,3 +143,83 @@ export const tetanusPostExposurePatients: PatientCase[] = [
     learningPoints: ["Szczękościsk i skurcze mięśni po ranie mogą wskazywać na tężec.", "To stan nagły — natychmiast SOR / wezwanie pomocy ratunkowej.", "Nie prowadź już rutynowej ścieżki PEP i nie czekaj na dokumentację szczepień."]
   }),
 ];
+
+
+const tetanusDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
+  "patient-044": {
+    "adult-patient": { answer: "yes", response: "Mam 42 lata." },
+    "skin-break": { answer: "yes", response: "Tak, gwóźdź przebił skórę stopy i rana jest głęboka." },
+    "tetanus-symptoms": { answer: "no", response: "Nie mam szczękościsku, trudności w połykaniu ani skurczów mięśni." },
+    "wound-emergency": { answer: "no", response: "Rana nie krwawi intensywnie, nie mam utraty czucia ani zaburzeń ruchu." },
+    "high-risk-wound": { answer: "yes", response: "To głęboka rana kłuta zabrudzona ziemią." },
+    "wound-over-24h": { answer: "yes", response: "Od zranienia minęło około 30 godzin." },
+    "adult-obesity": { answer: "unknown", response: "Nie ustaliliśmy jeszcze, czy mam otyłość." },
+    "severe-immunodeficiency": { answer: "no", response: "Nie mam ciężkiego niedoboru odporności ani nie przyjmuję leków immunosupresyjnych." },
+    "primary-series-complete": { answer: "unknown", response: "Nie pamiętam szczepień przeciw tężcowi i nie mam dokumentacji." },
+  },
+  "patient-045": {
+    "adult-patient": { answer: "yes", response: "Mam 56 lat." },
+    "skin-break": { answer: "yes", response: "Tak, głęboko rozciąłem dłoń zabrudzonym metalowym elementem." },
+    "tetanus-symptoms": { answer: "no", response: "Nie mam szczękościsku, skurczów mięśni ani trudności w połykaniu." },
+    "wound-emergency": { answer: "no", response: "Nie mam silnego krwawienia, utraty czucia ani zaburzeń ruchu." },
+    "high-risk-wound": { answer: "yes", response: "Rana jest głęboka i zabrudzona." },
+    "wound-over-24h": { answer: "unknown", response: "Nie ustaliliśmy dokładnie, ile godzin minęło od zranienia." },
+    "adult-obesity": { answer: "no", response: "Nie mam otyłości." },
+    "severe-immunodeficiency": { answer: "no", response: "Nie mam ciężkiego niedoboru odporności ani immunosupresji." },
+    "primary-series-complete": { answer: "yes", response: "Mam dokumentację pełnego szczepienia podstawowego." },
+    "last-dose-over-10y": { answer: "yes", response: "Ostatnią dawkę otrzymałem 12 lat temu." },
+  },
+  "patient-046": {
+    "adult-patient": { answer: "yes", response: "Mam 34 lata." },
+    "skin-break": { answer: "yes", response: "Tak, lekko skaleczyłam palec czystym nożem." },
+    "tetanus-symptoms": { answer: "no", response: "Nie mam szczękościsku, trudności w połykaniu ani skurczów mięśni." },
+    "wound-emergency": { answer: "no", response: "Rana jest niewielka, nie krwawi intensywnie i nie ma ciała obcego." },
+    "high-risk-wound": { answer: "no", response: "To powierzchowne, czyste skaleczenie bez zabrudzenia, martwicy i ciała obcego." },
+    "wound-over-24h": { answer: "no", response: "Zranienie wydarzyło się niedawno; ranę od razu umyłam." },
+    "adult-obesity": { answer: "no", response: "Nie mam otyłości." },
+    "severe-immunodeficiency": { answer: "no", response: "Nie mam ciężkiego niedoboru odporności ani immunosupresji." },
+    "primary-series-complete": { answer: "yes", response: "Mam dokumentację pełnego szczepienia podstawowego." },
+    "last-dose-over-10y": { answer: "no", response: "Ostatnia dawka była 3 lata temu, czyli nie ponad 10 lat temu." },
+    "last-dose-5-10y": { answer: "no", response: "Nie, ostatnia dawka była mniej niż 5 lat temu." },
+    "last-dose-under-5y": { answer: "yes", response: "Tak, ostatnią dawkę otrzymałam 3 lata temu." },
+  },
+  "patient-047": {
+    "adult-patient": { answer: "yes", response: "Mam 48 lat." },
+    "skin-break": { answer: "yes", response: "Tak, skaleczyłem przedramię podczas pracy przy drewnie." },
+    "tetanus-symptoms": { answer: "no", response: "Nie mam szczękościsku ani skurczów mięśni." },
+    "wound-emergency": { answer: "no", response: "Rana jest płytka, nie krwawi intensywnie i nie mam zaburzeń czucia ani ruchu." },
+    "high-risk-wound": { answer: "no", response: "Rana jest świeża i czysta, bez ciała obcego, martwicy ani zabrudzenia ziemią." },
+    "wound-over-24h": { answer: "no", response: "Od zranienia minęło mniej niż 24 godziny." },
+    "adult-obesity": { answer: "no", response: "Nie mam otyłości." },
+    "severe-immunodeficiency": { answer: "no", response: "Nie mam ciężkiego niedoboru odporności ani immunosupresji." },
+    "primary-series-complete": { answer: "yes", response: "Mam potwierdzone pełne szczepienie podstawowe." },
+    "last-dose-over-10y": { answer: "no", response: "Ostatnią dawkę otrzymałem 7 lat temu, nie ponad 10 lat temu." },
+    "last-dose-5-10y": { answer: "yes", response: "Tak, ostatnia dawka była 7 lat temu." },
+  },
+  "patient-048": {
+    "adult-patient": { answer: "yes", response: "Mam 67 lat." },
+    "skin-break": { answer: "yes", response: "Tak, zabrudzony kawałek drewna skaleczył mi rękę." },
+    "tetanus-symptoms": { answer: "no", response: "Nie mam szczękościsku, trudności w połykaniu ani skurczów mięśni." },
+    "wound-emergency": { answer: "no", response: "Nie mam silnego krwawienia ani zaburzeń czucia lub ruchu." },
+    "high-risk-wound": { answer: "yes", response: "Rana została zabrudzona drewnem i wymaga oceny ryzyka zakażenia." },
+    "wound-over-24h": { answer: "unknown", response: "Nie pamiętam dokładnie, ile czasu minęło od zranienia." },
+    "adult-obesity": { answer: "unknown", response: "Nie ustaliliśmy, czy mam otyłość." },
+    "severe-immunodeficiency": { answer: "no", response: "Mam cukrzycę typu 2, ale nie rozpoznano u mnie ciężkiego niedoboru odporności." },
+    "primary-series-complete": { answer: "unknown", response: "Nie mam książeczki szczepień i nie pamiętam daty ostatniej dawki." },
+  },
+  "patient-049": {
+    "adult-patient": { answer: "yes", response: "Mam 39 lat." },
+    "skin-break": { answer: "yes", response: "Tak, kilka dni temu zraniłem stopę w ogrodzie." },
+    "tetanus-symptoms": { answer: "yes", response: "Od wczoraj mam problem z szerokim otwieraniem ust i bolesne skurcze mięśni." },
+    "wound-emergency": { answer: "yes", response: "Mam narastającą sztywność i bolesne skurcze mięśni po zranieniu." },
+    "high-risk-wound": { answer: "unknown", response: "Nie ustaliliśmy jeszcze wszystkich cech rany; objawy wymagają natychmiastowej pomocy." },
+    "wound-over-24h": { answer: "yes", response: "Od zranienia minęło kilka dni." },
+    "adult-obesity": { answer: "unknown", response: "Nie ustaliliśmy, czy mam otyłość." },
+    "severe-immunodeficiency": { answer: "no", response: "Nie mam ciężkiego niedoboru odporności ani immunosupresji." },
+    "primary-series-complete": { answer: "unknown", response: "Nie wiem, kiedy ostatnio byłem szczepiony." },
+  },
+};
+
+for (const patient of tetanusPostExposurePatients) {
+  patient.patientResponses = tetanusDialogue[patient.id];
+}
