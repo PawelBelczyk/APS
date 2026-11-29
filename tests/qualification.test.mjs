@@ -126,6 +126,25 @@ test("jawna reguła pozytywna pneumokoków zwraca identyfikator dopasowania", ()
   assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
 
+test("brak jawnie dopasowanej reguły nie może automatycznie prowadzić do pełnej oceny", () => {
+  const algorithm = {
+    ...makeFixture(),
+    questions: [
+      { id: "age-confirmed", text: "Age?", purpose: "Test." },
+      { id: "history-confirmed", text: "History?", purpose: "Test." },
+    ],
+    rules: [],
+  };
+  const result = evaluateAlgorithm(algorithm, {
+    "age-confirmed": "yes",
+    "history-confirmed": "no",
+  });
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.deepEqual(result.matchedRuleIds, []);
+  assert.deepEqual(result.unansweredRequiredQuestions, []);
+  assert.match(result.explanation, /Nie dopasowano żadnej jawnej reguły/);
+});
+
 test("brak odpowiedzi nie może dać wyniku przejścia do pełnej oceny", () => {
   for (const algorithm of qualificationAlgorithms) {
     const result = evaluateAlgorithm(algorithm, {});
