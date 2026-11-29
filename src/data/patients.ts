@@ -152,7 +152,7 @@ export const patients: PatientCase[] = [
       "Nie należy wyciągać wniosków bez znajomości konkretnego preparatu i jego ChPL.",
       "Niepewne informacje z wywiadu mogą wymagać doprecyzowania lub weryfikacji dokumentacji.",
     ],
-  },,
+  },
 
   {
     id: "patient-002", name: "Marek Zieliński", age: 52, requestedVaccine: "Szczepienie przeciw grypie",
