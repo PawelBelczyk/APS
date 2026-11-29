@@ -997,6 +997,45 @@ test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają o
 });
 
 
+
+test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jajo i koadministrację", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-adults");
+  assert.ok(algorithm);
+  const base = () => {
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["adult-18-plus-flu"] = "yes";
+    answers["flu-product-confirmed"] = "yes";
+    return answers;
+  };
+
+  for (const [questionId, ruleId] of [
+    ["pregnancy-flu", "flu-pregnancy"],
+    ["age-60-plus-flu", "flu-age-60-plus"],
+    ["chronic-risk-flu", "flu-chronic-risk"],
+    ["egg-allergy-flu", "flu-egg-allergy"],
+    ["flu-recent-infection", "flu-recent-infection-recovered"],
+    ["recent-other-vaccine-flu", "flu-recent-other-vaccine"],
+  ]) {
+    const answers = base();
+    answers[questionId] = "yes";
+    const result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "proceed_to_full_assessment", questionId);
+    assert.ok(result.matchedRuleIds.includes(ruleId), questionId);
+  }
+
+  const bleeding = base();
+  bleeding["bleeding-risk"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, bleeding).outcome, "medical_review");
+
+  const immune = base();
+  immune["immunosuppression-flu"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, immune).outcome, "medical_review");
+
+  const alreadyVaccinated = base();
+  alreadyVaccinated["flu-current-season-dose"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, alreadyVaccinated).outcome, "verify_eligibility");
+});
+
 test("Abrysvo rozróżnia okno ciąży i krajowe kryteria wieku/ryzyka PSO 2027", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "abrysvo");
   assert.ok(algorithm);
