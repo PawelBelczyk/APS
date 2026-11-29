@@ -998,6 +998,45 @@ test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają o
 
 
 
+
+test("COVID-19 jawnie rozpoznaje grupy szczególnie wskazane i nie koduje niepotwierdzonego odstępu 3 miesięcy", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "covid19-adults");
+  assert.ok(algorithm);
+  const base = () => {
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["covid-adult-18-plus"] = "yes";
+    answers["covid-product-confirmed"] = "yes";
+    return answers;
+  };
+
+  for (const [questionId, ruleId] of [
+    ["covid-risk-group", "covid-risk-group-indication"],
+    ["covid-pregnancy", "covid-pregnancy-indication"],
+    ["covid-healthcare-worker", "covid-healthcare-worker-indication"],
+    ["covid-long-term-care", "covid-long-term-care-indication"],
+  ]) {
+    const answers = base();
+    answers[questionId] = "yes";
+    const result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "proceed_to_full_assessment", questionId);
+    assert.ok(result.matchedRuleIds.includes(ruleId), questionId);
+  }
+
+  const recent = base();
+  recent["covid-recent-infection"] = "yes";
+  const recentResult = evaluateAlgorithm(algorithm, recent);
+  assert.equal(recentResult.outcome, "verify_eligibility");
+  assert.match(algorithm.rules.find((rule) => rule.id === "covid-recent-infection-review").explanation, /Nie stosuj automatycznie sztywnego odstępu 3 miesięcy/);
+
+  const myocarditis = base();
+  myocarditis["covid-myocarditis-history"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, myocarditis).outcome, "medical_review");
+
+  const doseAlreadyGiven = base();
+  doseAlreadyGiven["covid-current-season-dose"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, doseAlreadyGiven).outcome, "verify_eligibility");
+});
+
 test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jajo i koadministrację", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-adults");
   assert.ok(algorithm);
