@@ -25,6 +25,10 @@ npm run build
 
 > Po zmianie stosu technologicznego wykonaj `npm install`, aby npm odświeżył plik `package-lock.json`.
 
+## Baza wiedzy
+
+Panel zawiera odnośniki do materiałów GIS/GIF, Ministerstwa Zdrowia, NIZP PZH oraz kampanii edukacyjnych „Zaszczep się wiedzą” i „Zaszczep w sobie zdrowie”. Źródła mają różny status: dokumenty i komunikaty instytucji publicznych służą do weryfikacji zasad, a kampanie do edukacji i rozmowy z pacjentem. Przed użyciem informacji klinicznej należy sprawdzić aktualne przepisy, właściwą ChPL i procedury placówki.
+
 ## Aktualny prototyp
 
 Główny ekran to nowoczesny panel apteczny z kartą pacjenta i etapami wizyty:
@@ -51,7 +55,8 @@ Pierwszy scenariusz to Anna Nowak, 34 lata, zgłaszająca się z prośbą o szcz
 2. Osobne moduły dla wywiadu, oceny i przebiegu procedury.
 3. Testy jednostkowe logiki scenariuszy i interakcji.
 4. Punkty edukacyjne, historia prób i poziomy trudności.
-5. Weryfikacja merytoryczna każdego przypadku na podstawie aktualnych przepisów, zaleceń i ChPL.
+5. Kontekstowe podpowiedzi i baza źródeł z rozróżnieniem wytycznych oficjalnych od kampanii edukacyjnych.
+6. Weryfikacja merytoryczna każdego przypadku na podstawie aktualnych przepisów, zaleceń i ChPL.
 
 ## Ważne zastrzeżenie
 
