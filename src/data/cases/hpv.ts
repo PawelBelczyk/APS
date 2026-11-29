@@ -26,7 +26,7 @@ export const hpvPatients: PatientCase[] = [
     allergy: "Nie mam znanych alergii na składniki szczepionki.", severe: "Po pierwszej dawce nie wystąpiła ciężka reakcja alergiczna.",
     chronic: "Nie choruję przewlekle i nie przyjmuję leków wpływających na odporność.", bleeding: "Nie mam zaburzeń krzepnięcia.",
     previous: "Pierwsza dawka Gardasil 9 została podana 10 miesięcy temu; mam wpis w dokumentacji.",
-    recent: "Nie otrzymałam innych szczepień w ostatnich tygodniach.", special: "Rodzic ma dokumentację z nazwą preparatu i datą pierwszej dawki. Pacjentka nie jest w ciąży, nie ma rozpoznanego zakażenia HPV i nie wystąpiło omdlenie ani ciężki odczyn.",
+    recent: "Nie otrzymałam innych szczepień w ostatnich tygodniach.", special: "Rodzic ma dokumentację z nazwą preparatu i datą pierwszej dawki. Pacjentka nie jest w ciąży, nie ma rozpoznanego zakażenia HPV i nie wystąpiło omdlenie ani ciężki odczyn. Chcemy skorzystać z programu bezpłatnych szczepień HPV.",
     learningPoints: ["Wiek w chwili pierwszej dawki decyduje o schemacie.", "W programie dziecięcym druga dawka jest podawana po 6–12 miesiącach.", "Przed podaniem potwierdź datę i preparat w dokumentacji."]
   }),
   makeExpandedCase({
