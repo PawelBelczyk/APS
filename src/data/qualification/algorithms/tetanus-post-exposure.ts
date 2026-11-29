@@ -68,13 +68,13 @@ const questions: AlgorithmQuestion[] = [
     id: "last-dose-5-10y",
     text: "Czy ostatnią dawkę podano 5–10 lat temu?",
     purpose: "W PSO 2026 w tej kategorii zalecana jest jedna dawka przypominająca zarówno przy niskim, jak i wysokim ryzyku rany.",
-    showWhen: { questionId: "last-dose-5-10y", answer: "no" },
+    showWhen: { questionId: "last-dose-over-10y", answer: "no" },
   },
   {
     id: "last-dose-under-5y",
     text: "Czy ostatnią dawkę podano mniej niż 5 lat temu?",
     purpose: "Zwykle nie jest potrzebna swoista immunoprofilaktyka. Przy szczególnie wysokim ryzyku lekarz może rozważyć jedną dawkę przypominającą.",
-    showWhen: { questionId: "primary-series-complete", answer: "yes" },
+    showWhen: { questionId: "last-dose-5-10y", answer: "no" },
   },
 ];
 
