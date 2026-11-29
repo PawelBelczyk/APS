@@ -38,11 +38,43 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
-  if (/pregnancy-plans|plan.*ciąż|planuj.*ciąż/.test(key)) {
+  if (/last-dose-over-10y/.test(id)) {
     return [
-      option("yes", "Tak, planuję ciążę", "Uwzględnij planowany termin."),
-      option("no", "Nie planuję ciąży", "Nie dotyczy mnie to obecnie."),
-      option("unknown", "Nie mam jeszcze decyzji", "Wymaga doprecyzowania."),
+      option("yes", "Tak, ostatnia dawka była ponad 10 lat temu", "Od poprzedniej dawki minęło więcej niż 10 lat."),
+      option("no", "Nie, minęło 10 lat lub mniej", "Odstęp jest krótszy niż 10 lat."),
+      option("unknown", "Nie pamiętam daty dawki", "Trzeba sprawdzić dokumentację."),
+    ];
+  }
+
+  if (/last-dose-5-10y/.test(id)) {
+    return [
+      option("yes", "Tak, ostatnia dawka była 5–10 lat temu", "Odstęp mieści się w przedziale 5–10 lat."),
+      option("no", "Nie, odstęp był inny", "Ostatnia dawka była wcześniej lub później."),
+      option("unknown", "Nie pamiętam daty dawki", "Trzeba sprawdzić dokumentację."),
+    ];
+  }
+
+  if (/last-dose-under-5y/.test(id)) {
+    return [
+      option("yes", "Tak, ostatnia dawka była mniej niż 5 lat temu", "Od poprzedniej dawki minęło mniej niż 5 lat."),
+      option("no", "Nie, minęło co najmniej 5 lat", "Odstęp jest dłuższy."),
+      option("unknown", "Nie pamiętam daty dawki", "Trzeba sprawdzić dokumentację."),
+    ];
+  }
+
+  if (/interval-12m/.test(id)) {
+    return [
+      option("yes", "Tak, minęło co najmniej 12 miesięcy", "Wymagany odstęp został osiągnięty."),
+      option("no", "Nie, nie minęło jeszcze 12 miesięcy", "Odstęp jest zbyt krótki."),
+      option("unknown", "Nie znam dokładnej daty", "Trzeba sprawdzić dokumentację."),
+    ];
+  }
+
+  if (/interval-8w/.test(id)) {
+    return [
+      option("yes", "Tak, minęło co najmniej 8 tygodni", "Wymagany odstęp został osiągnięty."),
+      option("no", "Nie, nie minęło jeszcze 8 tygodni", "Odstęp jest zbyt krótki."),
+      option("unknown", "Nie znam dokładnej daty", "Trzeba sprawdzić dokumentację."),
     ];
   }
 
@@ -67,6 +99,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
       option("yes", "Tak, mam dokumentację", "Mogę potwierdzić informacje na podstawie wpisów."),
       option("no", "Nie mam dokumentacji", "Nie mam teraz dokumentu potwierdzającego szczepienia."),
       option("unknown", "Nie pamiętam / muszę sprawdzić", "Informacja nie jest obecnie potwierdzona."),
+    ];
+  }
+
+  if (/recent-live-vaccine|recent-other-vaccine|other-vaccine|inna.*szczepion/.test(key)) {
+    return [
+      option("yes", "Tak, otrzymałem/am inną szczepionkę", "Ustal jej nazwę i datę podania."),
+      option("no", "Nie, nie otrzymywałem/am innych szczepionek", "Nie było ostatnio innych szczepień."),
+      option("unknown", "Nie pamiętam, jaki to był preparat", "Trzeba sprawdzić dokumentację."),
     ];
   }
 
@@ -155,6 +195,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
       option("yes", "Tak, spełniam kryterium wieku", "Wiek mieści się w wymaganym zakresie."),
       option("no", "Nie, nie spełniam kryterium wieku", "Wiek jest poza wymaganym zakresem."),
       option("unknown", "Nie można potwierdzić wieku", "Trzeba ustalić datę urodzenia."),
+    ];
+  }
+
+  if (/encephalopathy|guillain|gbs-|neurolog|myocarditis|osierdzi|omdlen|syncope/.test(key)) {
+    return [
+      option("yes", "Tak, wystąpiło takie rozpoznanie lub zdarzenie", "Ustal dokładne rozpoznanie, czas i związek ze szczepieniem."),
+      option("no", "Nie, nic takiego nie wystąpiło", "Pacjent zaprzecza takiemu zdarzeniu."),
+      option("unknown", "Nie pamiętam / nie znam rozpoznania", "Wymaga weryfikacji dokumentacji."),
     ];
   }
 
