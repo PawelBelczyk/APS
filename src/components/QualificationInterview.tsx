@@ -143,7 +143,9 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ? getQuestionRecordEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
-  const historyIds = askedQuestionIds.filter((id) => visibleQuestions.some((question) => question.id === id));
+  const savedInterviewIds = (patient.facts?.interviewAnswers ?? []).map((fact) => fact.questionId);
+  const historyIds = [...new Set([...savedInterviewIds, ...askedQuestionIds])]
+    .filter((id) => visibleQuestions.some((question) => question.id === id));
 
   function saveInformation(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
@@ -193,9 +195,9 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
 
       {patient.facts && (
         <details className="pneumo-dialogue-history patient-record-panel">
-          <summary><span>Dane z dokumentacji pacjenta</span><i aria-hidden="true">⌄</i></summary>
+          <summary><span>Profil pacjenta — dostępne informacje</span><i aria-hidden="true">⌄</i></summary>
           <div className="pneumo-history-content">
-            <p><strong>Symulacja dostępu do P1.</strong> To informacje dostępne przed rozmową. Brak wpisu nie oznacza, że pacjent nie ma danej choroby, alergii lub przyjmuje określone leki.</p>
+            <p><strong>Profil pacjenta w symulacji.</strong> Zawiera dane scenariusza i informacje zapisane podczas rozmowy. Każdy wpis zachowuje źródło; brak wpisu nie oznacza braku choroby, alergii ani szczepienia.</p>
             <article className="pneumo-history-item">
               <span>Wiek</span>
               <p>{patient.facts.age.value} lat</p>
@@ -244,6 +246,18 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
               ))
               : <p>Brak wpisów w dostępnej historii. Nie oznacza to potwierdzenia, że pacjent nie był szczepiony.</p>}
             <small>Kompletność historii szczepień: {patient.facts.vaccinationHistory.completeness === "complete" ? "sprawdzona w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "częściowa" : "nieustalona"}.</small>
+            {(patient.facts.interviewAnswers?.length ?? 0) > 0 && (
+              <>
+                <strong>Odpowiedzi zapisane z rozmów</strong>
+                {patient.facts.interviewAnswers!.map((fact) => (
+                  <article className="pneumo-history-item" key={fact.questionId}>
+                    <span>{algorithm.questions.find((question) => question.id === fact.questionId)?.text ?? fact.questionId}</span>
+                    <p>„{fact.response}”</p>
+                    <small>{fact.status === "patient_reported" ? "Deklaracja pacjenta" : "Źródło nieustalone"} · {fact.source.description}</small>
+                  </article>
+                ))}
+              </>
+            )}
           </div>
         </details>
       )}
@@ -310,7 +324,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             {historyIds.map((id) => {
               const question = visibleQuestions.find((item) => item.id === id);
               if (!question) return null;
-              const response = patient.patientResponses?.[id]?.response ?? "Informacja nie została ustalona.";
+              const savedFact = patient.facts?.interviewAnswers?.find((fact) => fact.questionId === id);
+              const response = savedFact?.response ?? patient.patientResponses?.[id]?.response ?? "Informacja nie została ustalona.";
               const unresolved = answers[id] === "unknown";
               return (
                 <article className="pneumo-history-item" key={id}>
