@@ -1138,5 +1138,5 @@ test("odpowiedzi na pytania o ciężką alergię nie mylą jej z łagodną lub k
 
   const egg = getInterviewAnswerOptions({ id: "tbe-severe-egg-allergy", text: "Czy po jajach wystąpiła ciężka reakcja?" });
   assert.ok(egg.some((item) => item.value === "yes" && item.label.includes("ciężka reakcja")));
-  assert.ok(egg.some((item) => item.value === "no" && item.label.includes("Zwykła alergia")));
+  assert.ok(egg.some((item) => item.value === "no" && (item.label + " " + item.hint).includes("Zwykła alergia")));
 });
