@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
-import type { ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
+import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
 import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
 import { useVisit } from "./features/visit/useVisit";
 
@@ -40,7 +40,7 @@ export default function App() {
   const patient = { ...basePatient, facts: patientFactsOverrides[basePatient.id] ?? basePatient.facts };
   const visit = useVisit(patient, patientFactsOverrides, setPatientFactsOverrides);
   const {
-    algorithmAnswers, setAlgorithmAnswers, activeAlgorithm, algorithmVisibleQuestions,
+    algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
     algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
     choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice,
     continueConversation, goBackToPreviousQuestion, finishConversation, decide, reset,
