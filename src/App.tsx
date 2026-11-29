@@ -48,6 +48,7 @@ export default function App() {
   const [phase, setPhase] = useState<Phase>("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
+  const [conversationIndex, setConversationIndex] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [feedback, setFeedback] = useState("");
   const [score, setScore] = useState(0);
@@ -101,7 +102,7 @@ export default function App() {
   }
 
   function reset() {
-    setPhase("welcome"); setAsked([]); setActiveQuestion(null); setChoice(null);
+    setPhase("welcome"); setAsked([]); setActiveQuestion(null); setConversationIndex(0); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0);
     setOwnVaccineEvent(Math.random() < 0.3);
     setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
@@ -172,11 +173,21 @@ export default function App() {
         <div className="game-section-head"><span className="game-eyebrow">KWESTIONARIUSZ I WYWIAD</span><h2>Przeprowadź wywiad zdrowotny</h2><p>Przejdź przez wszystkie obszary. Odpowiedzi pacjenta odsłaniają informacje istotne dla dalszej oceny.</p><div className="questionnaire-banner"><span>FORMULARZ DLA TEGO SZCZEPIENIA</span><strong>{patient.questionnaireTitle}</strong><small>Wersja edukacyjna — odpowiedzi pacjenta są częścią symulowanego przypadku.</small></div></div>
         <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div></div>
         {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Dodatkowa informacja od pacjenta</strong><p>Pacjent przyniósł szczepionkę nabytą poza punktem szczepień. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie zostało wypełnione i podpisane w symulacji — nadal wymaga niezależnej weryfikacji warunków przechowywania i transportu." : "Oświadczenie nie zostało jeszcze podpisane. Nie wolno traktować preparatu jako gotowego do użycia."}</p></div>}<div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
-        <div className="conversation-layout">
-          <div className="question-choices">{patient.interviewQuestions.map((item, index) => <button key={item.id} className={activeQuestion === item.id ? "conversation-question active" : asked.includes(item.id) ? "conversation-question answered" : "conversation-question"} onClick={() => ask(item.id)}><span>{asked.includes(item.id) ? "✓" : index + 1}</span>{item.question}<b>{activeQuestion === item.id ? "⌄" : "›"}</b></button>)}</div>
-          <div className="patient-answer" aria-live="polite"><span className="answer-label">{question ? "ODPOWIEDŹ PACJENTA" : "TWOJA ROZMOWA"}</span><p>{question ? question.answer : "Wybierz pytanie po lewej stronie, aby rozpocząć wywiad."}</p>{question && <div className="answer-relevance"><strong>Dlaczego to ważne?</strong>{question.relevance}</div>}</div>
+        <div className="pharmacy-conversation" aria-live="polite">
+          <div className="conversation-counter"><span>ROZMOWA Z PACJENTEM</span><strong>{Math.min(conversationIndex + 1, patient.interviewQuestions.length)} / {patient.interviewQuestions.length}</strong></div>
+          <div className="conversation-track"><i style={{width: ((asked.length / patient.interviewQuestions.length) * 100) + "%"}} /></div>
+          <div className="pharmacist-prompt"><span>FARMACEUTA</span><p>{patient.interviewQuestions[conversationIndex]?.question ?? "Czy mogę zadać jeszcze kilka pytań dotyczących Pani/Pana zdrowia?"}</p></div>
+          <div className="patient-dialogue patient-reply"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.interviewQuestions[conversationIndex]?.answer ?? patient.publicIntroduction}”</p></div></div>
+          {patient.interviewQuestions[conversationIndex] && <div className="answer-relevance"><strong>Notatka dla farmaceuty</strong>{patient.interviewQuestions[conversationIndex].relevance}</div>}
+          <div className="conversation-controls">
+            <button className="algorithm-back" disabled={conversationIndex === 0} onClick={() => ask(patient.interviewQuestions[conversationIndex - 1].id)}>← Wróć</button>
+            {conversationIndex < patient.interviewQuestions.length - 1
+              ? <button className="game-primary" onClick={continueConversation}>Zadaj kolejne pytanie →</button>
+              : <button className="game-primary" onClick={() => setPhase("decision")}>Zakończ wywiad →</button>}
+          </div>
+          <p className="conversation-hint">Nie wypełniasz formularza — prowadzisz rozmowę. Zadawaj pytania, słuchaj odpowiedzi i dopytuj, gdy coś jest niejasne.</p>
         </div>
-        <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} zebranych informacji</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
+        <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} informacji zebranych</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
 
         </>}
       </>}
@@ -216,3 +227,19 @@ export default function App() {
     <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
   </main>;
 }
+
+
+/* Natural pharmacy-counter dialogue: one question at a time */
+.pharmacy-conversation{display:grid;gap:14px}
+.conversation-counter{display:flex;justify-content:space-between;align-items:center;color:#9a8b7b;font-size:9px;font-weight:800;letter-spacing:.9px}
+.conversation-counter strong{color:#c85c0c;font:800 12px Manrope}
+.conversation-track{height:5px;border-radius:8px;background:#f1e9e0;overflow:hidden}
+.conversation-track i{display:block;height:100%;border-radius:8px;background:#e8751a;transition:width .2s}
+.pharmacist-prompt{margin-left:34px;padding:14px 16px;border:1px solid #dfe8e2;border-radius:13px 13px 13px 4px;background:#f5f8f6}
+.pharmacist-prompt>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#55715e}
+.pharmacist-prompt p{margin:6px 0 0;font-size:13px;line-height:1.6;color:#35443a;font-weight:650}
+.patient-reply{margin:0;background:#fff8f1;border-radius:13px 13px 4px 13px}
+.patient-reply p{font-size:13px}
+.conversation-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:4px}
+.conversation-hint{margin:0;color:#9a9187;font-size:10px;line-height:1.5}
+@media(max-width:600px){.pharmacist-prompt{margin-left:12px}.conversation-controls{align-items:stretch}.conversation-controls button{flex:1}}
