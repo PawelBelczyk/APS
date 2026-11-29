@@ -81,7 +81,9 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
       codes.includes(fact.value)
       && fact.status !== "unknown"
       && (fact.status === "documented"
-        || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId)),
+        || algorithmId !== "pneumococci-adults"
+          && fact.status === "patient_reported"
+          && !questionRequiresDocumentation(algorithmId, questionId)),
     );
   const mappings: Array<[string, PatientConditionCode[]]> = [
     ["risk-factor-pneumo", chronicRiskConditions],
