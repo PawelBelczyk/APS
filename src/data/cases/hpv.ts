@@ -26,7 +26,7 @@ export const hpvPatients: PatientCase[] = [
     allergy: "Nie mam znanych alergii na składniki szczepionki.", severe: "Po pierwszej dawce nie wystąpiła ciężka reakcja alergiczna.",
     chronic: "Nie choruję przewlekle i nie przyjmuję leków wpływających na odporność.", bleeding: "Nie mam zaburzeń krzepnięcia.",
     previous: "Pierwsza dawka Gardasil 9 została podana 10 miesięcy temu; mam wpis w dokumentacji.",
-    recent: "Nie otrzymałam innych szczepień w ostatnich tygodniach.", special: "Rodzic ma dokumentację z nazwą preparatu i datą pierwszej dawki. Nie było omdlenia ani ciężkiego odczynu.",
+    recent: "Nie otrzymałam innych szczepień w ostatnich tygodniach.", special: "Rodzic ma dokumentację z nazwą preparatu i datą pierwszej dawki. Pacjentka nie jest w ciąży, nie ma rozpoznanego zakażenia HPV i nie wystąpiło omdlenie ani ciężki odczyn.",
     learningPoints: ["Wiek w chwili pierwszej dawki decyduje o schemacie.", "W programie dziecięcym druga dawka jest podawana po 6–12 miesiącach.", "Przed podaniem potwierdź datę i preparat w dokumentacji."]
   }),
   makeExpandedCase({
@@ -40,7 +40,7 @@ export const hpvPatients: PatientCase[] = [
     allergy: "Nie znam alergii na składniki szczepionek.", severe: "Nie miałem anafilaksji po szczepieniu.",
     chronic: "Nie choruję przewlekle i nie przyjmuję leków immunosupresyjnych.", bleeding: "Nie mam zaburzeń krzepnięcia.",
     previous: "Nigdy nie otrzymałem szczepionki przeciw HPV.", recent: "Nie otrzymałem innych szczepień w ostatnim miesiącu.",
-    special: "Nie rozpocząłem wcześniej cyklu. Chcę rozpocząć szczepienie przed 25. urodzinami; mogę zgłosić się do POZ.",
+    special: "Nie rozpocząłem wcześniej cyklu. Nie dotyczy mnie ciąża, nie mam rozpoznanego zakażenia HPV ani omdleń po iniekcji. Chcę rozpocząć szczepienie przed 25. urodzinami; mogę zgłosić się do POZ i skorzystać z programu finansowania.",
     learningPoints: ["Program dla młodych dorosłych dotyczy Cervarix i wymaga rozpoczęcia przed 25. urodzinami.", "Schemat to 0, 1 i 6 miesięcy, z zakończeniem do 31 maja 2027 r.", "GIS informował o zakończeniu przyjmowania nowych zamówień od 1 listopada 2026 r.; trzeba potwierdzić dostępność w POZ."]
   }),
   makeExpandedCase({
