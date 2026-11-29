@@ -11,8 +11,8 @@ type Props = {
 };
 
 export function PatientContextSummary({ patient }: Pick<Props, "patient">) {
+  if (!patient.facts) return null;
   return (
-{patient.facts && (
   <section className="patient-context-strip" aria-label="Najważniejsze informacje o pacjencie">
     <div className="patient-context-heading">
       <span className="patient-context-avatar">👤</span>
@@ -31,7 +31,6 @@ export function PatientContextSummary({ patient }: Pick<Props, "patient">) {
     </div>}
     <small className="patient-context-footnote">Wpisy mogą pochodzić z dokumentacji lub deklaracji pacjenta. Puste pole nie oznacza wykluczenia danego czynnika.</small>
   </section>
-)}
   );
 }
 
