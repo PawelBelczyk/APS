@@ -192,12 +192,9 @@ export default function App() {
             // tylko dla pytań, które mapper potrafi na ich podstawie uzupełnić.
             const patientWithoutInterviewOverrides = { ...patient, facts: { ...updatedFacts, interviewAnswers: [] } };
             const mappedAnswers = getKnownPatientAnswers(patientWithoutInterviewOverrides);
-            updatedFacts = {
-              ...updatedFacts,
-              interviewAnswers: (updatedFacts.interviewAnswers ?? []).filter((item) => !(item.questionId in mappedAnswers)),
-            };
-            const updatedPatient = { ...patient, facts: updatedFacts };
-            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: updatedFacts }));
+            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
+            const updatedPatient = { ...patient, facts: cleanedFacts };
+            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
             setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
           }}
           answers={algorithmAnswers}
