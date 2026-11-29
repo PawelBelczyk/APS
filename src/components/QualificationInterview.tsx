@@ -305,6 +305,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  const [reviewMode, setReviewMode] = useState(false);
   if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults" || algorithm.id === "abrysvo" || algorithm.id === "arexvy") {
     return <PneumococcalConversation
       algorithm={algorithm}
