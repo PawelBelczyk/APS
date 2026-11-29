@@ -42,6 +42,13 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           explanation: "Omów zalecany okres unikania ciąży po szczepieniu. Dla Priorix ChPL wskazuje miesiąc; potwierdź aktualną polską wersję dokumentu.",
           source: "Priorix SmPC/ChPL, punkty 4.3 i 4.6",
         },
+        {
+          id: "priorix-previous-dose",
+          when: [{ questionId: "previous-dose", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent otrzymał wcześniej szczepionkę MMR. Ustal liczbę i daty dawek oraz dokumentację odporności; nie zakładaj, że jedna wcześniejsza dawka oznacza pełny schemat.",
+          source: "PSO 2027, część III.L — szczepienia przeciw odrze, śwince i różyczce; Priorix ChPL, punkt 4.2.",
+        },
       ],
       alwaysVerify: [
         "Żywy charakter szczepionki — nie przenoś zasad ze szczepionek inaktywowanych.",
