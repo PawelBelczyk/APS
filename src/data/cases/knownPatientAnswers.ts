@@ -288,6 +288,13 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   if (!illness || illness.status === "unknown") return answers;
   const description = normalized(illness.value);
   if (!description.trim()) return answers;
+  // Nie interpretuj negacji jako obecności objawu (np. „bez gorączki”).
+  const positiveDescription = description
+    .replace(/bez\\s+(?:wysokiej\\s+)?temperatury/g, "")
+    .replace(/bez\\s+goraczki/g, "")
+    .replace(/bez\\s+dreszczy/g, "")
+    .replace(/nie\\s+ma\\s+goraczki/g, "")
+    .replace(/nie\\s+wystepuje\\s+goraczka/g, "");
   // Dla ogólnego pytania o ostrą chorobę wymagamy sygnałów ciężkości;
   // dla pytania KZM o umiarkowaną/ostrą infekcję wystarcza jawny wpis aktualnej choroby.
   const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
@@ -295,12 +302,12 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
     ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
     "zapalenie pluc", "ostre zapalenie", "infekcja wymagajaca leczenia",
   ];
-  if (severeSignals.some((signal) => description.includes(normalized(signal)))) {
+  if (severeSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
   // Samo wpisanie dowolnej dolegliwości (np. kataru) nie oznacza
   // umiarkowanej/ostrej choroby wymagającej odroczenia szczepienia KZM.
-  if (moderateOrAcuteSignals.some((signal) => description.includes(normalized(signal)))) {
+  if (moderateOrAcuteSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
   }
   return answers;
