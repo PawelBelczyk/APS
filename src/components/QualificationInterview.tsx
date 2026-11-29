@@ -47,6 +47,52 @@ const rsvQuestionTileLabels: Record<string, string> = {
   "bleeding-risk": "Ryzyko krwawienia",
 };
 
+const shinglesQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek i ewentualne zwiększone ryzyko półpaśca.", questionIds: ["age-50-plus", "age-18-49", "increased-zoster-risk"] },
+  { id: "history", title: "2. Sprawdź historię choroby i szczepień", description: "Przebycie półpaśca i wcześniejsze dawki Shingrix.", questionIds: ["past-zoster", "previous-dose", "shingrix-dose-history"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Aktywny półpasiec, odporność, alergie i ryzyko krwawienia.", questionIds: ["active-zoster", "immunosuppression", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"] },
+];
+
+const mmrQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie i planowanie ciąży", description: "Wcześniejsze dawki MMR i termin planowanej ciąży.", questionIds: ["previous-dose", "pregnancy-plans"] },
+  { id: "history", title: "2. Sprawdź historię i odstępy", description: "Preparaty krwi, immunoglobuliny i inne szczepionki żywe.", questionIds: ["blood-products", "recent-live-vaccine"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo szczepionki żywej", description: "Ciąża, odporność, alergie i ostra choroba.", questionIds: ["pregnancy", "severe-immunodeficiency", "neomycin", "egg-allergy", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"] },
+];
+
+const tetanusPepQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Oceń uraz i pilność", description: "Najpierw ustal, czy doszło do zranienia i czy występują objawy alarmowe.", questionIds: ["adult-patient", "skin-break", "tetanus-symptoms", "wound-emergency", "high-risk-wound", "wound-over-24h"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Pełny cykl podstawowy i czas od ostatniej dawki.", questionIds: ["primary-series-complete", "last-dose-over-10y", "last-dose-5-10y", "last-dose-under-5y"] },
+  { id: "safety", title: "3. Uwzględnij dodatkowe czynniki ryzyka", description: "Czynniki wpływające na pilność i postępowanie poekspozycyjne.", questionIds: ["adult-obesity", "severe-immunodeficiency"] },
+];
+
+const additionalQuestionTileLabels: Record<string, string> = {
+  "age-50-plus": "Wiek 50 lat lub więcej",
+  "age-18-49": "Wiek 18–49 lat",
+  "increased-zoster-risk": "Zwiększone ryzyko półpaśca",
+  "active-zoster": "Aktywny półpasiec",
+  "past-zoster": "Przebycie półpaśca",
+  "immunosuppression": "Immunosupresja",
+  "shingrix-dose-history": "Historia dawek Shingrix",
+  "pregnancy-plans": "Planowanie ciąży",
+  "pregnancy": "Ciąża",
+  "severe-immunodeficiency": "Ciężki niedobór odporności",
+  "blood-products": "Krew lub immunoglobuliny",
+  "recent-live-vaccine": "Inna szczepionka żywa",
+  "neomycin": "Alergia na neomycynę",
+  "egg-allergy": "Alergia na białko jaja",
+  "adult-patient": "Wiek pacjenta",
+  "skin-break": "Czy skóra została przerwana?",
+  "tetanus-symptoms": "Objawy alarmowe tężca",
+  "wound-emergency": "Czerwone flagi urazu",
+  "high-risk-wound": "Ryzyko rany",
+  "wound-over-24h": "Ponad 24 godziny od urazu",
+  "adult-obesity": "Otyłość u dorosłego",
+  "primary-series-complete": "Pełny cykl podstawowy",
+  "last-dose-over-10y": "Ostatnia dawka ponad 10 lat",
+  "last-dose-5-10y": "Ostatnia dawka 5–10 lat",
+  "last-dose-under-5y": "Ostatnia dawka poniżej 5 lat",
+};
+
 const pertussisQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
   { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek, kontakt z niemowlętami i praca w ochronie zdrowia.", questionIds: ["adult-18-plus-pertussis", "contact-infant-pertussis", "healthcare-worker-pertussis"] },
   { id: "history", title: "2. Sprawdź historię szczepień", description: "Pełny cykl podstawowy i odstęp od ostatniej dawki przypominającej.", questionIds: ["primary-series-complete-pertussis", "last-dose-over-10y-pertussis"] },
@@ -154,6 +200,9 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const isKzm = algorithm.id === "tick-borne-encephalitis";
   const isPertussis = algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults";
   const isRsv = algorithm.id === "abrysvo" || algorithm.id === "arexvy";
+  const isShingles = algorithm.id === "shingrix";
+  const isMmr = algorithm.id === "priorix-mmr";
+  const isTetanusPep = algorithm.id === "tetanus-post-exposure-adults";
   const categories = isPneumococcal
     ? questionCategories
     : isHpv
@@ -164,7 +213,13 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           ? pertussisQuestionCategories
           : isRsv
             ? algorithm.id === "abrysvo" ? rsvAbrysvoCategories : rsvArexvyCategories
-            : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
+            : isShingles
+              ? shinglesQuestionCategories
+              : isMmr
+                ? mmrQuestionCategories
+                : isTetanusPep
+                  ? tetanusPepQuestionCategories
+                  : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
@@ -287,7 +342,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                       setSelectedAnswer(answers[question.id] ?? patient.patientResponses?.[question.id]?.answer ?? "unknown");
                     }}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
-                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : isRsv ? rsvQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
+                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : isRsv ? rsvQuestionTileLabels[question.id] : isShingles || isMmr || isTetanusPep ? additionalQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
                       ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia · zmień" : "✓ Odpowiedź zapisana · zmień"}</small>
                       : <b>Zapytaj <i aria-hidden="true">→</i></b>}
@@ -323,7 +378,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reviewMode, setReviewMode] = useState(false);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults" || algorithm.id === "abrysvo" || algorithm.id === "arexvy") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults" || algorithm.id === "abrysvo" || algorithm.id === "arexvy" || algorithm.id === "shingrix" || algorithm.id === "priorix-mmr" || algorithm.id === "tetanus-post-exposure-adults") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
