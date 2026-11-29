@@ -158,6 +158,100 @@ export function classifyPatientStatement(value: string): ScreeningAnswer {
 /** Tworzy deterministyczne odpowiedzi do dialogu na podstawie danych konkretnego przypadku.
  * Brak jednoznacznej informacji pozostaje "unknown" — nie zgadujemy odpowiedzi klinicznej.
  */
+/**
+ * Klasyfikuje konkretny obszar kliniczny, a nie całe zdanie jako jedną odpowiedź.
+ * Dzięki temu informacja o chorobie przewlekłej nie jest mylona z immunosupresją.
+ */
+function classifyPatientConcept(
+  value: string,
+  patterns: RegExp[],
+  broadNegativePatterns: RegExp[] = [],
+): ScreeningAnswer {
+  const normalized = value.trim().toLocaleLowerCase("pl");
+  if (!normalized) return "unknown";
+  if (/nie wiem|nie pamiętam|nie potrafię|nie jestem pewien|brak danych|nie mam dokumentacji|nie znam szczegółów/u.test(normalized)) {
+    return "unknown";
+  }
+
+  let found = false;
+  for (const pattern of patterns) {
+    for (const match of normalized.matchAll(new RegExp(pattern.source, "gu"))) {
+      found = true;
+      const prefix = normalized.slice(Math.max(0, (match.index ?? 0) - 70), match.index ?? 0);
+      const currentClause = prefix.split(/[,;]|\bale\b|\blecz\b|\bnatomiast\b/u).at(-1) ?? "";
+      const negated = /(?<![\p{L}])nie\s+(?:mam|choruję|rozpoznano|zdiagnozowano|przyjmuję|stosuję|biorę|jestem|występuje|zgłaszam|leczę\s+się)(?![\p{L}])[^.!?]{0,38}$/u.test(currentClause)
+        || /(?<![\p{L}])(?:bez|brak)\s+(?:rozpoznanych?\s+)?[^.!?]{0,30}$/u.test(currentClause);
+      if (!negated) return "yes";
+    }
+  }
+
+  if (found) return "no";
+  if (broadNegativePatterns.some((pattern) => pattern.test(normalized))) return "no";
+  return "unknown";
+}
+
+const chronicRiskPatterns = [
+  /cukrzyc\w*/u,
+  /astm\w*/u,
+  /pochp/u,
+  /przewlekł\w*\s+(?:chorob\w*\s+)?(?:płuc\w*|serc\w*|nerek|wątroby|układ\w*\s+oddech\w*)/u,
+  /niewydolnoś\w*\s+(?:serc\w*|nerek|wątroby)/u,
+  /nadciśnien\w*/u,
+  /nowotwor\w*/u,
+  /chorob\w*\s+(?:układ\w*\s+krążen\w*|serc\w*|nerek|wątroby)/u,
+  /niedokrwistoś\w*/u,
+  /otyłoś\w*/u,
+];
+
+const immunosuppressionPatterns = [
+  /immunosupres\w*/u,
+  /niedob\w*\s+odpornoś\w*/u,
+  /obniżon\w*\s+odpornoś\w*/u,
+  /po\s+przeszczep\w*/u,
+  /po\s+transplantac\w*/u,
+];
+
+const severeImmunodeficiencyPatterns = [
+  /ciężk\w*\s+niedob\w*\s+odpornoś\w*/u,
+  /intensywn\w*\s+leczeni\w*\s+immunosupres\w*/u,
+  /siln\w*\s+leczeni\w*\s+immunosupres\w*/u,
+];
+
+const chronicNegativePatterns = [
+  /nie\s+(?:choruję|mam|rozpoznano\s+u\s+mnie|zgłaszam)\s+(?:żadnych?\s+)?chor[oó]b\s+przewlekł\w*/u,
+  /nie\s+choruję\s+przewlekle/u,
+  /nie\s+leczę\s+się\s+przewlekle/u,
+  /bez\s+chor[oó]b\s+przewlekł\w*/u,
+];
+
+const immunosuppressionNegativePatterns = [
+  /nie\s+(?:przyjmuję|stosuję|biorę)\s+(?:żadnych?\s+)?lek[oó]w\s+immunosupres\w*/u,
+  /nie\s+(?:mam|stwierdzono\s+u\s+mnie)\s+(?:ciężk\w*\s+)?niedob\w*\s+odpornoś\w*/u,
+  /nie\s+jestem\s+po\s+(?:przeszczep\w*|transplantac\w*)/u,
+  /nie\s+mam\s+immunosupres\w*/u,
+];
+
+export function classifyChronicRiskStatement(value: string): ScreeningAnswer {
+  return classifyPatientConcept(value, chronicRiskPatterns, chronicNegativePatterns);
+}
+
+export function classifyImmunosuppressionStatement(value: string): ScreeningAnswer {
+  return classifyPatientConcept(value, immunosuppressionPatterns, immunosuppressionNegativePatterns);
+}
+
+/** Ogólna immunosupresja nie dowodzi ciężkiego niedoboru ani intensywnego leczenia. */
+export function classifySevereImmunodeficiencyStatement(value: string): ScreeningAnswer {
+  return classifyPatientConcept(value, severeImmunodeficiencyPatterns);
+}
+
+export function classifyCovidRiskGroupStatement(value: string): ScreeningAnswer {
+  const chronic = classifyChronicRiskStatement(value);
+  const immune = classifyImmunosuppressionStatement(value);
+  if (chronic === "yes" || immune === "yes") return "yes";
+  if (chronic === "no" && immune === "no") return "no";
+  return "unknown";
+}
+
 export function buildAlgorithmPatientResponses(patient: PatientCase): Record<string, PatientInterviewResponse> {
   const entries = patient.interviewQuestions;
   const find = (...ids: string[]) => entries.find((item) => ids.includes(item.id));
@@ -200,16 +294,20 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
     };
     add("egg-allergy-flu", find("allergy", "allergy-components"));
     add("gbs-after-flu-vaccine", find("neurological"));
-    add("immunosuppression-flu", find("chronic-diseases", "chronic-immune"));
-    add("chronic-risk-flu", find("chronic-diseases", "chronic-immune"));
+    const chronicEntry = find("chronic-diseases", "chronic-immune");
+    const chronicText = chronicEntry?.answer ?? "";
+    responses["immunosuppression-flu"] = { answer: classifyImmunosuppressionStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
+    responses["chronic-risk-flu"] = { answer: classifyChronicRiskStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
     add("recent-other-vaccine-flu", find("recent-vaccine", "recent-other-vaccine"));
     add("flu-recent-infection", find("special-context", "special"));
     add("flu-product-confirmed", undefined);
   }
   if (isCovid) {
     add("covid-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
-    add("covid-severe-immunodeficiency", find("chronic-immune", "chronic-diseases"));
-    add("covid-risk-group", find("chronic-immune", "chronic-diseases"));
+    const chronicEntry = find("chronic-immune", "chronic-diseases");
+    const chronicText = chronicEntry?.answer ?? "";
+    responses["covid-severe-immunodeficiency"] = { answer: classifySevereImmunodeficiencyStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
+    responses["covid-risk-group"] = { answer: classifyCovidRiskGroupStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
     add("covid-pregnancy", find("pregnancy"));
     add("covid-healthcare-worker", find("special-context", "special"));
     add("covid-long-term-care", find("special-context", "special"));
@@ -266,7 +364,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-previous-doses": { answer: hasPrevious, response: previous || "Nie pamiętam, czy otrzymałam/otrzymałem wcześniejsze dawki." },
     "hpv-dose-records": { answer: recordConfirmed ? "yes" : hasPrevious === "no" ? "no" : "unknown", response: recordConfirmed ? previous : hasPrevious === "no" ? "Nie otrzymywałam/otrzymywałem wcześniej dawek HPV." : "Nie mam przy sobie dokumentacji wcześniejszych dawek." },
     "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
-    "hpv-immunosuppression": make(chronic),
+    "hpv-immunosuppression": { answer: classifyImmunosuppressionStatement(chronic), response: chronic || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." },
     "hpv-pregnancy": { answer: pregnancyAnswer, response: special || "Nie przekazałam/przekazałem informacji o ciąży." },
     "hpv-existing-infection": { answer: infectionAnswer, response: special || "Nie mam teraz tej informacji." },
     "hpv-funding": { answer: fundingAnswer, response: special || "Proszę sprawdzić aktualne możliwości finansowania." },
