@@ -3,7 +3,7 @@
 ## Algorytmy kwalifikacji
 
 - `qualificationAlgorithms.ts` — publiczny rejestr oraz osobne rejestry ścieżek rutynowych i poekspozycyjnych.
-- `qualification/types.ts` — typy pytań, odpowiedzi, reguł, wyników, produktów i ścieżek klinicznych. Pytanie może deklarować `evidenceRequirement`: `documented` albo `patient_reported_allowed`.
+- `qualification/types.ts` — typy pytań, odpowiedzi, reguł, wyników, produktów i ścieżek klinicznych. Każde pytanie deklaruje obowiązkowe `evidenceRequirement`: `documented` albo `patient_reported_allowed`. Mapper nie interpretuje już tekstu pytania, tylko jawne metadane.
 - `qualification/interviewOptions.ts` — mapuje techniczne wartości silnika na kontekstowe sformułowania widoczne dla farmaceuty.
 - `qualification/shared.ts` — pytania i reguły o rzeczywiście wspólnym znaczeniu.
 - `qualification/algorithms/` — odrębne algorytmy dla produktów lub wspólnych schematów. Różne ChPL i schematy wymagają jawnego rozróżnienia produktu.
