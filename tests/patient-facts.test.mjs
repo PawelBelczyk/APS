@@ -790,3 +790,43 @@ test("deklarowany tydzień ciąży nie wypełnia pytania wymagającego potwierdz
   assert.equal(answers["pregnant"], "yes");
   assert.equal(answers["gestational-week"], undefined);
 });
+
+
+test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej historii", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const reportedDose = {
+    vaccine: "RSV",
+    productId: "abrysvo",
+    productName: "Abrysvo",
+    date: { value: "2026-01-01", precision: "exact" },
+    status: "patient_reported",
+    source: { kind: "patient_statement", description: "Pacjent pamięta wcześniejszą dawkę." },
+  };
+  const rsvPatient = {
+    ...patient,
+    qualificationAlgorithmId: "abrysvo",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: { completeness: "partial", records: [reportedDose] },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(rsvPatient)["previous-dose"], undefined);
+
+  const hpvPatient = {
+    ...patient,
+    qualificationAlgorithmId: "gardasil-9",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: { completeness: "partial", records: [{
+        ...reportedDose,
+        vaccine: "HPV",
+        productId: "gardasil-9",
+        productName: "Gardasil 9",
+      }] },
+    },
+  };
+  const hpvAnswers = getKnownPatientAnswers(hpvPatient);
+  assert.equal(hpvAnswers["hpv-previous-doses"], "yes");
+  assert.equal(hpvAnswers["hpv-same-product"], undefined);
+});
