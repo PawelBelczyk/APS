@@ -177,8 +177,10 @@ function classifyPatientConcept(
   for (const pattern of patterns) {
     for (const match of normalized.matchAll(new RegExp(pattern.source, "gu"))) {
       found = true;
-      const prefix = normalized.slice(Math.max(0, (match.index ?? 0) - 55), match.index ?? 0);
-      const negated = /(?:\bnie\s+(?:mam|choruję|rozpoznano|zdiagnozowano|przyjmuję|stosuję|biorę|jestem|występuje|zgłaszam|leczę\s+się)\b[^.!?;,]{0,38}|\bbez\s+(?:rozpoznanych?\s+)?|\bbrak\s+(?:rozpoznanych?\s+)?)[\s,]*$/u.test(prefix);
+      const prefix = normalized.slice(Math.max(0, (match.index ?? 0) - 70), match.index ?? 0);
+      const currentClause = prefix.split(/[,;]|\bale\b|\blecz\b|\bnatomiast\b/u).at(-1) ?? "";
+      const negated = /\bnie\s+(?:mam|choruję|rozpoznano|zdiagnozowano|przyjmuję|stosuję|biorę|jestem|występuje|zgłaszam|leczę\s+się)\b[^.!?]{0,38}$/u.test(currentClause)
+        || /\b(?:bez|brak)\s+(?:rozpoznanych?\s+)?[^.!?]{0,30}$/u.test(currentClause);
       if (!negated) return "yes";
     }
   }
