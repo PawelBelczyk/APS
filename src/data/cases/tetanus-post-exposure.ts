@@ -124,7 +124,7 @@ export const tetanusPostExposurePatients: PatientCase[] = [
     age: 39,
     vaccine: "Podejrzenie tężca po zranieniu — objawy alarmowe",
     qualificationAlgorithmId: "tetanus-post-exposure-adults",
-    expectedOutcome: "redirect",
+    expectedOutcome: "out_of_scope",
     questionnaireId: "tetanus-post-exposure",
     questionnaireTitle: "Kwestionariusz poekspozycyjny — objawy alarmowe",
     intro: "Kilka dni temu zraniłem stopę w ogrodzie. Od wczoraj mam problem z szerokim otwieraniem ust i bolesne skurcze mięśni.",
