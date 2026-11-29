@@ -9,6 +9,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const covid19Algorithms: QualificationAlgorithm[] = [
   {
     id: "covid19-adults",
+      pathway: "routine",
+      vaccineType: "inactivated",
+      productId: "spikevax-xfg",
     vaccine: "COVID-19 — dorośli",
     product: "Spikevax XFG 50 µg/0,5 ml — sezon 2026/2027",
     version: "0.1.0",
