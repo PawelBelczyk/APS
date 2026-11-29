@@ -129,13 +129,6 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           source: "FSME-IMMUN ChPL, punkt 4.2; Encepur Adults ChPL, punkt 4.2.",
         },
         {
-          id: "tbe-pregnancy",
-          when: [{ questionId: "tbe-pregnancy", answer: "yes" }],
-          outcome: "medical_review",
-          explanation: "Ciąża lub karmienie piersią wymaga indywidualnej oceny korzyści i ryzyka oraz sprawdzenia aktualnej ChPL wybranego preparatu. Nie traktuj tej odpowiedzi jako automatycznego przeciwwskazania ani automatycznej zgody na szczepienie.",
-          source: "FSME-IMMUN ChPL, punkt 4.6; Encepur Adults ChPL, punkt 4.6.",
-        },
-        {
           id: "tbe-severe-egg-allergy",
           when: [{ questionId: "tbe-severe-egg-allergy", answer: "yes" }],
           outcome: "medical_review",
@@ -160,8 +153,8 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           id: "tbe-pregnancy",
           when: [{ questionId: "tbe-pregnancy", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "W ciąży szczepienie należy rozważyć wyłącznie przy istotnym ryzyku zakażenia i po indywidualnej ocenie korzyści oraz ryzyka. Nie oznaczaj ciąży jako automatycznego bezwzględnego przeciwwskazania.",
-          source: "Szczepienia.Info — KZM; aktualna ChPL konkretnego preparatu",
+          explanation: "Ciąża lub karmienie piersią wymaga indywidualnej oceny korzyści i ryzyka oraz sprawdzenia aktualnej ChPL wybranego preparatu. Nie traktuj tej odpowiedzi jako automatycznego przeciwwskazania ani automatycznej zgody na szczepienie.",
+          source: "FSME-IMMUN ChPL, punkt 4.6; Encepur Adults ChPL, punkt 4.6.",
         },
         {
           id: "tbe-product-unknown",
