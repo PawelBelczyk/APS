@@ -3,7 +3,7 @@
 ## Algorytmy kwalifikacji
 
 - `qualificationAlgorithms.ts` — publiczny rejestr oraz osobne rejestry ścieżek rutynowych i poekspozycyjnych.
-- `qualification/types.ts` — typy pytań, odpowiedzi, reguł, wyników, produktów i ścieżek klinicznych.
+- `qualification/types.ts` — typy pytań, odpowiedzi, reguł, wyników, produktów i ścieżek klinicznych. Pytanie może deklarować `evidenceRequirement`: `documented` albo `patient_reported_allowed`.
 - `qualification/interviewOptions.ts` — mapuje techniczne wartości silnika na kontekstowe sformułowania widoczne dla farmaceuty.
 - `qualification/shared.ts` — pytania i reguły o rzeczywiście wspólnym znaczeniu.
 - `qualification/algorithms/` — odrębne algorytmy dla produktów lub wspólnych schematów. Różne ChPL i schematy wymagają jawnego rozróżnienia produktu.
@@ -18,7 +18,7 @@
 - `cases/knownPatientAnswers.ts` jest wspólną warstwą mapowania profilu na konkretne pytania aktywnego algorytmu. Sprawdza identyfikatory pytań w rejestrze algorytmów — nie tworzy odpowiedzi dla pytań z innych ścieżek.
 - Mapowanie obejmuje wiek, choroby i czynniki ryzyka, alergeny oraz reakcje, leki immunosupresyjne i przeciwkrzepliwe, tydzień ciąży, aktualną chorobę oraz historię szczepień (produkt, dawka, data i dokładność daty).
 - Kody chorób są szczegółowe tam, gdzie algorytm wymaga rozróżnienia klinicznego (np. ogólny niedobór odporności vs potwierdzony ciężki niedobór, przebyte vs aktywne półpasiec, HPV, GBS, zapalenie mięśnia sercowego po szczepieniu, zaburzenia krzepnięcia, kontakt z niemowlęciem, status pracownika ochrony zdrowia i pobyt w opiece długoterminowej).
-- Fakty chorobowe ze statusem `patient_reported` mogą uzupełnić pytanie, jeśli jego treść i cel nie wymagają dokumentacji. Jeżeli pytanie wymaga potwierdzenia, sama deklaracja nie pomija go; pneumokokowe czynniki ryzyka zachowują tę bardziej rygorystyczną zasadę.
+- Fakty chorobowe ze statusem `patient_reported` mogą uzupełnić pytanie tylko wtedy, gdy pozwala na to jego wymagany poziom dowodowy. Docelowo wymaganie jest deklarowane jawnie przez `evidenceRequirement`; do czasu migracji wszystkich pytań mapper zachowuje zgodność wsteczną z dotychczasowym rozpoznawaniem wymagań w tekście.
 - Alergie mapowane są według alergenu i opisanej reakcji. Łagodna reakcja nie jest ciężką anafilaksją; brak opisu reakcji pozostaje nierozstrzygnięty. Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
 - Leki są mapowane wyłącznie wtedy, gdy nazwa lub substancja czynna odpowiada jawnej liście leków immunosupresyjnych/przeciwkrzepliwych. Deklaracja pacjenta może uzupełnić pytanie o przyjmowanie leku, jeśli algorytm nie wymaga dokumentacji.
 - Lek immunosupresyjny nie dowodzi ciężkiego niedoboru odporności; sam tydzień ciąży nie potwierdza ryzyka porodu przedwczesnego.
