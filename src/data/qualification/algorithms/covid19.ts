@@ -14,7 +14,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       productId: "spikevax-xfg",
     vaccine: "COVID-19 — dorośli",
     product: "Spikevax XFG 50 µg/0,5 ml — sezon 2026/2027",
-    version: "0.1.0",
+    version: "0.2.0",
     checkedAt: "2026-11-29",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "W sezonie 2026/2027 w Polsce u osób od 12. roku życia stosuje się jedną dawkę Spikevax XFG 50 µg/0,5 ml. U osób z ciężkim niedoborem odporności lekarz może zdecydować o dodatkowej dawce po co najmniej 2 miesiącach. Algorytm obejmuje wyłącznie wstępny przesiew osób pełnoletnich w aptece. Osoby niepełnoletnie kieruj do POZ.",
@@ -40,7 +40,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       {
         id: "covid-risk-group",
         text: "Czy pacjent należy do grupy zwiększonego ryzyka ciężkiego COVID-19?",
-        purpose: "Dopytaj o wiek ≥60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję.",
+        purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
@@ -69,8 +69,8 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       },
       {
         id: "covid-recent-infection",
-        text: "Czy pacjent przebył COVID-19 w ostatnich 3 miesiącach?",
-        purpose: "Zakażenie nie jest przeciwwskazaniem samo w sobie. Ustal datę rozpoznania i wyzdrowienia, a odstęp od zakażenia zweryfikuj według aktualnych wytycznych i decyzji osoby kwalifikującej.",
+        text: "Czy pacjent przebył COVID-19 od ostatniej dawki lub w ostatnim czasie?",
+        purpose: "Zakażenie nie jest przeciwwskazaniem samo w sobie. Ustal dokładną datę zakażenia i wyzdrowienia. Komunikat MZ na sezon 2026/2027 nie ustanawia sztywnego, trzymiesięcznego odstępu dla wszystkich pacjentów — nie koduj takiej granicy bez potwierdzenia w aktualnych wytycznych.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
@@ -104,6 +104,34 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026 — COVID-19 2026/2027",
       },
       {
+        id: "covid-risk-group-indication",
+        when: [{ questionId: "covid-risk-group", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Pacjent należy do grupy zwiększonego ryzyka ciężkiego COVID-19. Szczepienie jest szczególnie zalecane; przejdź do pełnej oceny, potwierdź historię dawek, aktualny preparat i przeciwwskazania.",
+        source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026, część dotycząca grup ryzyka.",
+      },
+      {
+        id: "covid-pregnancy-indication",
+        when: [{ questionId: "covid-pregnancy", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Ciąża jest szczególnym wskazaniem do szczepienia przeciw COVID-19. Nie traktuj jej jako przeciwwskazania; przejdź do pełnej oceny i potwierdź aktualny preparat oraz historię dawek.",
+        source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026.",
+      },
+      {
+        id: "covid-healthcare-worker-indication",
+        when: [{ questionId: "covid-healthcare-worker", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Pracownik ochrony zdrowia mający bezpośredni kontakt z pacjentami lub pensjonariuszami opieki długoterminowej należy do grupy, dla której szczepienie jest szczególnie wskazane.",
+        source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026.",
+      },
+      {
+        id: "covid-long-term-care-indication",
+        when: [{ questionId: "covid-long-term-care", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Pensjonariusze placówek opieki długoterminowej i ich opiekunowie należą do grup, dla których szczepienie jest szczególnie wskazane.",
+        source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026.",
+      },
+      {
         id: "covid-myocarditis-after-dose",
         when: [{ questionId: "covid-myocarditis-history", answer: "yes" }],
         outcome: "medical_review",
@@ -114,7 +142,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         id: "covid-recent-infection-review",
         when: [{ questionId: "covid-recent-infection", answer: "yes" }],
         outcome: "verify_eligibility",
-        explanation: "Niedawne zakażenie nie jest samo w sobie przeciwwskazaniem, ale może wpływać na optymalny termin. Zweryfikuj datę zakażenia i aktualne zalecenia dotyczące odstępu przed szczepieniem.",
+        explanation: "Przebyte zakażenie nie jest samo w sobie przeciwwskazaniem. Ustal dokładną datę zakażenia i wyzdrowienia, a termin kolejnej dawki oceń na podstawie aktualnych zaleceń i indywidualnej sytuacji. Nie stosuj automatycznie sztywnego odstępu 3 miesięcy, którego nie określa komunikat MZ na sezon 2026/2027.",
         source: "Ministerstwo Zdrowia — ogólne wytyczne szczepień COVID-19 2026/2027",
       },
       {
@@ -149,6 +177,11 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         label: "Ministerstwo Zdrowia — Komunikat nr 39, szczepienia COVID-19 2026/2027",
         url: "https://www.gov.pl/web/zdrowie/komunikat-nr-39-ministra-zdrowia-w-sprawie-realizacji-szczepien-przeciw-covid-19-w-sezonie-20262028",
         sections: ["schemat dawkowania", "grupy ryzyka", "koadministracja", "organizacja szczepień", "e-Karta Szczepień"],
+      },
+      {
+        label: "Ministerstwo Zdrowia — ogólne wytyczne dla świadczeniodawców COVID-19 (04.09.2026)",
+        url: "https://www.gov.pl/attachment/81620ba1-b206-4ad0-8ad7-bf9ff17e193f",
+        sections: ["uprawnienia do kwalifikacji", "organizacja szczepień", "schemat i odstępy", "e-Karta Szczepień"],
       },
       {
         label: "Szczepienia.Info — COVID-19, sezon 2026/2027",
