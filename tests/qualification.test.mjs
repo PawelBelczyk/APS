@@ -796,7 +796,7 @@ test("dialog RSV rozdziela ciążową ścieżkę Abrysvo od Arexvy", () => {
   assert.equal(byId.get("patient-056")?.patientResponses?.pregnant.answer, "yes");
   assert.equal(byId.get("patient-056")?.patientResponses?.["gestational-week"].answer, "yes");
   assert.equal(byId.get("patient-057")?.patientResponses?.pregnant.answer, "no");
-  assert.equal(byId.get("patient-025")?.patientResponses?.["age-60-plus"].answer, "yes");
+  assert.equal(byId.get("patient-025")?.patientResponses?.["age-50-plus"].answer, "yes");
   assert.equal(byId.get("patient-025")?.patientResponses?.["pregnancy-arexvy"].answer, "no");
 });
 
