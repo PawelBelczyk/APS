@@ -369,7 +369,7 @@ test("immunosupresja i ciąża nie są automatycznymi przeciwwskazaniami w algor
 test("algorytmy jawnie deklarują ścieżkę, typ szczepionki i produkt", () => {
   for (const algorithm of qualificationAlgorithms) {
     assert.ok(["routine", "post_exposure"].includes(algorithm.pathway), algorithm.id);
-    assert.ok(["inactivated", "live_attenuated", "recombinant", "conjugate", "polysaccharide", "mixed"].includes(algorithm.vaccineType), algorithm.id);
+    assert.ok(["inactivated", "mrna", "live_attenuated", "recombinant", "conjugate", "polysaccharide", "mixed"].includes(algorithm.vaccineType), algorithm.id);
     assert.ok(algorithm.productId?.trim(), algorithm.id + ": brak productId");
     assert.ok(algorithm.sources.length > 0, algorithm.id + ": brak źródeł");
     for (const source of algorithm.sources) assert.match(source.url, /^https:\/\//, algorithm.id + ": nieprawidłowy URL źródła");
