@@ -52,11 +52,6 @@ export default function App() {
   const [feedback, setFeedback] = useState("");
   const [score, setScore] = useState(0);
   const [mistakes, setMistakes] = useState(0);
-  const [procedureStep, setProcedureStep] = useState(0);
-  const [showProcedure, setShowProcedure] = useState(false);
-  const [identityChecked, setIdentityChecked] = useState(false);
-  const [privacyDelivered, setPrivacyDelivered] = useState(false);
-  const [questionnaireIssued, setQuestionnaireIssued] = useState(false);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
   const [ownVaccineName, setOwnVaccineName] = useState("");
   const [ownVaccineBatch, setOwnVaccineBatch] = useState("");
@@ -68,7 +63,7 @@ export default function App() {
   const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
   const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
   const conversationProgress = shingrixAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
-  const progress = useMemo(() => Math.round(conversationProgress * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [conversationProgress, phase, showProcedure, procedureStep]);
+  const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
   function ask(id: string) {
     setActiveQuestion(id);
@@ -107,8 +102,7 @@ export default function App() {
 
   function reset() {
     setPhase("welcome"); setAsked([]); setActiveQuestion(null); setChoice(null);
-    setFeedback(""); setScore(0); setMistakes(0); setProcedureStep(0); setShowProcedure(false);
-    setIdentityChecked(false); setPrivacyDelivered(false); setQuestionnaireIssued(false);
+    setFeedback(""); setScore(0); setMistakes(0);
     setOwnVaccineEvent(Math.random() < 0.3);
     setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
     setOwnVaccineSignature(""); setOwnVaccineStatementAccepted(false);
@@ -132,15 +126,10 @@ export default function App() {
         <a href="https://pacjent.gov.pl/aktualnosc/zaszczep-sie-w-aptece" target="_blank" rel="noreferrer">Pacjent.gov.pl — aktualny wykaz szczepień w aptekach ↗</a>
       </details>
       <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
-      <div className="intake-panel">
-        <div className="intake-heading"><span className="intake-icon">▤</span><div><strong>Rejestracja i dokumenty</strong><small>PRZED ROZPOCZĘCIEM WYWIADU</small></div></div>
-        <div className="intake-grid">
-          <label className={identityChecked ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={identityChecked} onChange={(e) => setIdentityChecked(e.target.checked)}/><span className="intake-tick">{identityChecked ? "✓" : "1"}</span><span><strong>Tożsamość i wiek</strong><small>Potwierdzono dane pacjenta i pełnoletność.</small></span></label>
-          <label className={questionnaireIssued ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={questionnaireIssued} onChange={(e) => setQuestionnaireIssued(e.target.checked)}/><span className="intake-tick">{questionnaireIssued ? "✓" : "2"}</span><span><strong>Kwestionariusz</strong><small>Przekazano pacjentowi aktualny kwestionariusz wstępnego wywiadu.</small></span></label>
-          <label className={privacyDelivered ? "intake-check checked" : "intake-check"}><input type="checkbox" checked={privacyDelivered} onChange={(e) => setPrivacyDelivered(e.target.checked)}/><span className="intake-tick">{privacyDelivered ? "✓" : "3"}</span><span><strong>Informacja o prywatności</strong><small>Pacjent otrzymał informację o administratorze, celu i zasadach przetwarzania danych.</small></span></label>
-        </div>
-        <div className="privacy-note"><strong>Informacja RODO, nie „zgoda RODO”</strong><p>To potwierdzenie przekazania informacji o przetwarzaniu danych. Podstawa przetwarzania danych związanych ze świadczeniem zdrowotnym wynika z właściwych przepisów i nie powinna być automatycznie zastępowana zgodą pacjenta.</p><a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta — pacjent.gov.pl ↗</a></div>
-        <div className="consent-separation"><span>ⓘ</span><p><strong>Zgoda na szczepienie to osobny krok.</strong> Pacjent powinien otrzymać zrozumiałe informacje o świadczeniu i mieć możliwość wyrażenia zgody lub odmowy. W tym scenariuszu nie przechodzimy do podania bez zakończenia kwalifikacji.</p></div>
+      <div className="intake-panel intake-compact">
+        <strong>Przed wywiadem</strong>
+        <p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p>
+        <a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta ↗</a>
       </div>
       {ownVaccineEvent && <section className="own-vaccine-event">
         <span className="game-eyebrow">ZDARZENIE LOSOWE · DODATKOWA SYTUACJA</span>
@@ -163,7 +152,7 @@ export default function App() {
         <small className="own-vaccine-date">W symulatorze wpisanie imienia i nazwiska jest potwierdzeniem szkoleniowym, a nie kwalifikowanym podpisem elektronicznym.</small>
         <p className="own-vaccine-legal"><strong>Ważne:</strong> podpis pacjenta dokumentuje złożone oświadczenie, ale sam w sobie nie dowodzi zachowania łańcucha chłodniczego, nie zastępuje niezależnej oceny personelu i nie przenosi automatycznie odpowiedzialności prawnej za świadczenie. Wzór wymaga zatwierdzenia przez podmiot prowadzący aptekę i dostosowania do aktualnych przepisów oraz procedur.</p>
       </section>}
-      <button className="game-primary" disabled={!identityChecked || !questionnaireIssued || !privacyDelivered} onClick={() => setPhase("conversation")}>Przejdź do wywiadu <span>→</span></button>
+      <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij wizytę <span>→</span></button>
     </section>}
     {phase !== "welcome" && <><section className="game-patient-strip">
       <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
@@ -175,7 +164,7 @@ export default function App() {
 {shingrixAlgorithm ? <ShingrixQualification
           algorithm={shingrixAlgorithm}
           answers={algorithmAnswers}
-          onAnswer={(questionId, answer) => setAlgorithmAnswers((current) => ({ ...current, [questionId]: answer }))}
+          onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
           onContinue={() => setPhase("decision")}
@@ -205,12 +194,11 @@ export default function App() {
         <div className="game-section-head"><span className="game-eyebrow">INFORMACJA ZWROTNA</span><h2>{choice === correctChoice ? "Prawidłowa decyzja w tym przypadku" : "Przeanalizuj ponownie swój wybór"}</h2></div>
         <div className={choice === correctChoice ? "decision-feedback success" : "decision-feedback caution"}><strong>{choice === correctChoice ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong><p>{feedback}</p></div>
         <div className="learning-box"><strong>Wnioski z przypadku</strong>{patient.learningPoints.map((point) => <p key={point}>• {point}</p>)}</div>
-        <div className="game-section-head procedure-heading"><span className="game-eyebrow">CO DALEJ?</span><h2>Przebieg po pozytywnej kwalifikacji</h2><p>Ta lista jest dostępna jako ćwiczenie proceduralne. W tym przypadku nie oznacza zgody na podanie szczepionki.</p></div>
-        <button className="procedure-toggle" onClick={() => setShowProcedure((value) => !value)}>{showProcedure ? "Zwiń procedurę" : "Przećwicz kolejne czynności"} <span>{showProcedure ? "−" : "+"}</span></button>
-        {showProcedure && <div className="procedure-game">
-          <div className="procedure-count">KROK {Math.min(procedureStep + 1, procedure.length)} / {procedure.length}</div>
-          {procedureStep < procedure.length ? <><h3>{procedure[procedureStep][0]}</h3><p>{procedure[procedureStep][1]}</p><button className="game-primary" onClick={() => setProcedureStep((n) => Math.min(n + 1, procedure.length))}>Rozumiem, następny krok →</button></> : <div className="procedure-complete">✓ Zapoznałeś się z pełną listą czynności.</div>}
-        </div>}
+        <details className="procedure-summary">
+          <summary>Lista kontrolna po pozytywnej kwalifikacji</summary>
+          <ol>{procedure.map(([title, description]) => <li key={title}><strong>{title}</strong><span>{description}</span></li>)}</ol>
+          <p>To przypomnienie edukacyjne — stosuj aktualną ChPL i procedurę placówki.</p>
+        </details>
         <div className="game-card-footer"><span>Wynik: {score} pkt · Błędne decyzje: {mistakes}</span><button className="game-primary" onClick={reset}>Rozpocznij ponownie ↻</button></div>
       </>}
     </section></>}
