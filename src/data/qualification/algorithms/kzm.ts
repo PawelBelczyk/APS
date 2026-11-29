@@ -9,12 +9,17 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       productId: "tbe-product-family",
       vaccine: "Kleszczowe zapalenie mózgu (KZM)",
       product: "FSME-IMMUN / Encepur",
-      version: "0.2.0",
+      version: "0.3.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Profilaktyczne szczepienie inaktywowaną szczepionką przeciw KZM. Rozważ je u osób mieszkających, pracujących lub wypoczywających na terenach ryzyka, zwłaszcza przy częstym kontakcie z naturą. Schemat i dawki przypominające różnią się między FSME-IMMUN i Encepur — nie wolno przenosić terminów z jednego produktu na drugi.",
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+        {
+          id: "tbe-adult-18-plus",
+          text: "Czy pacjent ukończył 18 lat?",
+          purpose: "Szczepienia przeciw KZM w aptece są realizowane u osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu prowadzącego szczepienia dzieci.",
+        },
         {
           id: "tbe-exposure",
           text: "Czy często przebywa Pani/Pan w lesie, na łąkach, działce lub w innych miejscach, gdzie może dojść do ukąszenia przez kleszcza?",
@@ -26,11 +31,6 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           purpose: "Dla FSME-IMMUN szczepienie należy przełożyć w przypadku umiarkowanej lub ostrej choroby, z gorączką lub bez. Dla Encepur sprawdź zapis ChPL dotyczący ostrej fazy choroby i okresu po wyleczeniu.",
         },
         {
-          id: "tbe-age",
-          text: "Czy pacjent ma co najmniej 12 lat?",
-          purpose: "Encepur Adults jest przeznaczony od 12. roku życia, a FSME-IMMUN 0,5 ml od 16. roku życia. Dla młodszych osób istnieją odrębne preparaty pediatryczne i osobna ścieżka.",
-        },
-        {
           id: "tbe-product",
           text: "Czy wiadomo, którym preparatem rozpoczęto lub planuje się szczepienie: FSME-IMMUN czy Encepur?",
           purpose: "Ustal dokładną nazwę i wariant preparatu. Preferuj kontynuację tym samym produktem; ewentualna zamiana wymaga indywidualnej weryfikacji, szczególnie w schemacie przyspieszonym.",
@@ -38,14 +38,14 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
         {
           id: "tbe-fsme-product",
           text: "Czy wybranym preparatem jest FSME-IMMUN 0,5 ml dla dorosłych?",
-          purpose: "FSME-IMMUN 0,5 ml jest przeznaczony od 16. roku życia. Encepur Adults ma wskazanie od 12. roku życia. Sprawdź dokładną nazwę na opakowaniu i ChPL.",
+          purpose: "Rozróżnij FSME-IMMUN od Encepur Adults, ponieważ mają różne schematy dawek. Dla pacjentów w aptece obowiązuje ścieżka dla dorosłych.",
           showWhen: { questionId: "tbe-product", answer: "yes" },
         },
         {
-          id: "tbe-age-16",
-          text: "Czy pacjent ma ukończone 16 lat?",
-          purpose: "To granica wieku dla FSME-IMMUN 0,5 ml dla dorosłych. Encepur Adults jest wskazany od 12 lat; dla młodszych dzieci stosuje się odrębne preparaty pediatryczne.",
-          showWhen: { questionId: "tbe-fsme-product", answer: "yes" },
+          id: "tbe-encepur-egg-allergy",
+          text: "Czy pacjent ma alergię na białko jaja kurzego lub albuminę jaja?",
+          purpose: "Encepur Adults zawiera pozostałości albuminy jaja kurzego; zgodnie z ChPL alergia na ten składnik stanowi przeciwwskazanie. Pytanie dotyczy tylko sytuacji, gdy wybrano Encepur Adults.",
+          showWhen: { questionId: "tbe-fsme-product", answer: "no" },
         },
         {
           id: "tbe-dose-history",
@@ -87,11 +87,11 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       rules: [
         ...commonRules,
         {
-          id: "tbe-under-12",
-          when: [{ questionId: "tbe-age", answer: "no" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent ma mniej niż 12 lat. Nie stosuj preparatu dla dorosłych; potrzebna jest osobna ścieżka pediatryczna z doborem odpowiedniego produktu i dawki.",
-          source: "ChPL Encepur Adults, punkt 4.1/4.4; ChPL FSME-IMMUN 0,5 ml, punkt 4.1",
+          id: "tbe-under-18-pharmacy",
+          when: [{ questionId: "tbe-adult-18-plus", answer: "no" }],
+          outcome: "medical_review",
+          explanation: "Pacjent nie ukończył 18 lat. Farmaceuta nie prowadzi kwalifikacji do szczepienia KZM w aptece u osoby niepełnoletniej; skieruj do POZ lub punktu szczepień dzieci.",
+          source: "NIZP PZH — Jak i gdzie można zaszczepić się przeciw KZM?; aktualne zasady realizacji szczepień w aptece.",
         },
         {
           id: "tbe-acute-illness",
@@ -106,13 +106,6 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           outcome: "medical_review",
           explanation: "Zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe wymagają oceny ryzyka krwawienia i drogi podania. ChPL dopuszcza podanie podskórne w określonych sytuacjach, ale nie jest to automatyczna decyzja do podjęcia bez oceny.",
           source: "FSME-IMMUN ChPL, punkt 4.4; Encepur Adults ChPL, punkt 4.2/4.4",
-        },
-        {
-          id: "tbe-fsme-under-16",
-          when: [{ questionId: "tbe-age", answer: "yes" }, { questionId: "tbe-age-16", answer: "no" }, { questionId: "tbe-fsme-product", answer: "yes" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent ma 12–15 lat, a wybrano FSME-IMMUN 0,5 ml dla dorosłych. Ten wariant jest wskazany od 16. roku życia; zweryfikuj właściwy preparat pediatryczny lub Encepur Adults zgodnie z ChPL.",
-          source: "FSME-IMMUN 0,5 ml ChPL, punkt 4.1; Encepur Adults ChPL, punkt 4.1",
         },
         {
           id: "tbe-prior-dose-history",
@@ -134,6 +127,20 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           outcome: "medical_review",
           explanation: "Wywiad wskazuje na możliwą ciężką nadwrażliwość na białka jaja/kurze. Nie podawaj szczepionki w standardowej ścieżce aptecznej; zweryfikuj ChPL konkretnego preparatu i skieruj do oceny specjalistycznej.",
           source: "FSME-IMMUN ChPL, punkty 4.3–4.4; Encepur Adults ChPL, punkty 4.3–4.4",
+        },
+        {
+          id: "tbe-fsme-severe-egg-allergy",
+          when: [{ questionId: "tbe-fsme-product", answer: "yes" }, { questionId: "tbe-severe-egg-allergy", answer: "yes" }],
+          outcome: "do_not_vaccinate",
+          explanation: "Ciężka reakcja anafilaktyczna po spożyciu jaja lub mięsa kurzego jest przeciwwskazaniem do FSME-IMMUN 0,5 ml. Nie podawaj preparatu; skieruj do oceny alergologicznej/lekarskiej.",
+          source: "FSME-IMMUN 0,5 ml ChPL, punkty 4.3–4.4.",
+        },
+        {
+          id: "tbe-encepur-egg-allergy",
+          when: [{ questionId: "tbe-fsme-product", answer: "no" }, { questionId: "tbe-encepur-egg-allergy", answer: "yes" }],
+          outcome: "do_not_vaccinate",
+          explanation: "Encepur Adults zawiera pozostałości albuminy jaja kurzego, a alergia na białko jaja jest wymieniona w ChPL jako przeciwwskazanie. Nie podawaj tego preparatu; skieruj pacjenta do oceny lekarskiej i rozważ alternatywę zgodną z ChPL.",
+          source: "Encepur Adults ChPL, punkt 4.3.",
         },
         {
           id: "tbe-neurological-history",
@@ -163,12 +170,34 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           explanation: "Nie ustalono preparatu. Nie można bezpiecznie wyliczyć terminów dawek ani przypominania bez nazwy produktu i historii szczepień.",
           source: "FSME-IMMUN ChPL, punkt 4.2; Encepur Adults ChPL, punkt 4.2",
         },
+
         {
-          id: "tbe-prior-doses-unknown",
-          when: [{ questionId: "tbe-dose-history", answer: "yes" }, { questionId: "tbe-dose-records", answer: "no" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent pamięta wcześniejsze szczepienie, ale nie ma potwierdzonych dat i nazw preparatu. Uzupełnij dokumentację przed ustaleniem kolejnej dawki.",
-          source: "ChPL FSME-IMMUN i Encepur Adults, punkt 4.2",
+          id: "tbe-first-dose-fsme",
+          when: [
+            { questionId: "tbe-adult-18-plus", answer: "yes" },
+            { questionId: "tbe-exposure", answer: "yes" },
+            { questionId: "tbe-product", answer: "yes" },
+            { questionId: "tbe-fsme-product", answer: "yes" },
+            { questionId: "tbe-dose-history", answer: "no" },
+            { questionId: "tbe-severe-egg-allergy", answer: "no" },
+          ],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Pacjent jest dorosły, ma istotną ekspozycję i rozpoczyna szczepienie FSME-IMMUN. Przejdź do pełnej oceny, sprawdź ChPL, zaplanuj trzy dawki i dobierz schemat standardowy lub przyspieszony. Pierwsza dawka nie daje natychmiastowej ochrony.",
+          source: "FSME-IMMUN 0,5 ml ChPL, punkty 4.1–4.2; NIZP PZH — KZM.",
+        },
+        {
+          id: "tbe-first-dose-encepur",
+          when: [
+            { questionId: "tbe-adult-18-plus", answer: "yes" },
+            { questionId: "tbe-exposure", answer: "yes" },
+            { questionId: "tbe-product", answer: "yes" },
+            { questionId: "tbe-fsme-product", answer: "no" },
+            { questionId: "tbe-dose-history", answer: "no" },
+            { questionId: "tbe-encepur-egg-allergy", answer: "no" },
+          ],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Pacjent jest dorosły, ma istotną ekspozycję i rozpoczyna szczepienie Encepur Adults. Przejdź do pełnej oceny, sprawdź ChPL i zaplanuj trzy dawki zgodnie z wybranym schematem. Pierwsza dawka nie daje natychmiastowej ochrony.",
+          source: "Encepur Adults ChPL, punkty 4.1–4.2; NIZP PZH — KZM.",
         },
         {
           id: "tbe-no-exposure",
@@ -177,9 +206,18 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           explanation: "Nie ustalono istotnej ekspozycji na kleszcze. Omów indywidualne ryzyko, miejsce zamieszkania i podróże; szczepienie jest profilaktyką zależną od ryzyka ekspozycji.",
           source: "Encepur Adults ChPL, punkt 4.1; Szczepienia.Info — KZM",
         },
+        {
+          id: "tbe-near-exposure",
+          when: [{ questionId: "tbe-near-exposure", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent będzie narażony na kleszcze w najbliższych tygodniach. Zweryfikuj, czy wybrany produkt ma odpowiedni schemat przyspieszony i wyjaśnij, że ochrona nie powstaje natychmiast po pierwszej dawce; do czasu uzyskania odporności konieczna jest ochrona przed ukąszeniami.",
+          source: "FSME-IMMUN 0,5 ml ChPL, punkt 4.2; Encepur Adults ChPL, punkt 4.2.",
+        },
+
       ],
       alwaysVerify: [
-        "Wybierz dokładny produkt: FSME-IMMUN 0,5 ml (od 16 lat) albo Encepur Adults (od 12 lat). Preparaty pediatryczne mają odrębne dawki i wskazania.",
+        "Apteczna ścieżka KZM dotyczy osób od 18 lat. Dla niepełnoletnich potrzebna jest kwalifikacja lekarska i odrębny preparat pediatryczny.",
+        "Wybierz dokładny produkt: FSME-IMMUN 0,5 ml albo Encepur Adults. Schematy i przeciwwskazania różnią się między produktami.",
         "FSME-IMMUN: dawka 2 po 1–3 miesiącach (przyspieszona po 14 dniach), dawka 3 po 5–12 miesiącach od dawki 2; pierwsza dawka przypominająca po 3 latach, następnie co 5 lat u osób <60 lat; u osób ≥60 lat dawki przypominające co 3 lata.",
         "Encepur Adults: schemat klasyczny 0, 14 dni–3 miesiące, następnie 9–12 miesięcy po dawce 2; schemat szybki 0, 7 i 21 dni. Dawka przypominająca: po 3 latach w schemacie klasycznym albo po 12–18 miesiącach w szybkim; kolejne odstępy zależą od wieku (<50 lat: 5 lat; >49 lat: 3 lata).",
         "Nie mieszaj schematów FSME-IMMUN i Encepur. Preferuj ten sam produkt w całym cyklu; wyjątkowa zamiana wymaga sprawdzenia zaleceń i dokumentacji.",
@@ -202,7 +240,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
         "Szczepienie po ukąszeniu nie zapobiega zakażeniu z tego ukąszenia. Po ekspozycji należy postępować zgodnie z zaleceniami dotyczącymi obserwacji i diagnostyki, a szczepienie traktować jako przyszłą profilaktykę.",
       ],
       sources: [
-        { label: "Rejestr Produktów Leczniczych — FSME-IMMUN 0,5 ml, aktualna ChPL", url: "https://receptomat.pl/wp-content/uploads/2026/05/FSME-IMMUN-05-ml-szczepionka-charakterystyka-produktu-chpl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.8"] },
+        { label: "URPL — FSME-IMMUN 0,5 ml, aktualna ChPL", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic", sections: ["4.1", "4.2", "4.3", "4.4", "4.6", "4.8"] },
         { label: "Encepur Adults — Charakterystyka Produktu Leczniczego", url: "https://leki.pl/chpl/e/encepur-adults-chpl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.8"] },
         { label: "NIZP PZH — Szczepienia.Info: schematy szczepienia przeciw KZM", url: "https://szczepienia.pzh.gov.pl/faq/kto-i-kiedy-powinien-zostac-zaszczepiony-przeciw-kleszczowemu-zapaleniu-mozgu/", sections: ["schemat podstawowy", "dawki przypominające"] },
         { label: "WSSE Kraków — Szczepienia przeciw KZM", url: "https://www.gov.pl/web/wsse-krakow/szczepienia-przeciw-kleszczowemu-zapaleniu-mozgu-kzm2", sections: ["ryzyko ekspozycji", "profilaktyka"] },
