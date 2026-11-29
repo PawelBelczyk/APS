@@ -6,6 +6,7 @@ import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithm
 import QualificationInterview from "./components/QualificationInterview";
 import type { PatientCase } from "./data/cases/shared";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
+import type { PatientFacts, PatientVaccinationRecord, VaccinationDate } from "./data/cases/patientFacts";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -36,7 +37,9 @@ const procedure = [
 
 export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
-  const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
+  const [patientFactsOverrides, setPatientFactsOverrides] = useState<Record<string, PatientFacts>>({});
+  const basePatient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
+  const patient = { ...basePatient, facts: patientFactsOverrides[basePatient.id] ?? basePatient.facts };
   const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>(() => getKnownPatientAnswers(patients[0]));
   const activeAlgorithm = patient.qualificationAlgorithmId
     ? qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId) ?? null
@@ -156,6 +159,36 @@ export default function App() {
           key={`${activeAlgorithm.id}-${patient.id}`}
           algorithm={activeAlgorithm}
           patient={patient}
+          onRecordVaccination={(record) => {
+            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts;
+            if (!currentFacts) return;
+            const date: VaccinationDate = {
+              value: record.date || null,
+              precision: record.date ? record.precision : "unknown",
+              description: record.date
+                ? record.precision === "exact" ? "Data podana podczas rozmowy." : "Przybliżona data podana podczas rozmowy."
+                : "Pacjent nie pamięta daty podania.",
+            };
+            const vaccination: PatientVaccinationRecord = {
+              productId: record.productId,
+              productName: record.productName,
+              vaccine: "pneumococci",
+              date,
+              status: "patient_reported",
+              source: { kind: "patient_statement", description: "Informacja przekazana przez pacjenta podczas symulowanej rozmowy." },
+            };
+            setPatientFactsOverrides((current) => ({
+              ...current,
+              [patient.id]: {
+                ...currentFacts,
+                vaccinationHistory: {
+                  completeness: currentFacts.vaccinationHistory.completeness === "unknown"
+                    ? "partial" : currentFacts.vaccinationHistory.completeness,
+                  records: [...currentFacts.vaccinationHistory.records, vaccination],
+                },
+              },
+            }));
+          }}
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
           evaluation={algorithmEvaluation!}
