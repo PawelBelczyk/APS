@@ -39,11 +39,13 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           id: "tbe-fsme-product",
           text: "Czy wybranym preparatem jest FSME-IMMUN 0,5 ml dla dorosłych?",
           purpose: "FSME-IMMUN 0,5 ml jest przeznaczony od 16. roku życia. Encepur Adults ma wskazanie od 12. roku życia. Sprawdź dokładną nazwę na opakowaniu i ChPL.",
+          showWhen: { questionId: "tbe-product", answer: "yes" },
         },
         {
           id: "tbe-age-16",
           text: "Czy pacjent ma ukończone 16 lat?",
           purpose: "To granica wieku dla FSME-IMMUN 0,5 ml dla dorosłych. Encepur Adults jest wskazany od 12 lat; dla młodszych dzieci stosuje się odrębne preparaty pediatryczne.",
+          showWhen: { questionId: "tbe-fsme-product", answer: "yes" },
         },
         {
           id: "tbe-dose-history",
@@ -54,6 +56,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           id: "tbe-dose-records",
           text: "Czy ma Pani/Pan dokumentację potwierdzającą nazwy i daty wszystkich dawek przeciw KZM?",
           purpose: "Historia szczepień jest kluczowa: schemat FSME-IMMUN różni się od Encepur, a dawki przypominające zależą także od wieku i schematu podstawowego. Brak dokumentacji wymaga weryfikacji.",
+          showWhen: { questionId: "tbe-dose-history", answer: "yes" },
         },
         {
           id: "tbe-severe-egg-allergy",
