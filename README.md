@@ -67,3 +67,9 @@ W podsumowaniu znajduje się referencyjny przebieg czynności po pozytywnej kwal
 ## Ważne zastrzeżenie
 
 To projekt edukacyjny i demonstracyjny, a nie narzędzie do podejmowania rzeczywistych decyzji klinicznych. Scenariusze wymagają weryfikacji z aktualnymi przepisami, wytycznymi i dokumentacją konkretnego produktu. Gra nie zastępuje szkolenia, procedur placówki ani profesjonalnej oceny pacjenta.
+
+## Prawa autorskie i wykorzystanie
+
+Oryginalny kod, logika aplikacji, dokumentacja i materiały stworzone na potrzeby projektu APS są chronione prawem autorskim. Repozytorium jest publiczne w celu prezentacji portfolio i oceny technicznej, ale **nie jest udostępnione na licencji open source**. Sam dostęp do kodu ani możliwość utworzenia forka na GitHubie nie oznaczają zgody na jego dalsze kopiowanie, modyfikowanie, rozpowszechnianie lub komercyjne wykorzystanie poza uprawnieniami wynikającymi z warunków GitHuba i obowiązującego prawa.
+
+Szczegóły: [COPYRIGHT.md](./COPYRIGHT.md). Biblioteki i materiały podmiotów trzecich podlegają własnym licencjom i warunkom.
