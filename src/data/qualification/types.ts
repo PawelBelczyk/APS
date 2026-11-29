@@ -23,8 +23,14 @@ export type AlgorithmRule = {
   source: string;
 };
 
+export type QualificationPathway = "routine" | "post_exposure";
+export type VaccineType = "inactivated" | "live_attenuated" | "recombinant" | "conjugate" | "polysaccharide" | "mixed";
+
 export type QualificationAlgorithm = {
   id: string;
+  pathway: QualificationPathway;
+  vaccineType: VaccineType;
+  productId: string;
   vaccine: string;
   product: string;
   version: string;
