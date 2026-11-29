@@ -2,27 +2,27 @@ import type { AlgorithmQuestion, AlgorithmRule } from "./types";
 
 const commonQuestions: AlgorithmQuestion[] = [
   {
-    id: "acute-severe-illness",
+    id: "acute-severe-illness", evidenceRequirement: "patient_reported_allowed",
     text: "Czy występuje obecnie ostra choroba z gorączką lub istotnym pogorszeniem stanu ogólnego?",
     purpose: "Ostra choroba z gorączką może wymagać odroczenia; łagodna infekcja bez istotnych objawów nie jest automatycznie powodem odroczenia.",
   },
   {
-    id: "severe-allergy-to-product",
+    id: "severe-allergy-to-product", evidenceRequirement: "documented",
     text: "Czy po wcześniejszej dawce tego preparatu lub jego składniku wystąpiła ciężka reakcja nadwrażliwości?",
     purpose: "Ustal nazwę preparatu, składnik, objawy, czas wystąpienia, leczenie i dokumentację.",
   },
   {
-    id: "uncertain-allergy-history",
+    id: "uncertain-allergy-history", evidenceRequirement: "patient_reported_allowed",
     text: "Czy występuje niejasna historia ciężkiej alergii lub anafilaksji, której związku z preparatem nie ustalono?",
     purpose: "Wymaga doprecyzowania i oceny składu konkretnego produktu; nie utożsamiaj każdej alergii z przeciwwskazaniem.",
   },
   {
-    id: "bleeding-risk",
+    id: "bleeding-risk", evidenceRequirement: "patient_reported_allowed",
     text: "Czy występuje małopłytkowość, zaburzenie krzepnięcia lub leczenie przeciwkrzepliwe?",
     purpose: "Znaczenie zależy od drogi podania, konkretnego produktu i ryzyka krwawienia; nie jest to automatycznie przeciwwskazanie.",
   },
   {
-    id: "previous-dose",
+    id: "previous-dose", evidenceRequirement: "documented",
     text: "Czy pacjent otrzymał wcześniej dawkę tej szczepionki lub szczepionkę przeciw tej samej chorobie? Jeśli tak, kiedy i jaki preparat?",
     purpose: "Sprawdź dokumentację, odstępy, liczbę dawek i możliwość kontynuacji schematu.",
   },
@@ -58,10 +58,10 @@ export { commonQuestions, commonRules };
 // Wspólna warstwa bezpieczeństwa dla szczepionek żywych.
 // Reguły ogólne wymagają doprecyzowania w algorytmie konkretnego produktu i jego ChPL.
 export const liveVaccineSafetyQuestions: AlgorithmQuestion[] = [
-  { id: "pregnancy", text: "Czy pacjentka jest w ciąży lub może być w ciąży?", purpose: "Ciąża może być przeciwwskazaniem do szczepionki żywej. Zastosuj reguły i ChPL konkretnego produktu." },
-  { id: "severe-immunodeficiency", text: "Czy występuje ciężki niedobór odporności albo aktualne leczenie immunosupresyjne?", purpose: "Żywe szczepionki mogą być przeciwwskazane przy określonych niedoborach odporności lub terapiach. Ustal rozpoznanie, lek, dawkę i czas terapii." },
-  { id: "blood-products", text: "Czy w ostatnim czasie podano krew, preparaty krwi lub immunoglobuliny?", purpose: "Przeciwciała biernie nabyte mogą zaburzać odpowiedź na niektóre żywe szczepionki. Ustal produkt i datę; odstęp zależy od ChPL." },
-  { id: "recent-live-vaccine", text: "Czy w ostatnim czasie podano inną szczepionkę żywą? Jaki preparat i kiedy?", purpose: "Sprawdź wymagane odstępy między szczepionkami żywymi oraz możliwość podania tego samego dnia zgodnie z ChPL." },
+  { id: "pregnancy", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjentka jest w ciąży lub może być w ciąży?", purpose: "Ciąża może być przeciwwskazaniem do szczepionki żywej. Zastosuj reguły i ChPL konkretnego produktu." },
+  { id: "severe-immunodeficiency", evidenceRequirement: "patient_reported_allowed", text: "Czy występuje ciężki niedobór odporności albo aktualne leczenie immunosupresyjne?", purpose: "Żywe szczepionki mogą być przeciwwskazane przy określonych niedoborach odporności lub terapiach. Ustal rozpoznanie, lek, dawkę i czas terapii." },
+  { id: "blood-products", evidenceRequirement: "patient_reported_allowed", text: "Czy w ostatnim czasie podano krew, preparaty krwi lub immunoglobuliny?", purpose: "Przeciwciała biernie nabyte mogą zaburzać odpowiedź na niektóre żywe szczepionki. Ustal produkt i datę; odstęp zależy od ChPL." },
+  { id: "recent-live-vaccine", evidenceRequirement: "patient_reported_allowed", text: "Czy w ostatnim czasie podano inną szczepionkę żywą? Jaki preparat i kiedy?", purpose: "Sprawdź wymagane odstępy między szczepionkami żywymi oraz możliwość podania tego samego dnia zgodnie z ChPL." },
 ];
 
 export const liveVaccineSafetyRules: AlgorithmRule[] = [
