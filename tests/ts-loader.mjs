@@ -1,7 +1,7 @@
-import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-import * as ts from "typescript";
 
+// Node 22 strips erasable TypeScript syntax natively. This hook only resolves
+// the extensionless relative imports used by the application's TypeScript files.
 export async function resolve(specifier, context, nextResolve) {
   try {
     return await nextResolve(specifier, context);
@@ -11,18 +11,4 @@ export async function resolve(specifier, context, nextResolve) {
     }
     throw error;
   }
-}
-
-export async function load(url, context, nextLoad) {
-  if (url.endsWith(".ts")) {
-    const source = await readFile(new URL(url), "utf8");
-    const output = ts.transpileModule(source, {
-      compilerOptions: {
-        module: ts.ModuleKind.ESNext,
-        target: ts.ScriptTarget.ES2022,
-      },
-    }).outputText;
-    return { format: "module", source: output, shortCircuit: true };
-  }
-  return nextLoad(url, context);
 }
