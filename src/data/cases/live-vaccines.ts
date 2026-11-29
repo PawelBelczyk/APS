@@ -5,6 +5,8 @@ export const liveVaccinesPatients: PatientCase[] = [
   makeExpandedCase({
       id: "patient-022", name: "Natalia Zając", age: 30,
       vaccine: "Szczepienie przeciw odrze, śwince i różyczce (MMR)",
+      qualificationAlgorithmId: "priorix-mmr",
+      expectedOutcome: "need_more_information",
       questionnaireId: "live-attenuated", questionnaireTitle: "Kwestionariusz dla szczepionek żywych atenuowanych",
       intro: "Nie wiem, czy byłam szczepiona dwiema dawkami MMR. Chciałabym uzupełnić szczepienia przed planowaną ciążą.",
       health: "Czuję się dobrze.",
