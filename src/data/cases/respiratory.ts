@@ -4,6 +4,7 @@ import { makeExpandedCase, makeQuestions } from "./shared";
 export const respiratoryPatients: PatientCase[] = [
   {
       id: "patient-001",
+      qualificationAlgorithmId: "influenza-adults",
       name: "Anna Nowak",
       age: 34,
       requestedVaccine: "Szczepienie przeciw grypie",
@@ -103,7 +104,8 @@ export const respiratoryPatients: PatientCase[] = [
       ],
     },
   {
-      id: "patient-002", name: "Marek Zieliński", age: 52, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-002",
+      qualificationAlgorithmId: "influenza-adults", name: "Marek Zieliński", age: 52, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Od wczoraj mam gorączkę, ale chciałbym dziś zaszczepić się przeciw grypie.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: ["Gorączka 38,4°C, ból gardła, dreszcze i złe samopoczucie od wczoraj."] },
@@ -123,7 +125,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Wiek pacjenta wpływa na wskazania, preparat, dawkowanie i uprawnienia.", "Nie przenoś dawnych zasad organizacyjnych bez sprawdzenia aktualnych przepisów.", "W razie braku uprawnień skieruj pacjentkę do właściwego świadczeniodawcy."]
     },
   {
-      id: "patient-004", name: "Halina Wrona", age: 67, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-004",
+      qualificationAlgorithmId: "influenza-adults", name: "Halina Wrona", age: 67, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Po poprzednim szczepieniu miałam duszność i spuchła mi twarz. Czy mogę przyjąć kolejną dawkę?",
       medicalHistory: { diseases: [], medications: [], allergies: ["Nieustalony składnik lub preparat — wymaga wyjaśnienia"], previousReactions: ["Duszność i obrzęk twarzy po poprzednim szczepieniu; wezwana pomoc ratunkowa"], currentSymptoms: [] },
@@ -133,7 +136,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Duszność i obrzęk twarzy po szczepieniu to objawy alarmowe.", "Ustal nazwę preparatu, czas wystąpienia, przebieg, leczenie i rozpoznanie.", "Nie każda reakcja po szczepieniu oznacza alergię na wszystkie szczepionki."]
     },
   {
-      id: "patient-005", name: "Ewa Mazur", age: 29, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-005",
+      qualificationAlgorithmId: "influenza-adults", name: "Ewa Mazur", age: 29, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Mam alergię na pyłki traw i katar sienny. Czy to przeszkadza w szczepieniu?",
       medicalHistory: { diseases: [], medications: ["Lek przeciwhistaminowy doraźnie"], allergies: ["Pyłki traw"], previousReactions: [], currentSymptoms: ["Okresowy katar sienny bez objawów ostrej infekcji"] },
@@ -153,7 +157,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Zalecenia dotyczące dawek i grup priorytetowych mogą zmieniać się sezonowo.", "Sprawdź datę i rodzaj ostatniej dawki.", "Nie zakładaj dostępności ani refundacji bez aktualnej weryfikacji."]
     },
   {
-      id: "patient-007", name: "Jan Sadowski", age: 58, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-007",
+      qualificationAlgorithmId: "influenza-adults", name: "Jan Sadowski", age: 58, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Dwa tygodnie temu szczepiłem się przeciw COVID-19. Czy mogę teraz zaszczepić się przeciw grypie?",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -173,7 +178,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Oceń ciężkość aktualnej choroby, a nie samą obecność dowolnego objawu.", "Wysoka gorączka jest powodem, by nie przeprowadzać dziś szczepienia.", "Po ustąpieniu ostrej choroby wykonaj nową kwalifikację."]
     },
   {
-      id: "patient-009", name: "Stefan Pawlak", age: 68, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-009",
+      qualificationAlgorithmId: "influenza-adults", name: "Stefan Pawlak", age: 68, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Mam 68 lat. Chciałbym zaszczepić się przeciw grypie i zapytać o dostępny preparat.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -193,7 +199,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Kryteria programu szczepień mogą zmieniać się w czasie.", "Ustal datę i rodzaj ostatniej dawki.", "Nie utożsamiaj gotowości pacjenta z potwierdzonym wskazaniem."]
     },
   {
-      id: "patient-012", name: "Roman Kruk", age: 61, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-012",
+      qualificationAlgorithmId: "influenza-adults", name: "Roman Kruk", age: 61, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
       publicIntroduction: "Jestem po przeszczepieniu nerki i przyjmuję leki immunosupresyjne. Czy mogę zaszczepić się przeciw grypie?",
       medicalHistory: { diseases: ["Stan po przeszczepieniu nerki"], medications: ["Leki immunosupresyjne"], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -203,7 +210,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Niektóre szczepionki żywe mogą być przeciwwskazane przy istotnej immunosupresji.", "Szczepionki nieżywe mogą być zalecane, choć odpowiedź immunologiczna może być słabsza.", "Ustal plan z zespołem transplantacyjnym i sprawdź ChPL."]
     },
   {
-      id: "patient-013", name: "Paweł Wilk", age: 45, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-013",
+      qualificationAlgorithmId: "influenza-adults", name: "Paweł Wilk", age: 45, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Mam silną alergię na białko jaja kurzego. Słyszałem, że nie mogę się szczepić przeciw grypie.",
       medicalHistory: { diseases: [], medications: [], allergies: ["Białko jaja kurzego — charakter i ciężkość reakcji do ustalenia"], previousReactions: [], currentSymptoms: [] },
@@ -213,7 +221,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Nie stosuj ogólnego zakazu bez sprawdzenia konkretnego preparatu.", "Ustal charakter i ciężkość reakcji alergicznej.", "Uwzględnij wcześniejszą tolerancję szczepionek i możliwość nadzoru."]
     },
   {
-      id: "patient-014", name: "Wanda Sowa", age: 72, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-014",
+      qualificationAlgorithmId: "influenza-adults", name: "Wanda Sowa", age: 72, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Mam 72 lata i co roku szczepię się przeciw grypie. Jaki preparat będzie odpowiedni?",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -223,7 +232,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Nie zakładaj, że każdy preparat jest równoważny dla każdej grupy wieku.", "Sprawdź aktualne zalecenia dla seniorów.", "Zweryfikuj dostępność, odpłatność i ChPL konkretnego produktu."]
     },
   {
-      id: "patient-015", name: "Adam Kot", age: 37, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-015",
+      qualificationAlgorithmId: "influenza-adults", name: "Adam Kot", age: 37, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Miesiąc temu chorowałem na grypę. Czy szczepienie w tym sezonie ma jeszcze sens?",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: ["Grypa przebyta miesiąc temu; obecnie bez objawów"] },
@@ -233,7 +243,8 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Przebyta infekcja nie daje pewnej ochrony przed wszystkimi szczepami.", "Nie szczep w trakcie ostrej choroby z gorączką.", "Po ustąpieniu objawów oceń pacjenta i konkretny preparat."]
     },
   {
-      id: "patient-016", name: "Bartosz Lis", age: 44, requestedVaccine: "Szczepienie przeciw grypie",
+      id: "patient-016",
+      qualificationAlgorithmId: "influenza-adults", name: "Bartosz Lis", age: 44, requestedVaccine: "Szczepienie przeciw grypie",
       questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz grypa / RSV / COVID-19",
       publicIntroduction: "Byłem kwalifikowany trzy dni temu, ale szczepienie nie doszło do skutku. Czy mogę przyjąć je dzisiaj na podstawie tamtego badania?",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
