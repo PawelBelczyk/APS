@@ -8,6 +8,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const influenzaAlgorithms: QualificationAlgorithm[] = [
   {
     id: "influenza-adults",
+      pathway: "routine",
+      vaccineType: "inactivated",
+      productId: "influenza-seasonal-product-family",
     vaccine: "Grypa — dorośli",
     product: "Influvac / Vaxigrip / Efluelda — zależnie od sezonu i wskazań",
     version: "0.2.0",
