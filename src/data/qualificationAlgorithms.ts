@@ -17,11 +17,6 @@ export type AlgorithmEvaluation = {
 };
 
 /**
- * Prosty, deterministyczny evaluator dla trybu szkoleniowego.
- * Priorytet: przeciwwskazanie > konsultacja > odroczenie > weryfikacja > kompletność.
- * Nie zwraca automatycznej decyzji "podaj szczepionkę".
- */
-/**
  * Zwraca pytania widoczne w aktualnej ścieżce wywiadu.
  * Widoczność jest liczona rekurencyjnie, więc ukryte pytanie nadrzędne
  * nie może ujawnić kolejnego pytania na podstawie starej odpowiedzi.
@@ -57,6 +52,11 @@ export function getVisibleAlgorithmQuestions(
   return algorithm.questions.filter((question) => isVisible(question.id));
 }
 
+/**
+ * Deterministyczny evaluator szkoleniowy.
+ * Priorytet: przeciwwskazanie > konsultacja > odroczenie > weryfikacja > kompletność.
+ * Nigdy nie wydaje automatycznej decyzji o podaniu szczepionki.
+ */
 export function evaluateAlgorithm(
   algorithm: QualificationAlgorithm,
   answers: Record<string, ScreeningAnswer>,
