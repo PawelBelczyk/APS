@@ -175,6 +175,13 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         explanation: "Dla osoby poniżej 50 lat nie wykazano w wywiadzie warunku zwiększonego ryzyka wymaganego przez wskazanie rejestracyjne. Zweryfikuj wiek, wskazanie i aktualne krajowe kryteria.",
         source: "EMA Shingrix EPAR — wskazanie",
       },
+      {
+        id: "shingrix-under-18",
+        when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "Pacjent nie spełnia minimalnego wieku wskazania rejestracyjnego. Zweryfikuj wiek i nie kontynuuj kwalifikacji do podania tego produktu.",
+        source: "EMA Shingrix EPAR — wskazanie od 18 lat w grupie zwiększonego ryzyka",
+      },
     ],
     alwaysVerify: [
       "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
@@ -459,6 +466,13 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         when: [{ questionId: "age-60-plus", answer: "no" }, { questionId: "age-18-59", answer: "yes" }, { questionId: "increased-risk", answer: "no" }],
         outcome: "verify_eligibility",
         explanation: "U osoby w wieku 18–59 lat nie potwierdzono warunku zwiększonego ryzyka wymaganego we wskazaniu. Zweryfikuj kryteria z aktualnej ChPL.",
+        source: "Arexvy ChPL, punkt 4.1",
+      },
+      {
+        id: "arexvy-under-18",
+        when: [{ questionId: "age-60-plus", answer: "no" }, { questionId: "age-18-59", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "Pacjent nie spełnia minimalnego wieku wskazania rejestracyjnego dla Arexvy. Nie kontynuuj kwalifikacji do podania tego produktu.",
         source: "Arexvy ChPL, punkt 4.1",
       },
       {
