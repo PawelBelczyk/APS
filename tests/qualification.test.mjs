@@ -930,7 +930,7 @@ test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają o
     { id: "abrysvo-age", text: "Ile lat ma pacjent?", expected: "kryterium wieku" },
     { id: "covid-current-season-dose", text: "Czy pacjent otrzymał dawkę w tym sezonie?", expected: "już dawkę w tym sezonie" },
     { id: "flu-recent-infection", text: "Czy pacjent chorował na grypę w tym sezonie?", expected: "chorowałem/am niedawno" },
-    { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV?", expected: "rozpoznane zakażenie HPV" },
+    { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV?", expected: "rozpoznane zakażenie hpv" },
     { id: "active-zoster", text: "Czy pacjent ma obecnie aktywny półpasiec?", expected: "obecnie objawy półpaśca" },
     { id: "past-zoster", text: "Czy pacjent przebył półpasiec?", expected: "przebyłem/am półpasiec" },
     { id: "hpv-funding", text: "Czy pacjent ma uprawnienie do finansowania?", expected: "uprawnienie do finansowania" },
