@@ -543,7 +543,8 @@ test("niepełne szczepienie i rana wysokiego ryzyka wskazują szczepionkę oraz 
     "primary-series-complete": "no",
   });
   assert.equal(result.outcome, "medical_review");
-  assert.deepEqual(result.matchedRuleIds, ["incomplete-series-high-risk"]);
+  assert.ok(result.matchedRuleIds.includes("incomplete-series-high-risk"));
+  assert.ok(result.matchedRuleIds.includes("lit-dose-500-delayed"));
   assert.match(result.explanation, /LIT 250\/500/);
   assert.match(result.explanation, /0, 1, 6/);
 });
