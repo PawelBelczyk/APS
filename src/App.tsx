@@ -50,6 +50,7 @@ export default function App() {
     && algorithmVisibleQuestions.every((item) => item.required === false || algorithmAnswers[item.id] !== undefined);
   const algorithmEvaluation = activeAlgorithm ? evaluateAlgorithm(activeAlgorithm, algorithmAnswers) : null;
   const [phase, setPhase] = useState<Phase>("welcome");
+  const [resourcePanel, setResourcePanel] = useState<"knowledge" | "sources" | null>(null);
   const [asked, setAsked] = useState<string[]>([]);
   const [conversationIndex, setConversationIndex] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
@@ -126,7 +127,10 @@ export default function App() {
   return <main className="game-shell">
     <header className="game-topbar">
       <a className="game-brand" href="#" onClick={(event) => event.preventDefault()}><span className="game-brand-mark">+</span><span><strong>Punkt szczepień</strong><small>SYMULATOR EDUKACYJNY</small></span></a>
-      <div className="game-top-actions"><span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
+      <div className="game-top-actions">
+        <button className="resource-icon-button" type="button" aria-label="Otwórz bazę wiedzy" title="Baza wiedzy" onClick={() => setResourcePanel("knowledge")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></button>
+        <button className="resource-icon-button" type="button" aria-label="Otwórz materiały źródłowe" title="Materiały źródłowe" onClick={() => setResourcePanel("sources")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
+        <span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
     </header>
     {phase !== "welcome" && <div className="game-progress"><div style={{ width: progress + "%" }} /></div>}
     {phase === "welcome" && <section className="game-card welcome-card">
@@ -343,17 +347,34 @@ export default function App() {
         <div className="game-card-footer"><span>Wynik: {score} pkt · Błędne decyzje: {mistakes}</span><button className="game-primary" onClick={reset}>Rozpocznij ponownie ↻</button></div>
       </>}
     </section></>}
-    <details className="game-sources"><summary>Materiały edukacyjne i źródła</summary><p>W projekcie wykorzystujemy odrębne wzory kwestionariuszy zależnie od rodzaju szczepienia. Materiały mgr.farm obejmują m.in. formularz ogólny, grypa/RSV/COVID-19, półpasiec, szczepionki atenuowane, zgodę na szczepienie oraz klauzulę informacyjną.</p><a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer">mgr.farm — formularze i materiały do pobrania ↗</a><p>Zakres czynności zależy od aktualnych przepisów, ChPL, kompetencji i procedur placówki.</p><a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer">GIS/GIF — wytyczne dla punktów szczepień</a><a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer">GIS — szczepienia zalecane w aptekach</a><a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer">Ministerstwo Zdrowia — świadczenia w aptekach</a><a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer">NFZ — wykaz 18 kategorii szczepień w aptekach (2026) ↗</a></details>
-    <section className="learning-library">
-      <div className="learning-library-heading"><span className="game-eyebrow">BAZA WIEDZY</span><h2>Procedury i sytuacje w punkcie szczepień</h2><p>Materiały szkoleniowe opracowane na podstawie publicznie dostępnych dokumentów mgr.farm. Otwórz wybrany moduł, aby przejrzeć najważniejsze zagadnienia.</p></div>
-      <div className="learning-library-list">
-        {learningSections.map((section) => <details className="learning-module" key={section.id}>
-          <summary><span>{section.title}</span><b>＋</b></summary>
-          <div className="learning-module-body"><p>{section.intro}</p><ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul><a href={section.sourceUrl} target="_blank" rel="noreferrer">{section.sourceLabel} ↗</a></div>
-        </details>)}
-      </div>
-      <div className="learning-further"><strong>Materiały źródłowe</strong>{furtherMaterials.map((material) => <a key={material.title} href={material.url} target="_blank" rel="noreferrer">{material.title} ↗</a>)}</div>
-    </section>
+    {resourcePanel && <div className="resource-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setResourcePanel(null); }}>
+      <section className="resource-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-dialog-title">
+        <header className="resource-dialog-header">
+          <div><span className="game-eyebrow">{resourcePanel === "knowledge" ? "MATERIAŁY EDUKACYJNE" : "DOKUMENTACJA I ODNIESIENIA"}</span><h2 id="resource-dialog-title">{resourcePanel === "knowledge" ? "Baza wiedzy" : "Materiały źródłowe"}</h2></div>
+          <button className="resource-close" type="button" aria-label="Zamknij panel" onClick={() => setResourcePanel(null)}>×</button>
+        </header>
+        {resourcePanel === "knowledge" ? <>
+          <div className="learning-library-heading"><h3>Procedury i sytuacje w punkcie szczepień</h3><p>Materiały szkoleniowe opracowane na podstawie publicznie dostępnych dokumentów. Wybierz moduł, aby przejrzeć najważniejsze zagadnienia.</p></div>
+          <div className="learning-library-list">
+            {learningSections.map((section) => <details className="learning-module" key={section.id}>
+              <summary><span>{section.title}</span><b>＋</b></summary>
+              <div className="learning-module-body"><p>{section.intro}</p><ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul><a href={section.sourceUrl} target="_blank" rel="noreferrer">{section.sourceLabel} ↗</a></div>
+            </details>)}
+          </div>
+        </> : <>
+          <p className="resource-intro">Źródła i dokumenty pomocnicze wykorzystywane przy opracowaniu materiałów oraz organizacji szczepień. Aktualność wymaga każdorazowej weryfikacji.</p>
+          <div className="resource-link-list">
+            <a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer"><strong>mgr.farm — formularze i materiały do pobrania</strong><span>Kwestionariusze, zgody i materiały edukacyjne</span></a>
+            <a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer"><strong>GIS/GIF — wytyczne dla punktów szczepień</strong></a>
+            <a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer"><strong>GIS — szczepienia zalecane w aptekach</strong></a>
+            <a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer"><strong>Ministerstwo Zdrowia — świadczenia w aptekach</strong></a>
+            <a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer"><strong>NFZ — wykaz szczepień w aptekach (2026)</strong></a>
+            {furtherMaterials.map((material) => <a key={material.title} href={material.url} target="_blank" rel="noreferrer"><strong>{material.title}</strong></a>)}
+          </div>
+          <p className="resource-disclaimer">Zakres czynności zależy od aktualnych przepisów, Charakterystyki Produktu Leczniczego (ChPL), kompetencji zawodowych i procedur placówki. Materiały APS mają charakter edukacyjny.</p>
+        </>}
+      </section>
+    </div>}
     <style>{`
 .pharmacy-conversation{display:grid;gap:14px}
 .conversation-counter{display:flex;justify-content:space-between;align-items:center;color:#9a8b7b;font-size:9px;font-weight:800;letter-spacing:.9px}
