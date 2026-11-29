@@ -132,3 +132,27 @@ export function evaluateAlgorithm(
     unansweredRequiredQuestions: [],
   };
 }
+
+
+/** Zwraca wszystkie potomne pytania, których odpowiedzi zależą od wskazanego pytania. */
+export function getDependentQuestionIds(
+  algorithm: QualificationAlgorithm,
+  parentQuestionId: string,
+): string[] {
+  const dependent = new Set<string>();
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const question of algorithm.questions) {
+      if (
+        question.showWhen
+        && (question.showWhen.questionId === parentQuestionId || dependent.has(question.showWhen.questionId))
+        && !dependent.has(question.id)
+      ) {
+        dependent.add(question.id);
+        changed = true;
+      }
+    }
+  }
+  return [...dependent];
+}
