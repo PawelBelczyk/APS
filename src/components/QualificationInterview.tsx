@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AlgorithmEvaluation, QualificationAlgorithm, ScreeningAnswer } from "../data/qualificationAlgorithms";
+import { getVisibleAlgorithmQuestions, type AlgorithmEvaluation, type QualificationAlgorithm, type ScreeningAnswer } from "../data/qualificationAlgorithms";
 
 type Props = {
   algorithm: QualificationAlgorithm;
@@ -26,7 +26,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
 
 export default function ShingrixQualification({ algorithm, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  const visibleQuestions = algorithm.questions.filter((question) => !question.showWhen || answers[question.showWhen.questionId] === question.showWhen.answer);
+  const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const currentQuestion = visibleQuestions[Math.min(currentIndex, Math.max(visibleQuestions.length - 1, 0))];
   const answeredCount = visibleQuestions.filter((question) => answers[question.id] !== undefined).length;
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
