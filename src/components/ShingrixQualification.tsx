@@ -58,6 +58,7 @@ export default function ShingrixQualification({ algorithm, answers, onAnswer, ev
       <strong>{algorithm.product}</strong>
       <span>{algorithm.indicationSummary}</span>
       <small>Wersja edukacyjna · {algorithm.checkedAt} · wymaga sprawdzenia aktualnej polskiej ChPL.</small>
+      {algorithm.learningPoints && <ul className="algorithm-learning-points">{algorithm.learningPoints.map((point) => <li key={point}>{point}</li>)}</ul>}
     </div>
     {!allAnswered && currentQuestion && <>
       <div className="algorithm-progress">
