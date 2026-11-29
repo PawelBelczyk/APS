@@ -93,6 +93,29 @@ test("ukryte pytanie nadrzędne nie może ujawnić pytania zagnieżdżonego", ()
   assert.deepEqual(visible, ["parent", "independent"]);
 });
 
+test("pytania zagnieżdżone są widoczne, gdy cała ścieżka warunków jest spełniona", () => {
+  const algorithm = makeFixture();
+  const answers = { parent: "yes", child: "yes" };
+  const visible = getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id);
+  assert.deepEqual(visible, ["parent", "child", "grandchild", "independent"]);
+});
+
+test("konfiguracja nie zawiera cykli w zależnościach pytań", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    const byId = new Map(algorithm.questions.map((question) => [question.id, question]));
+    function visit(id, path = new Set()) {
+      assert.ok(!path.has(id), algorithm.id + ": cykl zależności pytań przy " + id);
+      const question = byId.get(id);
+      assert.ok(question, algorithm.id + ": brak pytania " + id);
+      if (!question.showWhen) return;
+      const next = new Set(path);
+      next.add(id);
+      visit(question.showWhen.questionId, next);
+    }
+    for (const question of algorithm.questions) visit(question.id);
+  }
+});
+
 test("reguły o wyższym priorytecie wygrywają przy kilku dopasowaniach", () => {
   const algorithm = makeFixture();
   const result = evaluateAlgorithm(algorithm, { parent: "unknown", independent: "yes" });
