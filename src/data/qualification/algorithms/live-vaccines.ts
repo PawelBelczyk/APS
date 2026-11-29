@@ -99,6 +99,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       ],
       sources: [
         { label: "URPL — polska Charakterystyka Produktu Leczniczego Priorix", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/22425/characteristic", sections: ["4.3", "4.4", "4.5", "4.6", "6.6"] },
+        { label: "GIS — Program Szczepień Ochronnych na rok 2027", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["część III.L — szczepienia przeciw odrze, śwince i różyczce"] },
       ],
     }
 ];
