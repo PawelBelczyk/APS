@@ -1217,6 +1217,19 @@ test("Arexvy uwzględnia rekomendację PSO 2027 dla osób 50+ oraz 18+ z grup ry
 });
 
 
+
+test("RSV wymaga pełnoletności w aptecznej ścieżce zarówno dla Abrysvo, jak i Arexvy", () => {
+  for (const algorithmId of ["abrysvo", "arexvy"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm);
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["adult-18-plus-rsv"] = "no";
+    const result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "medical_review");
+    assert.ok(result.matchedRuleIds.includes("rsv-under-18-pharmacy"));
+  }
+});
+
 test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako przeciwwskazania", () => {
   const abrysvo = qualificationAlgorithms.find((item) => item.id === "abrysvo");
   const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
