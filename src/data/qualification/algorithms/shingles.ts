@@ -9,7 +9,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       productId: "shingrix",
       vaccine: "Półpasiec",
       product: "Shingrix",
-      version: "0.1.0",
+      version: "0.2.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Szczepionka rekombinowana, z adiuwantem. ChPL obejmuje dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca; PSO 2027 zaleca szczepienie wszystkim osobom po ukończeniu 50 lat oraz osobom od 18 lat z grup ryzyka. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach może być zmieniony zgodnie z ChPL.",
@@ -72,8 +72,8 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         {
           id: "shingrix-under-18",
           when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "no" }],
-          outcome: "verify_eligibility",
-          explanation: "Pacjent nie spełnia minimalnego wieku wskazania rejestracyjnego. Zweryfikuj wiek i nie kontynuuj kwalifikacji do podania tego produktu.",
+          outcome: "medical_review",
+          explanation: "Pacjent nie ukończył 18 lat. Apteczna ścieżka szczepień dotyczy osób dorosłych; skieruj do POZ lub punktu szczepień dzieci, gdzie lekarz oceni wskazanie i dobierze postępowanie.",
           source: "EMA Shingrix EPAR — wskazanie od 18 lat w grupie zwiększonego ryzyka",
         },
         {
@@ -82,6 +82,31 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
           outcome: "verify_eligibility",
           explanation: "Pacjent otrzymał już co najmniej jedną dawkę Shingrix. Sprawdź liczbę i daty dawek: po jednej dawce może być potrzebna druga w odpowiednim odstępie, a po ukończeniu dwudawkowego cyklu nie planuje się rutynowo kolejnej dawki.",
           source: "Shingrix ChPL, punkt 4.2; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-young-adult-risk-indication",
+          when: [
+            { questionId: "age-50-plus", answer: "no" },
+            { questionId: "age-18-49", answer: "yes" },
+            { questionId: "increased-zoster-risk", answer: "yes" },
+          ],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Pacjent ma 18–49 lat i zgłasza zwiększone ryzyko półpaśca. To grupa objęta wskazaniem rejestracyjnym; potwierdź rozpoznanie, leczenie i aktualną ChPL.",
+          source: "Shingrix ChPL, punkt 4.1; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-immunosuppression",
+          when: [{ questionId: "immunosuppression", answer: "yes" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa. Immunosupresja nie jest automatycznym przeciwwskazaniem i może stanowić wskazanie do szczepienia; ustal rodzaj leczenia i optymalny termin, ponieważ odpowiedź może być słabsza.",
+          source: "Shingrix ChPL, punkty 4.1, 4.4 i 4.5; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-past-zoster",
+          when: [{ questionId: "past-zoster", answer: "yes" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Przebycie półpaśca nie wyklucza szczepienia Shingrix. Potwierdź ustąpienie ostrego epizodu, aktualny stan pacjenta i termin szczepienia; nie myl przebytego półpaśca z aktywną chorobą.",
+          source: "Shingrix ChPL, punkt 4.1; NIZP PZH — szczepienia przeciw półpaścowi.",
         },
         {
           id: "shingrix-no-prior-dose",
@@ -94,13 +119,13 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       alwaysVerify: [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
         "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
-        "Daty obu dawek, wcześniejsze preparaty i dokumentacja szczepień.",
+        "Daty obu dawek i dokumentacja szczepień. Standardowy odstęp wynosi 2–6 miesięcy; u osób z niedoborem odporności lub gdy szybsze ukończenie cyklu jest korzystne, druga dawka może być podana po 1–2 miesiącach zgodnie z ChPL.",
         "Przygotowanie dwóch składników preparatu zgodnie z punktem 6.6 ChPL.",
         "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
       ],
       sources: [
         { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
-        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
+        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
       ],
     }
 ];
