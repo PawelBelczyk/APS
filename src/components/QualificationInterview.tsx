@@ -185,7 +185,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
                     <strong>{questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
-                      ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia" : "✓ Odpowiedź zapisana"}</small>
+                      ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia · zmień" : "✓ Odpowiedź zapisana · zmień"}</small>
                       : <b>Zapytaj <i aria-hidden="true">→</i></b>}
                   </button>;
                 })}
