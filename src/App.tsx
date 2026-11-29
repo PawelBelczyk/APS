@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
-import QualificationInterview from "./components/ShingrixQualification";
+import QualificationInterview from "./components/QualificationInterview";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
