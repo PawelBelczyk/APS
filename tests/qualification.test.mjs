@@ -409,9 +409,9 @@ test("MMR korzysta ze wspólnej warstwy bezpieczeństwa szczepionek żywych", ()
   const mmr = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
   assert.ok(mmr);
   const questions = new Set(mmr.questions.map((item) => item.id));
-  for (const id of ["pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine"]) assert.ok(questions.has(id), id);
+  for (const id of ["adult-18-plus-mmr", "pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine", "neomycin", "egg-allergy"]) assert.ok(questions.has(id), id);
   const rules = new Set(mmr.rules.map((item) => item.id));
-  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products"]) assert.ok(rules.has(id), id);
+  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products", "mmr-under-18", "priorix-neomycin-allergy", "priorix-egg-allergy-review", "priorix-recent-live-vaccine", "priorix-bleeding-risk", "priorix-previous-dose"]) assert.ok(rules.has(id), id);
 });
 
 
@@ -1055,4 +1055,22 @@ test("wcześniejsza dawka RSV lub MMR wymaga weryfikacji przed planowaniem kolej
     assert.equal(rule.outcome, "verify_eligibility");
     assert.ok(rule.when.some((condition) => condition.questionId === "previous-dose" && condition.answer === "yes"));
   }
+});
+
+
+test("Priorix blokuje potwierdzoną nadwrażliwość na neomycynę i sprawdza odstęp po żywej szczepionce", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["adult-18-plus-mmr"] = "yes";
+  answers["neomycin"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "do_not_vaccinate");
+
+  answers["neomycin"] = "no";
+  answers["recent-live-vaccine"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "verify_eligibility");
+
+  answers["recent-live-vaccine"] = "no";
+  answers["egg-allergy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "medical_review");
 });
