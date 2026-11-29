@@ -216,7 +216,8 @@ const severeImmunodeficiencyPatterns = [
 ];
 
 const chronicNegativePatterns = [
-  /nie\s+(?:choruję|mam|rozpoznano\s+u\s+mnie|zgłaszam)\s+(?:żadnych?\s+)?chor[oó]b\s+przewlekł\w*/u,\n  /nie\s+choruję\s+przewlekle/u,
+  /nie\s+(?:choruję|mam|rozpoznano\s+u\s+mnie|zgłaszam)\s+(?:żadnych?\s+)?chor[oó]b\s+przewlekł\w*/u,
+  /nie\s+choruję\s+przewlekle/u,
   /nie\s+leczę\s+się\s+przewlekle/u,
   /bez\s+chor[oó]b\s+przewlekł\w*/u,
 ];
