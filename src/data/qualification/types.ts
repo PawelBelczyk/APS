@@ -24,7 +24,7 @@ export type AlgorithmRule = {
 };
 
 export type QualificationPathway = "routine" | "post_exposure";
-export type VaccineType = "inactivated" | "live_attenuated" | "recombinant" | "conjugate" | "polysaccharide" | "mixed";
+export type VaccineType = "inactivated" | "mrna" | "live_attenuated" | "recombinant" | "conjugate" | "polysaccharide" | "mixed";
 
 export type QualificationAlgorithm = {
   id: string;
