@@ -12,7 +12,7 @@
 
 - `patients.ts` — publiczny rejestr pacjentów.
 - `cases/shared.ts` — typy i fabryka wspólnych pytań dla przypadków.
-- `cases/` — przypadki pogrupowane tematycznie. Przypadek wskazuje algorytm przez jawne `qualificationAlgorithmId`.
+- `cases/` — przypadki pogrupowane tematycznie, m.in. `pertussis.ts` dla odrębnego kwestionariusza Tdap. Przypadek wskazuje algorytm przez jawne `qualificationAlgorithmId`.
 
 ## Zasady rozwoju
 
