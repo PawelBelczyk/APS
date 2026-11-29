@@ -1,0 +1,114 @@
+/** Ustrukturyzowane fakty pacjenta. Brak wpisu oznacza brak danych, a nie odpowiedź „nie”. */
+
+export type PatientFactStatus = "documented" | "patient_reported" | "unknown";
+export type PatientFactSourceKind = "medical_record" | "patient_statement" | "caregiver_statement" | "scenario_record" | "other";
+
+export type PatientFactSource = {
+  kind: PatientFactSourceKind;
+  description: string;
+  recordedAt?: string;
+};
+
+export type PatientFact<T> = {
+  value: T;
+  status: PatientFactStatus;
+  source: PatientFactSource;
+};
+
+export type PatientConditionCode =
+  | "diabetes"
+  | "asthma"
+  | "copd"
+  | "chronic_lung_disease"
+  | "chronic_heart_disease"
+  | "chronic_kidney_disease"
+  | "chronic_liver_disease"
+  | "immunodeficiency"
+  | "immunosuppressive_treatment"
+  | "asplenia"
+  | "hematopoietic_transplant"
+  | "cochlear_implant"
+  | "csf_leak"
+  | "smoking"
+  | "alcohol_use_disorder"
+  | "other";
+
+export type PatientAllergyFact = {
+  allergen: string;
+  reaction?: string;
+};
+
+export type PatientMedicationFact = {
+  name: string;
+  activeIngredient?: string;
+  purpose?: string;
+};
+
+export type VaccinationDate = {
+  /** ISO YYYY-MM-DD tylko gdy znana jest dokładna data. */
+  value: string | null;
+  precision: "exact" | "approximate" | "unknown";
+  description: string;
+};
+
+export type PatientVaccinationRecord = {
+  productId: string;
+  productName: string;
+  vaccine: string;
+  date: VaccinationDate;
+  doseNumber?: number;
+  status: PatientFactStatus;
+  source: PatientFactSource;
+};
+
+export type VaccinationHistory = {
+  /** complete oznacza, że w scenariuszu sprawdzono kompletną historię. */
+  completeness: "complete" | "partial" | "unknown";
+  records: PatientVaccinationRecord[];
+};
+
+export type PatientFacts = {
+  age: PatientFact<number>;
+  conditions: PatientFact<PatientConditionCode>[];
+  allergies: PatientFact<PatientAllergyFact>[];
+  medications: PatientFact<PatientMedicationFact>[];
+  pregnancyWeek: PatientFact<number> | null;
+  currentIllness: PatientFact<string> | null;
+  vaccinationHistory: VaccinationHistory;
+};
+
+export function createScenarioFact<T>(value: T, description: string): PatientFact<T> {
+  return {
+    value,
+    status: "documented",
+    source: { kind: "scenario_record", description },
+  };
+}
+
+export function createPatientReportedFact<T>(value: T, description: string): PatientFact<T> {
+  return {
+    value,
+    status: "patient_reported",
+    source: { kind: "patient_statement", description },
+  };
+}
+
+export function createScenarioPatientFacts(input: {
+  age: number;
+  conditions?: PatientFact<PatientConditionCode>[];
+  vaccinations?: PatientVaccinationRecord[];
+  vaccinationHistoryCompleteness?: VaccinationHistory["completeness"];
+}): PatientFacts {
+  return {
+    age: createScenarioFact(input.age, "Wiek określony w scenariuszu pacjenta."),
+    conditions: input.conditions ?? [],
+    allergies: [],
+    medications: [],
+    pregnancyWeek: null,
+    currentIllness: null,
+    vaccinationHistory: {
+      completeness: input.vaccinationHistoryCompleteness ?? "unknown",
+      records: input.vaccinations ?? [],
+    },
+  };
+}
