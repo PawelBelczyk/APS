@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { extname } from "node:path";
-import ts from "typescript";
+import * as ts from "typescript";
 
 export async function resolve(specifier, context, nextResolve) {
   try {
