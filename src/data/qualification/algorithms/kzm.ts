@@ -4,6 +4,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const kzmAlgorithms: QualificationAlgorithm[] = [
   {
       id: "tick-borne-encephalitis",
+      pathway: "routine",
+      vaccineType: "inactivated",
+      productId: "tbe-product-family",
       vaccine: "Kleszczowe zapalenie mózgu (KZM)",
       product: "FSME-IMMUN / Encepur",
       version: "0.1.0",
