@@ -26,6 +26,27 @@ const hpvQuestionCategories: Array<{ id: QuestionCategory; title: string; descri
   { id: "safety", title: "3. Oceń bezpieczeństwo", description: "Ciąża, odporność, alergie, ostra choroba i bezpieczeństwo iniekcji.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "hpv-immunosuppression", "hpv-pregnancy", "bleeding-risk", "hpv-syncope"] },
 ];
 
+const rsvAbrysvoCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Oddziel ścieżkę dorosłego od szczepienia w ciąży.", questionIds: ["abrysvo-age", "pregnant", "gestational-week"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Ustal, czy pacjent otrzymał już szczepienie przeciw RSV.", questionIds: ["previous-dose"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Ostra choroba, alergie, odporność, wywiad neurologiczny i ryzyko krwawienia.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "immunocompromised", "guillain-barre-history", "bleeding-risk"] },
+];
+const rsvArexvyCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek i zwiększone ryzyko u osób poniżej 60 lat.", questionIds: ["age-60-plus", "age-18-59", "increased-risk", "pregnancy-arexvy"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Ustal, czy pacjent otrzymał już szczepienie przeciw RSV.", questionIds: ["previous-dose"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Alergie, neurologia, immunosupresja i ryzyko krwawienia.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "gb-history", "immunosuppression-arexvy", "bleeding-risk"] },
+];
+const rsvQuestionTileLabels: Record<string, string> = {
+  "abrysvo-age": "Wiek pacjenta", "pregnant": "Ciąża", "gestational-week": "Tydzień ciąży",
+  "age-60-plus": "Wiek 60 lat lub więcej", "age-18-59": "Wiek 18–59 lat",
+  "increased-risk": "Zwiększone ryzyko RSV", "pregnancy-arexvy": "Ciąża — Arexvy",
+  "previous-dose": "Wcześniejsze szczepienie RSV", "immunocompromised": "Niedobór odporności",
+  "immunosuppression-arexvy": "Immunosupresja", "guillain-barre-history": "Zespół Guillaina-Barrégo",
+  "gb-history": "Wywiad neurologiczny", "acute-severe-illness": "Ostra choroba",
+  "severe-allergy-to-product": "Ciężka reakcja alergiczna", "uncertain-allergy-history": "Niejasna historia alergii",
+  "bleeding-risk": "Ryzyko krwawienia",
+};
+
 const pertussisQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
   { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek, kontakt z niemowlętami i praca w ochronie zdrowia.", questionIds: ["adult-18-plus-pertussis", "contact-infant-pertussis", "healthcare-worker-pertussis"] },
   { id: "history", title: "2. Sprawdź historię szczepień", description: "Pełny cykl podstawowy i odstęp od ostatniej dawki przypominającej.", questionIds: ["primary-series-complete-pertussis", "last-dose-over-10y-pertussis"] },
@@ -130,6 +151,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const isHpv = algorithm.id === "gardasil-9" || algorithm.id === "cervarix";
   const isKzm = algorithm.id === "tick-borne-encephalitis";
   const isPertussis = algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults";
+  const isRsv = algorithm.id === "abrysvo" || algorithm.id === "arexvy";
   const categories = isPneumococcal
     ? questionCategories
     : isHpv
@@ -138,7 +160,9 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
         ? kzmQuestionCategories
         : isPertussis
           ? pertussisQuestionCategories
-          : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
+          : isRsv
+            ? algorithm.id === "abrysvo" ? rsvAbrysvoCategories : rsvArexvyCategories
+            : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
@@ -246,7 +270,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                     key={question.id}
                     onClick={() => setSelectedQuestionId(question.id)}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
-                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
+                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : isRsv ? rsvQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
                       ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia · zmień" : "✓ Odpowiedź zapisana · zmień"}</small>
                       : <b>Zapytaj <i aria-hidden="true">→</i></b>}
@@ -280,7 +304,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults" || algorithm.id === "abrysvo" || algorithm.id === "arexvy") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
