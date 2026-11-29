@@ -1,0 +1,88 @@
+import type { QualificationAlgorithm } from "../types";
+import { commonQuestions, commonRules } from "../shared";
+
+export const shinglesAlgorithms: QualificationAlgorithm[] = [
+  {
+      id: "shingrix",
+      vaccine: "Półpasiec",
+      product: "Shingrix",
+      version: "0.1.0",
+      checkedAt: "2026-11-29",
+      status: "draft_requires_pharmacist_review",
+      indicationSummary: "Szczepionka rekombinowana, z adiuwantem. EMA opisuje stosowanie u dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach druga dawka może być podana wcześniej lub później zgodnie z ChPL.",
+      questions: [
+        ...commonQuestions,
+        {
+          id: "age-50-plus",
+          text: "Czy pacjent ma co najmniej 50 lat?",
+          purpose: "To jedna z grup objętych wskazaniem rejestracyjnym. Osobno potwierdź krajowe kryteria realizacji i finansowania.",
+        },
+        {
+          id: "age-18-49",
+          text: "Jeśli pacjent nie ma 50 lat: czy ma co najmniej 18 lat?",
+          purpose: "Wiek 18–49 lat wymaga dodatkowego potwierdzenia zwiększonego ryzyka półpaśca.",
+          showWhen: { questionId: "age-50-plus", answer: "no" },
+        },
+        {
+          id: "increased-zoster-risk",
+          text: "Jeśli pacjent ma 18–49 lat: czy istnieje udokumentowane zwiększone ryzyko półpaśca związane z chorobą lub leczeniem?",
+          purpose: "Ustal konkretne rozpoznanie, terapię i dokumentację; samo ogólne stwierdzenie „obniżona odporność” nie wystarcza.",
+          showWhen: { questionId: "age-18-49", answer: "yes" },
+        },
+        {
+          id: "active-zoster",
+          text: "Czy pacjent ma obecnie aktywny półpasiec lub objawy sugerujące aktywny epizod?",
+          purpose: "Aktywna choroba wymaga odrębnej oceny i odroczenia szczepienia do czasu ustąpienia ostrego epizodu zgodnie z ChPL i zaleceniami.",
+        },
+        {
+          id: "past-zoster",
+          text: "Czy pacjent przebył półpasiec? Jeśli tak, kiedy zakończył się epizod i czy występują nadal objawy?",
+          purpose: "Przebycie półpaśca samo w sobie nie wyklucza szczepienia; ustal czas od epizodu i aktualny stan.",
+        },
+        {
+          id: "immunosuppression",
+          text: "Czy pacjent ma niedobór odporności lub przyjmuje leczenie immunosupresyjne?",
+          purpose: "Shingrix jest szczepionką niezawierającą żywego wirusa. Immunosupresja może wpływać na wskazanie i odpowiedź immunologiczną; ustal rodzaj leczenia i termin.",
+        },
+        {
+          id: "shingrix-dose-history",
+          text: "Czy pacjent przyjął pierwszą dawkę Shingrix? Podaj datę i numer dawki.",
+          purpose: "Sprawdź odstęp i kontynuację cyklu; nie rozpoczynaj schematu od początku bez sprawdzenia aktualnej ChPL.",
+        },
+      ],
+      rules: [
+        ...commonRules,
+        {
+          id: "active-zoster",
+          when: [{ questionId: "active-zoster", answer: "yes" }],
+          outcome: "defer_and_reassess",
+          explanation: "Nie kwalifikuj do szczepienia w trakcie aktywnego epizodu półpaśca. Ustal ustąpienie ostrej fazy i odpowiedni termin według aktualnej ChPL/zaleceń.",
+          source: "Shingrix ChPL, punkt 4.4; wymaga potwierdzenia aktualnego brzmienia polskiej ChPL",
+        },
+        {
+          id: "young-adult-no-risk-data",
+          when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "yes" }, { questionId: "increased-zoster-risk", answer: "no" }],
+          outcome: "verify_eligibility",
+          explanation: "Dla osoby poniżej 50 lat nie wykazano w wywiadzie warunku zwiększonego ryzyka wymaganego przez wskazanie rejestracyjne. Zweryfikuj wiek, wskazanie i aktualne krajowe kryteria.",
+          source: "EMA Shingrix EPAR — wskazanie",
+        },
+        {
+          id: "shingrix-under-18",
+          when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "no" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent nie spełnia minimalnego wieku wskazania rejestracyjnego. Zweryfikuj wiek i nie kontynuuj kwalifikacji do podania tego produktu.",
+          source: "EMA Shingrix EPAR — wskazanie od 18 lat w grupie zwiększonego ryzyka",
+        },
+      ],
+      alwaysVerify: [
+        "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
+        "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
+        "Daty obu dawek, wcześniejsze preparaty i dokumentacja szczepień.",
+        "Przygotowanie dwóch składników preparatu zgodnie z punktem 6.6 ChPL.",
+        "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
+      ],
+      sources: [
+        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+      ],
+    }
+];
