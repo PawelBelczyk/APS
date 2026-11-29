@@ -110,3 +110,59 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
+
+
+test("deklaracja wcześniejszego PCV natychmiast uzupełnia znany produkt, ale nie potwierdza dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-052");
+  assert.ok(patient?.facts);
+  const reportedDose = {
+    ...patient.facts.vaccinationHistory.records[0],
+    productId: "pcv20",
+    productName: "Prevenar 20",
+    status: "patient_reported",
+    source: { kind: "patient_statement", description: "Pacjent podał nazwę preparatu." },
+  };
+  const updatedPatient = {
+    ...patient,
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "partial",
+        records: [reportedDose],
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(updatedPatient);
+  assert.equal(answers["any-pneumo-vaccine"], "yes");
+  assert.equal(answers["prior-pcv20-21"], "yes");
+  assert.equal(answers["prior-pcv13"], undefined);
+  assert.equal(answers["prior-ppsv23"], undefined);
+  assert.equal(answers["pneumo-documentation"], undefined);
+});
+
+test("wspólny mapper wykorzystuje udokumentowane czynniki ryzyka w innych algorytmach", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-051");
+  assert.ok(patient?.facts);
+  const documentedPatient = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      conditions: patient.facts.conditions.map((fact) => ({ ...fact, status: "documented" })),
+    },
+  };
+  const answers = getKnownPatientAnswers(documentedPatient);
+  assert.equal(answers["adult-18-plus-flu"], "yes");
+  assert.equal(answers["age-60-plus-flu"], "no");
+  assert.equal(answers["chronic-risk-flu"], "yes");
+});
+
+test("wspólny mapper nie uznaje braku danych o chorobach za odpowiedź przeczącą", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient);
+  const otherAlgorithmPatient = { ...patient, qualificationAlgorithmId: "covid19-adults" };
+  const answers = getKnownPatientAnswers(otherAlgorithmPatient);
+  assert.equal(answers["covid-adult-18-plus"], "yes");
+  assert.equal(answers["covid-risk-group"], undefined);
+  assert.equal(answers["covid-severe-immunodeficiency"], undefined);
+});
