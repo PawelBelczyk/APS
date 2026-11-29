@@ -40,7 +40,7 @@ export default function App() {
     ? getVisibleAlgorithmQuestions(activeAlgorithm, algorithmAnswers)
     : [];
   const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
-    && algorithmVisibleQuestions.every((item) => algorithmAnswers[item.id] !== undefined);
+    && algorithmVisibleQuestions.every((item) => item.required === false || algorithmAnswers[item.id] !== undefined);
   const algorithmEvaluation = activeAlgorithm ? evaluateAlgorithm(activeAlgorithm, algorithmAnswers) : null;
   const [phase, setPhase] = useState<Phase>("welcome");
   const [asked, setAsked] = useState<string[]>([]);
