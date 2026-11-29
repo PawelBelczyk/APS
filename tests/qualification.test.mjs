@@ -1,4 +1,5 @@
 import test from "node:test";
+import { classifyPatientStatement } from "../src/data/cases/shared.ts";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice, isAlgorithmOutcomeCompatibleWithCase } from "../src/data/caseDecision.ts";
@@ -1574,4 +1575,29 @@ test("odpowiedzi na pytania o ciężką alergię nie mylą jej z łagodną lub k
   const egg = getInterviewAnswerOptions({ id: "tbe-severe-egg-allergy", text: "Czy po jajach wystąpiła ciężka reakcja?" });
   assert.ok(egg.some((item) => item.value === "yes" && item.label.includes("ciężka reakcja")));
   assert.ok(egg.some((item) => item.value === "no" && (item.label + " " + item.hint).includes("Zwykła alergia")));
+});
+
+
+test("interpretacja wypowiedzi pacjenta nie zamienia braku wiedzy w odpowiedź NIE", () => {
+  const cases = [
+    ["Nie wiem, czy otrzymałem szczepienie.", "unknown"],
+    ["Nie pamiętam, kiedy była ostatnia dawka.", "unknown"],
+    ["Nie potrafię ustalić nazwy preparatu.", "unknown"],
+    ["Nie mam dokumentacji szczepień.", "unknown"],
+    ["Brak danych o wcześniejszej dawce.", "unknown"],
+    ["Nie jestem pewien, czy mam alergię.", "unknown"],
+    ["Nigdy nie otrzymałem tej szczepionki.", "no"],
+    ["Nie otrzymałem szczepionki w tym sezonie.", "no"],
+    ["Nie mam alergii na leki.", "no"],
+    ["Nie wystąpiła gorączka.", "no"],
+    ["Tak, otrzymałem dawkę w zeszłym roku.", "yes"],
+    ["Mam cukrzycę.", "yes"],
+    ["Przyjmuję leki immunosupresyjne.", "yes"],
+    ["Wystąpiła reakcja po szczepieniu.", "yes"],
+    ["Proszę sprawdzić w dokumentacji.", "unknown"],
+    ["", "unknown"],
+  ];
+  for (const [statement, expected] of cases) {
+    assert.equal(classifyPatientStatement(statement), expected, statement);
+  }
 });
