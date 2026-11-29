@@ -112,36 +112,37 @@ export function classifyPatientStatement(value: string): ScreeningAnswer {
   const normalized = value.trim().toLocaleLowerCase("pl").replace(/[.!?]+$/g, "");
   if (!normalized) return "unknown";
 
+  // Unicode-aware boundaries: JavaScript's \b does not treat Polish letters as word characters.
   const unknownPatterns = [
-    /\bnie wiem\b/,
-    /\bnie pamiętam\b/,
-    /\bnie potrafię (?:sobie )?(?:powiedzieć|ustalić|potwierdzić|przypomnieć)/,
-    /\bnie jestem pewn(?:y|a|ości)\b/,
-    /\bnie mam (?:teraz )?(?:pewności|informacji|danych|dokumentacji)\b/,
-    /\bbrak (?:danych|informacji|dokumentacji|pewności)\b/,
-    /\btrudno (?:powiedzieć|ustalić)\b/,
-    /\bnie znam (?:daty|nazwy|preparatu|szczegółów)\b/,
+    /(?<![\p{L}])nie wiem(?![\p{L}])/u,
+    /(?<![\p{L}])nie pamiętam(?![\p{L}])/u,
+    /(?<![\p{L}])nie potrafię (?:sobie )?(?:powiedzieć|ustalić|potwierdzić|przypomnieć)/u,
+    /(?<![\p{L}])nie jestem (?:pewien|pewna|pewny|pewności)/u,
+    /(?<![\p{L}])nie mam (?:teraz )?(?:pewności|informacji|danych|dokumentacji)/u,
+    /(?<![\p{L}])brak (?:danych|informacji|dokumentacji|pewności)/u,
+    /(?<![\p{L}])trudno (?:powiedzieć|ustalić)/u,
+    /(?<![\p{L}])nie znam (?:daty|nazwy|preparatu|szczegółów)/u,
   ];
   if (unknownPatterns.some((pattern) => pattern.test(normalized))) return "unknown";
 
   const negativePatterns = [
-    /\bnie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|dotyczy)\b/,
-    /\bnigdy\b/,
-    /\bbrak\b/,
-    /\bżadn\w*\b/,
-    /\bbez objawów\b/,
-    /\bczuję się dobrze\b/,
+    /(?<![\p{L}])nie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|dotyczy)/u,
+    /(?<![\p{L}])nigdy(?![\p{L}])/u,
+    /(?<![\p{L}])brak(?![\p{L}])/u,
+    /(?<![\p{L}])żadn\p{L}*/u,
+    /(?<![\p{L}])bez objawów/u,
+    /(?<![\p{L}])czuję się dobrze/u,
   ];
   if (negativePatterns.some((pattern) => pattern.test(normalized))) return "no";
 
   const positivePatterns = [
-    /\btak\b/,
-    /\bmam\b/,
-    /\bwystąpił[ay]?\b/,
-    /\bprzyjmuję\b/,
-    /\bchoruję\b/,
-    /\botrzymał[ae]?m?\b/,
-    /\bjestem\b/,
+    /(?<![\p{L}])tak(?![\p{L}])/u,
+    /(?<![\p{L}])mam(?![\p{L}])/u,
+    /(?<![\p{L}])wystąpił[ay]?(?![\p{L}])/u,
+    /(?<![\p{L}])przyjmuję(?![\p{L}])/u,
+    /(?<![\p{L}])choruję(?![\p{L}])/u,
+    /(?<![\p{L}])otrzymał[ae]?m?(?![\p{L}])/u,
+    /(?<![\p{L}])jestem(?![\p{L}])/u,
   ];
   if (positivePatterns.some((pattern) => pattern.test(normalized))) return "yes";
   return "unknown";
