@@ -3,7 +3,7 @@ import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSa
 
 export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "priorix-mmr", evidenceRequirement: "documented" as const,pathway: "routine",
+      id: "priorix-mmr",pathway: "routine",
       vaccineType: "live_attenuated",
       productId: "priorix",
       vaccine: "Odra, świnka, różyczka (MMR)",
@@ -16,33 +16,33 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         ...liveVaccineSafetyQuestions,
         {
-          id: "adult-18-plus-mmr",
+          id: "adult-18-plus-mmr", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
           purpose: "Ten moduł dotyczy wstępnego przesiewu dorosłych w aptece. Dzieci i młodzież wymagają odrębnej ścieżki szczepień.",
         },
         {
-          id: "pregnancy-plans",
+          id: "pregnancy-plans", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka planuje ciążę w najbliższym miesiącu?",
           purpose: "Po szczepieniu MMR należy unikać zajścia w ciążę przez okres wskazany w aktualnej ChPL (dla Priorix 1 miesiąc).",
         },
         {
-          id: "priorix-confirmed-severe-immunodeficiency",
+          id: "priorix-confirmed-severe-immunodeficiency", evidenceRequirement: "documented" as const,
           text: "Czy lekarz rozpoznał u pacjenta ciężki niedobór odporności komórkowej lub złożony niedobór odporności?",
           purpose: "Potwierdzony ciężki niedobór odporności jest przeciwwskazaniem do żywej szczepionki Priorix. To pytanie doprecyzowuje ogólną informację o immunosupresji.",
           showWhen: { questionId: "severe-immunodeficiency", answer: "yes" },
         },
         {
-          id: "mmr-complete-series",
+          id: "mmr-complete-series", evidenceRequirement: "documented" as const,
           text: "Czy pacjent ma udokumentowane dwie dawki szczepionki MMR?",
           purpose: "Dwie udokumentowane dawki są dowodem uodpornienia i zwykle nie wymagają kolejnej dawki. Jeśli nie ma pełnej dokumentacji, ustal dokładną liczbę i daty dawek oraz ewentualne potwierdzenie przebycia choroby przed ustaleniem schematu.",
         },
         {
-          id: "neomycin",
+          id: "neomycin", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy wystąpiła ciężka reakcja nadwrażliwości na neomycynę lub składniki Priorix?",
           purpose: "Kontaktowe zapalenie skóry po neomycynie nie jest tym samym co ciężka reakcja nadwrażliwości; ustal dokładny charakter reakcji.",
         },
         {
-          id: "egg-allergy",
+          id: "egg-allergy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy występuje alergia na białko jaja? Jak przebiegała reakcja?",
           purpose: "Nie kwalifikuj automatycznie jako przeciwwskazania. Sprawdź aktualne ostrzeżenia ChPL i historię ciężkich reakcji.",
         },
