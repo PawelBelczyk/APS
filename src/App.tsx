@@ -81,14 +81,12 @@ export default function App() {
     if (correct) {
       setScore((n) => n + 10);
       setFeedback(
-        algorithmEvaluation
-          ? algorithmEvaluation.explanation + " Wynik algorytmu jest wyłącznie wskazówką edukacyjną; przed decyzją sprawdź aktualną polską ChPL, wskazanie, dokumentację i zakres uprawnień."
-          : value === "consult"
+        value === "consult"
           ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
           : value === "redirect"
             ? "Prawidłowo. Najpierw trzeba potwierdzić właściwy zakres świadczenia i skierować pacjenta do odpowiedniego miejsca."
             : value === "proceed"
-              ? "Prawidłowo — scenariusz pozwala kontynuować, ale nadal wymagane są pełna kwalifikacja, identyfikacja preparatu i sprawdzenie ChPL."
+              ? "Prawidłowo — scenariusz pozwala kontynuować pełną kwalifikację, ale nie oznacza automatycznej zgody na podanie. Sprawdź preparat, ChPL i uprawnienia."
               : patient.expectedOutcome === "defer"
                 ? "Prawidłowo. Odrocz szczepienie do czasu ustąpienia przyczyny i przeprowadź ponowną ocenę."
                 : "Prawidłowo. Nie rozstrzygaj kwalifikacji na podstawie niepełnych danych. Uzupełnij wywiad i zweryfikuj konkretny preparat."
