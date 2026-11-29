@@ -140,10 +140,13 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const documented = facts.allergies.filter((fact) => fact.status === "documented").map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
+  const algorithm = algorithmById.get(algorithmId);
+  const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
   const anyEggAllergy = documented.some((allergy) => allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]));
   const neomycinAllergy = documented.some((allergy) => allergyMatches(allergy, ["neomycyna", "neomycin"]));
   const unclearAllergy = facts.allergies.some((fact) =>
-    fact.status === "unknown" || !fact.value.reaction?.trim(),
+    (fact.status === "unknown" || !fact.value.reaction?.trim())
+    && allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
   );
   if (unclearAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
 
@@ -166,8 +169,6 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
   // jednoznacznym wskazaniu preparatu/składnika oraz ciężkiej reakcji.
-  const algorithm = algorithmById.get(algorithmId);
-  const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
   const productSpecificReaction = documented.some((allergy) =>
     allergyMatches(allergy, productTerms.filter(Boolean)) && severeReaction(allergy),
   );
