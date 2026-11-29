@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice, isAlgorithmOutcomeCompatibleWithCase } from "../src/data/caseDecision.ts";
+import { getInterviewAnswerOptions } from "../src/data/qualification/interviewOptions.ts";
 import {
   evaluateAlgorithm,
   getDependentQuestionIds,
@@ -886,5 +887,38 @@ test("każdy przypadek przypisany do algorytmu ma przygotowane odpowiedzi pacjen
   assert.ok(algorithmCases.length > 0);
   for (const patient of algorithmCases) {
     assert.ok(patient.patientResponses, patient.id + ": przypadek algorytmiczny nie ma dialogu pacjenta");
+  }
+});
+
+
+test("odpowiedzi w wywiadzie mają kontekstowe etykiety zamiast TAK/NIE/NIE WIEM", () => {
+  const cases = [
+    { id: "pregnant", text: "Czy jest Pani w ciąży?", expected: "jestem w ciąży" },
+    { id: "pregnancy-plans", text: "Czy planuje Pani ciążę?", expected: "planuję ciążę" },
+    { id: "previous-dose", text: "Czy otrzymał Pan wcześniejszą dawkę?", expected: "byłem/am już szczepiony/a" },
+    { id: "pneumo-documentation", text: "Czy ma Pan dokumentację szczepień?", expected: "mam dokumentację" },
+    { id: "primary-series-complete", text: "Czy cykl podstawowy jest pełny?", expected: "cykl jest pełny" },
+    { id: "tetanus-symptoms", text: "Czy występują objawy tężca?", expected: "mam takie objawy" },
+    { id: "high-risk-wound", text: "Czy rana ma cechy wysokiego ryzyka?", expected: "rana ma cechy wysokiego ryzyka" },
+    { id: "acute-severe-illness", text: "Czy występuje ostra choroba?", expected: "mam teraz objawy" },
+  ];
+  for (const question of cases) {
+    const options = getInterviewAnswerOptions(question);
+    assert.deepEqual(options.map((item) => item.value).sort(), ["no", "unknown", "yes"]);
+    assert.ok(options.some((item) => item.label.toLocaleLowerCase("pl").includes(question.expected)), question.id);
+    assert.ok(options.every((item) => !["TAK", "NIE", "NIE WIEM"].includes(item.label)));
+    assert.ok(options.every((item) => item.hint.trim().length > 0));
+  }
+});
+
+test("każde pytanie wszystkich algorytmów ma trzy jawne, kontekstowe możliwości interpretacji", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    for (const question of algorithm.questions) {
+      const options = getInterviewAnswerOptions(question);
+      assert.equal(options.length, 3, algorithm.id + ": " + question.id);
+      assert.equal(new Set(options.map((item) => item.value)).size, 3, algorithm.id + ": " + question.id);
+      assert.ok(options.every((item) => item.label.trim() && item.hint.trim()), algorithm.id + ": " + question.id);
+      assert.ok(options.every((item) => !["TAK", "NIE", "NIE WIEM"].includes(item.label)), algorithm.id + ": " + question.id);
+    }
   }
 });
