@@ -1380,6 +1380,49 @@ test("Priorix blokuje potwierdzoną nadwrażliwość na neomycynę i sprawdza od
 });
 
 
+
+test("Shingrix uwzględnia ryzyko u młodych dorosłych, immunosupresję i przebyty półpasiec", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
+  assert.ok(algorithm);
+  const base = () => {
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["shingrix-dose-history"] = "no";
+    return answers;
+  };
+
+  const youngHighRisk = base();
+  youngHighRisk["age-50-plus"] = "no";
+  youngHighRisk["age-18-49"] = "yes";
+  youngHighRisk["increased-zoster-risk"] = "yes";
+  let result = evaluateAlgorithm(algorithm, youngHighRisk);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
+
+  const immunosuppressed = base();
+  immunosuppressed["age-50-plus"] = "yes";
+  immunosuppressed.immunosuppression = "yes";
+  result = evaluateAlgorithm(algorithm, immunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("shingrix-immunosuppression"));
+
+  const pastZoster = base();
+  pastZoster["age-50-plus"] = "yes";
+  pastZoster["past-zoster"] = "yes";
+  result = evaluateAlgorithm(algorithm, pastZoster);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("shingrix-past-zoster"));
+
+  const activeZoster = base();
+  activeZoster["age-50-plus"] = "yes";
+  activeZoster["active-zoster"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, activeZoster).outcome, "defer_and_reassess");
+
+  const underage = base();
+  underage["age-50-plus"] = "no";
+  underage["age-18-49"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, underage).outcome, "medical_review");
+});
+
 test("Shingrix nie pozwala automatycznie powtórzyć cyklu bez sprawdzenia wcześniejszych dawek", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
   assert.ok(algorithm);
