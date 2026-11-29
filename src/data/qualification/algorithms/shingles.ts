@@ -12,7 +12,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       version: "0.1.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
-      indicationSummary: "Szczepionka rekombinowana, z adiuwantem. EMA opisuje stosowanie u dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach druga dawka może być podana wcześniej lub później zgodnie z ChPL.",
+      indicationSummary: "Szczepionka rekombinowana, z adiuwantem. ChPL obejmuje dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca; PSO 2027 zaleca szczepienie wszystkim osobom po ukończeniu 50 lat oraz osobom od 18 lat z grup ryzyka. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach może być zmieniony zgodnie z ChPL.",
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
@@ -49,8 +49,8 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "shingrix-dose-history",
-          text: "Czy pacjent przyjął pierwszą dawkę Shingrix? Podaj datę i numer dawki.",
-          purpose: "Sprawdź odstęp i kontynuację cyklu; nie rozpoczynaj schematu od początku bez sprawdzenia aktualnej ChPL.",
+          text: "Czy pacjent otrzymał już co najmniej jedną dawkę Shingrix? Jeśli tak, ile dawek i kiedy?",
+          purpose: "Shingrix wymaga dwóch dawek. Ustal, czy cykl jest rozpoczęty lub zakończony, datę każdej dawki i odstęp; po dwóch dawkach nie planuj rutynowo kolejnych.",
         },
       ],
       rules: [
@@ -76,6 +76,20 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
           explanation: "Pacjent nie spełnia minimalnego wieku wskazania rejestracyjnego. Zweryfikuj wiek i nie kontynuuj kwalifikacji do podania tego produktu.",
           source: "EMA Shingrix EPAR — wskazanie od 18 lat w grupie zwiększonego ryzyka",
         },
+        {
+          id: "shingrix-prior-dose",
+          when: [{ questionId: "shingrix-dose-history", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent otrzymał już co najmniej jedną dawkę Shingrix. Sprawdź liczbę i daty dawek: po jednej dawce może być potrzebna druga w odpowiednim odstępie, a po ukończeniu dwudawkowego cyklu nie planuje się rutynowo kolejnej dawki.",
+          source: "Shingrix ChPL, punkt 4.2; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-no-prior-dose",
+          when: [{ questionId: "shingrix-dose-history", answer: "no" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Pacjent nie otrzymał wcześniej Shingrix. Przejdź do pełnej oceny, potwierdź wskazanie, przeciwwskazania, produkt i aktualny schemat dwudawkowy.",
+          source: "Shingrix ChPL, punkt 4.2; PSO 2027, część II.B.",
+        },
       ],
       alwaysVerify: [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
@@ -86,6 +100,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       ],
       sources: [
         { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
       ],
     }
 ];
