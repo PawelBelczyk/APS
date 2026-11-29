@@ -428,9 +428,9 @@ test("MMR korzysta ze wspólnej warstwy bezpieczeństwa szczepionek żywych", ()
   const mmr = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
   assert.ok(mmr);
   const questions = new Set(mmr.questions.map((item) => item.id));
-  for (const id of ["adult-18-plus-mmr", "pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine", "neomycin", "egg-allergy"]) assert.ok(questions.has(id), id);
+  for (const id of ["adult-18-plus-mmr", "pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine", "neomycin", "egg-allergy", "mmr-complete-series"]) assert.ok(questions.has(id), id);
   const rules = new Set(mmr.rules.map((item) => item.id));
-  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products", "mmr-under-18", "priorix-neomycin-allergy", "priorix-egg-allergy-review", "priorix-recent-live-vaccine", "priorix-bleeding-risk", "priorix-previous-dose"]) assert.ok(rules.has(id), id);
+  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products", "mmr-under-18", "priorix-pregnancy", "pregnancy-plans", "priorix-complete-series", "priorix-incomplete-or-no-series", "priorix-neomycin-allergy", "priorix-egg-allergy-review", "priorix-recent-live-vaccine", "priorix-bleeding-risk"]) assert.ok(rules.has(id), id);
 });
 
 
@@ -1231,11 +1231,10 @@ test("algorytmy z własną historią szczepień nie zadają drugi raz ogólnego 
   }
 });
 
-test("wcześniejsza dawka RSV lub MMR wymaga weryfikacji przed planowaniem kolejnego szczepienia", () => {
+test("wcześniejsza dawka RSV i pełny schemat MMR wymagają weryfikacji dokumentacji", () => {
   for (const [algorithmId, ruleId] of [
     ["abrysvo", "abrysvo-previous-dose"],
     ["arexvy", "arexvy-previous-dose"],
-    ["priorix-mmr", "priorix-previous-dose"],
   ]) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
     assert.ok(algorithm, algorithmId);
@@ -1244,8 +1243,40 @@ test("wcześniejsza dawka RSV lub MMR wymaga weryfikacji przed planowaniem kolej
     assert.equal(rule.outcome, "verify_eligibility");
     assert.ok(rule.when.some((condition) => condition.questionId === "previous-dose" && condition.answer === "yes"));
   }
+  const mmr = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(mmr);
+  const answers = Object.fromEntries(mmr.questions.map((question) => [question.id, "no"]));
+  answers["adult-18-plus-mmr"] = "yes";
+  answers["mmr-complete-series"] = "yes";
+  assert.equal(evaluateAlgorithm(mmr, answers).outcome, "verify_eligibility");
+  answers["mmr-complete-series"] = "no";
+  assert.equal(evaluateAlgorithm(mmr, answers).outcome, "proceed_to_full_assessment");
 });
 
+
+
+test("Priorix odróżnia ciążę, planowanie ciąży i brak pełnego schematu MMR", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(algorithm);
+  const base = () => {
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["adult-18-plus-mmr"] = "yes";
+    answers["mmr-complete-series"] = "no";
+    return answers;
+  };
+
+  const pregnant = base();
+  pregnant.pregnancy = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, pregnant).outcome, "do_not_vaccinate");
+
+  const planning = base();
+  planning["pregnancy-plans"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, planning).outcome, "defer_and_reassess");
+
+  const unknownHistory = base();
+  unknownHistory["mmr-complete-series"] = "unknown";
+  assert.equal(evaluateAlgorithm(algorithm, unknownHistory).outcome, "verify_eligibility");
+});
 
 test("Priorix blokuje potwierdzoną nadwrażliwość na neomycynę i sprawdza odstęp po żywej szczepionce", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
