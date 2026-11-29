@@ -197,8 +197,18 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   const productSpecificAllergies = allergies.filter((allergy) =>
     allergyMatches(allergy, productTerms.filter(Boolean)),
   );
-  if (productSpecificAllergies.some(severeReaction)) {
+  const documentedSevereProductAllergy = productSpecificAllergies.some(
+    (allergy) => allergy.status === "documented" && severeReaction(allergy),
+  );
+  const reportedSevereProductAllergy = productSpecificAllergies.some(
+    (allergy) => allergy.status === "patient_reported" && severeReaction(allergy),
+  );
+  if (documentedSevereProductAllergy) {
     setAnswer(answers, algorithmId, "severe-allergy-to-product", "yes");
+  } else if (reportedSevereProductAllergy) {
+    // Deklaracja ciężkiej reakcji jest sygnałem do oceny, nie potwierdzonym
+    // automatycznie przeciwwskazaniem opartym na dokumentacji.
+    setAnswer(answers, algorithmId, "uncertain-allergy-history", "yes");
   } else if (productSpecificAllergies.some((allergy) => !allergy.reaction?.trim())) {
     setAnswer(answers, algorithmId, "severe-allergy-to-product", "unknown");
   }
@@ -254,24 +264,25 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   const pregnancy = facts.pregnancyWeek;
   if (!pregnancy || pregnancy.status === "unknown") return answers;
 
-  // Sam zapis tygodnia ciąży potwierdza ciążę, ale brak wpisu nie oznacza jej braku.
-  setAnswer(answers, algorithmId, "pregnancy", "yes");
-  setAnswer(answers, algorithmId, "pregnancy-flu", "yes");
-  setAnswer(answers, algorithmId, "covid-pregnancy", "yes");
-  setAnswer(answers, algorithmId, "hpv-pregnancy", "yes");
-  setAnswer(answers, algorithmId, "pregnant", "yes");
-  setAnswer(answers, algorithmId, "pregnancy-arexvy", "yes");
-  setAnswer(answers, algorithmId, "pregnancy-shingrix", "yes");
-  setAnswer(answers, algorithmId, "pregnancy-pertussis", "yes");
-  setAnswer(answers, algorithmId, "tbe-pregnancy", "yes");
+  const canUseFact = (questionId: string) =>
+    pregnancy.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
 
-  const week = pregnancy.value;
+  // Deklaracja pacjentki może uruchomić wstępny przesiew, ale nie może
+  // wypełnić pytania wymagającego potwierdzenia dokumentacją.
+  for (const questionId of [
+    "pregnancy", "pregnancy-flu", "covid-pregnancy", "hpv-pregnancy",
+    "pregnant", "pregnancy-arexvy", "pregnancy-shingrix",
+    "pregnancy-pertussis", "tbe-pregnancy",
+  ]) {
+    if (canUseFact(questionId)) setAnswer(answers, algorithmId, questionId, "yes");
+  }
+
   const ranges: Array<[string, boolean]> = [
-    ["gestational-week", week >= 24 && week <= 36],
-    ["pregnancy-week-27-36-pertussis", week >= 27 && week <= 36],
+    ["gestational-week", pregnancy.value >= 24 && pregnancy.value <= 36],
+    ["pregnancy-week-27-36-pertussis", pregnancy.value >= 27 && pregnancy.value <= 36],
   ];
   for (const [questionId, matches] of ranges) {
-    setAnswer(answers, algorithmId, questionId, matches ? "yes" : "no");
+    if (canUseFact(questionId)) setAnswer(answers, algorithmId, questionId, matches ? "yes" : "no");
   }
   if (pregnancy.value >= 20
     && facts.conditions.some((fact) => fact.status === "documented" && fact.value === "pregnancy_at_risk_of_preterm_birth")) {
@@ -414,7 +425,9 @@ function mapVaccinationAnswers(
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
     for (const [questionId, productsForQuestion] of Object.entries(products)) {
-      const match = relevant.some((record) => productsForQuestion.includes(record.productId));
+      const match = relevant.some((record) =>
+        record.status === "documented" && productsForQuestion.includes(record.productId),
+      );
       if (match) setAnswer(answers, algorithmId, questionId, "yes");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
