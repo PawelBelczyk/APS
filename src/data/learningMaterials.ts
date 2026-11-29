@@ -9,6 +9,21 @@ export type LearningSection = {
 
 export const learningSections: LearningSection[] = [
   {
+    id: "general-questionnaire",
+    title: "Kwestionariusz ogólny — dodatkowe obszary wywiadu",
+    intro: "Wzór ogólny mgr.farm ma szerszy zakres niż formularz grypa/RSV/COVID-19. Nie należy mechanicznie kopiować go do każdego szczepienia — dobór pytań powinien wynikać z rodzaju szczepionki, ChPL i aktualnych zaleceń.",
+    points: [
+      "Szczepienia otrzymane w ostatnich 4 tygodniach — z ustaleniem, jaka to była szczepionka.",
+      "Choroby układu odpornościowego, nowotwory oraz leczenie immunosupresyjne, w tym kortykosteroidy, cytostatyki i radioterapia w ostatnich 3 miesiącach.",
+      "Półpasiec w ostatnich 12 miesiącach, w tym półpasiec oczny, oraz aktualne lub niedawne stosowanie leków przeciwwirusowych.",
+      "Przetoczenia krwi i preparatów krwi, immunoglobuliny lub leki biologiczne w ostatnich 12 miesiącach.",
+      "Przebyte przeszczepienie narządu, szpiku lub komórek macierzystych.",
+      "Pozostałe obszary wspólne: aktualna choroba i gorączka, omdlenia, alergie i anafilaksja, reakcje po szczepieniach, choroby przewlekłe, zaostrzenia, objawy neurologiczne, zaburzenia krzepnięcia, ciąża i karmienie piersią."
+    ],
+    sourceLabel: "mgr.farm — Formularz wywiadu ogólny",
+    sourceUrl: "https://mgr.farm/wp-content/uploads/2026/03/Formularz-wywiadu-ogolny-1.pdf"
+  },
+  {
     id: "room",
     title: "Organizacja punktu szczepień",
     intro: "Punkt powinien umożliwiać bezpieczne, intymne wykonanie świadczenia oraz udzielenie pomocy w razie nagłego pogorszenia stanu pacjenta.",
