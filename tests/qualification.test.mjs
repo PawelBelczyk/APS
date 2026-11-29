@@ -1,0 +1,108 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  evaluateAlgorithm,
+  getVisibleAlgorithmQuestions,
+  qualificationAlgorithms,
+} from "../src/data/qualificationAlgorithms.ts";
+
+const makeFixture = () => ({
+  id: "fixture",
+  vaccine: "Test",
+  product: "Test product",
+  version: "1.0.0",
+  checkedAt: "2026-11-29",
+  status: "draft_requires_pharmacist_review",
+  indicationSummary: "Fixture used only in automated tests.",
+  questions: [
+    { id: "parent", text: "Parent?", purpose: "Controls child visibility." },
+    { id: "child", text: "Child?", purpose: "Visible only when parent is yes.", showWhen: { questionId: "parent", answer: "yes" } },
+    { id: "grandchild", text: "Grandchild?", purpose: "Nested conditional question.", showWhen: { questionId: "child", answer: "yes" } },
+    { id: "independent", text: "Independent?", purpose: "Always visible." },
+  ],
+  rules: [
+    { id: "child-block", when: [{ questionId: "child", answer: "yes" }], outcome: "do_not_vaccinate", explanation: "Child rule.", source: "Test" },
+    { id: "independent-review", when: [{ questionId: "independent", answer: "yes" }], outcome: "medical_review", explanation: "Review rule.", source: "Test" },
+    { id: "parent-defer", when: [{ questionId: "parent", answer: "unknown" }], outcome: "defer_and_reassess", explanation: "Defer rule.", source: "Test" },
+    { id: "independent-verify", when: [{ questionId: "independent", answer: "no" }], outcome: "verify_eligibility", explanation: "Verify rule.", source: "Test" },
+  ],
+  alwaysVerify: ["Check current product information."],
+  sources: [{ label: "Test source", url: "https://example.org", sections: ["test"] }],
+});
+
+test("rejestr zawiera algorytmy i ma unikalne identyfikatory", () => {
+  assert.ok(qualificationAlgorithms.length > 0);
+  const ids = qualificationAlgorithms.map((algorithm) => algorithm.id);
+  assert.equal(new Set(ids).size, ids.length, "Identyfikatory algorytmów muszą być unikalne.");
+});
+
+test("każdy algorytm ma pytania, reguły i unikalne identyfikatory lokalne", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    assert.ok(algorithm.questions.length > 0, algorithm.id + ": brak pytań");
+    assert.ok(algorithm.rules.length > 0, algorithm.id + ": brak reguł");
+    const questionIds = algorithm.questions.map((question) => question.id);
+    const ruleIds = algorithm.rules.map((rule) => rule.id);
+    assert.equal(new Set(questionIds).size, questionIds.length, algorithm.id + ": powtórzone ID pytania");
+    assert.equal(new Set(ruleIds).size, ruleIds.length, algorithm.id + ": powtórzone ID reguły");
+
+    const knownQuestions = new Set(questionIds);
+    for (const question of algorithm.questions) {
+      if (question.showWhen) {
+        assert.ok(knownQuestions.has(question.showWhen.questionId), algorithm.id + "/" + question.id + ": nieznane pytanie nadrzędne");
+        assert.notEqual(question.id, question.showWhen.questionId, algorithm.id + "/" + question.id + ": zależność od samego siebie");
+      }
+    }
+    for (const rule of algorithm.rules) {
+      assert.ok(rule.when.length > 0, algorithm.id + "/" + rule.id + ": reguła bez warunków");
+      for (const condition of rule.when) {
+        assert.ok(knownQuestions.has(condition.questionId), algorithm.id + "/" + rule.id + ": reguła odwołuje się do nieznanego pytania " + condition.questionId);
+      }
+    }
+  }
+});
+
+test("brak odpowiedzi nie może dać wyniku przejścia do pełnej oceny", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    const result = evaluateAlgorithm(algorithm, {});
+    assert.notEqual(result.outcome, "proceed_to_full_assessment", algorithm.id);
+    assert.ok(result.unansweredRequiredQuestions.length > 0, algorithm.id);
+  }
+});
+
+test("odpowiedź NIE WIEM pozostaje nierozstrzygnięta", () => {
+  const algorithm = makeFixture();
+  const result = evaluateAlgorithm(algorithm, { parent: "unknown", independent: "no" });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.unansweredRequiredQuestions.includes("parent"));
+});
+
+test("zmiana odpowiedzi nadrzędnej ukrywa zależne pytania i ignoruje stare odpowiedzi", () => {
+  const algorithm = makeFixture();
+  const answers = { parent: "no", child: "yes", grandchild: "yes", independent: "no" };
+  const visible = getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id);
+  assert.deepEqual(visible, ["parent", "independent"]);
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.deepEqual(result.matchedRuleIds, ["independent-verify"]);
+});
+
+test("ukryte pytanie nadrzędne nie może ujawnić pytania zagnieżdżonego", () => {
+  const algorithm = makeFixture();
+  const answers = { parent: "no", child: "yes", grandchild: "yes" };
+  const visible = getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id);
+  assert.deepEqual(visible, ["parent", "independent"]);
+});
+
+test("reguły o wyższym priorytecie wygrywają przy kilku dopasowaniach", () => {
+  const algorithm = makeFixture();
+  const result = evaluateAlgorithm(algorithm, { parent: "unknown", independent: "yes" });
+  assert.equal(result.outcome, "medical_review");
+  assert.deepEqual(result.matchedRuleIds, ["independent-review"]);
+});
+
+test("odpowiedzi na widoczne pytania nie oznaczają automatycznej decyzji o podaniu", () => {
+  const algorithm = makeFixture();
+  const result = evaluateAlgorithm(algorithm, { parent: "no", independent: "yes" });
+  assert.equal(result.outcome, "medical_review");
+  assert.notEqual(result.outcome, "proceed");
+});
