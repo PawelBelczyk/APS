@@ -782,6 +782,44 @@ test("KZM korzysta z rozmowy pacjenta dla wszystkich widocznych pytań", () => {
   }
 });
 
+
+test("KZM rozróżnia ścieżkę apteczną dla dorosłych i przeciwwskazania zależne od preparatu", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis");
+  assert.ok(algorithm);
+  const base = () => {
+    const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+    answers["tbe-adult-18-plus"] = "yes";
+    answers["tbe-exposure"] = "yes";
+    answers["tbe-product"] = "yes";
+    answers["tbe-dose-history"] = "no";
+    answers["tbe-near-exposure"] = "no";
+    return answers;
+  };
+
+  const underage = base();
+  underage["tbe-adult-18-plus"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, underage).outcome, "medical_review");
+
+  const fsme = base();
+  fsme["tbe-fsme-product"] = "yes";
+  fsme["tbe-severe-egg-allergy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, fsme).outcome, "do_not_vaccinate");
+
+  const encepur = base();
+  encepur["tbe-fsme-product"] = "no";
+  encepur["tbe-encepur-egg-allergy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, encepur).outcome, "do_not_vaccinate");
+
+  const firstDoseFsme = base();
+  firstDoseFsme["tbe-fsme-product"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, firstDoseFsme).outcome, "proceed_to_full_assessment");
+
+  const imminentExposure = base();
+  imminentExposure["tbe-fsme-product"] = "yes";
+  imminentExposure["tbe-near-exposure"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, imminentExposure).outcome, "verify_eligibility");
+});
+
 test("KZM rozróżnia nieznaną historię dawek, potwierdzony brak szczepień i ciężką alergię na białko jaja", () => {
   const byId = new Map(patients.map((patient) => [patient.id, patient]));
   assert.equal(byId.get("patient-017")?.patientResponses?.["tbe-dose-history"].answer, "unknown");
