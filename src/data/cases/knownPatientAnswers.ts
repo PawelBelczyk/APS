@@ -466,7 +466,7 @@ function mapVaccinationAnswers(
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "shingrix-dose-history", "yes");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "shingrix-dose-history", "no");
   }
-  if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && hasAnyKnownDose) setAnswer(answers, algorithmId, "previous-dose", "yes");
+  if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
 
   if (algorithmId === "abrysvo") {
     const recentTdap = records.some((record) =>
