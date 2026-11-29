@@ -934,7 +934,7 @@ test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają o
     { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV?", expected: "rozpoznane zakażenie hpv" },
     { id: "active-zoster", text: "Czy pacjent ma obecnie aktywny półpasiec?", expected: "obecnie objawy półpaśca" },
     { id: "past-zoster", text: "Czy pacjent przebył półpasiec?", expected: "przebyłem/am półpasiec" },
-    { id: "hpv-funding", text: "Czy pacjent ma uprawnienie do finansowania?", expected: "uprawnienie do finansowania" },
+    { id: "hpv-funding", text: "Czy pacjent ma uprawnienie do finansowania?", expected: "chcę sprawdzić możliwość finansowania" },
     { id: "covid-long-term-care", text: "Czy pacjent mieszka w placówce opieki długoterminowej?", expected: "mieszkam w takiej placówce" },
     { id: "adult-obesity", text: "Czy pacjent ma otyłość?", expected: "mam rozpoznaną otyłość" },
     { id: "blood-products", text: "Czy podano krew lub immunoglobuliny?", expected: "preparat krwi lub immunoglobulinę" },
