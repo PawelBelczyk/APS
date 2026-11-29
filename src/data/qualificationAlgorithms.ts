@@ -95,12 +95,19 @@ export function evaluateAlgorithm(
   ];
 
   for (const outcome of priority) {
-    const matches = matchedRules.filter((rule) => rule.outcome === outcome);
-    if (matches.length > 0) {
+    const primaryMatches = matchedRules.filter((rule) => rule.outcome === outcome);
+    if (primaryMatches.length > 0) {
+      const additionalMatches = matchedRules.filter((rule) => rule.outcome !== outcome);
+      const primaryExplanation = primaryMatches.map((rule) => rule.explanation).join(" ");
+      const additionalExplanation = additionalMatches.length > 0
+        ? " Dodatkowe ustalenia wymagające uwzględnienia: " + additionalMatches.map((rule) => rule.explanation).join(" ")
+        : "";
       return {
         outcome,
-        explanation: matches.map((rule) => rule.explanation).join(" "),
-        matchedRuleIds: matches.map((rule) => rule.id),
+        explanation: primaryExplanation + additionalExplanation,
+        // Wynik główny respektuje priorytet, ale nie ukrywamy innych równocześnie
+        // spełnionych reguł — mogą zawierać niezależne ostrzeżenia kliniczne.
+        matchedRuleIds: matchedRules.map((rule) => rule.id),
         unansweredRequiredQuestions,
       };
     }
