@@ -22,18 +22,18 @@ const hpvQuestionCategories: Array<{ id: QuestionCategory; title: string; descri
 ];
 
 const rsvAbrysvoCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
-  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Oddziel ścieżkę dorosłego od szczepienia w ciąży.", questionIds: ["abrysvo-age", "pregnant", "gestational-week"] },
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Oddziel szczepienie dorosłego od szczepienia w ciąży i sprawdź wiek oraz ryzyko.", questionIds: ["pregnant", "gestational-week", "abrysvo-age-50-plus", "abrysvo-age-18-plus", "abrysvo-increased-risk"] },
   { id: "history", title: "2. Sprawdź historię szczepień", description: "Ustal, czy pacjent otrzymał już szczepienie przeciw RSV.", questionIds: ["previous-dose"] },
   { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Ostra choroba, alergie, odporność, wywiad neurologiczny i ryzyko krwawienia.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "immunocompromised", "guillain-barre-history", "bleeding-risk"] },
 ];
 const rsvArexvyCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
-  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek i zwiększone ryzyko u osób poniżej 60 lat.", questionIds: ["age-60-plus", "age-18-59", "increased-risk", "pregnancy-arexvy"] },
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Wiek, krajowe kryteria ryzyka i wykluczenie ścieżki ciążowej.", questionIds: ["pregnancy-arexvy", "age-50-plus", "age-18-plus", "increased-risk"] },
   { id: "history", title: "2. Sprawdź historię szczepień", description: "Ustal, czy pacjent otrzymał już szczepienie przeciw RSV.", questionIds: ["previous-dose"] },
   { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Alergie, neurologia, immunosupresja i ryzyko krwawienia.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "gb-history", "immunosuppression-arexvy", "bleeding-risk"] },
 ];
 const rsvQuestionTileLabels: Record<string, string> = {
-  "abrysvo-age": "Wiek pacjenta", "pregnant": "Ciąża", "gestational-week": "Tydzień ciąży",
-  "age-60-plus": "Wiek 60 lat lub więcej", "age-18-59": "Wiek 18–59 lat",
+  "abrysvo-age-50-plus": "Wiek 50 lat lub więcej", "abrysvo-age-18-plus": "Wiek co najmniej 18 lat", "abrysvo-increased-risk": "Zwiększone ryzyko RSV", "pregnant": "Ciąża", "gestational-week": "Okno ciąży 24.–36. tydzień",
+  "age-50-plus": "Wiek 50 lat lub więcej", "age-18-plus": "Wiek co najmniej 18 lat",
   "increased-risk": "Zwiększone ryzyko RSV", "pregnancy-arexvy": "Ciąża — Arexvy",
   "previous-dose": "Wcześniejsze szczepienie RSV", "immunocompromised": "Niedobór odporności",
   "immunosuppression-arexvy": "Immunosupresja", "guillain-barre-history": "Zespół Guillaina-Barrégo",
