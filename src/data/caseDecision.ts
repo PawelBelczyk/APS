@@ -38,3 +38,29 @@ export function getAlgorithmDecisionChoice(outcome: AlgorithmOutcome): CaseDecis
       return "hold";
   }
 }
+
+
+/**
+ * A qualification outcome is intentionally broader than the final operational
+ * action. For example, medical_review may mean consultation or urgent referral.
+ */
+export function isAlgorithmOutcomeCompatibleWithCase(
+  algorithmOutcome: AlgorithmOutcome,
+  caseOutcome: QualificationOutcome,
+): boolean {
+  const choice = getCaseDecisionChoice(caseOutcome);
+  switch (algorithmOutcome) {
+    case "proceed_to_full_assessment":
+      return choice === "proceed";
+    case "defer_and_reassess":
+      return choice === "hold";
+    case "verify_eligibility":
+      return choice === "hold" || choice === "consult" || choice === "redirect";
+    case "medical_review":
+      return choice === "consult" || choice === "redirect";
+    case "do_not_vaccinate":
+      return choice === "hold" || choice === "consult";
+    default:
+      return false;
+  }
+}
