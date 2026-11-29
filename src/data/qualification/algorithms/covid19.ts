@@ -43,7 +43,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-pregnancy", evidenceRequirement: "documented" as const,
+        id: "covid-pregnancy", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjentka jest w ciąży?",
         purpose: "Ciąża jest szczególnym wskazaniem do szczepienia. Nie traktuj jej jako przeciwwskazania; zweryfikuj aktualny program, preparat i pełną kwalifikację.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
