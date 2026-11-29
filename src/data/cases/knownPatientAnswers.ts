@@ -119,12 +119,6 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     if (conditionPresent) setAnswer(answers, algorithmId, questionId, "yes");
   }
 
-  // Nie wyprowadzamy ciężkiego niedoboru odporności z ogólnego kodu
-  // „immunodeficiency” ani z samej choroby przewlekłej.
-  if (conditions.includes("immunodeficiency") && algorithmId === "covid19-adults") {
-    // Wskazanie do grupy ryzyka jest już mapowane; stopień ciężkości wymaga osobnego ustalenia.
-    delete answers["covid-severe-immunodeficiency"];
-  }
   return answers;
 }
 
@@ -148,6 +142,10 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   const answers: Record<string, ScreeningAnswer> = {};
   const anyEggAllergy = documented.some((allergy) => allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]));
   const neomycinAllergy = documented.some((allergy) => allergyMatches(allergy, ["neomycyna", "neomycin"]));
+  const unclearAllergy = facts.allergies.some((fact) =>
+    fact.status === "unknown" || !fact.value.reaction?.trim(),
+  );
+  if (unclearAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
 
   if (anyEggAllergy) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
@@ -235,6 +233,10 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   ];
   for (const [questionId, matches] of ranges) {
     setAnswer(answers, algorithmId, questionId, matches ? "yes" : "no");
+  }
+  if (pregnancy.value >= 20
+    && facts.conditions.some((fact) => fact.status === "documented" && fact.value === "pregnancy_at_risk_of_preterm_birth")) {
+    setAnswer(answers, algorithmId, "pregnancy-preterm-exception-pertussis", "yes");
   }
   return answers;
 }
