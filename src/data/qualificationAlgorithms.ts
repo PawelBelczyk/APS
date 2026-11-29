@@ -684,11 +684,18 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
       },
       {
-        id: "pneumo-interval-too-short",
-        when: [{ questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "interval-8w-pneumo", answer: "no" }],
+        id: "pneumo-pcv13-interval-under-8w",
+        when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "interval-8w-pneumo", answer: "no" }],
         outcome: "defer_and_reassess",
-        explanation: "Nie potwierdzono minimalnego odstępu. Wstrzymaj planowanie kolejnej dawki do czasu ustalenia dat i schematu. Nie skracaj odstępu bez potwierdzonego wskazania wysokiego ryzyka.",
-        source: "ChPL i rekomendacje dla konkretnego wcześniejszego preparatu",
+        explanation: "Po PCV13 nie upłynął ani standardowy odstęp 12 miesięcy, ani minimalny odstęp 8 tygodni stosowany w wybranych grupach wysokiego ryzyka. Odrocz planowanie kolejnej dawki i zweryfikuj daty.",
+        source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
+      },
+      {
+        id: "pneumo-ppsv23-interval-under-12m",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }],
+        outcome: "defer_and_reassess",
+        explanation: "Po PPSV23 nie upłynął wymagany w tym uproszczonym schemacie odstęp co najmniej 12 miesięcy. Nie przenoś krótszego odstępu z innych sekwencji szczepień.",
+        source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
       },
       {
         id: "pneumo-prior-pcv15",
