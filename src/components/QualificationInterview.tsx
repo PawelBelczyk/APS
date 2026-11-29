@@ -7,6 +7,7 @@ import {
   type ScreeningAnswer,
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
+import type { PatientFacts } from "../data/cases/patientFacts";
 
 type Props = {
   algorithm: QualificationAlgorithm;
@@ -17,6 +18,7 @@ type Props = {
   allAnswered: boolean;
   onContinue: () => void;
   onRecordVaccination: (record: { productId: string; productName: string; date: string; precision: "exact" | "approximate" }) => void;
+  onUpdatePatientFacts: (facts: PatientFacts) => void;
   onRecordPatientFact: (fact:
     | { kind: "condition"; code: string; label: string }
     | { kind: "allergy"; allergen: string; reaction: string }
@@ -114,7 +116,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact }: Props) {
+function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact, onUpdatePatientFacts }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -132,6 +134,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [pregnancyWeek, setPregnancyWeek] = useState("28");
   const [illnessDescription, setIllnessDescription] = useState("");
   const [factSaved, setFactSaved] = useState(false);
+  const [editingFact, setEditingFact] = useState<{ kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness"; index: number } | null>(null);
   const vaccineProducts = [
     { id: "pcv13", name: "Prevenar 13" },
     { id: "pcv15", name: "Vaxneuvance" },
@@ -216,7 +219,49 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ["close_contact_with_infant", "Bliski kontakt z niemowlęciem"],
     ["smoking", "Palenie tytoniu"], ["alcohol_use_disorder", "Zaburzenie używania alkoholu"],
   ];
+  function beginEditFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness", index: number) {
+    const facts = patient.facts;
+    if (!facts) return;
+    setFactKind(kind);
+    setEditingFact({ kind, index });
+    setFactSaved(false);
+    if (kind === "condition") setConditionCode(facts.conditions[index]?.value ?? "other");
+    if (kind === "allergy") { setAllergen(facts.allergies[index]?.value.allergen ?? ""); setAllergyReaction(facts.allergies[index]?.value.reaction ?? ""); }
+    if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
+    if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
+    if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
+    document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function removePatientFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness", index: number) {
+    if (!patient.facts) return;
+    const updated = { ...patient.facts };
+    if (kind === "condition") updated.conditions = updated.conditions.filter((_, i) => i !== index);
+    if (kind === "allergy") updated.allergies = updated.allergies.filter((_, i) => i !== index);
+    if (kind === "medication") updated.medications = updated.medications.filter((_, i) => i !== index);
+    if (kind === "pregnancy") updated.pregnancyWeek = null;
+    if (kind === "illness") updated.currentIllness = null;
+    onUpdatePatientFacts(updated);
+    if (editingFact?.kind === kind && editingFact.index === index) setEditingFact(null);
+  }
+
   function savePatientFact() {
+    if (editingFact) {
+      const facts = patient.facts;
+      if (!facts) return;
+      const updated = { ...facts };
+      const source = { kind: "patient_statement" as const, description: "Informacja skorygowana podczas rozmowy w symulacji.", recordedAt: new Date().toISOString() };
+      const makeFact = <T,>(value: T) => ({ value, status: "patient_reported" as const, source });
+      if (factKind === "condition") updated.conditions = updated.conditions.map((item, i) => i === editingFact.index ? makeFact(conditionCode as PatientFacts["conditions"][number]["value"]) : item);
+      if (factKind === "allergy" && allergen.trim()) updated.allergies = updated.allergies.map((item, i) => i === editingFact.index ? makeFact({ allergen: allergen.trim(), reaction: allergyReaction.trim() || undefined }) : item);
+      if (factKind === "medication" && medicationName.trim()) updated.medications = updated.medications.map((item, i) => i === editingFact.index ? makeFact({ name: medicationName.trim(), activeIngredient: medicationIngredient.trim() || undefined, purpose: medicationPurpose.trim() || undefined }) : item);
+      if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) updated.pregnancyWeek = makeFact(Number(pregnancyWeek));
+      if (factKind === "illness" && illnessDescription.trim()) updated.currentIllness = makeFact(illnessDescription.trim());
+      onUpdatePatientFacts(updated);
+      setEditingFact(null);
+      setFactSaved(true);
+      return;
+    }
     if (factKind === "condition") {
       const option = conditionOptions.find(([code]) => code === conditionCode);
       onRecordPatientFact({ kind: "condition", code: conditionCode, label: option?.[1] ?? conditionCode });
@@ -228,9 +273,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       onRecordPatientFact({ kind: "pregnancy", week: Number(pregnancyWeek) });
     } else if (factKind === "illness" && illnessDescription.trim()) {
       onRecordPatientFact({ kind: "illness", description: illnessDescription.trim() });
-    } else {
-      return;
-    }
+    } else return;
     setFactSaved(true);
   }
 
@@ -291,6 +334,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
               <article className="pneumo-history-item" key={"condition-" + index}>
                 <span>Rozpoznanie: {fact.value.replaceAll("_", " ")}</span>
                 <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("condition", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("condition", index)}>Usuń</button></div>
               </article>
             ))}
             {patient.facts.allergies.map((fact, index) => (
@@ -298,6 +342,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
                 <span>Alergia: {fact.value.allergen}</span>
                 {fact.value.reaction && <p>Reakcja: {fact.value.reaction}</p>}
                 <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("allergy", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("allergy", index)}>Usuń</button></div>
               </article>
             ))}
             {patient.facts.medications.map((fact, index) => (
@@ -305,18 +350,19 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
                 <span>Lek: {fact.value.name}</span>
                 {fact.value.purpose && <p>Cel stosowania: {fact.value.purpose}</p>}
                 <small>{fact.status === "documented" ? "Dane udokumentowane" : fact.status === "patient_reported" ? "Podane przez pacjenta — do potwierdzenia" : "Niepotwierdzone"}</small>
+                <div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("medication", index)}>Edytuj</button><button type="button" onClick={() => removePatientFact("medication", index)}>Usuń</button></div>
               </article>
             ))}
             {patient.facts.pregnancyWeek && (
               <article className="pneumo-history-item">
                 <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>
-                <small>{patient.facts.pregnancyWeek.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjentkę — do potwierdzenia"}</small>
+                <small>{patient.facts.pregnancyWeek.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjentkę — do potwierdzenia"}</small><div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("pregnancy", 0)}>Edytuj</button><button type="button" onClick={() => removePatientFact("pregnancy", 0)}>Usuń</button></div>
               </article>
             )}
             {patient.facts.currentIllness && (
               <article className="pneumo-history-item">
                 <span>Aktualny stan zdrowia: {patient.facts.currentIllness.value}</span>
-                <small>{patient.facts.currentIllness.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjenta — do potwierdzenia"}</small>
+                <small>{patient.facts.currentIllness.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjenta — do potwierdzenia"}</small><div className="patient-fact-actions"><button type="button" onClick={() => beginEditFact("illness", 0)}>Edytuj</button><button type="button" onClick={() => removePatientFact("illness", 0)}>Usuń</button></div>
               </article>
             )}
             <strong>Historia szczepień</strong>
@@ -396,7 +442,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         <div className="pneumo-history-content">
           <p>Zapisz konkretną informację, którą pacjent właśnie przekazał. Zostanie oznaczona jako deklaracja pacjenta, nie jako potwierdzona dokumentacja.</p>
           <label className="interview-fact-field">
-            <span>Co chcesz zapisać?</span>
+            <span>{editingFact ? "Poprawiasz zapisany fakt" : "Co chcesz zapisać?"}</span>
             <select value={factKind} onChange={(event) => { setFactKind(event.target.value as typeof factKind); setFactSaved(false); }}>
               <option value="condition">Choroba lub czynnik ryzyka</option>
               <option value="allergy">Alergia i reakcja</option>
