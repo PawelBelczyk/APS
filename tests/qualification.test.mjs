@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
-import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "../src/data/caseDecision.ts";
+import { getAlgorithmDecisionChoice, getCaseDecisionChoice, isAlgorithmOutcomeCompatibleWithCase } from "../src/data/caseDecision.ts";
 import {
   evaluateAlgorithm,
   getDependentQuestionIds,
@@ -830,7 +830,7 @@ test("scenariusze z dialogiem mają zgodny cel edukacyjny i wynik algorytmu", ()
     const evaluation = evaluateAlgorithm(algorithm, answers);
     const algorithmChoice = getAlgorithmDecisionChoice(evaluation.outcome);
     const caseChoice = getCaseDecisionChoice(patient.expectedOutcome);
-    if (algorithmChoice !== caseChoice) {
+    if (!isAlgorithmOutcomeCompatibleWithCase(evaluation.outcome, patient.expectedOutcome)) {
       mismatches.push({
         patient: patient.id,
         algorithm: algorithm.id,
