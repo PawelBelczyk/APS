@@ -68,7 +68,7 @@ const questions: AlgorithmQuestion[] = [
     id: "last-dose-5-10y",
     text: "Czy ostatnią dawkę podano 5–10 lat temu?",
     purpose: "W PSO 2026 w tej kategorii zalecana jest jedna dawka przypominająca zarówno przy niskim, jak i wysokim ryzyku rany.",
-    showWhen: { questionId: "primary-series-complete", answer: "yes" },
+    showWhen: { questionId: "last-dose-5-10y", answer: "no" },
   },
   {
     id: "last-dose-under-5y",
