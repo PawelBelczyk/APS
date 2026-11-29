@@ -34,7 +34,7 @@ export type PatientCase = {
 };
 
 
-function makeQuestions(answers: Record<string, string>): InterviewQuestion[] {
+export function makeQuestions(answers: Record<string, string>): InterviewQuestion[] {
   const definitions = [
     ["current-health", "Czy obecnie czuje się Pani/Pan chora/chory?", "Ustal aktualne objawy, ich początek, nasilenie i wpływ na stan ogólny."],
     ["fever", "Czy w ostatnich dniach wystąpiła gorączka lub podwyższona temperatura?", "Zanotuj wynik pomiaru i oceń go razem z objawami oraz stanem pacjenta."],
