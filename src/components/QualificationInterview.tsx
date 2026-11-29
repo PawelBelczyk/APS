@@ -470,7 +470,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
           </>}
           {factKind === "pregnancy" && <label className="interview-fact-field"><span>Tydzień ciąży</span><input type="number" min="1" max="42" value={pregnancyWeek} onChange={(event) => { setPregnancyWeek(event.target.value); setFactSaved(false); }} /></label>}
           {factKind === "illness" && <label className="interview-fact-field"><span>Co dolega pacjentowi?</span><input value={illnessDescription} onChange={(event) => { setIllnessDescription(event.target.value); setFactSaved(false); }} placeholder="Np. gorączka 38,5°C i dreszcze" /></label>}
-          <button type="button" className="game-primary" onClick={savePatientFact}>Zapisz w profilu pacjenta</button>
+          <button type="button" className="game-primary" onClick={savePatientFact}>{editingFact ? "Zapisz zmiany" : "Zapisz w profilu pacjenta"}</button>{editingFact && <button type="button" className="algorithm-back" onClick={() => { setEditingFact(null); setFactSaved(false); }}>Anuluj edycję</button>}
           {factSaved && <small role="status">Zapisano. Informacja została oznaczona jako deklaracja pacjenta i uwzględniona w ponownej ocenie dostępnych danych.</small>}
         </div>
       </details>
