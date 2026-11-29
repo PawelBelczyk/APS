@@ -125,20 +125,25 @@ export function createPatientReportedFact<T>(value: T, description: string): Pat
 export function createScenarioPatientFacts(input: {
   age: number;
   conditions?: PatientFact<PatientConditionCode>[];
+  allergies?: PatientFact<PatientAllergyFact>[];
+  medications?: PatientFact<PatientMedicationFact>[];
+  pregnancyWeek?: PatientFact<number> | null;
+  currentIllness?: PatientFact<string> | null;
   vaccinations?: PatientVaccinationRecord[];
   vaccinationHistoryCompleteness?: VaccinationHistory["completeness"];
+  interviewAnswers?: PatientInterviewFact[];
 }): PatientFacts {
   return {
     age: createScenarioFact(input.age, "Wiek określony w scenariuszu pacjenta."),
     conditions: input.conditions ?? [],
-    allergies: [],
-    medications: [],
-    pregnancyWeek: null,
-    currentIllness: null,
+    allergies: input.allergies ?? [],
+    medications: input.medications ?? [],
+    pregnancyWeek: input.pregnancyWeek ?? null,
+    currentIllness: input.currentIllness ?? null,
     vaccinationHistory: {
       completeness: input.vaccinationHistoryCompleteness ?? "unknown",
       records: input.vaccinations ?? [],
     },
-    interviewAnswers: [],
+    interviewAnswers: input.interviewAnswers ?? [],
   };
 }
