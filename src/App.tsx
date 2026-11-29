@@ -5,7 +5,7 @@ import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
-import type { PatientFacts, PatientVaccinationRecord, VaccinationDate } from "./data/cases/patientFacts";
+import { createScenarioPatientFacts, type PatientFacts, type PatientVaccinationRecord, type VaccinationDate } from "./data/cases/patientFacts";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -159,8 +159,7 @@ export default function App() {
           algorithm={activeAlgorithm}
           patient={patient}
           onRecordVaccination={(record) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts;
-            if (!currentFacts) return;
+            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
             const date: VaccinationDate = {
               value: record.date || null,
               precision: record.date ? record.precision : "unknown",
@@ -197,7 +196,39 @@ export default function App() {
             }));
           }}
           answers={algorithmAnswers}
-          onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
+          onAnswer={(questionId, answer, clearIds) => {
+            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
+            const response = patient.patientResponses?.[questionId]?.response
+              ?? "Informacja została zapisana podczas rozmowy; szczegóły wymagają doprecyzowania.";
+            const retainedInterviewAnswers = (currentFacts.interviewAnswers ?? [])
+              .filter((fact) => fact.questionId !== questionId && !clearIds.includes(fact.questionId));
+            const updatedFacts: PatientFacts = {
+              ...currentFacts,
+              interviewAnswers: [
+                ...retainedInterviewAnswers,
+                {
+                  questionId,
+                  answer,
+                  response,
+                  status: "patient_reported",
+                  source: {
+                    kind: "patient_statement",
+                    description: "Odpowiedź pacjenta zapisana podczas rozmowy w symulacji.",
+                  },
+                },
+              ],
+            };
+            setPatientFactsOverrides((current) => ({
+              ...current,
+              [patient.id]: updatedFacts,
+            }));
+            setAlgorithmAnswers((current) => {
+              const next = { ...current };
+              clearIds.forEach((id) => delete next[id]);
+              next[questionId] = answer;
+              return next;
+            });
+          }}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
           onContinue={() => setPhase("decision")}
