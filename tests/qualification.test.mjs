@@ -738,3 +738,32 @@ test("KZM rozróżnia nieznaną historię dawek, potwierdzony brak szczepień i 
   assert.equal(byId.get("patient-035")?.patientResponses?.["tbe-severe-egg-allergy"].answer, "yes");
   assert.equal(byId.get("patient-035")?.patientResponses?.["tbe-near-exposure"].answer, "unknown");
 });
+
+
+test("krztusiec wykorzystuje dialog pacjenta dla obu preparatów Tdap i wszystkich scenariuszy", () => {
+  for (const algorithmId of ["tdap-adacel-adults", "tdap-boostrix-adults"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, "brak algorytmu " + algorithmId);
+    const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
+    assert.ok(cases.length > 0);
+    for (const patient of cases) {
+      assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+      const answers = Object.fromEntries(Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]));
+      for (const question of getVisibleAlgorithmQuestions(algorithm, answers)) {
+        const response = patient.patientResponses[question.id];
+        assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+        assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+        assert.ok(["yes", "no", "unknown"].includes(response.answer));
+      }
+    }
+  }
+});
+
+test("dialog krztuścowy rozróżnia ciążę, nieznany cykl i przeciwwskazanie neurologiczne", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  assert.equal(byId.get("patient-040")?.patientResponses?.["primary-series-complete-pertussis"].answer, "yes");
+  assert.equal(byId.get("patient-041")?.patientResponses?.["pregnancy-pertussis"].answer, "yes");
+  assert.equal(byId.get("patient-042")?.patientResponses?.["primary-series-complete-pertussis"].answer, "unknown");
+  assert.equal(byId.get("patient-043")?.patientResponses?.["encephalopathy-after-pertussis"].answer, "yes");
+  assert.equal(byId.get("patient-040")?.patientResponses?.["product-confirmed-pertussis"].answer, "yes");
+});
