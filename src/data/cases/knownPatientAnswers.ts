@@ -343,6 +343,18 @@ function mapVaccinationAnswers(
       if (match) setAnswer(answers, algorithmId, questionId, "yes");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
+    const exactPneumoDates = documented
+      .filter((record) => record.date.precision === "exact" && record.date.value)
+      .map((record) => record.date.value as string)
+      .sort();
+    const latestPneumoDate = exactPneumoDates.at(-1);
+    if (completeDocumentedHistory && latestPneumoDate) {
+      const elapsedDays = Math.floor((Date.now() - new Date(`${latestPneumoDate}T00:00:00Z`).getTime()) / 86_400_000);
+      if (elapsedDays >= 0) {
+        setAnswer(answers, algorithmId, "interval-12m-pneumo", elapsedDays >= 365 ? "yes" : "no");
+        if (elapsedDays < 365) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
+      }
+    }
     return answers;
   }
 
