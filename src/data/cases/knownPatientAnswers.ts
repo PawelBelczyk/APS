@@ -410,7 +410,7 @@ function mapVaccinationAnswers(
   if (hasAnyKnownDose) {
     // Ogólne pytanie o wcześniejszą dawkę może być wypełnione wyłącznie
     // źródłem dopuszczonym przez metadane tego konkretnego pytania.
-    if (documented.length > 0 || (reported.length > 0 && !questionRequiresDocumentation(algorithmId, "previous-dose"))) {
+    if (documented.length > 0) {
       setAnswer(answers, algorithmId, "previous-dose", "yes");
     }
     // Pytania o konkretny sezon wymagają osobnej oceny daty i nie są
