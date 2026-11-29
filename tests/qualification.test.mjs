@@ -1074,3 +1074,36 @@ test("Priorix blokuje potwierdzoną nadwrażliwość na neomycynę i sprawdza od
   answers["egg-allergy"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "medical_review");
 });
+
+
+test("Shingrix nie pozwala automatycznie powtórzyć cyklu bez sprawdzenia wcześniejszych dawek", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["age-50-plus"] = "yes";
+  answers["shingrix-dose-history"] = "yes";
+  const priorDose = evaluateAlgorithm(algorithm, answers);
+  assert.equal(priorDose.outcome, "verify_eligibility");
+  assert.ok(priorDose.matchedRuleIds.includes("shingrix-prior-dose"));
+
+  answers["shingrix-dose-history"] = "no";
+  const firstDose = evaluateAlgorithm(algorithm, answers);
+  assert.equal(firstDose.outcome, "proceed_to_full_assessment");
+  assert.ok(firstDose.matchedRuleIds.includes("shingrix-no-prior-dose"));
+});
+
+test("etykiety odpowiedzi odzwierciedlają treść pytań specjalistycznych", () => {
+  const cases = [
+    { id: "tbe-product", text: "Czy wiadomo, którym preparatem rozpoczęto szczepienie?", expected: "znam nazwę preparatu" },
+    { id: "tbe-fsme-product", text: "Czy wybrano FSME-IMMUN?", expected: "to FSME-IMMUN" },
+    { id: "pregnancy-flu", text: "Czy pacjentka jest w ciąży lub w połogu?", expected: "w okresie połogu" },
+    { id: "tbe-pregnancy", text: "Czy pacjentka jest w ciąży lub karmi piersią?", expected: "karmię piersią" },
+    { id: "hpv-first-dose-age-under15", text: "Czy pierwszą dawkę podano przed ukończeniem 15 lat?", expected: "przed 15. urodzinami" },
+    { id: "hpv-funding", text: "Czy pacjent chce skorzystać z finansowania?", expected: "chcę sprawdzić możliwość finansowania" },
+    { id: "flu-current-season-dose", text: "Czy pacjent otrzymał szczepienie w tym sezonie?", expected: "już dawkę w tym sezonie" },
+  ];
+  for (const question of cases) {
+    const options = getInterviewAnswerOptions(question);
+    assert.ok(options.some((item) => item.label.toLocaleLowerCase("pl").includes(question.expected.toLocaleLowerCase("pl"))), question.id);
+  }
+});
