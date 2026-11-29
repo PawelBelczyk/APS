@@ -5,7 +5,8 @@ import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
-import { createPatientReportedFact, createScenarioPatientFacts, type PatientConditionCode, type PatientFacts, type PatientVaccinationRecord, type VaccinationDate } from "./data/cases/patientFacts";
+import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
+import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -162,29 +163,7 @@ export default function App() {
           patient={patient}
           onRecordVaccination={(record) => {
             const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const date: VaccinationDate = {
-              value: record.date || null,
-              precision: record.date ? record.precision : "unknown",
-              description: record.date
-                ? record.precision === "exact" ? "Data podana podczas rozmowy." : "Przybliżona data podana podczas rozmowy."
-                : "Pacjent nie pamięta daty podania.",
-            };
-            const vaccination: PatientVaccinationRecord = {
-              productId: record.productId,
-              productName: record.productName,
-              vaccine: "pneumococci",
-              date,
-              status: "patient_reported",
-              source: { kind: "patient_statement", description: "Informacja przekazana przez pacjenta podczas symulowanej rozmowy." },
-            };
-            const updatedFacts: PatientFacts = {
-              ...currentFacts,
-              vaccinationHistory: {
-                completeness: currentFacts.vaccinationHistory.completeness === "unknown"
-                  ? "partial" : currentFacts.vaccinationHistory.completeness,
-                records: [...currentFacts.vaccinationHistory.records, vaccination],
-              },
-            };
+            const updatedFacts = addPatientReportedVaccination(currentFacts, record);
             const updatedPatient = { ...patient, facts: updatedFacts };
             setPatientFactsOverrides((current) => ({
               ...current,
@@ -200,57 +179,14 @@ export default function App() {
           onUpdatePatientFacts={(updatedFacts) => {
             const withoutStaleAnswers = { ...updatedFacts, interviewAnswers: [] };
             const mappedAnswers = getKnownPatientAnswers({ ...patient, facts: withoutStaleAnswers });
-            const cleanedFacts = {
-              ...updatedFacts,
-              interviewAnswers: (updatedFacts.interviewAnswers ?? []).filter((item) => !(item.questionId in mappedAnswers)),
-            };
+            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
             const updatedPatient = { ...patient, facts: cleanedFacts };
             setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
             setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
           }}
           onRecordPatientFact={(fact) => {
             const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            let updatedFacts: PatientFacts = currentFacts;
-            const sourceDescription = "Informacja przekazana przez pacjenta podczas rozmowy w symulacji.";
-            if (fact.kind === "condition") {
-              updatedFacts = {
-                ...currentFacts,
-                conditions: [
-                  ...currentFacts.conditions.filter((item) => item.value !== fact.code),
-                  createPatientReportedFact(fact.code as PatientConditionCode, sourceDescription),
-                ],
-              };
-            } else if (fact.kind === "allergy") {
-              updatedFacts = {
-                ...currentFacts,
-                allergies: [
-                  ...currentFacts.allergies.filter((item) => item.value.allergen.toLowerCase() !== fact.allergen.toLowerCase()),
-                  createPatientReportedFact({ allergen: fact.allergen, reaction: fact.reaction || undefined }, sourceDescription),
-                ],
-              };
-            } else if (fact.kind === "medication") {
-              updatedFacts = {
-                ...currentFacts,
-                medications: [
-                  ...currentFacts.medications.filter((item) => item.value.name.toLowerCase() !== fact.name.toLowerCase()),
-                  createPatientReportedFact({
-                    name: fact.name,
-                    activeIngredient: fact.activeIngredient || undefined,
-                    purpose: fact.purpose || undefined,
-                  }, sourceDescription),
-                ],
-              };
-            } else if (fact.kind === "pregnancy") {
-              updatedFacts = {
-                ...currentFacts,
-                pregnancyWeek: createPatientReportedFact(fact.week, sourceDescription),
-              };
-            } else if (fact.kind === "illness") {
-              updatedFacts = {
-                ...currentFacts,
-                currentIllness: createPatientReportedFact(fact.description, sourceDescription),
-              };
-            }
+            const updatedFacts = addPatientReportedFact(currentFacts, fact);
 
             // Nowe fakty strukturalne zastępują starsze odpowiedzi z rozmowy
             // tylko dla pytań, które mapper potrafi na ich podstawie uzupełnić.
