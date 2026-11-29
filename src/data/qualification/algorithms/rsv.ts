@@ -3,7 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const rsvAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "abrysvo", evidenceRequirement: "documented" as const,pathway: "routine",
+      id: "abrysvo",pathway: "routine",
       vaccineType: "recombinant",
       productId: "abrysvo",
       vaccine: "RSV",
@@ -15,52 +15,52 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       questions: [
         ...commonQuestions,
         {
-          id: "adult-18-plus-rsv",
+          id: "adult-18-plus-rsv", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
           purpose: "Apteczna ścieżka szczepień RSV dotyczy osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu szczepień dzieci.",
         },
         {
-          id: "pregnant",
+          id: "pregnant", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka jest w ciąży?",
           purpose: "Abrysvo ma odrębne wskazanie w ciąży do biernej ochrony niemowlęcia. Jeśli pacjentka jest w ciąży, sprawdź tydzień ciąży i aktualne okno podania.",
         },
         {
-          id: "gestational-week",
+          id: "gestational-week", evidenceRequirement: "documented" as const,
           text: "Czy potwierdzono, że pacjentka jest między 24. a 36. tygodniem ciąży?",
           purpose: "ChPL dopuszcza podanie Abrysvo między 24. a 36. tygodniem ciąży. Polskie zalecenia eksperckie preferują 32.–36. tydzień; nie myl preferowanego okna z granicami rejestracyjnymi.",
           showWhen: { questionId: "pregnant", answer: "yes" },
         },
         {
-          id: "tdap-recent-or-planned",
+          id: "tdap-recent-or-planned", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy szczepienie Tdap wykonano w ciągu ostatnich 14 dni albo jest planowane w ciągu najbliższych 14 dni?",
           purpose: "PSO 2027 i ChPL Abrysvo zalecają zachowanie co najmniej 2 tygodni między Tdap a Abrysvo. Jednoczesne podanie można rozważyć indywidualnie po decyzji lekarza.",
           showWhen: { questionId: "gestational-week", answer: "yes" },
         },
         {
-          id: "abrysvo-age-50-plus",
+          id: "abrysvo-age-50-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma ukończone 50 lat?",
           purpose: "PSO 2027 zaleca szczepienie przeciw RSV wszystkim osobom po ukończeniu 50 lat, niezależnie od dodatkowych czynników ryzyka.",
           showWhen: { questionId: "pregnant", answer: "no" },
         },
         {
-          id: "abrysvo-age-18-plus",
+          id: "abrysvo-age-18-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Jeśli pacjent ma mniej niż 50 lat: czy ukończył 18 lat?",
           purpose: "Abrysvo ma wskazanie rejestracyjne dla dorosłych od 18. roku życia. W wieku 18–49 lat krajowe zalecenie dotyczy osób ze zwiększonym ryzykiem RSV.",
           showWhen: { questionId: "abrysvo-age-50-plus", answer: "no" },
         },
         {
-          id: "abrysvo-increased-risk",
+          id: "abrysvo-increased-risk", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent w wieku 18–49 lat ma zwiększone ryzyko ciężkiej choroby dolnych dróg oddechowych RSV?",
           purpose: "Ustal konkretne choroby i czynniki ryzyka. PSO 2027 zaleca szczepienie osobom od 18. roku życia ze zwiększonym ryzykiem.",
           showWhen: { questionId: "abrysvo-age-18-plus", answer: "yes" },
         },
         {
-          id: "immunocompromised",
+          id: "immunocompromised", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma immunosupresję lub niedobór odporności?",
           purpose: "Nie jest to automatyczne przeciwwskazanie; odpowiedź immunologiczna może być słabsza. Ustal terapię i stan kliniczny.",
         },
         {
-          id: "guillain-barre-history",
+          id: "guillain-barre-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy w wywiadzie występował zespół Guillaina-Barrégo lub inne poważne zdarzenie neurologiczne po szczepieniu?",
           purpose: "Wymaga indywidualnej oceny i sprawdzenia aktualnych ostrzeżeń/środków ostrożności w ChPL.",
         },
@@ -159,7 +159,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
     },
   {
-      id: "arexvy", evidenceRequirement: "documented" as const,pathway: "routine",
+      id: "arexvy",pathway: "routine",
       vaccineType: "recombinant",
       productId: "arexvy",
       vaccine: "RSV",
@@ -171,40 +171,40 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       questions: [
         ...commonQuestions,
         {
-          id: "adult-18-plus-rsv",
+          id: "adult-18-plus-rsv", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
           purpose: "Apteczna ścieżka szczepień RSV dotyczy osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu szczepień dzieci.",
         },
         {
-          id: "pregnancy-arexvy",
+          id: "pregnancy-arexvy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka jest w ciąży?",
           purpose: "Arexvy nie jest szczepionką do biernej ochrony niemowlęcia przez szczepienie matki. W ciąży nie stosuj go na podstawie ekstrapolacji wskazania Abrysvo.",
         },
         {
-          id: "age-50-plus",
+          id: "age-50-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma ukończone 50 lat?",
           purpose: "PSO 2027 zaleca szczepienie RSV wszystkim osobom po ukończeniu 50 lat, niezależnie od dodatkowych czynników ryzyka.",
           showWhen: { questionId: "pregnancy-arexvy", answer: "no" },
         },
         {
-          id: "age-18-plus",
+          id: "age-18-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Jeśli pacjent ma mniej niż 50 lat: czy ukończył 18 lat?",
           purpose: "Aktualna europejska ChPL Arexvy obejmuje dorosłych od 18. roku życia; w Polsce PSO 2027 zaleca szczepienie w wieku 18–49 lat przy zwiększonym ryzyku RSV.",
           showWhen: { questionId: "age-50-plus", answer: "no" },
         },
         {
-          id: "increased-risk",
+          id: "increased-risk", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent w wieku 18–49 lat ma zwiększone ryzyko ciężkiej choroby dolnych dróg oddechowych RSV?",
           purpose: "Ustal konkretne choroby i czynniki ryzyka. PSO 2027 zaleca szczepienie osobom od 18. roku życia ze zwiększonym ryzykiem.",
           showWhen: { questionId: "age-18-plus", answer: "yes" },
         },
         {
-          id: "gb-history",
+          id: "gb-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent przebył zespół Guillaina-Barrégo lub wystąpiły u niego poważne objawy neurologiczne po szczepieniu?",
           purpose: "Sprawdź aktualne ostrzeżenia ChPL i przeprowadź indywidualną ocenę ryzyka.",
         },
         {
-          id: "immunosuppression-arexvy",
+          id: "immunosuppression-arexvy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma niedobór odporności lub przyjmuje leczenie immunosupresyjne?",
           purpose: "Nie jest to automatyczne przeciwwskazanie; może wpływać na odpowiedź immunologiczną i wymaga uwzględnienia stanu pacjenta.",
         },
