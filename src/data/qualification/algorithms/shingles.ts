@@ -3,7 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const shinglesAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "shingrix",pathway: "routine",
+      id: "shingrix", evidenceRequirement: "documented" as const,pathway: "routine",
       vaccineType: "recombinant",
       productId: "shingrix",
       vaccine: "Półpasiec",
