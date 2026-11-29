@@ -1,3 +1,10 @@
+import type { ScreeningAnswer } from "../qualification/types";
+
+export type PatientInterviewResponse = {
+  answer: ScreeningAnswer;
+  response: string;
+};
+
 export type QualificationOutcome =
   | "proceed"
   | "defer"
@@ -29,6 +36,8 @@ export type PatientCase = {
     currentSymptoms: string[];
   };
   interviewQuestions: InterviewQuestion[];
+  /** Przygotowane odpowiedzi pacjenta używane w interaktywnym wywiadzie algorytmicznym. */
+  patientResponses?: Record<string, PatientInterviewResponse>;
   expectedOutcome: QualificationOutcome;
   explanation: string;
   learningPoints: string[];
