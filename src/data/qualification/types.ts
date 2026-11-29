@@ -12,7 +12,7 @@ export type EvidenceRequirement = "patient_reported_allowed" | "documented";
 export type AlgorithmQuestion = {
   id: string;
   /** Minimal evidence level required before patient facts can prefill this question. */
-  evidenceRequirement?: EvidenceRequirement;
+  evidenceRequirement: EvidenceRequirement;
   text: string;
   purpose: string;
   required?: boolean;
@@ -48,10 +48,9 @@ export type QualificationAlgorithm = {
   learningPoints?: string[];
 };
 
-/** Resolves the evidence level while legacy questions are being migrated to explicit metadata. */
+/** Reads the explicit evidence requirement declared on a qualification question. */
 export function requiresDocumentedEvidence(
-  question: Pick<AlgorithmQuestion, "evidenceRequirement" | "text" | "purpose">,
+  question: Pick<AlgorithmQuestion, "evidenceRequirement">,
 ): boolean {
-  if (question.evidenceRequirement) return question.evidenceRequirement === "documented";
-  return /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`);
+  return question.evidenceRequirement === "documented";
 }
