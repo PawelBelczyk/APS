@@ -34,6 +34,7 @@ export default function App() {
   const [ownVaccineName, setOwnVaccineName] = useState("");
   const [ownVaccineBatch, setOwnVaccineBatch] = useState("");
   const [ownVaccineExpiry, setOwnVaccineExpiry] = useState("");
+  const [ownVaccineSignedAt, setOwnVaccineSignedAt] = useState("");
   const [ownVaccineSignature, setOwnVaccineSignature] = useState("");
   const [ownVaccineStatementAccepted, setOwnVaccineStatementAccepted] = useState(false);
 
@@ -79,7 +80,7 @@ export default function App() {
     setFeedback(""); setScore(0); setMistakes(0); setProcedureStep(0); setShowProcedure(false);
     setIdentityChecked(false); setPrivacyDelivered(false); setQuestionnaireIssued(false);
     setOwnVaccineEvent(Math.random() < 0.3);
-    setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry("");
+    setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
     setOwnVaccineSignature(""); setOwnVaccineStatementAccepted(false);
   }
 
@@ -115,13 +116,14 @@ export default function App() {
           <label>Nazwa szczepionki<input value={ownVaccineName} onChange={(e) => setOwnVaccineName(e.target.value)} placeholder="Nazwa preparatu"/></label>
           <label>Numer serii<input value={ownVaccineBatch} onChange={(e) => setOwnVaccineBatch(e.target.value)} placeholder="Numer serii"/></label>
           <label>Data ważności<input type="date" value={ownVaccineExpiry} onChange={(e) => setOwnVaccineExpiry(e.target.value)}/></label>
+          <label>Data i godzina podpisu<input type="datetime-local" value={ownVaccineSignedAt} onChange={(e) => setOwnVaccineSignedAt(e.target.value)}/></label>
         </div>
         <p>Oświadczam, że według mojej wiedzy szczepionka była przechowywana i transportowana z zachowaniem łańcucha chłodniczego oraz na zasadach określonych w Charakterystyce Produktu Leczniczego, w warunkach mających zapewnić jej jakość.</p>
         <p>Zostałem/am poinformowany/a o możliwych skutkach nieprawidłowego przechowywania i transportu szczepionki i zrozumiałem/am te informacje.</p>
         <p>Potwierdzam, że przekazałem/am personelowi wszystkie znane mi informacje dotyczące zakupu, transportu i przechowywania preparatu.</p>
         <label className="own-vaccine-confirm"><input type="checkbox" checked={ownVaccineStatementAccepted} onChange={(e) => setOwnVaccineStatementAccepted(e.target.checked)}/><span>Potwierdzam zapoznanie się z powyższym oświadczeniem.</span></label>
         <label className="own-vaccine-signature">Podpis pacjenta — wpisz imię i nazwisko<input value={ownVaccineSignature} onChange={(e) => setOwnVaccineSignature(e.target.value)} placeholder="Imię i nazwisko pacjenta"/></label>
-        <small className="own-vaccine-date">Data i godzina podpisu: odnotuj w dokumentacji wizyty.</small>
+        <small className="own-vaccine-date">W symulatorze wpisanie imienia i nazwiska jest potwierdzeniem szkoleniowym, a nie kwalifikowanym podpisem elektronicznym.</small>
         <p className="own-vaccine-legal"><strong>Ważne:</strong> podpis pacjenta dokumentuje złożone oświadczenie, ale sam w sobie nie dowodzi zachowania łańcucha chłodniczego, nie zastępuje niezależnej oceny personelu i nie przenosi automatycznie odpowiedzialności prawnej za świadczenie. Wzór wymaga zatwierdzenia przez podmiot prowadzący aptekę i dostosowania do aktualnych przepisów oraz procedur.</p>
       </section>}
       <button className="game-primary" disabled={!identityChecked || !questionnaireIssued || !privacyDelivered} onClick={() => setPhase("conversation")}>Przejdź do wywiadu <span>→</span></button>
