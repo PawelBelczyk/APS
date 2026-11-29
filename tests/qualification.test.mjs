@@ -494,3 +494,109 @@ test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestiona
     assert.match(patient.questionnaireTitle, /krztusiec/i);
   }
 });
+
+
+test("profilaktyka tężca po zranieniu jest zarejestrowana wyłącznie w ścieżce poekspozycyjnej", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.pathway, "post_exposure");
+  assert.equal(postExposureQualificationAlgorithms.length, 1);
+  assert.ok(postExposureQualificationAlgorithms.includes(algorithm));
+  assert.ok(!routineQualificationAlgorithms.some((item) => item.id === algorithm.id));
+});
+
+test("PEP tężca rozróżnia ryzyko rany i historię szczepień według PSO 2026", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const ids = new Set(algorithm.questions.map((question) => question.id));
+  for (const id of [
+    "adult-patient", "skin-break", "tetanus-symptoms", "wound-emergency",
+    "high-risk-wound", "wound-over-24h", "adult-obesity",
+    "severe-immunodeficiency", "primary-series-complete",
+    "last-dose-over-10y", "last-dose-5-10y", "last-dose-under-5y",
+  ]) assert.ok(ids.has(id), "brak pytania " + id);
+
+  const ruleIds = new Set(algorithm.rules.map((rule) => rule.id));
+  for (const id of [
+    "incomplete-series-high-risk", "incomplete-series-low-risk",
+    "complete-over-10-high-risk", "complete-over-10-low-risk",
+    "complete-5-10-high-risk", "complete-5-10-low-risk",
+    "complete-under-5-high-risk", "complete-under-5-low-risk",
+    "suspected-tetanus-emergency",
+  ]) assert.ok(ruleIds.has(id), "brak reguły " + id);
+});
+
+test("niepełne szczepienie i rana wysokiego ryzyka wskazują szczepionkę oraz LIT", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "adult-patient": "yes",
+    "skin-break": "yes",
+    "tetanus-symptoms": "no",
+    "wound-emergency": "no",
+    "high-risk-wound": "yes",
+    "wound-over-24h": "yes",
+    "adult-obesity": "no",
+    "severe-immunodeficiency": "no",
+    "primary-series-complete": "no",
+  });
+  assert.equal(result.outcome, "medical_review");
+  assert.deepEqual(result.matchedRuleIds, ["incomplete-series-high-risk"]);
+  assert.match(result.explanation, /LIT 250\/500/);
+  assert.match(result.explanation, /0, 1, 6/);
+});
+
+test("pełne szczepienie i ostatnia dawka poniżej 5 lat nie oznaczają automatycznej dawki", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "adult-patient": "yes",
+    "skin-break": "yes",
+    "tetanus-symptoms": "no",
+    "wound-emergency": "no",
+    "high-risk-wound": "no",
+    "wound-over-24h": "no",
+    "adult-obesity": "no",
+    "severe-immunodeficiency": "no",
+    "primary-series-complete": "yes",
+    "last-dose-over-10y": "no",
+    "last-dose-5-10y": "no",
+    "last-dose-under-5y": "yes",
+  });
+  assert.equal(result.outcome, "medical_review");
+  assert.deepEqual(result.matchedRuleIds, ["complete-under-5-low-risk"]);
+  assert.match(result.explanation, /nie wskazuje swoistej immunoprofilaktyki/);
+});
+
+test("objawy szczękościsku po zranieniu uruchamiają pilne skierowanie", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "adult-patient": "yes",
+    "skin-break": "yes",
+    "tetanus-symptoms": "yes",
+  });
+  assert.equal(result.outcome, "medical_review");
+  assert.deepEqual(result.matchedRuleIds, ["suspected-tetanus-emergency"]);
+  assert.match(result.explanation, /112 lub 999/);
+});
+
+test("przypadki PEP tężca używają odrębnego kwestionariusza i algorytmu", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  const expected = {
+    "patient-044": "consult",
+    "patient-045": "consult",
+    "patient-046": "out_of_scope",
+    "patient-047": "consult",
+    "patient-048": "consult",
+    "patient-049": "out_of_scope",
+  };
+  for (const [id, outcome] of Object.entries(expected)) {
+    const patient = byId.get(id);
+    assert.ok(patient, "brak przypadku " + id);
+    assert.equal(patient.qualificationAlgorithmId, "tetanus-post-exposure-adults");
+    assert.equal(patient.questionnaireId, "tetanus-post-exposure");
+    assert.match(patient.questionnaireTitle, /poekspozycyjny/i);
+    assert.equal(patient.expectedOutcome, outcome);
+  }
+});
