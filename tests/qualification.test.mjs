@@ -285,7 +285,7 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
     "patient-017": "need_more_information",
     "patient-020": "need_more_information",
     "patient-021": "proceed",
-    "patient-022": "consult",
+    "patient-022": "defer",
     "patient-025": "proceed",
     "patient-033": "need_more_information",
     "patient-034": "need_more_information",
@@ -831,7 +831,7 @@ test("KZM rozróżnia nieznaną historię dawek, potwierdzony brak szczepień i 
 
 
 test("krztusiec wykorzystuje dialog pacjenta dla obu preparatów Tdap i wszystkich scenariuszy", () => {
-  for (const algorithmId of ["tdap-adacel-adults", "tdap-boostrix-adults"]) {
+  for (const algorithmId of ["tdap-adacel-adults", "tdap-boostrix-adults", "priorix-mmr"]) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
     assert.ok(algorithm, "brak algorytmu " + algorithmId);
     const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
