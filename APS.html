@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e8751a">
+<title>Punkt szczepień — symulator apteczny</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fff3e6;
+  --card: #ffffff;
+  --ink: #263238;
+  --muted: #64747b;
+  --line: #efd2b3;
+  --orange: #e8751a;
+  --orange-light: #ffead8;
+  --green: #237b55;
+  --green-light: #e0f3e8;
+  --red: #bd3434;
+  --red-light: #fbe5e3;
+  --amber: #a76b00;
+  --amber-light: #fff1cd;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 1.55;
+}
+button { font: inherit; }
+main { max-width: 850px; margin: auto; padding: 18px; }
+header { margin-bottom: 18px; }
+h1 { font-size: 1.65rem; margin: 0; }
+h2 { font-size: 1.25rem; margin: 0 0 10px; }
+h3 { font-size: 1rem; margin: 14px 0 6px; }
+p { margin: 7px 0; }
+small, .muted { color: var(--muted); }
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 17px;
+  margin: 14px 0;
+  box-shadow: 0 3px 12px #9a5c1710;
+}
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+  font-weight: 700;
+}
+.hearts { color: var(--orange); letter-spacing: 3px; }
+.scene {
+  position: relative;
+  min-height: 205px;
+  overflow: hidden;
+  border: 2px solid #e8bd92;
+  border-radius: 14px;
+  background: linear-gradient(160deg,#fff1dc,#ffd2a5);
+  display: flex;
+  align-items: end;
+  justify-content: space-around;
+  padding: 15px;
+}
+.shelf {
+  position: absolute;
+  left: 0; right: 0;
+  top: 28px;
+  height: 8px;
+  background: #c68b51;
+  box-shadow: 0 48px #c68b51;
+}
+.shelf:before {
+  content: "▣  ▣  ▣  ▣  ▣  ▣  ▣  ▣  ▣  ▣";
+  position: absolute;
+  top: -25px;
+  width: 100%;
+  color: #e8751a;
+  letter-spacing: 10px;
+  text-align: center;
+}
+.sign {
+  position: absolute;
+  top: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--orange);
+  color: white;
+  padding: 5px 16px;
+  border-radius: 8px;
+  font-weight: 800;
+}
+.character {
+  position: relative;
+  z-index: 1;
+  width: 110px;
+  text-align: center;
+}
+.avatar {
+  width: 74px;
+  height: 74px;
+  margin: auto;
+  border-radius: 50%;
+  background: #efc39e;
+  border: 5px solid #fff8ef;
+  display: grid;
+  place-items: center;
+  font-size: 2.3rem;
+}
+.body-shape {
+  width: 100px;
+  height: 72px;
+  margin: -4px auto 0;
+  border-radius: 28px 28px 8px 8px;
+  background: #477d9a;
+  border: 4px solid #fff8ef;
+}
+.pharmacist .avatar { background: #edc5a5; }
+.pharmacist .body-shape { background: #fff; border-color: #e8751a; }
+.character small {
+  display: block;
+  background: #fff;
+  padding: 2px 6px;
+  border-radius: 6px;
+  margin-top: 5px;
+}
+.progress {
+  height: 8px;
+  border-radius: 8px;
+  background: #f2dfcc;
+  overflow: hidden;
+  margin: 12px 0;
+}
+.progress > div {
+  height: 100%;
+  width: 0;
+  background: var(--orange);
+  transition: width .2s;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+  gap: 9px;
+  margin-top: 12px;
+}
+button {
+  border: 2px solid var(--orange);
+  background: white;
+  color: var(--ink);
+  padding: 11px 13px;
+  border-radius: 9px;
+  cursor: pointer;
+  text-align: left;
+  transition: background .15s, transform .15s;
+}
+button:hover:not(:disabled) {
+  background: var(--orange-light);
+  transform: translateY(-1px);
+}
+button:focus-visible {
+  outline: 3px solid #a76b00;
+  outline-offset: 3px;
+}
+button:disabled { opacity: .5; cursor: default; }
+.primary {
+  background: var(--orange);
+  color: white;
+  font-weight: 700;
+  text-align: center;
+}
+.primary:hover:not(:disabled) { background: #c95d0d; color: white; }
+.danger { border-color: var(--red); }
+.answer {
+  background: #fff7ed;
+  border-left: 4px solid var(--orange);
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+}
+.answer strong {
+  display: block;
+  font-size: .83rem;
+  color: var(--muted);
+}
+.feedback {
+  border-radius: 12px;
+  padding: 16px;
+  margin: 14px 0;
+}
+.feedback.ok { background: var(--green-light); border: 2px solid var(--green); }
+.feedback.bad { background: var(--red-light); border: 2px solid var(--red); }
+.feedback.mid { background: var(--amber-light); border: 2px solid var(--amber); }
+.notice {
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--amber-light);
+  margin: 12px 0;
+}
+.good { color: var(--green); }
+.bad-text { color: var(--red); }
+.score { font-size: 2rem; font-weight: 800; }
+.timer { font-size: 2rem; font-weight: 800; }
+footer { margin-top: 30px; }
+details { margin: 12px 0; }
+summary { cursor: pointer; font-weight: 700; padding: 6px 0; }
+li { margin: 5px 0; }
+a { color: #a84c08; }
+@media (max-width: 500px) {
+  main { padding: 12px; }
+  .scene { min-height: 180px; }
+  .character { width: 95px; }
+  .body-shape { width: 85px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>🧡 Punkt szczepień w aptece</h1>
+  <p class="muted">Symulator edukacyjny farmaceuty — wersja prototypowa</p>
+</header>
+
+<div id="app" aria-live="polite"></div>
+
+<footer>
+<details class="card">
+  <summary>Materiały edukacyjne i źródła</summary>
+
+  <h3>Zakres szczepień w aptekach</h3>
+  <p>W 2026 r. wykaz szczepień możliwych do realizacji w aptekach został rozszerzony. Zakres konkretnego świadczenia, wskazania, uprawnienia, finansowanie i dostępność preparatu należy każdorazowo sprawdzić w aktualnych przepisach i dokumentacji produktu.</p>
+
+  <h3>Podstawowe zasady</h3>
+  <ul>
+    <li>Szczepienia w aptekach dotyczą osób pełnoletnich.</li>
+    <li>Każde szczepienie poprzedza aktualne badanie kwalifikacyjne.</li>
+    <li>Kwestionariusz należy wypełnić przed każdą wizytą szczepienną.</li>
+    <li>Badanie kwalifikacyjne jest ważne 24 godziny.</li>
+    <li>Przeciwwskazania i środki ostrożności zależą od konkretnej szczepionki.</li>
+    <li>Po szczepieniu zalecana jest obserwacja przez około 15 minut; w określonych sytuacjach może być potrzebna dłuższa obserwacja.</li>
+    <li>Higiena rąk jest obowiązkowa. Rękawiczki nie zastępują higieny rąk.</li>
+    <li>Przed podaniem trzeba zweryfikować pacjenta, preparat, dawkę, drogę podania, miejsce podania, serię, termin ważności i warunki przechowywania.</li>
+  </ul>
+
+  <h3>Ważne źródła</h3>
+  <ul>
+    <li><a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noopener">GIS/GIF — szczepienia w aptekach</a></li>
+    <li><a href="https://www.gov.pl/web/gis/katalog-szczepien-dostepnych-w-aptekach-poszerzony" target="_blank" rel="noopener">GIS — katalog szczepień</a></li>
+    <li><a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noopener">GIS/GIF — wytyczne dla punktów szczepień</a></li>
+    <li><a href="https://szczepienia.pzh.gov.pl/dla-lekarzy/kwalifikacja-do-szczepienia/" target="_blank" rel="noopener">PZH — kwalifikacja do szczepienia</a></li>
+    <li><a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noopener">Ministerstwo Zdrowia — świadczenia w aptekach i POZ</a></li>
+    <li><a href="https://pacjent.gov.pl/aktualnosc/zaszczep-sie-w-aptece" target="_blank" rel="noopener">Pacjent.gov.pl — szczepienia w aptekach</a></li>
+  </ul>
+
+  <div class="notice">
+    <strong>Uwaga:</strong> to prototyp gry edukacyjnej. Nie jest narzędziem do rzeczywistej kwalifikacji ani instrukcją wykonywania procedur medycznych. Przed wykorzystaniem szkoleniowym scenariusze muszą zostać zweryfikowane przez eksperta klinicznego i farmaceutę odpowiedzialnego za szczepienia.
+  </div>
+</details>
+</footer>
+</main>
+
+<script>
+"use strict";
+
+/* =========================================================
+   DANE SCENARIUSZY
+   expected:
+   continue - kontynuuj formalną ocenę
+   defer    - odrocz i oceń ponownie
+   doctor   - konsultacja / kwalifikacja lekarska
+   outscope - poza zakresem szczepień w aptece
+========================================================= */
+
+const patients = [
+{
+ id:1, name:"Anna Nowak", vaccine:"grypie", age:34,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie. Nie wystąpiła ciężka reakcja po szczepieniu.",
+ immune:"Nie przyjmuje leków immunosupresyjnych.",
+ bleeding:"Nie zgłasza zaburzeń krzepnięcia ani leczenia przeciwkrzepliwego.",
+ previous:"Szczepienie przeciw grypie dwa lata temu. Bez problemów.",
+ health:"Czuje się dobrze. Bez objawów infekcji.",
+ recent:"Nie otrzymała ostatnio innej szczepionki.",
+ expected:"continue",
+ reason:"Brak zgłoszonych sygnałów alarmowych w przedstawionym wywiadzie. Można kontynuować formalną ocenę, sprawdzając wskazania i ChPL konkretnego preparatu.",
+ avatar:"👩🏻", color:"#4784a0"
+},
+{
+ id:2, name:"Marek Zieliński", vaccine:"grypie", age:52,
+ temp:"38,4°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Co roku szczepienie przeciw grypie. Bez problemów.",
+ health:"Ból gardła, dreszcze i złe samopoczucie od wczoraj.",
+ recent:"Nie.",
+ expected:"defer",
+ reason:"Gorączka i objawy ostrej choroby przemawiają za odroczeniem szczepienia do czasu poprawy stanu zdrowia. Należy ocenić potrzebę konsultacji medycznej."
+},
+{
+ id:3, name:"Zosia Kaczmarek", vaccine:"COVID-19", age:16,
+ temp:"36,5°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienia zgodnie z kalendarzem.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"outscope",
+ reason:"Osoby niepełnoletnie nie są szczepione w aptecznym punkcie szczepień. Należy wskazać właściwy punkt realizacji świadczenia."
+},
+{
+ id:4, name:"Halina Wrona", vaccine:"grypie", age:67,
+ temp:"36,8°C", allergy:"Nie zgłasza innych alergii.",
+ severe:"Tak. Po poprzedniej dawce wystąpiły duszność i obrzęk twarzy, konieczna była pomoc ratunkowa.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Ciężka reakcja bezpośrednio po poprzednim szczepieniu.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"doctor",
+ reason:"Opis sugeruje ciężką reakcję nadwrażliwości po wcześniejszej dawce. Konieczna jest ocena dokumentacji, konkretnego preparatu i konsultacja lekarska. Nie należy automatycznie kontynuować szczepienia."
+},
+{
+ id:5, name:"Ewa Mazur", vaccine:"grypie", age:29,
+ temp:"36,7°C", allergy:"Alergia na pyłki traw.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienia przeciw grypie co roku, bez reakcji.",
+ health:"Katar sienny, ale bez objawów ostrej infekcji.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Sama alergia na pyłki nie jest automatycznie przeciwwskazaniem. Należy jednak sprawdzić skład konkretnej szczepionki i pozostałe elementy kwalifikacji."
+},
+{
+ id:6, name:"Tomasz Lis", vaccine:"COVID-19", age:73,
+ temp:"36,5°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Cztery dawki przeciw COVID-19, bez ciężkich reakcji.",
+ health:"Czuje się dobrze. Chce skorzystać z aktualnego szczepienia.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Wiek i zwiększone ryzyko ciężkiego przebiegu choroby mogą przemawiać za profilaktyką. Trzeba sprawdzić aktualne zalecenia, odstępy, dostępność i kwalifikację do konkretnego preparatu."
+},
+{
+ id:7, name:"Jan Sadowski", vaccine:"grypie", age:58,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienie przeciw COVID-19 dwa tygodnie temu.",
+ health:"Czuje się dobrze.",
+ recent:"Tak. Szczepienie przeciw COVID-19 dwa tygodnie temu.",
+ expected:"continue",
+ reason:"Samo niedawne szczepienie przeciw COVID-19 nie oznacza automatycznie konieczności odroczenia szczepienia przeciw grypie. Trzeba uwzględnić konkretne preparaty i aktualne zalecenia dotyczące koadministracji."
+},
+{
+ id:8, name:"Ola Bielecka", vaccine:"COVID-19", age:31,
+ temp:"39,0°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Dwie dawki, bez ciężkich reakcji.",
+ health:"Kaszel i wysoka gorączka od wczoraj.",
+ recent:"Nie.",
+ expected:"defer",
+ reason:"Wysoka gorączka i objawy ostrej choroby wymagają odroczenia szczepienia i oceny stanu pacjentki."
+},
+{
+ id:9, name:"Stefan Pawlak", vaccine:"grypie", age:68,
+ temp:"36,4°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienie co roku.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Można kontynuować ocenę. Należy sprawdzić konkretny preparat, wskazania, dostępność oraz aktualne warunki refundacji. Nie wolno zakładać ceny wyłącznie na podstawie wieku."
+},
+{
+ id:10, name:"Krystyna Duda", vaccine:"pneumokokom", age:71,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Nie szczepiła się przeciw pneumokokom.",
+ health:"Przewlekła choroba płuc. Lekarz zalecił szczepienie.",
+ recent:"Nie.",
+ expected:"doctor",
+ reason:"Choroba przewlekła nie jest sama w sobie przeciwwskazaniem. W tym scenariuszu trzeba jednak zweryfikować wskazanie, dokumentację i zakres uprawnień do kwalifikacji. Przy niepełnych danych właściwa jest konsultacja lekarska."
+},
+{
+ id:11, name:"Magda Bąk", vaccine:"COVID-19", age:39,
+ temp:"36,7°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienia przeciw COVID-19 w poprzednich sezonach.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Można kontynuować ocenę, sprawdzając aktualny tryb zapisów, dostępność preparatu, schemat i dokumentację."
+},
+{
+ id:12, name:"Roman Kruk", vaccine:"grypie", age:61,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Tak. Po przeszczepieniu nerki przyjmuje leki immunosupresyjne.",
+ bleeding:"Nie.",
+ previous:"Szczepienie w poprzednim roku.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"doctor",
+ reason:"Pacjent po przeszczepieniu i leczony immunosupresyjnie wymaga indywidualnej oceny. Nie należy automatycznie traktować choroby przewlekłej jako przeciwwskazania, ale w tym przypadku scenariusz wymaga konsultacji lekarskiej."
+},
+{
+ id:13, name:"Paweł Wilk", vaccine:"grypie", age:45,
+ temp:"36,5°C", allergy:"Silna alergia pokarmowa na białko jaja kurzego.",
+ severe:"Nie zgłasza reakcji anafilaktycznej po szczepionce.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienia przeciw grypie w poprzednich latach, bez ciężkiej reakcji.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Alergia na białko jaja nie jest uniwersalnym automatycznym zakazem szczepienia przeciw grypie. Należy sprawdzić dokładną charakterystykę produktu leczniczego i aktualne zalecenia."
+},
+{
+ id:14, name:"Wanda Sowa", vaccine:"grypie", age:72,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienie co roku.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Można kontynuować ocenę. U osób starszych należy uwzględnić dostępność preparatów preferowanych w danej grupie wieku, ale wybór wymaga odniesienia do aktualnych zaleceń i ChPL."
+},
+{
+ id:15, name:"Adam Kot", vaccine:"grypie", age:37,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Dotychczas się nie szczepił.",
+ health:"Miesiąc temu przebył grypę. Obecnie czuje się dobrze.",
+ recent:"Nie.",
+ expected:"continue",
+ reason:"Przebycie grypy w sezonie nie musi automatycznie wykluczać szczepienia. Należy sprawdzić aktualne zalecenia, stan pacjenta i wskazania."
+},
+{
+ id:16, name:"Bartosz Lis", vaccine:"grypie", age:44,
+ temp:"36,6°C", allergy:"Brak znanych alergii.",
+ severe:"Nie.",
+ immune:"Nie.",
+ bleeding:"Nie.",
+ previous:"Szczepienie dwa lata temu.",
+ health:"Czuje się dobrze.",
+ recent:"Nie.",
+ oldQualification:true,
+ expected:"continue",
+ reason:"Poprzednie badanie kwalifikacyjne sprzed trzech dni nie jest już ważne. Należy przeprowadzić aktualne badanie przed dzisiejszą wizytą."
+}
+];
+
+/* =========================================================
+   PYTANIA WYWIADU
+========================================================= */
+
+const questions = [
+ ["age","Potwierdź wiek pacjenta"],
+ ["temp","Sprawdź temperaturę"],
+ ["health","Zapytaj o aktualny stan zdrowia"],
+ ["allergy","Zapytaj o alergie i reakcje na składniki"],
+ ["severe","Zapytaj o ciężkie reakcje po poprzednich szczepieniach"],
+ ["immune","Zapytaj o immunosupresję i choroby przewlekłe"],
+ ["bleeding","Zapytaj o krzepnięcie i leki przeciwkrzepliwe"],
+ ["previous","Zapytaj o historię szczepień"],
+ ["recent","Sprawdź ostatnie szczepienia"],
+ ["oldQualification","Sprawdź aktualność kwalifikacji"]
+];
+
+const decisions = [
+ {id:"continue",label:"Kontynuuję ocenę i weryfikuję preparat"},
+ {id:"defer",label:"Odroczam szczepienie"},
+ {id:"doctor",label:"Kieruję do konsultacji / kwalifikacji lekarskiej"},
+ {id:"outscope",label:"Kieruję do właściwego punktu poza apteką"}
+];
+
+/* =========================================================
+   PROCEDURA — KOLEJNOŚĆ EDUKACYJNA
+========================================================= */
+
+const procedure = [
+ {
+  title:"Potwierdź tożsamość pacjenta i sprawdź dokumentację",
+  detail:"Zweryfikuj dane pacjenta, zlecenie, wskazanie i aktualność kwalifikacji."
+ },
+ {
+  title:"Przekaż informację o przetwarzaniu danych",
+  detail:"Przedstaw obowiązek informacyjny zgodnie z dokumentacją administratora danych."
+ },
+ {
+  title:"Omów korzyści, ryzyko i możliwe NOP",
+  detail:"Wyjaśnij spodziewane odczyny, objawy alarmowe i możliwość zadania pytań."
+ },
+ {
+  title:"Uzyskaj świadomą zgodę i sprawdź kwestionariusz",
+  detail:"Upewnij się, że odpowiedzi są kompletne i wyjaśniono wszystkie wątpliwości."
+ },
+ {
+  title:"Zweryfikuj szczepionkę i jej warunki przechowywania",
+  detail:"Sprawdź nazwę, dawkę, serię, termin ważności, wygląd, drogę podania i łańcuch chłodniczy."
+ },
+ {
+  title:"Przygotuj stanowisko i pomieszczenie",
+  detail:"Zapewnij prywatność, właściwe wyposażenie, dostęp do zestawu przeciwwstrząsowego i procedur awaryjnych."
+ },
+ {
+  title:"Wykonaj higienę rąk",
+  detail:"Higiena rąk jest niezbędna. Rękawiczki jej nie zastępują."
+ },
+ {
+  title:"Przygotuj jednorazowy sprzęt",
+  detail:"Postępuj zgodnie z ChPL, procedurami placówki i zasadami aseptyki."
+ },
+ {
+  title:"Przeprowadź podanie zgodnie z ChPL i przeszkoleniem",
+  detail:"W grze etap jest wyłącznie symulacją. Nie stanowi instrukcji wykonywania iniekcji."
+ },
+ {
+  title:"Zaplanuj obserwację pacjenta",
+  detail:"Standardowo około 15 minut, zgodnie z preparatem, sytuacją kliniczną i procedurą."
+ },
+ {
+  title:"Udokumentuj świadczenie",
+  detail:"Uzupełnij dokumentację medyczną i elektroniczną Kartę Szczepień zgodnie z obowiązującymi zasadami."
+ }
+];
+
+/* =========================================================
+   STAN GRY
+========================================================= */
+
+const app = document.getElementById("app");
+
+let queue = [];
+let index = 0;
+let patient = null;
+let asked = new Set();
+let phase = "intro";
+let score = 0;
+let maxScore = 0;
+let trust = 3;
+let mistakes = 0;
+let procedureOrder = [];
+let procedureDone = 0;
+let eventCorrect = false;
+let currentDecision = null;
+let resultText = "";
+
+function shuffle(items) {
+ const copy = [...items];
+ for (let i=copy.length-1;i>0;i--) {
+  const j=Math.floor(Math.random()*(i+1));
+  [copy[i],copy[j]]=[copy[j],copy[i]];
+ }
+ return copy;
+}
+
+function startGame() {
+ queue = shuffle(patients).slice(0,8);
+ index=0;
+ score=0;
+ maxScore=0;
+ trust=3;
+ mistakes=0;
+ nextPatient();
+}
+
+function nextPatient() {
+ patient=queue[index];
+ asked=new Set();
+ phase="talk";
+ procedureDone=0;
+ mistakes=0;
+ eventCorrect=false;
+ currentDecision=null;
+ render();
+}
+
+function header() {
+ return `
+ <div class="topbar">
+  <span>Pacjent ${index+1}/${queue.length}</span>
+  <span>⭐ ${score} pkt</span>
+  <span class="hearts"> ${"♥".repeat(trust)}${"♡".repeat(3-trust)}</span>
+ </div>
+ <div class="progress"><div style="width:${(index/queue.length)*100}%"></div></div>`;
+}
+
+function scene() {
+ return `
+ <div class="scene">
+  <div class="shelf"></div>
+  <div class="sign">APTEKA • PUNKT SZCZEPIEŃ</div>
+  <div class="character">
+   <div class="avatar">${patient.avatar || "🧑"}</div>
+   <div class="body-shape" style="background:${patient.color || "#477d9a"}"></div>
+   <small>${patient.name}</small>
+  </div>
+  <div class="character pharmacist">
+   <div class="avatar">👩‍⚕️</div>
+   <div class="body-shape"></div>
+   <small>Farmaceuta</small>
+  </div>
+ </div>`;
+}
+
+function questionValue(key) {
+ if(key==="age") return patient.age+" lat";
+ if(key==="oldQualification") {
+  return patient.oldQualification
+   ? "Poprzednia kwalifikacja sprzed 3 dni — nieaktualna"
+   : "Brak wcześniejszej kwalifikacji do dzisiejszej wizyty";
+ }
+ return patient[key] || "Brak danych — należy dopytać";
+}
+
+function renderTalk() {
+ let html=header()+scene()+`
+ <section class="card">
+  <h2>${patient.name}</h2>
+  <p>Pacjent prosi o szczepienie przeciw <strong>${patient.vaccine}</strong>.</p>
+  <p class="muted">Przeprowadź wywiad. Zanim podejmiesz decyzję, zbierz wszystkie informacje.</p>
+  <h3>Wywiad z pacjentem</h3>
+  <div class="grid">`;
+
+ questions.forEach(([key,label])=>{
+  html+=`<button data-action="question" data-key="${key}" ${asked.has(key)?"disabled":""}>
+   ${asked.has(key)?"✓ ":""}${label}
+  </button>`;
+ });
+
+ html+=`</div>`;
+
+ if(asked.size) {
+  html+=`<h3>Uzyskane informacje</h3>`;
+  questions.forEach(([key,label])=>{
+   if(asked.has(key)) {
+    html+=`<div class="answer"><strong>${label}</strong>${questionValue(key)}</div>`;
+   }
+  });
+ }
+
+ html+=`
+ <p><strong>Uzupełniono: ${asked.size}/${questions.length}</strong></p>
+ </section>`;
+
+ if(asked.size===questions.length) {
+  html+=`
+  <section class="card">
+   <h2>Decyzja farmaceuty</h2>
+   <p>Jaki powinien być następny krok?</p>
+   <div class="grid">`;
+  decisions.forEach(d=>{
+   html+=`<button data-action="decision" data-value="${d.id}">${d.label}</button>`;
+  });
+  html+=`</div></section>`;
+ } else {
+  html+=`<div class="notice">Najpierw zbierz cały wywiad. Nie podejmuj decyzji na podstawie niepełnych danych.</div>`;
+ }
+ return html;
+}
+
+function assessDecision(choice) {
+ const correct=choice===patient.expected;
+ currentDecision=choice;
+ maxScore+=4;
+
+ if(correct) {
+  score+=4;
+  resultText="Decyzja zgodna z założeniami scenariusza.";
+ } else {
+  trust=Math.max(0,trust-1);
+  resultText="Decyzja niezgodna z założeniami scenariusza. W realnej praktyce wątpliwości należy rozstrzygać zgodnie z aktualnymi przepisami, ChPL i kompetencjami.";
+ }
+
+ if(choice==="continue" && correct) {
+  phase="procedure";
+  procedureOrder=procedure.map((_,i)=>i);
+  render();
+ } else {
+  phase="decisionFeedback";
+  render();
+ }
+}
+
+function renderDecisionFeedback() {
+ const correct=currentDecision===patient.expected;
+ return header()+scene()+`
+ <div class="feedback ${correct?"ok":"bad"}">
+  <h2>${correct?"Dobra decyzja":"Sprawdź tok rozumowania"}</h2>
+  <p>${resultText}</p>
+  <p><strong>Uzasadnienie scenariusza:</strong> ${patient.reason}</p>
+  <p><strong>Wybrano:</strong> ${decisions.find(d=>d.id===currentDecision).label}</p>
+  <p><strong>Oczekiwany następny krok:</strong> ${decisions.find(d=>d.id===patient.expected).label}</p>
+ </div>
+ <button class="primary" data-action="next">Następny pacjent</button>`;
+}
+
+function renderProcedure() {
+ let html=header()+scene()+`
+ <section class="card">
+  <h2>Procedura — symulacja</h2>
+  <p>Wybierz kroki w prawidłowej kolejności.</p>
+  <p><strong>Postęp: ${procedureDone}/${procedure.length}</strong></p>
+  <div class="progress"><div style="width:${procedureDone/procedure.length*100}%"></div></div>`;
+
+ procedure.forEach((step,i)=>{
+  if(i<procedureDone) {
+   html+=`<div class="answer good"><strong>✓ ${i+1}. ${step.title}</strong>${step.detail}</div>`;
+  }
+ });
+
+ if(procedureDone<procedure.length) {
+  html+=`<h3>Wybierz następny krok</h3><div class="grid">`;
+  procedure.forEach((step,i)=>{
+   if(i>=procedureDone) {
+    html+=`<button data-action="step" data-index="${i}">${i+1}. ${step.title}</button>`;
+   }
+  });
+  html+=`</div>`;
+ }
+
+ if(mistakes) {
+  html+=`<p class="bad-text">Błędne próby: ${mistakes}</p>`;
+ }
+ html+=`</section>`;
+ return html;
+}
+
+function doStep(i) {
+ if(i!==procedureDone) {
+  mistakes++;
+  trust=Math.max(0,trust-1);
+  render();
+  return;
+ }
+ procedureDone++;
+ if(procedureDone===procedure.length) {
+  phase="observation";
+  render();
+  return;
+ }
+ render();
+}
+
+function renderObservation() {
+ return header()+scene()+`
+ <section class="card">
+  <h2>Obserwacja po szczepieniu</h2>
+  <p>Pacjent pozostaje w punkcie szczepień pod obserwacją.</p>
+  <div class="timer" id="timer">0:00</div>
+  <div class="progress"><div id="timerbar"></div></div>
+  <p class="muted">To przyspieszona symulacja czasu gry, a nie rzeczywiste 15 minut. W praktyce obowiązuje czas i procedura właściwa dla konkretnej sytuacji.</p>
+  <button class="primary" data-action="start-observation">Rozpocznij symulację obserwacji</button>
+ </section>`;
+}
+
+let observationInterval=null;
+
+function startObservation() {
+ if(observationInterval) clearInterval(observationInterval);
+ let seconds=0;
+ const duration=15;
+ const timer=document.getElementById("timer");
+ const bar=document.getElementById("timerbar");
+ const button=document.querySelector('[data-action="start-observation"]');
+ if(button) button.disabled=true;
+
+ observationInterval=setInterval(()=>{
+  seconds++;
+  if(timer) timer.textContent=`${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`;
+  if(bar) bar.style.width=`${seconds/duration*100}%`;
+
+  if(seconds>=duration) {
+   clearInterval(observationInterval);
+   observationInterval=null;
+   finishObservation();
+  }
+ },500);
+}
+
+function finishObservation() {
+ // Zasłabnięcie jest przypisane do scenariusza, a nie losowane.
+ if(patient.id===6) {
+  phase="event";
+ } else {
+  phase="documentation";
+ }
+ render();
+}
+
+function renderEvent() {
+ return header()+scene()+`
+ <section class="card">
+  <h2>Pacjent zgłasza nagłe osłabienie</h2>
+  <p>W symulacji pacjent blednie i osuwa się na krześle.</p>
+  <div class="notice">To scenariusz szkoleniowy. W realnym zdarzeniu należy niezwłocznie uruchomić obowiązującą procedurę ratunkową i wezwać pomoc odpowiednio do stanu pacjenta.</div>
+  <h3>Wybierz najlepszy pierwszy kierunek działania</h3>
+  <div class="grid">
+   <button data-action="event" data-value="correct">Zabezpiecz pacjenta, oceń stan i przytomność, wezwij pomoc zgodnie z procedurą i monitoruj funkcje życiowe.</button>
+   <button data-action="event" data-value="wrong">Podaj kawę i pozwól pacjentowi samodzielnie wrócić do domu.</button>
+   <button data-action="event" data-value="wrong">Pozostaw pacjenta bez nadzoru i obsłuż kolejną osobę.</button>
+  </div>
+ </section>`;
+}
+
+function renderDocumentation() {
+ return header()+scene()+`
+ <section class="card">
+  <h2>Dokumentacja</h2>
+  <p>Ostatni etap symulacji: uzupełnij dokumentację świadczenia.</p>
+  <div class="answer"><strong>Pacjent</strong>${patient.name}</div>
+  <div class="answer"><strong>Szczepienie</strong>${patient.vaccine}</div>
+  <div class="answer"><strong>Dokumentacja</strong>Dokumentacja medyczna i elektroniczna Karta Szczepień — zgodnie z aktualnymi wymaganiami.</div>
+  <button class="primary" data-action="finish">Zakończ wizytę</button>
+ </section>`;
+}
+
+function finishVisit() {
+ const procedurePoints=Math.max(0,3-mistakes);
+ score+=procedurePoints;
+ maxScore+=3;
+ phase="feedback";
+ render();
+}
+
+function renderFeedback() {
+ const correct=currentDecision===patient.expected;
+ return header()+scene()+`
+ <div class="feedback ${correct?"ok":"mid"}">
+  <h2>Wizyta zakończona</h2>
+  <p>${patient.reason}</p>
+  <p>Wynik procedury: ${Math.max(0,3-mistakes)}/3 pkt.</p>
+  <p>Wywiad: ${asked.size}/${questions.length} pytań.</p>
+  <p>Decyzja: ${decisions.find(d=>d.id===currentDecision)?.label || "—"}</p>
+ </div>
+ <button class="primary" data-action="next">Następny pacjent</button>`;
+}
+
+function renderEnd() {
+ const percent=maxScore?Math.round(score/maxScore*100):0;
+ let title="Warto jeszcze poćwiczyć";
+ if(percent>=85) title="Świetna praca!";
+ else if(percent>=65) title="Dobry wynik!";
+ return `
+ <section class="card">
+  <h2>${title}</h2>
+  <div class="score">${score}/${maxScore} pkt</div>
+  <p>Wynik: ${percent}%</p>
+  <p>Poziom zaufania: ${trust}/3</p>
+  <div class="notice">
+   <strong>Najważniejsza zasada:</strong>
+   prawidłowa kwalifikacja jest zależna od pacjenta, wskazania, konkretnego preparatu, aktualnej ChPL, przepisów i kompetencji osoby wykonującej świadczenie.
+  </div>
+  <p class="muted">To wersja prototypowa. Nie zastępuje szkolenia, dokumentacji placówki, konsultacji lekarskiej ani obowiązujących procedur.</p>
+  <button class="primary" data-action="restart">Zagraj ponownie</button>
+ </section>`;
+}
+
+function render() {
+ let html="";
+ if(phase==="talk") html=renderTalk();
+ else if(phase==="decisionFeedback") html=renderDecisionFeedback();
+ else if(phase==="procedure") html=renderProcedure();
+ else if(phase==="observation") html=renderObservation();
+ else if(phase==="event") html=renderEvent();
+ else if(phase==="documentation") html=renderDocumentation();
+ else if(phase==="feedback") html=renderFeedback();
+ else if(phase==="end") html=renderEnd();
+ app.innerHTML=html;
+}
+
+function next() {
+ index++;
+ if(index>=queue.length || trust<=0) {
+  phase="end";
+  render();
+ } else {
+  nextPatient();
+ }
+}
+
+/* =========================================================
+   OBSŁUGA ZDARZEŃ
+========================================================= */
+
+app.addEventListener("click",event=>{
+ const button=event.target.closest("button");
+ if(!button || button.disabled) return;
+
+ const action=button.dataset.action;
+
+ if(action==="question") {
+  asked.add(button.dataset.key);
+  render();
+ }
+
+ if(action==="decision") {
+  if(asked.size!==questions.length) return;
+  assessDecision(button.dataset.value);
+ }
+
+ if(action==="step") {
+  doStep(Number(button.dataset.index));
+ }
+
+ if(action==="start-observation") {
+  startObservation();
+ }
+
+ if(action==="event") {
+  if(button.dataset.value==="correct") {
+   score+=3;
+   maxScore+=3;
+   eventCorrect=true;
+   phase="documentation";
+  } else {
+   trust=Math.max(0,trust-1);
+   maxScore+=3;
+   eventCorrect=false;
+   phase="documentation";
+  }
+  render();
+ }
+
+ if(action==="finish") {
+  finishVisit();
+ }
+
+ if(action==="next") {
+  next();
+ }
+
+ if(action==="restart") {
+  startGame();
+ }
+});
+
+/* =========================================================
+   START
+========================================================= */
+
+function intro() {
+ app.innerHTML=`
+ <section class="card">
+  <h2>Witaj w punkcie szczepień!</h2>
+  <p>Twoim zadaniem jest przeprowadzenie rozmowy z pacjentem, zebranie informacji, podjęcie właściwej decyzji i przejście przez symulację procedury.</p>
+  <div class="notice">
+   <strong>Cel gry:</strong> bezpieczeństwo pacjenta. Nie każda wizyta kończy się szczepieniem. Czasami właściwą decyzją jest odroczenie albo konsultacja.
+  </div>
+  <ul>
+   <li>8 losowo wybranych pacjentów z puli 16 scenariuszy.</li>
+   <li>Wywiad przed każdą decyzją.</li>
+   <li>Ocena decyzji i uzasadnienie.</li>
+   <li>Symulacja procedury i dokumentacji.</li>
+   <li>System punktów i zaufania.</li>
+  </ul>
+  <button class="primary" data-action="begin">Rozpocznij dyżur</button>
+ </section>`;
+}
+
+app.addEventListener("click",event=>{
+ const button=event.target.closest('[data-action="begin"]');
+ if(button) startGame();
+});
+
+intro();
+</script>
+</body>
+</html>
