@@ -91,7 +91,10 @@ export default function ShingrixQualification({ algorithm, answers, onAnswer, ev
         <ul>{algorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul>
         <div className="algorithm-source-links">{algorithm.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
       </div>
-      <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
+      <div className="algorithm-result-actions">
+        <button type="button" className="algorithm-back" onClick={() => setCurrentIndex(Math.max(visibleQuestions.length - 1, 0))}>← Wróć do pytań</button>
+        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
+      </div>
     </div>}
   </section>;
 }
