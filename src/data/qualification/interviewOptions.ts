@@ -22,6 +22,22 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
   const text = question.text.toLocaleLowerCase("pl");
   const key = id + " " + text;
 
+  if (/pregnancy-flu/.test(id)) {
+    return [
+      option("yes", "Tak, jestem w ciąży lub w okresie połogu", "Ustal etap ciąży lub połogu i dobierz właściwą ścieżkę."),
+      option("no", "Nie, nie jestem w ciąży ani w połogu", "Ta sytuacja mnie obecnie nie dotyczy."),
+      option("unknown", "Nie mogę tego potwierdzić", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/tbe-pregnancy/.test(id)) {
+    return [
+      option("yes", "Tak, jestem w ciąży lub karmię piersią", "Ustal, która sytuacja dotyczy pacjentki i oceń ją według ChPL."),
+      option("no", "Nie, nie jestem w ciąży ani nie karmię piersią", "Żadna z tych sytuacji mnie nie dotyczy."),
+      option("unknown", "Nie mogę tego potwierdzić", "Wymaga doprecyzowania."),
+    ];
+  }
+
   if (/pregnancy-plans|plan.*ciąż|planuj.*ciąż/.test(key)) {
     return [
       option("yes", "Tak, planuję ciążę", "Uwzględnij planowany termin."),
@@ -198,7 +214,7 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
-  if (/current-season-dose|already-vaccinated-this-season/.test(id)) {
+  if (/current-season-dose|already-vaccinated-this-season|flu-current-season-dose/.test(id)) {
     return [
       option("yes", "Tak, otrzymałem/am już dawkę w tym sezonie", "Ustal datę, preparat i liczbę dawek."),
       option("no", "Nie, nie otrzymałem/am jeszcze dawki w tym sezonie", "Potwierdź to w dokumentacji."),
@@ -291,6 +307,30 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
       option("yes", "Tak, mam rozpoznaną otyłość", "Ustal aktualne BMI i znaczenie kliniczne."),
       option("no", "Nie, nie mam rozpoznanej otyłości", "Pacjent zaprzecza rozpoznaniu."),
       option("unknown", "Nie wiem / nie znam swojego BMI", "Wymaga doprecyzowania."),
+    ];
+  }
+
+  if (/hpv-first-dose-age-under15/.test(id)) {
+    return [
+      option("yes", "Tak, pierwszą dawkę podano przed 15. urodzinami", "Schemat zależy od wieku w dniu pierwszej dawki."),
+      option("no", "Nie, pierwszą dawkę podano po ukończeniu 15 lat", "Zweryfikuj schemat trzydawkowy w ChPL."),
+      option("unknown", "Nie pamiętam, w jakim wieku rozpoczęto cykl", "Sprawdź datę pierwszej dawki i datę urodzenia."),
+    ];
+  }
+
+  if (/hpv-syncope/.test(id)) {
+    return [
+      option("yes", "Tak, zdarzały mi się omdlenia przy iniekcjach", "Zaplanuj szczepienie w bezpiecznej pozycji i obserwację."),
+      option("no", "Nie, nie mdlałem/am podczas iniekcji", "Nie zgłaszam takich epizodów."),
+      option("unknown", "Nie pamiętam / nie mam pewności", "Dopytaj o wcześniejsze reakcje."),
+    ];
+  }
+
+  if (/hpv-funding/.test(id)) {
+    return [
+      option("yes", "Tak, chcę sprawdzić możliwość finansowania", "Zweryfikuj aktualny program, refundację i kryteria."),
+      option("no", "Nie, nie potrzebuję finansowania", "Pacjent akceptuje odpłatność, jeśli szczepienie będzie wskazane."),
+      option("unknown", "Nie wiem, jakie są możliwości finansowania", "Wyjaśnij aktualne zasady i dostępność."),
     ];
   }
 
