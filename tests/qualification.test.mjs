@@ -200,11 +200,14 @@ test("konfiguracja nie zawiera cykli w zależnościach pytań", () => {
   }
 });
 
-test("reguły o wyższym priorytecie wygrywają przy kilku dopasowaniach", () => {
+test("reguły o wyższym priorytecie wygrywają, ale evaluator zachowuje wszystkie równoczesne ustalenia", () => {
   const algorithm = makeFixture();
   const result = evaluateAlgorithm(algorithm, { parent: "unknown", independent: "yes" });
   assert.equal(result.outcome, "medical_review");
-  assert.deepEqual(result.matchedRuleIds, ["independent-review"]);
+  assert.deepEqual(result.matchedRuleIds, ["independent-review", "parent-defer"]);
+  assert.match(result.explanation, /Review rule/);
+  assert.match(result.explanation, /Defer rule/);
+  assert.ok(result.unansweredRequiredQuestions.includes("parent"));
 });
 test("przeciwwskazanie ma pierwszeństwo przed konsultacją", () => {
   const algorithm = makeFixture();
