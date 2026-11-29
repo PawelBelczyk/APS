@@ -44,6 +44,7 @@ test("brak faktu nie oznacza ujemnej informacji o alergii lub chorobie", () => {
 import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
 import { getVisibleAlgorithmQuestions } from "../src/data/qualificationAlgorithms.ts";
 import { requiresDocumentedEvidence } from "../src/data/qualification/types.ts";
+import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
 
 test("automatycznie pomija wyłącznie udokumentowane choroby i szczepienia", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-052");
@@ -737,4 +738,14 @@ test("samo zgłoszenie łagodnej dolegliwości nie oznacza umiarkowanej lub ostr
     },
   };
   assert.equal(getKnownPatientAnswers(acuteIllness)["tbe-acute-illness"], "yes");
+});
+
+
+test("każde pytanie zarejestrowanych algorytmów deklaruje jawny poziom wymaganych dowodów", () => {
+  const missing = qualificationAlgorithms.flatMap((algorithm) =>
+    algorithm.questions
+      .filter((question) => !question.evidenceRequirement)
+      .map((question) => `${algorithm.id}:${question.id}`),
+  );
+  assert.deepEqual(missing, []);
 });
