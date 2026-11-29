@@ -5,7 +5,7 @@ import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
-import { createScenarioPatientFacts, type PatientFacts, type PatientVaccinationRecord, type VaccinationDate } from "./data/cases/patientFacts";
+import { createPatientReportedFact, createScenarioPatientFacts, type PatientConditionCode, type PatientFacts, type PatientVaccinationRecord, type VaccinationDate } from "./data/cases/patientFacts";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
@@ -196,6 +196,62 @@ export default function App() {
               ...current,
               ...getKnownPatientAnswers(updatedPatient),
             }));
+          }}
+          onRecordPatientFact={(fact) => {
+            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
+            let updatedFacts: PatientFacts = currentFacts;
+            const sourceDescription = "Informacja przekazana przez pacjenta podczas rozmowy w symulacji.";
+            if (fact.kind === "condition") {
+              updatedFacts = {
+                ...currentFacts,
+                conditions: [
+                  ...currentFacts.conditions.filter((item) => item.value !== fact.code),
+                  createPatientReportedFact(fact.code as PatientConditionCode, sourceDescription),
+                ],
+              };
+            } else if (fact.kind === "allergy") {
+              updatedFacts = {
+                ...currentFacts,
+                allergies: [
+                  ...currentFacts.allergies.filter((item) => item.value.allergen.toLowerCase() !== fact.allergen.toLowerCase()),
+                  createPatientReportedFact({ allergen: fact.allergen, reaction: fact.reaction || undefined }, sourceDescription),
+                ],
+              };
+            } else if (fact.kind === "medication") {
+              updatedFacts = {
+                ...currentFacts,
+                medications: [
+                  ...currentFacts.medications.filter((item) => item.value.name.toLowerCase() !== fact.name.toLowerCase()),
+                  createPatientReportedFact({
+                    name: fact.name,
+                    activeIngredient: fact.activeIngredient || undefined,
+                    purpose: fact.purpose || undefined,
+                  }, sourceDescription),
+                ],
+              };
+            } else if (fact.kind === "pregnancy") {
+              updatedFacts = {
+                ...currentFacts,
+                pregnancyWeek: createPatientReportedFact(fact.week, sourceDescription),
+              };
+            } else if (fact.kind === "illness") {
+              updatedFacts = {
+                ...currentFacts,
+                currentIllness: createPatientReportedFact(fact.description, sourceDescription),
+              };
+            }
+
+            // Nowe fakty strukturalne zastępują starsze odpowiedzi z rozmowy
+            // tylko dla pytań, które mapper potrafi na ich podstawie uzupełnić.
+            const patientWithoutInterviewOverrides = { ...patient, facts: { ...updatedFacts, interviewAnswers: [] } };
+            const mappedAnswers = getKnownPatientAnswers(patientWithoutInterviewOverrides);
+            updatedFacts = {
+              ...updatedFacts,
+              interviewAnswers: (updatedFacts.interviewAnswers ?? []).filter((item) => !(item.questionId in mappedAnswers)),
+            };
+            const updatedPatient = { ...patient, facts: updatedFacts };
+            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: updatedFacts }));
+            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
           }}
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => {
