@@ -310,6 +310,7 @@ for (const patient of respiratoryPatients) {
 
 const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
   "patient-025": {
+    "adult-18-plus-rsv": { answer: "yes", response: "Mam 69 lat, jestem osobą pełnoletnią." },
     "acute-severe-illness": { answer: "no", response: "Czuję się stabilnie, nie mam gorączki ani objawów ostrej infekcji." },
     "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po wcześniejszej dawce ani na składniki szczepionki." },
     "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
@@ -321,6 +322,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "immunosuppression-arexvy": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
   },
   "patient-056": {
+    "adult-18-plus-rsv": { answer: "yes", response: "Mam 32 lat, jestem osobą pełnoletnią." },
     "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
     "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu ani na składniki preparatu." },
     "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
@@ -333,6 +335,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "guillain-barre-history": { answer: "no", response: "Nie chorowałam na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
   },
   "patient-057": {
+    "adult-18-plus-rsv": { answer: "yes", response: "Mam 67 lat, jestem osobą pełnoletnią." },
     "acute-severe-illness": { answer: "no", response: "Czuję się stabilnie, nie mam gorączki ani ostrej infekcji." },
     "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po wcześniejszych szczepieniach." },
     "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
