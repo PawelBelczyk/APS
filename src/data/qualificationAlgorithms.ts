@@ -6,9 +6,10 @@ import { rsvAlgorithms } from "./qualification/algorithms/rsv";
 import { pneumococciAlgorithms } from "./qualification/algorithms/pneumococci";
 import { kzmAlgorithms } from "./qualification/algorithms/kzm";
 import { influenzaAlgorithms } from "./qualification/algorithms/influenza";
+import { covid19Algorithms } from "./qualification/algorithms/covid19";
 
 export * from "./qualification/types";
-export const qualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms].flat();
+export const qualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms].flat();
 
 export type AlgorithmEvaluation = {
   outcome: AlgorithmOutcome;
