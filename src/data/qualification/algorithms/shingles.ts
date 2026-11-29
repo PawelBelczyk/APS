@@ -4,6 +4,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const shinglesAlgorithms: QualificationAlgorithm[] = [
   {
       id: "shingrix",
+      pathway: "routine",
+      vaccineType: "recombinant",
+      productId: "shingrix",
       vaccine: "Półpasiec",
       product: "Shingrix",
       version: "0.1.0",
