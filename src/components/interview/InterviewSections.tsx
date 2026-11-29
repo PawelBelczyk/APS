@@ -83,7 +83,7 @@ export function VaccinationHistory(props: VaccinationHistoryProps) {
 }
 
 type PatientFactEditorProps = {
-  patient: PatientCase; editingFact: { kind: FactKind; index: number } | null; factKind: FactKind;
+  editingFact: { kind: FactKind; index: number } | null; factKind: FactKind;
   setFactKind: (value: FactKind) => void; factSaved: boolean; setFactSaved: (value: boolean) => void;
   conditionCode: string; setConditionCode: (value: string) => void; allergen: string; setAllergen: (value: string) => void;
   allergyReaction: string; setAllergyReaction: (value: string) => void; medicationName: string; setMedicationName: (value: string) => void;
@@ -208,11 +208,11 @@ type InterviewSummaryProps = {
   visibleQuestions: AlgorithmQuestion[]; answers: Record<string, ScreeningAnswer>; patient: PatientCase;
   editInformation: (questionId: string) => void;
   allAnswered: boolean; isEditing: boolean; hasUnknown: boolean;
-  evaluation: AlgorithmEvaluation; algorithm: QualificationAlgorithm; outcomeLabels: Record<AlgorithmEvaluation["outcome"], string>;
+  evaluation: AlgorithmEvaluation; algorithm: QualificationAlgorithm; currentQuestion: AlgorithmQuestion | null;
   onContinue: () => void;
 };
 export function InterviewSummary(props: InterviewSummaryProps) {
-  const { answeredCount, requiredQuestions, historyIds, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, outcomeLabels, onContinue } = props;
+  const { answeredCount, requiredQuestions, historyIds, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, currentQuestion, onContinue } = props;
   return (<>
 <div className="algorithm-progress">
         <span>USTALONE INFORMACJE</span>
@@ -269,7 +269,7 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           </div>
         </div>
       )}
-      {!allAnswered && !requiredQuestions.some((question) => answers[question.id] === undefined) && (
+      {!allAnswered && !currentQuestion && (
         <div className="algorithm-result caution">
           <strong>Brakuje informacji do dalszej oceny</strong>
           <p>Nie można przejść dalej, dopóki wymagane pytania nie zostaną wyjaśnione.</p>
