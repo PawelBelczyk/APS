@@ -4,6 +4,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const pneumococciAlgorithms: QualificationAlgorithm[] = [
   {
       id: "pneumococci-adults",
+      pathway: "routine",
+      vaccineType: "mixed",
+      productId: "pneumococci-adult-product-family",
       vaccine: "Pneumokoki — dorośli",
       product: "PCV20 / PCV21 / PCV13 / PPSV23",
       version: "0.2.0",
