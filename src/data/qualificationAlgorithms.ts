@@ -9,7 +9,15 @@ import { influenzaAlgorithms } from "./qualification/algorithms/influenza";
 import { covid19Algorithms } from "./qualification/algorithms/covid19";
 
 export * from "./qualification/types";
-export const qualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms].flat();
+export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms].flat();
+
+// Profilaktyka poekspozycyjna ma osobny przebieg; moduły dodajemy po opracowaniu i weryfikacji protokołu.
+export const postExposureQualificationAlgorithms: QualificationAlgorithm[] = [];
+
+export const qualificationAlgorithms: QualificationAlgorithm[] = [
+  ...routineQualificationAlgorithms,
+  ...postExposureQualificationAlgorithms,
+];
 
 export type AlgorithmEvaluation = {
   outcome: AlgorithmOutcome;
