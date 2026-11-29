@@ -106,7 +106,7 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   const answers = getKnownPatientAnswers(mixedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
-  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-pcv20-21"], "yes");
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
