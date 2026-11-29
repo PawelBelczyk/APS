@@ -59,9 +59,9 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         ...commonRules,
         {
           id: "pregnancy",
-          when: [{ questionId: "pregnant", answer: "yes" }],
-          outcome: "verify_eligibility",
-          explanation: "Przed decyzją potwierdź tydzień ciąży. ChPL dopuszcza podanie między 24. a 36. tygodniem; polskie zalecenia eksperckie preferują 32.–36. tydzień.",
+          when: [{ questionId: "pregnant", answer: "yes" }, { questionId: "gestational-week", answer: "yes" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Pacjentka mieści się w rejestracyjnym oknie 24.–36. tygodnia ciąży. Przejdź do pełnej oceny, sprawdź aktualną ChPL, sezonowość, przeciwwskazania i organizację szczepienia.",
           source: "Abrysvo ChPL, punkty 4.1–4.2; Szczepienia.Info — RSV w ciąży.",
         },
         {
