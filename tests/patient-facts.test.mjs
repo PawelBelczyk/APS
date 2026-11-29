@@ -198,3 +198,148 @@ test("zapisane odpowiedzi z rozmowy wracają do silnika po ponownym otwarciu wiz
   assert.equal(answers["covid-risk-group"], "yes");
   assert.equal(answers["covid-severe-immunodeficiency"], "unknown");
 });
+
+
+test("mapper wykorzystuje udokumentowane alergie tylko w pytaniach dotyczących danego alergenu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const withEggAllergy = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "białko jaja kurzego", reaction: "pokrzywka" },
+        status: "documented",
+        source: { kind: "medical_record", description: "Alergia potwierdzona w dokumentacji." },
+      }],
+    },
+  };
+  const fluAnswers = getKnownPatientAnswers(withEggAllergy);
+  assert.equal(fluAnswers["egg-allergy-flu"], "yes");
+
+  const withPenicillinAllergy = {
+    ...withEggAllergy,
+    facts: {
+      ...withEggAllergy.facts,
+      allergies: [{
+        value: { allergen: "penicylina", reaction: "wysypka" },
+        status: "documented",
+        source: { kind: "medical_record", description: "Alergia potwierdzona w dokumentacji." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(withPenicillinAllergy)["egg-allergy-flu"], undefined);
+});
+
+test("mapper rozpoznaje udokumentowane leki immunosupresyjne i przeciwkrzepliwe bez wyciągania wniosków o ciężkim niedoborze odporności", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const medicatedPatient = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      medications: [
+        {
+          value: { name: "Prednizon", activeIngredient: "prednizon" },
+          status: "documented",
+          source: { kind: "medical_record", description: "Lista leków." },
+        },
+        {
+          value: { name: "Eliquis", activeIngredient: "apiksaban" },
+          status: "documented",
+          source: { kind: "medical_record", description: "Lista leków." },
+        },
+      ],
+    },
+  };
+  const answers = getKnownPatientAnswers(medicatedPatient);
+  assert.equal(answers["immunosuppression-flu"], "yes");
+  assert.equal(answers["bleeding-risk"], "yes");
+  assert.equal(answers["severe-immunodeficiency"], undefined);
+});
+
+test("zapisany tydzień ciąży uzupełnia pytanie o ciążę i właściwe okno tygodniowe", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const pregnantPatient = {
+    ...patient,
+    qualificationAlgorithmId: "abrysvo",
+    facts: {
+      ...patient.facts,
+      pregnancyWeek: {
+        value: 32,
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjentka podała tydzień ciąży." },
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(pregnantPatient);
+  assert.equal(answers["pregnant"], "yes");
+  assert.equal(answers["gestational-week"], "yes");
+});
+
+test("zapis aktualnej infekcji uzupełnia pytanie o ostrą chorobę, ale brak wpisu nie daje odpowiedzi przeczącej", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const illPatient = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      currentIllness: {
+        value: "Ostra infekcja z gorączką i dreszczami.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent zgłosił objawy." },
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(illPatient)["tbe-acute-illness"], "yes");
+  assert.equal(getKnownPatientAnswers(patient)["tbe-acute-illness"], undefined);
+});
+
+test("historia szczepień Tdap mapuje numer dawki do właściwego algorytmu produktu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const tdapPatient = {
+    ...patient,
+    qualificationAlgorithmId: "tdap-boostrix-adults",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [{
+          productId: "boostrix",
+          productName: "Boostrix",
+          vaccine: "pertussis",
+          date: { value: "2020-01-15", precision: "exact", description: "Data z dokumentacji." },
+          doseNumber: 3,
+          status: "documented",
+          source: { kind: "medical_record", description: "Historia szczepień." },
+        }],
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(tdapPatient)["primary-series-complete-pertussis"], "yes");
+});
+
+test("mapper nie przenosi odpowiedzi z innego algorytmu do aktywnej ścieżki", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const withOldAnswer = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      interviewAnswers: [{
+        questionId: "covid-risk-group",
+        answer: "yes",
+        response: "Mam chorobę przewlekłą.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Poprzednia rozmowa." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(withOldAnswer)["covid-risk-group"], undefined);
+});
