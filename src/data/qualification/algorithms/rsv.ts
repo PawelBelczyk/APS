@@ -4,6 +4,9 @@ import { commonQuestions, commonRules } from "../shared";
 export const rsvAlgorithms: QualificationAlgorithm[] = [
   {
       id: "abrysvo",
+      pathway: "routine",
+      vaccineType: "recombinant",
+      productId: "abrysvo",
       vaccine: "RSV",
       product: "Abrysvo",
       version: "0.1.0",
@@ -69,6 +72,9 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
     },
   {
       id: "arexvy",
+      pathway: "routine",
+      vaccineType: "recombinant",
+      productId: "arexvy",
       vaccine: "RSV",
       product: "Arexvy",
       version: "0.1.0",
