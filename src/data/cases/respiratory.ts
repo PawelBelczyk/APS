@@ -1,5 +1,5 @@
 import type { PatientCase } from "./shared";
-import { makeExpandedCase, makeQuestions } from "./shared";
+import { buildAlgorithmPatientResponses, makeExpandedCase, makeQuestions } from "./shared";
 
 export const respiratoryPatients: PatientCase[] = [
   {
