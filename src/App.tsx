@@ -32,16 +32,9 @@ export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>({});
-  const requestedVaccine = patient.requestedVaccine.toLowerCase();
-  const activeAlgorithm = requestedVaccine.includes("półpaśc")
-    ? qualificationAlgorithms.find((item) => item.id === "shingrix") ?? null
-    : requestedVaccine.includes("pneumokok")
-      ? qualificationAlgorithms.find((item) => item.id === "pneumococci-adults") ?? null
-      : requestedVaccine.includes("kleszczowemu zapaleniu mózgu") || requestedVaccine.includes("kzm")
-        ? qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis") ?? null
-        : requestedVaccine.includes("hpv")
-          ? qualificationAlgorithms.find((item) => item.id === (requestedVaccine.includes("cervarix") ? "cervarix" : "gardasil-9")) ?? null
-          : null;
+  const activeAlgorithm = patient.qualificationAlgorithmId
+    ? qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId) ?? null
+    : null;
   const algorithmVisibleQuestions = activeAlgorithm
     ? getVisibleAlgorithmQuestions(activeAlgorithm, algorithmAnswers)
     : [];
@@ -61,7 +54,9 @@ export default function App() {
   const [mistakes, setMistakes] = useState(0);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
 
-  const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
+  const correctChoice: Choice = patient.expectedOutcome === "consult" ? "consult"
+    : patient.expectedOutcome === "out_of_scope" ? "redirect"
+      : patient.expectedOutcome === "proceed" ? "proceed" : "hold";
   const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
@@ -91,9 +86,7 @@ export default function App() {
     if (correct) {
       setScore((n) => n + 10);
       setFeedback(
-        ownVaccineEvent
-          ? "Prawidłowo. Nie używaj automatycznie szczepionki przyniesionej przez pacjenta. Sprawdź procedurę apteki, preparat i jego dokumentację oraz ustal, jak długo i w jakich warunkach był transportowany. Warunki przechowywania muszą być zgodne z ChPL. Jeśli nie można ich wiarygodnie potwierdzić albo procedura apteki nie dopuszcza takiego rozwiązania — wstrzymaj podanie i zaproponuj preparat zapewniony przez punkt szczepień."
-          : algorithmEvaluation
+        algorithmEvaluation
           ? algorithmEvaluation.explanation + " Wynik algorytmu jest wyłącznie wskazówką edukacyjną; przed decyzją sprawdź aktualną polską ChPL, wskazanie, dokumentację i zakres uprawnień."
           : value === "consult"
           ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
@@ -105,6 +98,9 @@ export default function App() {
                 ? "Prawidłowo. Odrocz szczepienie do czasu ustąpienia przyczyny i przeprowadź ponowną ocenę."
                 : "Prawidłowo. Nie rozstrzygaj kwalifikacji na podstawie niepełnych danych. Uzupełnij wywiad i zweryfikuj konkretny preparat."
       );
+      if (ownVaccineEvent) {
+        setFeedback((current) => current + " Dodatkowo: nie używaj automatycznie preparatu przyniesionego przez pacjenta. Niezależnie od decyzji klinicznej oceń procedurę apteki i możliwość wiarygodnego potwierdzenia warunków transportu/przechowywania zgodnie z ChPL; w razie wątpliwości nie używaj tego preparatu.");
+      }
     } else {
       setMistakes((n) => n + 1);
       setFeedback(
@@ -145,7 +141,7 @@ export default function App() {
         <p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p>
         <a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta ↗</a>
       </div>
-      {ownVaccineEvent && <div className="own-vaccine-event"><strong>Dodatkowa sytuacja:</strong> Pacjent mówi: „Mam już kupioną szczepionkę. Przyniosłem ją ze sobą — czy mogą mnie Państwo nią zaszczepić?”</div>}
+      {ownVaccineEvent && <div className="own-vaccine-event"><strong>Dodatkowa sytuacja — niezależna od kwalifikacji klinicznej:</strong> Pacjent mówi: „Mam już kupioną szczepionkę. Przyniosłem ją ze sobą — czy mogą mnie Państwo nią zaszczepić?”</div>}
       <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij wizytę <span>→</span></button>
     </section>}
     {phase !== "welcome" && <><section className="game-patient-strip">
@@ -155,7 +151,7 @@ export default function App() {
     </section>
     <section className="game-card">
       {phase === "conversation" && <>
-        {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Pacjent dodaje</strong><p>„Mam własną szczepionkę. Kupiłem/am ją wcześniej i przyniosłem/am ze sobą, ale nie wiem, czy podczas transportu była w odpowiedniej temperaturze”.</p></div>}
+        {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Pacjent dodaje · kwestia organizacyjna, nie wynik kwalifikacji</strong><p>„Mam własną szczepionkę. Kupiłem/am ją wcześniej i przyniosłem/am ze sobą, ale nie wiem, czy podczas transportu była w odpowiedniej temperaturze”.</p></div>}
 {activeAlgorithm ? <QualificationInterview
           algorithm={activeAlgorithm}
           answers={algorithmAnswers}
@@ -187,7 +183,7 @@ export default function App() {
       </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
-        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Własna szczepionka pacjenta:</strong> nie używaj jej bez sprawdzenia procedury apteki i wiarygodnej oceny warunków transportu oraz przechowywania zgodnie z ChPL.</p>}</div>
+        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Osobna kwestia organizacyjna — własna szczepionka:</strong> ta sytuacja nie zmienia oceny klinicznej pacjenta. Nie używaj preparatu bez sprawdzenia procedury apteki i wiarygodnej oceny warunków transportu oraz przechowywania zgodnie z ChPL. Jeśli nie można ich potwierdzić, nie używaj przyniesionego preparatu; kliniczna kwalifikacja pacjenta pozostaje odrębną decyzją.</p>}</div>
         <div className="game-decision-list">
           <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
           <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span><b>→</b></button>
