@@ -1,5 +1,5 @@
-import type { PatientCase } from "../data/cases/shared";
-import type { QualificationAlgorithm } from "../data/qualificationAlgorithms";
+import type { PatientCase } from "../../data/cases/shared";
+import type { QualificationAlgorithm } from "../../data/qualificationAlgorithms";
 
 type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
 
