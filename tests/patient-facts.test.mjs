@@ -581,3 +581,65 @@ test("fabryka profilu pozwala inicjalizować wszystkie kategorie faktów pacjent
   assert.equal(facts.pregnancyWeek.value, 28);
   assert.match(facts.currentIllness.value, /gorączką/);
 });
+
+
+test("deklaracja pacjenta może uzupełnić pytanie o chorobę lub lek, jeśli algorytm nie wymaga dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const reportedFactsPatient = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "diabetes",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent zgłosił cukrzycę." },
+      }],
+      medications: [{
+        value: { name: "Metotreksat", activeIngredient: "metotreksat" },
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent podał przyjmowany lek." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(reportedFactsPatient);
+  assert.equal(answers["chronic-risk-flu"], "yes");
+  assert.equal(answers["immunosuppression-flu"], "yes");
+});
+
+test("deklaracja pacjenta nie zastępuje dokumentacji, gdy cel pytania wyraźnie jej wymaga", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-051");
+  assert.ok(patient?.facts);
+  const reportedRisk = {
+    ...patient,
+    facts: {
+      ...patient.facts,
+      conditions: patient.facts.conditions.map((fact) => ({ ...fact, status: "patient_reported" })),
+    },
+  };
+  const answers = getKnownPatientAnswers(reportedRisk);
+  assert.equal(answers["risk-factor-pneumo"], undefined);
+  assert.equal(answers["high-risk-pneumo"], undefined);
+});
+
+test("deklarowana alergia na jajo jest wykorzystywana, ale brak opisu reakcji nie rozstrzyga pytania o ciężką alergię", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const reportedAllergy = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "białko jaja", reaction: "" },
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent zgłosił alergię." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(reportedAllergy);
+  assert.equal(answers["tbe-encepur-egg-allergy"], "yes");
+  assert.equal(answers["tbe-fsme-egg-allergy"], "yes");
+  assert.equal(answers["tbe-severe-egg-allergy"], "unknown");
+});
