@@ -103,6 +103,50 @@ export function makeExpandedCase(input: ExpandedCaseInput): PatientCase {
 }
 
 
+/**
+ * Konserwatywnie interpretuje krótką wypowiedź pacjenta.
+ * Brak wiedzy lub dokumentacji nigdy nie jest zamieniany na odpowiedź „nie”.
+ * Wypowiedzi niejednoznaczne pozostają „unknown”.
+ */
+export function classifyPatientStatement(value: string): ScreeningAnswer {
+  const normalized = value.trim().toLocaleLowerCase("pl").replace(/[.!?]+$/g, "");
+  if (!normalized) return "unknown";
+
+  const unknownPatterns = [
+    /\bnie wiem\b/,
+    /\bnie pamiętam\b/,
+    /\bnie potrafię (?:powiedzieć|ustalić|potwierdzić|przypomnieć)/,
+    /\bnie jestem pewn(?:y|a|ości)\b/,
+    /\bnie mam (?:pewności|informacji|danych|dokumentacji)\b/,
+    /\bbrak (?:danych|informacji|dokumentacji|pewności)\b/,
+    /\btrudno (?:powiedzieć|ustalić)\b/,
+    /\bnie znam (?:daty|nazwy|preparatu|szczegółów)\b/,
+  ];
+  if (unknownPatterns.some((pattern) => pattern.test(normalized))) return "unknown";
+
+  const negativePatterns = [
+    /\bnie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|dotyczy)\b/,
+    /\bnigdy\b/,
+    /\bbrak\b/,
+    /\bżadn\w*\b/,
+    /\bbez objawów\b/,
+    /\bczuję się dobrze\b/,
+  ];
+  if (negativePatterns.some((pattern) => pattern.test(normalized))) return "no";
+
+  const positivePatterns = [
+    /\btak\b/,
+    /\bmam\b/,
+    /\bwystąpił[ay]?\b/,
+    /\bprzyjmuję\b/,
+    /\bchoruję\b/,
+    /\botrzymał[ae]?m?\b/,
+    /\bjestem\b/,
+  ];
+  if (positivePatterns.some((pattern) => pattern.test(normalized))) return "yes";
+  return "unknown";
+}
+
 /** Tworzy deterministyczne odpowiedzi do dialogu na podstawie danych konkretnego przypadku.
  * Brak jednoznacznej informacji pozostaje "unknown" — nie zgadujemy odpowiedzi klinicznej.
  */
@@ -113,9 +157,7 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
     if (!entry) return { answer: "unknown", response: "Nie mam teraz pewności. Proszę sprawdzić to w mojej dokumentacji." };
     const value = entry.answer.trim();
     const lower = value.toLocaleLowerCase("pl");
-    let answer: ScreeningAnswer = "unknown";
-    if (/\bnie\b|\bnigdy\b|\bbrak\b|\bżadn\w*\b|bez objawów|czuję się dobrze|nie znam alergii/i.test(lower)) answer = "no";
-    else if (/\btak\b|\bmam\b|wystąpił|wystąpiła|przyjmuję|choruję|otrzymałem|otrzymałam|jestem/i.test(lower)) answer = "yes";
+    const answer = classifyPatientStatement(value);
     return { answer, response: value };
   };
   const responses: Record<string, PatientInterviewResponse> = {};
@@ -177,12 +219,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
   const entries = patient.interviewQuestions;
   const get = (...ids: string[]) => entries.find((entry) => ids.includes(entry.id));
   const text = (entry: InterviewQuestion | undefined) => entry?.answer.trim() ?? "";
-  const classify = (value: string): ScreeningAnswer => {
-    const normalized = value.toLocaleLowerCase("pl");
-    if (/\bnie\b|\bnigdy\b|\bbrak\b|bez objawów|czuję się dobrze|nie znam alergii/i.test(normalized)) return "no";
-    if (/\btak\b|\bmam\b|wystąpił|wystąpiła|jestem|otrzymał|otrzymała/i.test(normalized)) return "yes";
-    return "unknown";
-  };
+  const classify = classifyPatientStatement;
   const make = (value: string): PatientInterviewResponse => ({
     answer: value ? classify(value) : "unknown",
     response: value || "Nie mam pewności. Proszę sprawdzić to w mojej dokumentacji.",
