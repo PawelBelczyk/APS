@@ -71,9 +71,12 @@ function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string
 
 function questionRequiresDocumentation(algorithmId: string, questionId: string): boolean {
   const question = algorithmById.get(algorithmId)?.questions.find((item) => item.id === questionId);
-  return question
-    ? /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`)
-    : false;
+  if (!question) return false;
+  if (question.evidenceRequirement) return question.evidenceRequirement === "documented";
+
+  // Transitional compatibility: migrate legacy questions to explicit metadata
+  // before removing text-based inference. Keep existing behavior unchanged meanwhile.
+  return /dokument|potwierdz|zweryfikuj/i.test(`${question.text} ${question.purpose}`);
 }
 
 function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
