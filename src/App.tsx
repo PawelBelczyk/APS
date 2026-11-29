@@ -82,7 +82,7 @@ export default function App() {
         <nav className="side-nav" aria-label="Nawigacja główna">
           <button className="nav-item active"><Icon>▦</Icon> Punkt szczepień</button>
           <button className="nav-item" onClick={resetCase}><Icon>♙</Icon> Baza pacjentów <span className="nav-count">1</span></button>
-          <button className="nav-item" onClick={() => setStage("observation")}><Icon>▤</Icon> Dokumentacja</button>
+          <button className="nav-item" onClick={() => goToStage("observation")}><Icon>▤</Icon> Dokumentacja</button>
         </nav>
         <div className="sidebar-bottom">
           <div className="training-card">
