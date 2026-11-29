@@ -15,6 +15,18 @@ const pertussisQuestions: AlgorithmQuestion[] = [
     showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
   },
   {
+    id: "pregnancy-week-27-36-pertussis",
+    text: "Czy pacjentka jest między ukończonym 27. a 36. tygodniem ciąży?",
+    purpose: "Standardowe okno zalecanego szczepienia Tdap w każdej ciąży. W Polsce finansowaną ścieżkę realizuje POZ.",
+    showWhen: { questionId: "pregnancy-pertussis", answer: "yes" },
+  },
+  {
+    id: "pregnancy-preterm-exception-pertussis",
+    text: "Czy ciąża jest zagrożona porodem przedwczesnym, a pacjentka ukończyła 20. tydzień?",
+    purpose: "Po ukończeniu 20. tygodnia w uzasadnionych przypadkach zagrożenia porodem przedwczesnym lekarz prowadzący ciążę może zdecydować o wcześniejszym podaniu Tdap.",
+    showWhen: { questionId: "pregnancy-week-27-36-pertussis", answer: "no" },
+  },
+  {
     id: "primary-series-complete-pertussis",
     text: "Czy pacjent otrzymał w przeszłości co najmniej 3 dawki szczepionki zawierającej składnik krztuścowy (szczepienie podstawowe)?",
     purpose: "Przy pełnym szczepieniu podstawowym u dorosłych zaleca się dawkę przypominającą Tdap co 10 lat. Przy niepełnym lub nieznanym cyklu potrzebne jest odtworzenie historii i uzupełnienie szczepienia, a nie automatyczne potraktowanie wizyty jako zwykłego boostera.",
@@ -35,7 +47,7 @@ const pertussisQuestions: AlgorithmQuestion[] = [
   {
     id: "healthcare-worker-pertussis",
     text: "Czy pacjent wykonuje zawód medyczny, szczególnie z kontaktem z noworodkami lub niemowlętami?",
-    purpose: "PSO 2026 zaleca Tdap personelowi medycznemu; dawka przypominająca jest zalecana co 10 lat.",
+    purpose: "PSO 2027 zaleca Tdap personelowi medycznemu; dawka przypominająca jest zalecana co 10 lat.",
     showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
   },
   {
@@ -71,14 +83,39 @@ const pertussisRules: AlgorithmRule[] = [
     when: [{ questionId: "adult-18-plus-pertussis", answer: "no" }],
     outcome: "medical_review",
     explanation: "Pacjent nie ukończył 18 lat. Nie stosuj aptecznego algorytmu dla dorosłych; skieruj do POZ w celu realizacji szczepień zgodnie z kalendarzem i historią dawek.",
-    source: "PSO 2026, część I.A — szczepienia obowiązkowe dzieci i młodzieży",
+    source: "PSO 2027, część I.A — szczepienia obowiązkowe dzieci i młodzieży",
   },
   {
     id: "pertussis-pregnancy",
-    when: [{ questionId: "pregnancy-pertussis", answer: "yes" }],
+    when: [
+      { questionId: "pregnancy-pertussis", answer: "yes" },
+      { questionId: "pregnancy-week-27-36-pertussis", answer: "yes" },
+    ],
     outcome: "medical_review",
-    explanation: "Szczepienie Tdap w ciąży jest zalecane w każdej ciąży, standardowo po ukończeniu 27.–36. tygodnia. W przypadku zagrożenia porodem przedwczesnym lekarz może rozważyć szczepienie po 20. tygodniu. W ramach PSO 2026 finansowane szczepienie ciężarnych realizuje POZ — apteka jest wyłączona z tej ścieżki finansowania. Skieruj pacjentkę do POZ/lekarza prowadzącego ciążę.",
-    source: "PSO 2026, część II.C oraz część IV — organizacja szczepień kobiet w ciąży",
+    explanation: "Pacjentka jest w standardowym oknie 27.–36. tygodnia. Tdap jest zalecana w każdej ciąży. Skieruj pacjentkę do POZ, gdzie realizowana jest finansowana ścieżka szczepienia ciężarnych; ciąża nie jest przeciwwskazaniem do szczepionki Tdap.",
+    source: "PSO 2027, część II.C — szczepienia zalecane kobiet w ciąży",
+  },
+  {
+    id: "pertussis-pregnancy-preterm-exception",
+    when: [
+      { questionId: "pregnancy-pertussis", answer: "yes" },
+      { questionId: "pregnancy-week-27-36-pertussis", answer: "no" },
+      { questionId: "pregnancy-preterm-exception-pertussis", answer: "yes" },
+    ],
+    outcome: "medical_review",
+    explanation: "Pacjentka ukończyła 20. tydzień ciąży, a ciąża jest zagrożona porodem przedwczesnym. Lekarz prowadzący ciążę może zdecydować o wcześniejszym podaniu Tdap. Skieruj pacjentkę do POZ/lekarza prowadzącego; nie traktuj ciąży jako przeciwwskazania.",
+    source: "PSO 2027, część II.C — szczepienia zalecane kobiet w ciąży",
+  },
+  {
+    id: "pertussis-pregnancy-outside-window",
+    when: [
+      { questionId: "pregnancy-pertussis", answer: "yes" },
+      { questionId: "pregnancy-week-27-36-pertussis", answer: "no" },
+      { questionId: "pregnancy-preterm-exception-pertussis", answer: "no" },
+    ],
+    outcome: "defer_and_reassess",
+    explanation: "Pacjentka nie jest jeszcze w standardowym oknie 27.–36. tygodnia i nie zgłasza przesłanki do wcześniejszego szczepienia po 20. tygodniu. Zaplanuj ponowny kontakt w odpowiednim terminie; wątpliwości dotyczące przebiegu ciąży skonsultuj z lekarzem. To odroczenie wynikające z terminu, a nie przeciwwskazanie do Tdap.",
+    source: "PSO 2027, część II.C — szczepienia zalecane kobiet w ciąży",
   },
   {
     id: "pertussis-primary-incomplete",
@@ -99,21 +136,21 @@ const pertussisRules: AlgorithmRule[] = [
     when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "no" }],
     outcome: "verify_eligibility",
     explanation: "Od ostatniej dawki nie minęło 10 lat. Standardowy odstęp przypominający Tdap u dorosłych wynosi 10 lat. Zweryfikuj dokładną datę, rodzaj poprzedniej dawki i ewentualne szczególne wskazania; nie planuj automatycznie kolejnej dawki.",
-    source: "PSO 2026, część II.B — szczepienia zalecane dorosłych",
+    source: "PSO 2027, część II.B — szczepienia zalecane dorosłych",
   },
   {
     id: "pertussis-booster-date-unknown",
     when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "unknown" }],
     outcome: "verify_eligibility",
     explanation: "Nie ustalono daty ostatniej dawki. Przed decyzją odtwórz dokumentację i potwierdź odstęp; nie utożsamiaj braku pamięci z brakiem szczepienia.",
-    source: "PSO 2026, część II.B; ChPL wybranego preparatu, punkt 4.2",
+    source: "PSO 2027, część II.B; ChPL wybranego preparatu, punkt 4.2",
   },
   {
     id: "pertussis-booster-due",
     when: [{ questionId: "primary-series-complete-pertussis", answer: "yes" }, { questionId: "last-dose-over-10y-pertussis", answer: "yes" }],
     outcome: "proceed_to_full_assessment",
     explanation: "Historia wskazuje na pełne szczepienie podstawowe i upłynięcie co najmniej 10 lat od ostatniej dawki. Można przejść do pełnej oceny Tdap, potwierdzić wskazanie, preparat, przeciwwskazania, uprawnienia, zgodę i dokumentację. To nie jest automatyczna zgoda na podanie.",
-    source: "PSO 2026, część II.B — szczepienie przypominające co 10 lat",
+    source: "PSO 2027, część II.B — szczepienie przypominające co 10 lat",
   },
   {
     id: "pertussis-encephalopathy",
@@ -155,7 +192,7 @@ const pertussisRules: AlgorithmRule[] = [
 const learningPoints = [
   "Krztusiec jest zakażeniem Bordetella pertussis. Przebycie choroby ani szczepienie w dzieciństwie nie zapewniają odporności na całe życie.",
   "Szczepionki dla dorosłych to preparaty skojarzone Tdap: bezkomórkowy składnik krztuśca ze zmniejszoną zawartością antygenów oraz składniki przeciw błonicy i tężcowi.",
-  "PSO 2026 zaleca dorosłym jedną dawkę przypominającą Tdap co 10 lat. Szczególne znaczenie ma personel medyczny i osoby z otoczenia niemowląt.",
+  "PSO 2027 zaleca dorosłym jedną dawkę przypominającą Tdap co 10 lat. Szczególne znaczenie ma personel medyczny i osoby z otoczenia niemowląt.",
   "W każdej ciąży zaleca się Tdap po ukończeniu 27.–36. tygodnia; przy zagrożeniu porodem przedwczesnym lekarz może rozważyć dawkę po 20. tygodniu. W Polsce finansowana ścieżka ciężarnych prowadzi przez POZ, nie aptekę.",
   "Przy nieznanym lub niepełnym szczepieniu podstawowym PZH opisuje uzupełnienie 3 dawek w schemacie 0, 1, 6–12 miesięcy; nie zakładaj, że pojedynczy booster uzupełnia cały cykl.",
   "Adacel i Boostrix są odrębnymi produktami Tdap. Sprawdź ich aktualne ChPL, wskazania, przeciwwskazania, skład i warunki przechowywania.",
@@ -179,13 +216,13 @@ const buildAlgorithm = (
   version: "0.1.0",
   checkedAt: "2026-11-29",
   status: "draft_requires_pharmacist_review",
-  indicationSummary: "Wstępny przesiew dorosłych do przypominającego szczepienia Tdap. W PSO 2026 zaleca się jedną dawkę przypominającą co 10 lat; przy niepełnym lub nieznanym szczepieniu podstawowym należy odtworzyć historię i zaplanować uzupełnienie cyklu. Algorytm nie obejmuje dzieci, szczepień ciężarnych w ścieżce aptecznej ani profilaktyki po zranieniu.",
+  indicationSummary: "Wstępny przesiew dorosłych do przypominającego szczepienia Tdap. W PSO 2027 zaleca się jedną dawkę przypominającą co 10 lat; przy niepełnym lub nieznanym szczepieniu podstawowym należy odtworzyć historię i zaplanować uzupełnienie cyklu. Algorytm nie obejmuje dzieci, szczepień ciężarnych w ścieżce aptecznej ani profilaktyki po zranieniu.",
   questions: pertussisQuestions,
   rules: pertussisRules,
   alwaysVerify: [
     "Wiek i zakres świadczenia: ten algorytm obejmuje osoby pełnoletnie. Dzieci i młodzież kieruj do POZ.",
     "Historia szczepień: potwierdź co najmniej 3 dawki w szczepieniu podstawowym oraz datę i rodzaj ostatniej dawki. Przy nieznanej historii nie zakładaj pełnego cyklu.",
-    "Standardowa dawka przypominająca Tdap u dorosłych: 1 dawka co 10 lat zgodnie z PSO 2026.",
+    "Standardowa dawka przypominająca Tdap u dorosłych: 1 dawka co 10 lat zgodnie z PSO 2027.",
     "Niepełny lub nieznany cykl: PZH opisuje 3 dawki w schemacie 0, 1, 6–12 miesięcy (pierwsza Tdap, kolejne zwykle Td). Nie ustalaj samodzielnie całego schematu bez weryfikacji ChPL i PSO.",
     "Ciąża: Tdap zalecana w każdej ciąży po ukończeniu 27.–36. tygodnia; w zagrożeniu porodem przedwczesnym lekarz może rozważyć podanie po 20. tygodniu. Finansowane szczepienie ciężarnych jest realizowane w POZ, z wyłączeniem aptek.",
     "Kontakt z noworodkiem/niemowlęciem i praca w ochronie zdrowia zwiększają znaczenie szczepienia, ale nie znoszą konieczności sprawdzenia odstępu i historii dawek.",
@@ -201,9 +238,9 @@ const buildAlgorithm = (
   ],
   sources: [
     {
-      label: "GIS / Ministerstwo Zdrowia — Program Szczepień Ochronnych 2026",
-      url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2025/85/oryginal/akt.pdf",
-      sections: ["II.B — szczepienia zalecane dorosłych", "II.C — szczepienia zalecane kobiet w ciąży", "II.D — personel medyczny", "IV — organizacja szczepień"],
+      label: "GIS / Ministerstwo Zdrowia — Program Szczepień Ochronnych 2027",
+      url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60",
+      sections: ["II.B — szczepienia zalecane dorosłych", "II.C — szczepienia zalecane kobiet w ciąży", "II.D — personel medyczny", "III.E — zasady szczepień przeciw błonicy, tężcowi i krztuścowi"],
     },
     {
       label: "NIZP PZH — szczepienie przeciw krztuścowi u dorosłych i schemat",
