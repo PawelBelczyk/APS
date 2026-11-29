@@ -1,4 +1,4 @@
-import type { PatientCase } from "./shared";
+import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { makeExpandedCase } from "./shared";
 
 export const kzmPatients: PatientCase[] = [
@@ -96,3 +96,95 @@ export const kzmPatients: PatientCase[] = [
       ]
     }
 ];
+
+
+/**
+ * Odpowiedzi dialogowe są przypisane jawnie do konkretnych scenariuszy.
+ * Nie wyprowadzamy odpowiedzi klinicznych z ogólnych opisów przez regex.
+ */
+const kzmDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
+  "patient-017": {
+    "acute-severe-illness": { answer: "no", response: "Nie, czuję się dobrze i nie mam gorączki." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie miałem ciężkiej reakcji po szczepionce przeciw KZM ani po jej składnikach." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii anafilaksji ani ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych." },
+    "previous-dose": { answer: "unknown", response: "Nie pamiętam, czy kiedyś otrzymałem szczepienie przeciw KZM." },
+    "tbe-exposure": { answer: "yes", response: "Pracuję w lesie i często mam kontakt z kleszczami." },
+    "tbe-acute-illness": { answer: "no", response: "Nie, obecnie nie choruję i nie mam gorączki." },
+    "tbe-age": { answer: "yes", response: "Mam 36 lat." },
+    "tbe-product": { answer: "no", response: "Nie wybrałem jeszcze preparatu. Chciałbym poznać różnice." },
+    "tbe-fsme-product": { answer: "unknown", response: "Nie wiem jeszcze, czy będzie to FSME-IMMUN." },
+    "tbe-age-16": { answer: "yes", response: "Mam więcej niż 16 lat." },
+    "tbe-dose-history": { answer: "unknown", response: "Nie pamiętam, czy dostałem wcześniej choć jedną dawkę." },
+    "tbe-dose-records": { answer: "no", response: "Nie mam teraz dokumentacji wcześniejszych szczepień." },
+    "tbe-severe-egg-allergy": { answer: "no", response: "Nie miałem ciężkiej reakcji po jajach ani białkach kurzych." },
+    "tbe-neurological-history": { answer: "no", response: "Nie choruję neurologicznie i nie miałem drgawek." },
+    "tbe-immunosuppression": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
+    "tbe-pregnancy": { answer: "no", response: "Nie dotyczy mnie ciąża ani karmienie piersią." },
+    "tbe-near-exposure": { answer: "yes", response: "W najbliższych tygodniach nadal będę pracował w lesie." },
+  },
+  "patient-033": {
+    "acute-severe-illness": { answer: "no", response: "Nie, czuję się dobrze i nie mam gorączki." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie miałem ciężkiej reakcji po szczepionkach." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani nie przyjmuję leków przeciwkrzepliwych." },
+    "previous-dose": { answer: "no", response: "Nie, nigdy wcześniej nie byłem szczepiony przeciw KZM." },
+    "tbe-exposure": { answer: "yes", response: "Praktycznie codziennie przebywam w lesie, pracuję jako leśnik." },
+    "tbe-acute-illness": { answer: "no", response: "Nie, czuję się dobrze i nie mam gorączki." },
+    "tbe-age": { answer: "yes", response: "Mam 38 lat." },
+    "tbe-product": { answer: "no", response: "Nie mam jeszcze wybranego preparatu." },
+    "tbe-fsme-product": { answer: "unknown", response: "Nie zdecydowałem jeszcze, czy wybiorę FSME-IMMUN." },
+    "tbe-age-16": { answer: "yes", response: "Mam 38 lat, ukończyłem 16 lat." },
+    "tbe-dose-history": { answer: "no", response: "Nie, to będzie moje pierwsze szczepienie przeciw KZM." },
+    "tbe-dose-records": { answer: "no", response: "Nie mam dokumentacji, ponieważ wcześniej nie byłem szczepiony." },
+    "tbe-severe-egg-allergy": { answer: "no", response: "Nie miałem ciężkiej reakcji po jajach ani białkach kurzych." },
+    "tbe-neurological-history": { answer: "no", response: "Nie choruję neurologicznie i nie miałem drgawek." },
+    "tbe-immunosuppression": { answer: "no", response: "Nie przyjmuję leków osłabiających odporność." },
+    "tbe-pregnancy": { answer: "no", response: "Nie dotyczy mnie ciąża ani karmienie piersią." },
+    "tbe-near-exposure": { answer: "yes", response: "W najbliższych tygodniach będę nadal pracował w lesie." },
+  },
+  "patient-034": {
+    "acute-severe-illness": { answer: "no", response: "Nie, obecnie czuję się dobrze." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie miałam ciężkiej reakcji po szczepionce przeciw KZM." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych." },
+    "previous-dose": { answer: "yes", response: "Tak, otrzymałam trzy dawki podstawowe, ostatnią około cztery lata temu." },
+    "tbe-exposure": { answer: "yes", response: "Przebywam na terenach, gdzie występują kleszcze." },
+    "tbe-acute-illness": { answer: "no", response: "Nie, nie mam gorączki ani ostrej infekcji." },
+    "tbe-age": { answer: "yes", response: "Mam 64 lata." },
+    "tbe-product": { answer: "unknown", response: "Wydaje mi się, że to był FSME-IMMUN, ale muszę potwierdzić nazwę." },
+    "tbe-fsme-product": { answer: "unknown", response: "Nie potrafię potwierdzić, czy wcześniejsze dawki były preparatem FSME-IMMUN." },
+    "tbe-age-16": { answer: "yes", response: "Mam 64 lata." },
+    "tbe-dose-history": { answer: "yes", response: "Tak, otrzymałam trzy dawki podstawowe." },
+    "tbe-dose-records": { answer: "no", response: "Mogę znaleźć wpis w IKP lub poprosić poprzednią przychodnię o dokumentację." },
+    "tbe-severe-egg-allergy": { answer: "no", response: "Nie miałam ciężkiej reakcji po jajach ani białkach kurzych." },
+    "tbe-neurological-history": { answer: "no", response: "Nie choruję neurologicznie i nie miałam drgawek." },
+    "tbe-immunosuppression": { answer: "no", response: "Nie przyjmuję leków immunosupresyjnych." },
+    "tbe-pregnancy": { answer: "no", response: "Nie, nie jestem w ciąży i nie karmię piersią." },
+    "tbe-near-exposure": { answer: "yes", response: "Planuję nadal przebywać na terenach zielonych." },
+  },
+  "patient-035": {
+    "acute-severe-illness": { answer: "no", response: "Nie, obecnie nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "unknown", response: "Nie byłem wcześniej szczepiony tym preparatem, więc nie wiem, czy reaguję na jego składniki." },
+    "uncertain-allergy-history": { answer: "yes", response: "Po omlecie wystąpiła duszność i obrzęk gardła. Byłem leczony na SOR." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani nie przyjmuję leków przeciwkrzepliwych." },
+    "previous-dose": { answer: "no", response: "Nie, nigdy wcześniej nie byłem szczepiony przeciw KZM." },
+    "tbe-exposure": { answer: "unknown", response: "Nie ustaliliśmy jeszcze, jak często będę przebywał na terenach z kleszczami." },
+    "tbe-acute-illness": { answer: "no", response: "Nie, obecnie czuję się dobrze." },
+    "tbe-age": { answer: "yes", response: "Mam 56 lat." },
+    "tbe-product": { answer: "no", response: "Nie wybraliśmy jeszcze preparatu." },
+    "tbe-fsme-product": { answer: "unknown", response: "Nie wiem jeszcze, czy zostanie wybrany FSME-IMMUN." },
+    "tbe-age-16": { answer: "yes", response: "Mam 56 lat." },
+    "tbe-dose-history": { answer: "no", response: "Nie, nigdy wcześniej nie byłem szczepiony przeciw KZM." },
+    "tbe-dose-records": { answer: "no", response: "Nie ma wcześniejszych dawek do udokumentowania." },
+    "tbe-severe-egg-allergy": { answer: "yes", response: "Po zjedzeniu omletu wystąpiła duszność i obrzęk gardła. Trafiłem na SOR." },
+    "tbe-neurological-history": { answer: "no", response: "Nie choruję neurologicznie i nie miałem drgawek." },
+    "tbe-immunosuppression": { answer: "no", response: "Nie przyjmuję leków immunosupresyjnych." },
+    "tbe-pregnancy": { answer: "no", response: "Nie dotyczy mnie ciąża ani karmienie piersią." },
+    "tbe-near-exposure": { answer: "unknown", response: "Nie ustaliliśmy jeszcze terminu najbliższej ekspozycji." },
+  },
+};
+
+for (const patient of kzmPatients) {
+  patient.patientResponses = kzmDialogue[patient.id];
+}
