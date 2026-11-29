@@ -7,4 +7,6 @@ import { hpvPatients } from "./cases/hpv";
 import { liveVaccinesPatients } from "./cases/live-vaccines";
 import { otherPatients } from "./cases/other";
 
-export const patients = [respiratoryPatients, pneumococciPatients, kzmPatients, shinglesPatients, hpvPatients, liveVaccinesPatients, otherPatients].flat();
+export const patients = [respiratoryPatients, pneumococciPatients, kzmPatients, shinglesPatients, hpvPatients, liveVaccinesPatients, otherPatients]
+  .flat()
+  .sort((a, b) => a.id.localeCompare(b.id));
