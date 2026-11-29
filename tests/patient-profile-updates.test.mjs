@@ -1,0 +1,91 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { createScenarioPatientFacts } from "../src/data/cases/patientFacts.ts";
+import {
+  addPatientReportedFact,
+  addPatientReportedVaccination,
+  removeSupersededInterviewAnswers,
+} from "../src/features/patient-profile/patientProfileUpdates.ts";
+
+test("dodanie choroby zapisuje deklarację pacjenta i zastępuje duplikat", () => {
+  const initial = createScenarioPatientFacts({ age: 45 });
+  const first = addPatientReportedFact(initial, {
+    kind: "condition", code: "diabetes", label: "Cukrzyca",
+  });
+  const second = addPatientReportedFact(first, {
+    kind: "condition", code: "diabetes", label: "Cukrzyca",
+  });
+
+  assert.equal(second.conditions.length, 1);
+  assert.equal(second.conditions[0].value, "diabetes");
+  assert.equal(second.conditions[0].status, "patient_reported");
+  assert.equal(second.conditions[0].source.kind, "patient_statement");
+});
+
+test("alergie i leki są aktualizowane bez duplikatów niezależnie od wielkości liter", () => {
+  const initial = createScenarioPatientFacts({ age: 45 });
+  const withAllergy = addPatientReportedFact(initial, {
+    kind: "allergy", allergen: "Jajo", reaction: "Pokrzywka",
+  });
+  const updatedAllergy = addPatientReportedFact(withAllergy, {
+    kind: "allergy", allergen: "jajo", reaction: "Anafilaksja",
+  });
+  const withMedication = addPatientReportedFact(updatedAllergy, {
+    kind: "medication", name: "Metotreksat", activeIngredient: "metotreksat", purpose: "leczenie",
+  });
+
+  assert.equal(withMedication.allergies.length, 1);
+  assert.equal(withMedication.allergies[0].value.reaction, "Anafilaksja");
+  assert.equal(withMedication.medications.length, 1);
+  assert.equal(withMedication.medications[0].value.name, "Metotreksat");
+});
+
+test("ciąża i aktualna choroba aktualizują odpowiednie pola profilu", () => {
+  const initial = createScenarioPatientFacts({ age: 30 });
+  const pregnant = addPatientReportedFact(initial, { kind: "pregnancy", week: 28 });
+  const ill = addPatientReportedFact(pregnant, { kind: "illness", description: "Gorączka" });
+
+  assert.equal(ill.pregnancyWeek?.value, 28);
+  assert.equal(ill.pregnancyWeek?.status, "patient_reported");
+  assert.equal(ill.currentIllness?.value, "Gorączka");
+});
+
+test("dodanie szczepienia deklarowanego nie oznacza kompletnej historii", () => {
+  const initial = createScenarioPatientFacts({ age: 60 });
+  const updated = addPatientReportedVaccination(initial, {
+    productId: "pcv20", productName: "Prevenar 20", date: "", precision: "approximate",
+  });
+
+  assert.equal(updated.vaccinationHistory.completeness, "partial");
+  assert.equal(updated.vaccinationHistory.records.length, 1);
+  assert.equal(updated.vaccinationHistory.records[0].status, "patient_reported");
+  assert.equal(updated.vaccinationHistory.records[0].date.precision, "unknown");
+  assert.equal(updated.vaccinationHistory.records[0].date.value, null);
+});
+
+test("aktualizacja faktu usuwa tylko zastąpione odpowiedzi rozmowy", () => {
+  const initial = createScenarioPatientFacts({
+    age: 45,
+    interviewAnswers: [
+      {
+        questionId: "allergy-question",
+        answer: "yes",
+        response: "Mam alergię.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Rozmowa" },
+      },
+      {
+        questionId: "fever-question",
+        answer: "no",
+        response: "Nie mam gorączki.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Rozmowa" },
+      },
+    ],
+  });
+  const updated = removeSupersededInterviewAnswers(initial, {
+    "allergy-question": "yes",
+  });
+
+  assert.deepEqual(updated.interviewAnswers?.map((item) => item.questionId), ["fever-question"]);
+});
