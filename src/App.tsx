@@ -32,8 +32,8 @@ const procedure = [
 
 
 
-/** Wstępnie wykorzystuje wyłącznie fakty jednoznacznie zapisane w profilu pacjenta.
- * Brak rozpoznania w profilu nie jest traktowany jako potwierdzenie jego braku.
+/** Wstępnie wykorzystuje wyłącznie jawne, ustrukturyzowane fakty pacjenta.
+ * Brak danych lub niekompletna historia szczepień nigdy nie oznacza odpowiedzi „nie”.
  */
 function getKnownPatientAnswers(patient: PatientCase): Record<string, ScreeningAnswer> {
   if (patient.qualificationAlgorithmId !== "pneumococci-adults") return {};
@@ -41,21 +41,45 @@ function getKnownPatientAnswers(patient: PatientCase): Record<string, ScreeningA
   const answers: Record<string, ScreeningAnswer> = {
     "adult-19-plus": patient.age >= 19 ? "yes" : "no",
   };
+  if (patient.age >= 19) answers["age-50-plus-pneumo"] = patient.age >= 50 ? "yes" : "no";
 
-  if (patient.age >= 19) {
-    answers["age-50-plus-pneumo"] = patient.age >= 50 ? "yes" : "no";
-  }
+  const facts = patient.facts;
+  if (!facts) return answers;
 
-  const history = patient.medicalHistory.diseases.join(" ").toLocaleLowerCase("pl");
-  if (/przeszczepienie komórek krwiotwórczych|przeszczepienie szpiku|hsct/.test(history)) {
-    answers["transplant-pneumo"] = "yes";
-  }
-  if (/niedob[oó]r odporno|immunodefic|implant ślimakow|wyciek płynu mózgowo-rdzeniowego|wyciek pmr/.test(history)) {
+  const knownConditions = facts.conditions
+    .filter((fact) => fact.status !== "unknown")
+    .map((fact) => fact.value);
+  if (knownConditions.includes("hematopoietic_transplant")) answers["transplant-pneumo"] = "yes";
+  if (knownConditions.some((code) => ["immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak"].includes(code))) {
     answers["high-risk-pneumo"] = "yes";
   }
-  if (/cukrzyc|astm|pochp|przewlekł.{0,30}(chorob|niewydolnoś)|niewydolnoś.{0,30}(serca|nerek|wątroby)|brak śledziony|aspleni|alkoholizm|palenie tytoniu/.test(history)) {
+  if (knownConditions.some((code) => [
+    "diabetes", "asthma", "copd", "chronic_lung_disease", "chronic_heart_disease",
+    "chronic_kidney_disease", "chronic_liver_disease", "asplenia", "smoking", "alcohol_use_disorder",
+  ].includes(code))) {
     answers["risk-factor-pneumo"] = "yes";
   }
+
+  const history = facts.vaccinationHistory;
+  const knownRecords = history.records.filter((record) => record.status !== "unknown");
+  const historyComplete = history.completeness === "complete";
+  if (knownRecords.length > 0) answers["any-pneumo-vaccine"] = "yes";
+  else if (historyComplete) answers["any-pneumo-vaccine"] = "no";
+
+  const productQuestions: Record<string, string[]> = {
+    "prior-pcv13": ["pcv13"],
+    "prior-pcv15": ["pcv15"],
+    "prior-ppsv23": ["ppsv23"],
+    "prior-pcv20-21": ["pcv20", "pcv21"],
+  };
+  for (const [questionId, productIds] of Object.entries(productQuestions)) {
+    const found = knownRecords.some((record) => productIds.includes(record.productId));
+    if (found) answers[questionId] = "yes";
+    else if (historyComplete) answers[questionId] = "no";
+  }
+  if (historyComplete) answers["prior-pcv10-or-other"] = knownRecords.some((record) =>
+    !["pcv13", "pcv15", "pcv20", "pcv21", "ppsv23"].includes(record.productId),
+  ) ? "yes" : "no";
 
   return answers;
 }
@@ -142,7 +166,7 @@ export default function App() {
     setPhase("welcome"); setAsked([]); setConversationIndex(0); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0); setDecisionPointAwarded(false); setDecisionMistakeRecorded(false);
     setOwnVaccineEvent(Math.random() < 0.3);
-    setAlgorithmAnswers({});
+    setAlgorithmAnswers(getKnownPatientAnswers(patient));
   }
 
   return <main className="game-shell">
