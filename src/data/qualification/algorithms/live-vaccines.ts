@@ -9,7 +9,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       productId: "priorix",
       vaccine: "Odra, świnka, różyczka (MMR)",
       product: "Priorix",
-      version: "0.1.0",
+      version: "0.2.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Żywa, atenuowana szczepionka MMR. Wywiad musi szczególnie uwzględniać ciążę, ciężką immunosupresję, ciężką reakcję na składniki oraz podanie immunoglobulin lub preparatów krwi. Zakres kwalifikacji w aptece i wiek pacjenta trzeba potwierdzić niezależnie od wskazania rejestracyjnego.",
