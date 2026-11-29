@@ -2,10 +2,8 @@ import type { PatientCase } from "./shared";
 import type {
   PatientFacts,
   PatientConditionCode,
-  PatientVaccinationRecord,
   PatientAllergyFact,
   PatientMedicationFact,
-  PatientFact,
 } from "./patientFacts";
 import type { ScreeningAnswer } from "../qualification/types";
 import { qualificationAlgorithms } from "../qualificationAlgorithms";
