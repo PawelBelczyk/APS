@@ -753,7 +753,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       { label: "EMA — Prevenar 13", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
       { label: "EMA — Pneumovax 23", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/pneumovax-23", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
     ],
-  },,
+  },
 
   {
     id: "tick-borne-encephalitis",
