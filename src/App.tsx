@@ -5,7 +5,7 @@ import type { ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
 import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
-import { useVisit, type VisitPhase, type VisitChoice } from "./features/visit/useVisit";
+import { useVisit } from "./features/visit/useVisit";
 
 const pharmacyVaccineCatalog = [
   "COVID-19", "Grypa", "Kleszczowe zapalenie mózgu (KZM)",
@@ -35,6 +35,7 @@ const procedure = [
 export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const [patientFactsOverrides, setPatientFactsOverrides] = useState<Record<string, PatientFacts>>({});
+  const [resourcePanel, setResourcePanel] = useState<"knowledge" | "sources" | null>(null);
   const basePatient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const patient = { ...basePatient, facts: patientFactsOverrides[basePatient.id] ?? basePatient.facts };
   const visit = useVisit(patient, patientFactsOverrides, setPatientFactsOverrides);
