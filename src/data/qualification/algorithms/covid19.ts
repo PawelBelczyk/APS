@@ -8,8 +8,7 @@ import { commonQuestions, commonRules } from "../shared";
  */
 export const covid19Algorithms: QualificationAlgorithm[] = [
   {
-    id: "covid19-adults", evidenceRequirement: "documented",
-      pathway: "routine",
+    id: "covid19-adults",pathway: "routine",
       vaccineType: "mrna",
       productId: "spikevax-xfg",
     vaccine: "COVID-19 — dorośli",
