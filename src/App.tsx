@@ -130,9 +130,9 @@ export default function App() {
     </header>
     {phase !== "welcome" && <div className="game-progress"><div style={{ width: progress + "%" }} /></div>}
     {phase === "welcome" && <section className="game-card welcome-card">
-      <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
-      <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
-      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers({ ...nextPatient, facts: patientFactsOverrides[nextPatient.id] ?? nextPatient.facts })); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
+      <div className="welcome-hero-copy"><span className="game-eyebrow">SYMULACJA PRACY W PUNKCIE SZCZEPIEŃ</span><h1>Bezpieczna decyzja zaczyna się od dobrej rozmowy.</h1>
+      <p>Przećwicz wywiad z pacjentem, oceń dostępne informacje i wybierz właściwy kolejny krok. Nie każda wizyta musi zakończyć się szczepieniem.</p></div>
+      <div className="scenario-select-card"><label className="scenario-picker"><span>WYBIERZ PACJENTA DO SYMULACJI</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers({ ...nextPatient, facts: patientFactsOverrides[nextPatient.id] ?? nextPatient.facts })); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} przypadków szkoleniowych · wybierz dowolny, aby rozpocząć</small></label><div className="scenario-meta"><span>01 <b>Rozmowa</b></span><span>02 <b>Ocena</b></span><span>03 <b>Decyzja</b></span></div></div>
       <details className="vaccine-catalog">
         <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
         <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
@@ -140,11 +140,7 @@ export default function App() {
         <a href="https://pacjent.gov.pl/aktualnosc/zaszczep-sie-w-aptece" target="_blank" rel="noreferrer">Pacjent.gov.pl — aktualny wykaz szczepień w aptekach ↗</a>
       </details>
       <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
-      <div className="intake-panel intake-compact">
-        <strong>Przed wywiadem</strong>
-        <p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p>
-        <a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta ↗</a>
-      </div>
+      <details className="pre-visit-note"><summary>O czym pamiętać przed rozpoczęciem?</summary><p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p><a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Informacje o ochronie danych pacjenta ↗</a></details>
       {ownVaccineEvent && <div className="own-vaccine-event"><strong>Dodatkowa sytuacja — niezależna od kwalifikacji klinicznej:</strong> Pacjent mówi: „Mam już kupioną szczepionkę. Przyniosłem ją ze sobą — czy mogą mnie Państwo nią zaszczepić?”</div>}
       <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij wizytę <span>→</span></button>
     </section>}
@@ -314,7 +310,7 @@ export default function App() {
       </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
-        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Osobna kwestia organizacyjna — własna szczepionka:</strong> ta sytuacja nie zmienia oceny klinicznej pacjenta. Nie używaj preparatu bez sprawdzenia procedury apteki i wiarygodnej oceny warunków transportu oraz przechowywania zgodnie z ChPL. Jeśli nie można ich potwierdzić, nie używaj przyniesionego preparatu; kliniczna kwalifikacja pacjenta pozostaje odrębną decyzją.</p>}</div>
+        <div className="decision-context decision-overview"><div className="decision-overview-heading"><span className="summary-icon">i</span><div><strong>Podsumowanie przed decyzją</strong><small>{patient.name} · {patient.requestedVaccine}</small></div></div><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><span className="summary-kicker">WSTĘPNA OCENA ALGORYTMU</span><strong>{algorithmEvaluation.outcome === "proceed_to_full_assessment" ? "Można przejść do pełnej oceny" : algorithmEvaluation.outcome === "defer_and_reassess" ? "Odroczyć i ponownie ocenić" : algorithmEvaluation.outcome === "medical_review" ? "Wymagana konsultacja medyczna" : algorithmEvaluation.outcome === "do_not_vaccinate" ? "Nie podawać — wyjaśnić przeciwwskazanie" : "Wymagana dodatkowa weryfikacja"}</strong><p>{algorithmEvaluation.explanation}</p><details><summary>Co jeszcze trzeba zweryfikować?</summary><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></details></div>}{ownVaccineEvent && <p><strong>Osobna kwestia organizacyjna — własna szczepionka:</strong> ta sytuacja nie zmienia oceny klinicznej pacjenta. Nie używaj preparatu bez sprawdzenia procedury apteki i wiarygodnej oceny warunków transportu oraz przechowywania zgodnie z ChPL. Jeśli nie można ich potwierdzić, nie używaj przyniesionego preparatu; kliniczna kwalifikacja pacjenta pozostaje odrębną decyzją.</p>}</div>
         <button type="button" className="algorithm-back" onClick={() => setPhase("conversation")}>← Wróć do wywiadu i popraw odpowiedzi</button>
         <div className="game-decision-list">
           <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
@@ -324,9 +320,10 @@ export default function App() {
         </div>
       </>}
       {phase === "outcome" && <>
-        <div className="game-section-head"><span className="game-eyebrow">INFORMACJA ZWROTNA</span><h2>{choice === correctChoice ? "Prawidłowa decyzja w tym przypadku" : "Przeanalizuj ponownie swój wybór"}</h2></div>
+        <div className="game-section-head outcome-heading"><span className="game-eyebrow">PODSUMOWANIE WIZYTY</span><h2>{choice === correctChoice ? "Dobrze poprowadzona decyzja." : "Przyjrzyjmy się tej decyzji."}</h2><p>{patient.name} · {patient.requestedVaccine}</p></div>
+        <div className="visit-summary-strip"><div><small>SCENARIUSZ</small><strong>{patient.name}</strong></div><div><small>WYNIK ĆWICZENIA</small><strong>{choice === correctChoice ? "Prawidłowy" : "Do przeanalizowania"}</strong></div><div><small>PUNKTY</small><strong>{score}</strong></div></div>
         <div className={choice === correctChoice ? "decision-feedback success" : "decision-feedback caution"}><strong>{choice === correctChoice ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong><p>{feedback}</p></div>
-        <div className="learning-box"><strong>Wnioski z przypadku</strong>{patient.learningPoints.map((point) => <p key={point}>• {point}</p>)}</div>
+        <div className="learning-box"><strong>Najważniejsze wnioski</strong><p className="learning-intro">Co warto zapamiętać z tej sytuacji:</p>{patient.learningPoints.map((point, index) => <div className="learning-takeaway" key={point}><span>{String(index+1).padStart(2,"0")}</span><p>{point}</p></div>)}</div>
         <details className="procedure-summary">
           <summary>Lista kontrolna po pozytywnej kwalifikacji</summary>
           <ol>{procedure.map(([title, description]) => <li key={title}><strong>{title}</strong><span>{description}</span></li>)}</ol>
