@@ -248,7 +248,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </details>
       )}
 
-      {algorithm.id === "pneumococci-adults" && (
+      {algorithm.id === "pneumococci-adults" && currentQuestion
+        && ["any-pneumo-vaccine", "prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20-21", "prior-pcv10-or-other", "interval-12m-pneumo", "interval-8w-pneumo"].includes(currentQuestion.id) && (
         <details className="pneumo-dialogue-history">
           <summary><span>Zapisz wcześniejsze szczepienie</span><i aria-hidden="true">⌄</i></summary>
           <div className="pneumo-history-content">
