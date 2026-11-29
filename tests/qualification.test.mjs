@@ -507,7 +507,7 @@ test("profilaktyka tężca po zranieniu jest zarejestrowana wyłącznie w ście�
   assert.ok(!routineQualificationAlgorithms.some((item) => item.id === algorithm.id));
 });
 
-test("PEP tężca rozróżnia ryzyko rany i historię szczepień według PSO 2026", () => {
+test("PEP tężca rozróżnia ryzyko rany i historię szczepień według PSO 2027", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
   assert.ok(algorithm);
   const ids = new Set(algorithm.questions.map((question) => question.id));
@@ -1007,6 +1007,7 @@ test("PEP tężca wiąże opóźnienie zaopatrzenia i otyłość z oceną dawki 
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["adult-patient"] = "yes";
   answers["skin-break"] = "yes";
   answers["high-risk-wound"] = "yes";
   answers["primary-series-complete"] = "unknown";
@@ -1030,4 +1031,28 @@ test("kontekstowe odpowiedzi poprawnie rozróżniają okno ciąży i opóźnione
   const wound = getInterviewAnswerOptions({ id: "wound-over-24h", text: "Czy od zranienia do pierwszego zaopatrzenia minęło ponad 24 godziny?" });
   assert.ok(wound.some((item) => item.value === "yes" && item.label.includes("zaopatrzono z opóźnieniem")));
   assert.ok(wound.some((item) => item.value === "no" && item.label.includes("w ciągu 24 godzin")));
+});
+
+
+test("algorytmy z własną historią szczepień nie zadają drugi raz ogólnego pytania o dawkę", () => {
+  for (const id of ["gardasil-9", "cervarix", "tick-borne-encephalitis", "shingrix", "influenza-adults", "covid19-adults", "pneumococci-adults", "tdap-adacel-adults", "tdap-boostrix-adults"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === id);
+    assert.ok(algorithm, id);
+    assert.ok(!algorithm.questions.some((question) => question.id === "previous-dose"), id + " ma zduplikowane pytanie o wcześniejszą dawkę");
+  }
+});
+
+test("wcześniejsza dawka RSV lub MMR wymaga weryfikacji przed planowaniem kolejnego szczepienia", () => {
+  for (const [algorithmId, ruleId] of [
+    ["abrysvo", "abrysvo-previous-dose"],
+    ["arexvy", "arexvy-previous-dose"],
+    ["priorix-mmr", "priorix-previous-dose"],
+  ]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, algorithmId);
+    const rule = algorithm.rules.find((item) => item.id === ruleId);
+    assert.ok(rule, ruleId);
+    assert.equal(rule.outcome, "verify_eligibility");
+    assert.ok(rule.when.some((condition) => condition.questionId === "previous-dose" && condition.answer === "yes"));
+  }
 });
