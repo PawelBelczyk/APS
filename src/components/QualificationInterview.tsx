@@ -344,8 +344,17 @@ export default function QualificationInterview({ algorithm, patient, answers, on
     if (!currentQuestion) return;
     const answerChanged = answers[currentQuestion.id] !== answer;
     const clearIds = answerChanged ? getDependentQuestionIds(algorithm, currentQuestion.id) : [];
+    const nextAnswers = { ...answers };
+    clearIds.forEach((id) => delete nextAnswers[id]);
+    nextAnswers[currentQuestion.id] = answer;
+    const nextVisibleQuestions = getVisibleAlgorithmQuestions(algorithm, nextAnswers);
+    const currentPosition = nextVisibleQuestions.findIndex((question) => question.id === currentQuestion.id);
+    const nextUnansweredPosition = nextVisibleQuestions.findIndex(
+      (question, index) => index > currentPosition && nextAnswers[question.id] === undefined,
+    );
+    const firstUnansweredPosition = nextVisibleQuestions.findIndex((question) => nextAnswers[question.id] === undefined);
     onAnswer(currentQuestion.id, answer, clearIds);
-    setCurrentIndex((index) => Math.min(index + 1, visibleQuestions.length - 1));
+    setCurrentIndex(nextUnansweredPosition >= 0 ? nextUnansweredPosition : firstUnansweredPosition >= 0 ? firstUnansweredPosition : Math.max(currentPosition, 0));
     setReviewMode(false);
   }
 
