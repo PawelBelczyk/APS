@@ -119,7 +119,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "abrysvo-adult-18-49-no-risk",
-          when: [{ questionId: "pregnant", answer: "no" }, { questionId: "abrysvo-age-50-plus", answer: "no" }, { questionId: "abrysvo-age-18-plus", answer: "yes" }, { questionId: "abrysvo-increased-risk", answer: "no" }],
+          when: [{ questionId: "pregnant", answer: "no" }, { questionId: "abrysvo-age-50-plus", answer: "no" }, { questionId: "abrysvo-age-18-plus", answer: "yes" }, { questionId: "abrysvo-increased-risk", answer: "no" }, { questionId: "immunocompromised", answer: "no" }],
           outcome: "verify_eligibility",
           explanation: "U osoby w wieku 18–49 lat nie potwierdzono zwiększonego ryzyka wymaganego przez zalecenia PSO 2027. Nie przedstawiaj szczepienia jako rutynowo zalecanego; omów indywidualne wskazanie i aktualne rekomendacje.",
           source: "PSO 2027, część II.B.",
@@ -236,7 +236,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "arexvy-adult-18-49-no-risk",
-          when: [{ questionId: "pregnancy-arexvy", answer: "no" }, { questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-plus", answer: "yes" }, { questionId: "increased-risk", answer: "no" }],
+          when: [{ questionId: "pregnancy-arexvy", answer: "no" }, { questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-plus", answer: "yes" }, { questionId: "increased-risk", answer: "no" }, { questionId: "immunosuppression-arexvy", answer: "no" }],
           outcome: "verify_eligibility",
           explanation: "U osoby w wieku 18–49 lat nie potwierdzono zwiększonego ryzyka wymaganego przez zalecenia PSO 2027. Nie przedstawiaj szczepienia jako rutynowo zalecanego; omów indywidualne wskazanie i aktualne rekomendacje.",
           source: "PSO 2027, część II.B.",
