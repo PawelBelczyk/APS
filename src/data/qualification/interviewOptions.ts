@@ -32,9 +32,9 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
 
   if (/gestational-week/.test(id)) {
     return [
-      option("yes", "Tak, tydzień ciąży został ustalony", "Zapisz konkretny tydzień i porównaj go z aktualną ChPL."),
-      option("no", "Nie, nie znam dokładnego tygodnia", "Nie można jeszcze potwierdzić okna podania."),
-      option("unknown", "Nie pamiętam / muszę sprawdzić", "Wymaga potwierdzenia dokumentacji lub informacji od pacjentki."),
+      option("yes", "Tak, jestem między 24. a 36. tygodniem ciąży", "Potwierdzono tydzień mieszczący się w rejestracyjnym oknie podania."),
+      option("no", "Nie, jestem poza 24.–36. tygodniem ciąży", "To poza rejestracyjnym oknem podania Abrysvo."),
+      option("unknown", "Nie potrafię potwierdzić tygodnia ciąży", "Ustal dokładny tydzień przed podjęciem decyzji."),
     ];
   }
 
