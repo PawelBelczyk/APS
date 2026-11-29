@@ -158,24 +158,37 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       </article> : <div className="pneumo-question-picker">
         <div className="pneumo-picker-heading">
           <strong>O co chcesz zapytać?</strong>
-          <span>{unansweredQuestions.length} dostępnych pytań</span>
+          <span>{unansweredQuestions.length} pytań do uzupełnienia</span>
         </div>
         <div className="pneumo-question-categories">
           {questionCategories.map((category) => {
             const categoryQuestions = category.questionIds
-              .map((id) => unansweredQuestions.find((question) => question.id === id))
-              .filter((question): question is typeof unansweredQuestions[number] => Boolean(question));
+              .map((id) => visibleQuestions.find((question) => question.id === id))
+              .filter((question): question is typeof visibleQuestions[number] => Boolean(question));
             if (categoryQuestions.length === 0) return null;
+            const categoryAnswered = categoryQuestions.filter((question) => answers[question.id] !== undefined).length;
             return <section className="pneumo-question-category" key={category.id}>
               <div className="pneumo-category-heading">
                 <div><h3>{category.title}</h3><p>{category.description}</p></div>
-                <span>{categoryQuestions.length}</span>
+                <span>{categoryAnswered}/{categoryQuestions.length}</span>
               </div>
               <div className="pneumo-question-grid">
-                {categoryQuestions.map((question) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)} aria-label={"Zapytaj pacjenta: " + question.text}>
-                  <strong>{questionTileLabels[question.id] ?? question.text}</strong>
-                  <b>Zapytaj <i aria-hidden="true">→</i></b>
-                </button>)}
+                {categoryQuestions.map((question) => {
+                  const answer = answers[question.id];
+                  const isAnswered = answer !== undefined;
+                  const needsClarification = answer === "unknown";
+                  return <button type="button"
+                    className={"pneumo-question-choice" + (isAnswered ? " is-answered" : "") + (needsClarification ? " needs-clarification" : "")}
+                    key={question.id}
+                    onClick={() => !isAnswered && setSelectedQuestionId(question.id)}
+                    disabled={isAnswered}
+                    aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
+                    <strong>{questionTileLabels[question.id] ?? question.text}</strong>
+                    {isAnswered
+                      ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia" : "✓ Odpowiedź zapisana"}</small>
+                      : <b>Zapytaj <i aria-hidden="true">→</i></b>}
+                  </button>;
+                })}
               </div>
             </section>;
           })}
