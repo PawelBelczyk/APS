@@ -126,7 +126,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </details>
       )}
 
-      {!allAnswered && currentQuestion && patientResponse && (
+      {(!allAnswered || isEditing) && currentQuestion && patientResponse && (
         <article className="algorithm-current-question pneumo-selected-question">
           <div className="pneumo-picker-heading">
             <strong>{isEditing ? "Sprawdź wcześniejszą informację" : "Kolejne pytanie"}</strong>
@@ -168,7 +168,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </article>
       )}
 
-      {allAnswered && (
+      {allAnswered && !isEditing && (
         <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
           <strong>{outcomeLabels[evaluation.outcome]}</strong>
           <p>{evaluation.explanation}</p>
