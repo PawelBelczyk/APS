@@ -1,5 +1,4 @@
 import type { PatientCase } from "../data/cases/shared";
-import type { PatientFacts } from "../data/cases/patientFacts";
 import type { QualificationAlgorithm } from "../data/qualificationAlgorithms";
 
 type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
