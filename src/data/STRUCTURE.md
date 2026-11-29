@@ -3,7 +3,8 @@
 ## Algorytmy kwalifikacji
 
 - `qualificationAlgorithms.ts` — publiczny rejestr oraz osobne rejestry ścieżek rutynowych i poekspozycyjnych.
-- `qualification/types.ts` — typy odpowiedzi, pytań, reguł, typu szczepionki, produktu i ścieżki klinicznej.
+- `qualification/types.ts` — wewnętrzne typy odpowiedzi, pytań, reguł, typu szczepionki, produktu i ścieżki klinicznej.
+- `qualification/interviewOptions.ts` — mapuje techniczne wartości silnika na kontekstowe sformułowania widoczne dla farmaceuty; dobór opisu zależy od treści pytania (np. ciąża, historia dawek, alergia, dokumentacja, rana).
 - `qualification/shared.ts` — pytania i reguły o rzeczywiście wspólnym znaczeniu, w tym wspólna warstwa bezpieczeństwa szczepionek żywych.
 - `qualification/algorithms/` — odrębny algorytm dla każdego produktu lub wspólnego schematu. Każdy algorytm deklaruje `pathway`, `vaccineType` i `productId`; różne ChPL lub schematy wymagają jawnego rozróżnienia produktu.
 - Każda reguła zawiera opis źródła, a algorytm przechowuje listę źródeł z adresami URL.
@@ -17,7 +18,9 @@
 ## Mechanizm rozmowy i spójność decyzji
 
 - `QualificationInterview.tsx` prowadzi rozmowę według kategorii pytań; kategorie pokazują wyłącznie pytania aktualnie widoczne w ścieżce algorytmu.
-- Farmaceuta interpretuje wypowiedź pacjenta jako `yes`, `no` albo `unknown`. Odpowiedź można ponownie otworzyć i skorygować; zmiana odpowiedzi nadrzędnej usuwa odpowiedzi potomne i ich wpisy z historii.
+- Farmaceuta nie widzi technicznych etykiet `yes` / `no` / `unknown`. `getInterviewAnswerOptions()` prezentuje odpowiedzi w języku konkretnego pytania, z krótkim objaśnieniem; wartości wewnętrzne pozostają bez zmian, więc nie trzeba przepisywać reguł algorytmów.
+- Przy pierwszym otwarciu pytania żadna odpowiedź nie jest zaznaczona automatycznie — farmaceuta musi samodzielnie zinterpretować wypowiedź pacjenta. Przy ponownym otwarciu wyświetla się zapisany wybór.
+- Odpowiedź można ponownie otworzyć i skorygować także po zakończeniu wywiadu; zmiana odpowiedzi nadrzędnej usuwa odpowiedzi potomne i ich wpisy z historii.
 - `getDependentQuestionIds()` zwraca zależne pytania do wyczyszczenia, a `getVisibleAlgorithmQuestions()` ponownie wylicza aktywną ścieżkę.
 - `evaluateAlgorithm()` ocenia aktualnie zapisane odpowiedzi. `unknown` nie jest traktowane jak `no`; nierozstrzygnięte wymagane informacje prowadzą do weryfikacji.
 - `caseDecision.ts` mapuje cel scenariusza na oczekiwane działanie. Testy porównują bazowe odpowiedzi pacjenta z wynikiem algorytmu, dopuszczając, że np. `medical_review` może oznaczać konsultację albo pilne skierowanie.
