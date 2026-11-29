@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { getDependentQuestionIds, getVisibleAlgorithmQuestions, type AlgorithmEvaluation, type QualificationAlgorithm, type ScreeningAnswer } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
+import { getInterviewAnswerOptions } from "../data/qualification/interviewOptions";
 
 type Props = {
   algorithm: QualificationAlgorithm;
@@ -11,12 +12,6 @@ type Props = {
   allAnswered: boolean;
   onContinue: () => void;
 };
-
-const answerOptions: Array<{ value: ScreeningAnswer; label: string }> = [
-  { value: "yes", label: "TAK" },
-  { value: "no", label: "NIE" },
-  { value: "unknown", label: "NIE WIEM" },
-];
 
 type QuestionCategory = "indication" | "history" | "safety";
 
@@ -221,6 +216,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                   ? tetanusPepQuestionCategories
                   : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
+  const selectedAnswerOptions = selectedQuestion ? getInterviewAnswerOptions(selectedQuestion) : [];
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
       answer: "unknown" as const,
@@ -248,7 +244,6 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
     });
     setSelectedQuestionId(null);
     setSelectedAnswer(null);
-    setReviewMode(false);
   }
 
   return <section className="algorithm-module">
@@ -286,7 +281,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           const question = algorithm.questions.find((item) => item.id === id);
           const response = patient.patientResponses?.[id]?.response ?? "Nie udało się ustalić tej informacji.";
           const recordedAnswer = answers[id];
-          const answerLabel = answerOptions.find((option) => option.value === recordedAnswer)?.label ?? "Brak odpowiedzi";
+          const answerLabel = getInterviewAnswerOptions(question).find((option) => option.value === recordedAnswer)?.label ?? "Brak zapisanej interpretacji";
           return question ? <article className="pneumo-history-item" key={id}>
             <span>FARMACEUTA</span><p>{question.text}</p>
             <span>PACJENT</span><p>„{response}”</p>
@@ -296,7 +291,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       </div>
     </details>}
 
-    {!allAnswered && <>
+    {(!allAnswered || reviewMode) && <>
       {selectedQuestion && selectedResponse ? <article className="algorithm-current-question pneumo-selected-question">
         <span className="algorithm-question-purpose">FARMACEUTA PYTA</span>
         <h3>{selectedQuestion.text}</h3>
@@ -305,13 +300,16 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           <div><small>{patient.name} · PACJENT</small><p>„{selectedResponse.response}”</p></div>
         </div>
         <div className="answer-relevance"><strong>Znaczenie kliniczne</strong>{selectedQuestion.purpose}</div>
-        <div className="algorithm-answer-options" role="group" aria-label={"Jak interpretujesz odpowiedź pacjenta: " + selectedQuestion.text}>
-          {answerOptions.map((option) => <button type="button" key={option.value}
-            className={(selectedAnswer ?? selectedResponse.answer) === option.value ? "selected" : ""}
-            aria-pressed={(selectedAnswer ?? selectedResponse.answer) === option.value}
-            onClick={() => setSelectedAnswer(option.value)}>{option.label}</button>)}
+        <div className="interview-answer-prompt">Jak zapisujesz tę informację z wywiadu?</div>
+        <div className="algorithm-answer-options contextual-answer-options" role="group" aria-label={"Interpretacja odpowiedzi pacjenta: " + selectedQuestion.text}>
+          {selectedAnswerOptions.map((option) => <button type="button" key={option.value}
+            className={selectedAnswer === option.value ? "selected" : ""}
+            aria-pressed={selectedAnswer === option.value}
+            onClick={() => setSelectedAnswer(option.value)}>
+              <strong>{option.label}</strong><small>{option.hint}</small>
+            </button>)}
         </div>
-        <button type="button" className="game-primary" onClick={savePatientResponse}>Zapisz interpretację →</button>
+        <button type="button" className="game-primary" disabled={selectedAnswer === null} onClick={savePatientResponse}>Zapisz odpowiedź →</button>
       </article> : <div className="pneumo-question-picker">
         <div className="pneumo-picker-heading">
           <strong>O co chcesz zapytać?</strong>
@@ -339,7 +337,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                     key={question.id}
                     onClick={() => {
                       setSelectedQuestionId(question.id);
-                      setSelectedAnswer(answers[question.id] ?? patient.patientResponses?.[question.id]?.answer ?? "unknown");
+                      setSelectedAnswer(answers[question.id] ?? null);
                     }}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
                     <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : isPertussis ? pertussisQuestionTileLabels[question.id] : isRsv ? rsvQuestionTileLabels[question.id] : isShingles || isMmr || isTetanusPep ? additionalQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
@@ -360,7 +358,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       <strong>{outcomeLabels[evaluation.outcome]}</strong>
       <p>{evaluation.explanation}</p>
       {evaluation.matchedRuleIds.length > 0 && <small>Powód: {evaluation.matchedRuleIds.join(", ")}</small>}
-      {hasUnknown && <small>Odpowiedź „NIE WIEM” pozostaje nierozstrzygnięta — nie traktuj jej jak „NIE”.</small>}
+      {hasUnknown && <small>Co najmniej jedna informacja pozostaje nieustalona. Nie traktuj jej jako potwierdzenia braku danego czynnika.</small>}
       {misinterpretedQuestions.length > 0 && <small className="algorithm-warning">{misinterpretedQuestions.length} odpowiedzi nie odpowiadają przygotowanym informacjom pacjenta. Wróć do rozmowy, aby poprawić interpretację.</small>}
       <div className="algorithm-footnote">
         <strong>Przed decyzją sprawdź:</strong>
@@ -378,7 +376,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [reviewMode, setReviewMode] = useState(false);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis" || algorithm.id === "tdap-adacel-adults" || algorithm.id === "tdap-boostrix-adults" || algorithm.id === "abrysvo" || algorithm.id === "arexvy" || algorithm.id === "shingrix" || algorithm.id === "priorix-mmr" || algorithm.id === "tetanus-post-exposure-adults") {
+  if (patient.qualificationAlgorithmId) {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
@@ -435,23 +433,26 @@ export default function QualificationInterview({ algorithm, patient, answers, on
         <span className="algorithm-question-purpose">DLACZEGO O TO PYTAMY?</span>
         <h3>{currentQuestion.text}</h3>
         <p>{currentQuestion.purpose}</p>
-        <div className="algorithm-answer-options" role="group" aria-label={"Odpowiedź: " + currentQuestion.text}>
-          {answerOptions.map((option) => <button type="button" key={option.value}
+        <div className="interview-answer-prompt">Który opis najlepiej pasuje do odpowiedzi pacjenta?</div>
+        <div className="algorithm-answer-options contextual-answer-options" role="group" aria-label={"Interpretacja odpowiedzi: " + currentQuestion.text}>
+          {getInterviewAnswerOptions(currentQuestion).map((option) => <button type="button" key={option.value}
             className={answers[currentQuestion.id] === option.value ? "selected" : ""}
             aria-pressed={answers[currentQuestion.id] === option.value}
-            onClick={() => chooseAnswer(option.value)}>{option.label}</button>)}
+            onClick={() => chooseAnswer(option.value)}>
+              <strong>{option.label}</strong><small>{option.hint}</small>
+            </button>)}
         </div>
       </article>
       <div className="algorithm-navigation">
         <button type="button" className="algorithm-back" disabled={currentIndex === 0} onClick={() => setCurrentIndex((index) => Math.max(0, index - 1))}>← Wstecz</button>
-        <span>Odpowiedź zapisuje się po wybraniu przycisku.</span>
+        <span>Wybierz opis, który najlepiej oddaje odpowiedź pacjenta.</span>
       </div>
     </>}
     {allAnswered && !reviewMode && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
       <strong>{outcomeLabels[evaluation.outcome]}</strong>
       <p>{evaluation.explanation}</p>
       {evaluation.matchedRuleIds.length > 0 && <small>Powód: {evaluation.matchedRuleIds.join(", ")}</small>}
-      {hasUnknown && <small>Odpowiedź „NIE WIEM” wymaga wyjaśnienia — nie traktuj jej jak „NIE”.</small>}
+      {hasUnknown && <small>Co najmniej jedna informacja pozostaje nieustalona i wymaga wyjaśnienia.</small>}
       <div className="algorithm-footnote">
         <strong>Przed decyzją sprawdź:</strong>
         <ul>{algorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul>
