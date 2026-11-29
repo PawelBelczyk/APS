@@ -845,3 +845,37 @@ test("scenariusze z dialogiem mają zgodny cel edukacyjny i wynik algorytmu", ()
   }
   assert.deepEqual(mismatches, [], "Niespójne scenariusze: " + JSON.stringify(mismatches));
 });
+
+
+test("Shingrix, MMR i PEP tężca korzystają z dialogu dla wszystkich widocznych pytań", () => {
+  for (const algorithmId of ["shingrix", "priorix-mmr", "tetanus-post-exposure-adults"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, "brak algorytmu " + algorithmId);
+    const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
+    assert.ok(cases.length > 0, "brak przypadków dla " + algorithmId);
+    for (const patient of cases) {
+      assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+      const answers = Object.fromEntries(Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]));
+      for (const question of getVisibleAlgorithmQuestions(algorithm, answers)) {
+        const response = patient.patientResponses[question.id];
+        assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+        assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+        assert.ok(["yes", "no", "unknown"].includes(response.answer));
+      }
+    }
+  }
+});
+
+test("dialog Shingrix, MMR i PEP zachowuje krytyczne rozróżnienia kliniczne", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  assert.equal(byId.get("patient-021")?.patientResponses?.["age-50-plus"].answer, "yes");
+  assert.equal(byId.get("patient-021")?.patientResponses?.["past-zoster"].answer, "yes");
+  assert.equal(byId.get("patient-021")?.patientResponses?.["active-zoster"].answer, "no");
+  assert.equal(byId.get("patient-022")?.patientResponses?.["previous-dose"].answer, "unknown");
+  assert.equal(byId.get("patient-022")?.patientResponses?.pregnancy.answer, "no");
+  assert.equal(byId.get("patient-022")?.patientResponses?.["pregnancy-plans"].answer, "yes");
+  assert.equal(byId.get("patient-044")?.patientResponses?.["high-risk-wound"].answer, "yes");
+  assert.equal(byId.get("patient-044")?.patientResponses?.["primary-series-complete"].answer, "unknown");
+  assert.equal(byId.get("patient-046")?.patientResponses?.["last-dose-under-5y"].answer, "yes");
+  assert.equal(byId.get("patient-049")?.patientResponses?.["tetanus-symptoms"].answer, "yes");
+});
