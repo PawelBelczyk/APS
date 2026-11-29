@@ -771,6 +771,11 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         purpose: "Ustal częstość i charakter ekspozycji: praca w terenie, rekreacja, miejsce zamieszkania i planowane podróże. Szczepienie jest profilaktyką przed ekspozycją, a nie leczeniem po ukąszeniu.",
       },
       {
+        id: "tbe-acute-illness",
+        text: "Czy obecnie występuje umiarkowana lub ostra choroba albo pacjent jest w trakcie leczenia ostrej infekcji?",
+        purpose: "Dla FSME-IMMUN szczepienie należy przełożyć w przypadku umiarkowanej lub ostrej choroby, z gorączką lub bez. Dla Encepur sprawdź zapis ChPL dotyczący ostrej fazy choroby i okresu po wyleczeniu.",
+      },
+      {
         id: "tbe-age",
         text: "Czy pacjent ma co najmniej 12 lat?",
         purpose: "Encepur Adults jest przeznaczony od 12. roku życia, a FSME-IMMUN 0,5 ml od 16. roku życia. Dla młodszych osób istnieją odrębne preparaty pediatryczne i osobna ścieżka.",
@@ -834,6 +839,20 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         outcome: "verify_eligibility",
         explanation: "Pacjent ma mniej niż 12 lat. Nie stosuj preparatu dla dorosłych; potrzebna jest osobna ścieżka pediatryczna z doborem odpowiedniego produktu i dawki.",
         source: "ChPL Encepur Adults, punkt 4.1/4.4; ChPL FSME-IMMUN 0,5 ml, punkt 4.1",
+      },
+      {
+        id: "tbe-acute-illness",
+        when: [{ questionId: "tbe-acute-illness", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Odrocz szczepienie do czasu ustąpienia ostrej choroby i ponownie oceń pacjenta. Dla Encepur Adults ChPL wskazuje także okres co najmniej 2 tygodni po wyleczeniu; potwierdź dokładne brzmienie aktualnej ChPL.",
+        source: "FSME-IMMUN ChPL, punkt 4.3; Encepur Adults ChPL, punkt 4.3",
+      },
+      {
+        id: "tbe-bleeding-risk",
+        when: [{ questionId: "bleeding-risk", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe wymagają oceny ryzyka krwawienia i drogi podania. ChPL dopuszcza podanie podskórne w określonych sytuacjach, ale nie jest to automatyczna decyzja do podjęcia bez oceny.",
+        source: "FSME-IMMUN ChPL, punkt 4.4; Encepur Adults ChPL, punkt 4.2/4.4",
       },
       {
         id: "tbe-fsme-under-16",
