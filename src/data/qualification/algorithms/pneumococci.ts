@@ -38,7 +38,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
-          id: "transplant-pneumo", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "transplant-pneumo", evidenceRequirement: "documented" as const,
           text: "Czy pacjent przeszedł przeszczepienie komórek krwiotwórczych?",
           purpose: "Po przeszczepieniu obowiązuje odrębny, wielodawkowy schemat i planowanie przez zespół prowadzący. Nie stosuj rutynowego schematu dla pozostałych dorosłych.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
