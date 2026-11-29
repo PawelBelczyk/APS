@@ -103,6 +103,16 @@ export function evaluateAlgorithm(
     };
   }
 
+  const proceedMatches = matchedRules.filter((rule) => rule.outcome === "proceed_to_full_assessment");
+  if (proceedMatches.length > 0) {
+    return {
+      outcome: "proceed_to_full_assessment",
+      explanation: proceedMatches.map((rule) => rule.explanation).join(" ") + " To nadal nie jest ostateczna kwalifikacja ani zgoda na podanie — wykonaj pełną ocenę, sprawdź aktualną ChPL i uprawnienia.",
+      matchedRuleIds: proceedMatches.map((rule) => rule.id),
+      unansweredRequiredQuestions: [],
+    };
+  }
+
   return {
     outcome: "proceed_to_full_assessment",
     explanation: "Nie wykryto przesłanki uruchamiającej regułę blokującą w tym ograniczonym algorytmie. To nie jest ostateczna kwalifikacja ani zgoda na podanie — wykonaj pełną ocenę, sprawdź aktualną ChPL i uprawnienia.",
