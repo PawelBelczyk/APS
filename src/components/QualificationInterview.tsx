@@ -104,7 +104,15 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);
   const isPneumococcal = algorithm.id === "pneumococci-adults";
-  const categories = isPneumococcal ? questionCategories : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
+  const isHpv = algorithm.id === "gardasil-9" || algorithm.id === "cervarix";
+  const isKzm = algorithm.id === "tick-borne-encephalitis";
+  const categories = isPneumococcal
+    ? questionCategories
+    : isHpv
+      ? hpvQuestionCategories
+      : isKzm
+        ? kzmQuestionCategories
+        : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
