@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
-import { getCaseDecisionChoice } from "./data/caseDecision";
+import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
@@ -60,7 +60,9 @@ export default function App() {
   const [decisionMistakeRecorded, setDecisionMistakeRecorded] = useState(false);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
 
-  const correctChoice: Choice = getCaseDecisionChoice(patient.expectedOutcome);
+  const correctChoice: Choice = algorithmEvaluation
+    ? getAlgorithmDecisionChoice(algorithmEvaluation.outcome)
+    : getCaseDecisionChoice(patient.expectedOutcome);
   const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
@@ -96,9 +98,9 @@ export default function App() {
             ? "Prawidłowo. Najpierw trzeba potwierdzić właściwy zakres świadczenia i skierować pacjenta do odpowiedniego miejsca."
             : value === "proceed"
               ? "Prawidłowo — scenariusz pozwala kontynuować pełną kwalifikację, ale nie oznacza automatycznej zgody na podanie. Sprawdź preparat, ChPL i uprawnienia."
-              : patient.expectedOutcome === "defer"
-                ? "Prawidłowo. Odrocz szczepienie do czasu ustąpienia przyczyny i przeprowadź ponowną ocenę."
-                : "Prawidłowo. Nie rozstrzygaj kwalifikacji na podstawie niepełnych danych. Uzupełnij wywiad i zweryfikuj konkretny preparat."
+              : algorithmEvaluation?.outcome === "defer_and_reassess"
+                ? "Prawidłowo. Odrocz dalsze postępowanie i ponownie oceń pacjenta po ustąpieniu przyczyny lub upływie wymaganego odstępu."
+                : "Prawidłowo. Wstrzymaj dalsze czynności do czasu uzupełnienia danych i weryfikacji wskazania, historii szczepień oraz dokumentacji."
       );
       if (ownVaccineEvent) {
         setFeedback((current) => current + " Dodatkowo: nie używaj automatycznie preparatu przyniesionego przez pacjenta. Niezależnie od decyzji klinicznej oceń procedurę apteki i możliwość wiarygodnego potwierdzenia warunków transportu/przechowywania zgodnie z ChPL; w razie wątpliwości nie używaj tego preparatu.");
