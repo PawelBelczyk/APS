@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
-import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "./data/caseDecision";
+import { getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
@@ -51,7 +51,7 @@ export default function App() {
   const [mistakes, setMistakes] = useState(0);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
 
-  const correctChoice: Choice = activeAlgorithm && algorithmEvaluation\n    ? getAlgorithmDecisionChoice(algorithmEvaluation.outcome)\n    : getCaseDecisionChoice(patient.expectedOutcome);
+  const correctChoice: Choice = getCaseDecisionChoice(patient.expectedOutcome);
   const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
