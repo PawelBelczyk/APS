@@ -321,3 +321,29 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 
 .algorithm-result-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
 .algorithm-result-actions .game-primary{margin-left:auto}
+
+
+/* Patient-led pneumococcal interview */
+.pneumo-question-picker{display:grid;gap:8px;padding:14px;border:1px solid #eee4d9;border-radius:12px;background:#fff}
+.pneumo-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:3px}
+.pneumo-picker-heading strong{font-size:12px;color:#465449}
+.pneumo-picker-heading span{font-size:9px;color:#8a958c}
+.pneumo-question-choice{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:12px;border:1px solid #eee8df;border-radius:9px;background:#fff;text-align:left;cursor:pointer}
+.pneumo-question-choice:hover{border-color:#e6b184;background:#fffaf5}
+.pneumo-question-choice>span{width:24px;height:24px;display:grid;place-items:center;border-radius:7px;background:#fff1e5;color:#b85a17;font-size:10px;font-weight:800}
+.pneumo-question-choice strong{font-size:10px;line-height:1.5;color:#455247}
+.pneumo-question-choice b{font-size:9px;color:#a94e0b;white-space:nowrap}
+.pneumo-selected-question{justify-content:flex-start}
+.pneumo-selected-question .patient-dialogue{margin:0}
+.pneumo-selected-question .game-primary{align-self:flex-end}
+.pneumo-dialogue-history{display:grid;gap:9px;padding:13px 15px;border:1px solid #e8eee8;border-radius:11px;background:#f8fbf8}
+.pneumo-dialogue-history>strong{font-size:10px;color:#536257}
+.pneumo-history-item{padding-top:8px;border-top:1px solid #e8eee8}
+.pneumo-history-item span{font-size:8px;letter-spacing:.7px;font-weight:800;color:#9a8b7b}
+.pneumo-history-item p{margin:3px 0 7px;font-size:10px;line-height:1.55;color:#58665c}
+.pneumo-history-item p:last-child{margin-bottom:0}
+@media(max-width:600px){
+  .pneumo-question-choice{grid-template-columns:24px 1fr}
+  .pneumo-question-choice b{grid-column:2}
+  .pneumo-picker-heading{align-items:flex-start;flex-direction:column}
+}
