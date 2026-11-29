@@ -269,6 +269,12 @@ function mapVaccinationAnswers(
     && records.every((record) => record.status === "documented");
 
   if (relevant.length === 0) {
+    if (algorithmId === "pneumococci-adults" && completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "any-pneumo-vaccine", "no");
+      for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20-21", "prior-pcv10-or-other"]) {
+        setAnswer(answers, algorithmId, id, "no");
+      }
+    }
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "previous-dose", "no");
     if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
       if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
@@ -324,8 +330,8 @@ function mapVaccinationAnswers(
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
     const matchingProduct = relevant.some((record) => normalized(record.productId) === expectedProduct);
     const otherProduct = relevant.some((record) => normalized(record.productId) !== expectedProduct);
-    if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
-    else if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
+    if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
+    else if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
   }
 
   if (algorithmId === "shingrix") {
@@ -334,12 +340,40 @@ function mapVaccinationAnswers(
   }
   if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && hasAnyKnownDose) setAnswer(answers, algorithmId, "previous-dose", "yes");
 
+  if (algorithmId === "abrysvo") {
+    const recentTdap = records.some((record) =>
+      ["tdap", "adacel", "boostrix"].some((term) =>
+        normalized(record.vaccine + " " + record.productId).includes(term),
+      )
+      && record.status === "documented"
+      && record.date.precision === "exact"
+      && !!record.date.value
+      && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) >= 0
+      && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) <= 14 * 86_400_000,
+    );
+    if (recentTdap) setAnswer(answers, algorithmId, "tdap-recent-or-planned", "yes");
+  }
+
+  if (algorithmId === "influenza-adults") {
+    const recentOtherVaccine = records.some((record) =>
+      !aliases.some((alias) => normalized(record.vaccine).includes(normalized(alias))
+        || normalized(record.productId).includes(normalized(alias)))
+      && record.status === "documented"
+      && record.date.precision === "exact"
+      && !!record.date.value
+      && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) >= 0
+      && (Date.now() - new Date(`${record.date.value}T00:00:00Z`).getTime()) <= 14 * 86_400_000,
+    );
+    if (recentOtherVaccine) setAnswer(answers, algorithmId, "recent-other-vaccine-flu", "yes");
+  }
+
   if (algorithmId === "tick-borne-encephalitis") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "tbe-dose-history", "yes");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-records", "yes");
     const knownProduct = relevant.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
     if (knownProduct) setAnswer(answers, algorithmId, "tbe-product", "yes");
     if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
+    else if (relevant.some((record) => record.productId === "encepur")) setAnswer(answers, algorithmId, "tbe-fsme-product", "no");
   }
 
   const exactDocumentedDates = documented
