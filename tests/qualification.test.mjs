@@ -926,8 +926,8 @@ test("każde pytanie wszystkich algorytmów ma trzy jawne, kontekstowe możliwo�
 
 test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają ogólnej etykiety", () => {
   const cases = [
-    { id: "gestational-week", text: "Który to tydzień ciąży?", expected: "tydzień ciąży został ustalony" },
-    { id: "abrysvo-age", text: "Ile lat ma pacjent?", expected: "kryterium wieku" },
+    { id: "gestational-week", text: "Czy potwierdzono, że pacjentka jest między 24. a 36. tygodniem ciąży?", expected: "między 24. a 36. tygodniem" },
+    { id: "abrysvo-age-50-plus", text: "Czy pacjent ma ukończone 50 lat?", expected: "kryterium wieku" },
     { id: "covid-current-season-dose", text: "Czy pacjent otrzymał dawkę w tym sezonie?", expected: "już dawkę w tym sezonie" },
     { id: "flu-recent-infection", text: "Czy pacjent chorował na grypę w tym sezonie?", expected: "chorowałem/am niedawno" },
     { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV?", expected: "rozpoznane zakażenie hpv" },
@@ -944,4 +944,90 @@ test("pytania z odpowiedzią liczbową lub specyficzną sytuacją nie dostają o
     assert.ok(options.some((item) => item.label.toLocaleLowerCase("pl").includes(question.expected)), question.id);
     assert.ok(!options.every((item) => item.label.includes("ta informacja mnie dotyczy")), question.id + " używa ogólnego fallbacku");
   }
+});
+
+
+test("Abrysvo rozróżnia okno ciąży i krajowe kryteria wieku/ryzyka PSO 2027", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "abrysvo");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers.pregnant = "yes";
+  answers["gestational-week"] = "yes";
+  let result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+
+  answers["gestational-week"] = "no";
+  result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("pregnancy-outside-window"));
+
+  answers["gestational-week"] = "unknown";
+  result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.ok(result.unansweredRequiredQuestions.includes("gestational-week"));
+
+  const adult50 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adult50["abrysvo-age-50-plus"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, adult50).outcome, "proceed_to_full_assessment");
+
+  const adultRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultRisk["abrysvo-age-18-plus"] = "yes";
+  adultRisk["abrysvo-increased-risk"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, adultRisk).outcome, "proceed_to_full_assessment");
+
+  const adultNoRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultNoRisk["abrysvo-age-18-plus"] = "yes";
+  adultNoRisk["abrysvo-increased-risk"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, adultNoRisk).outcome, "verify_eligibility");
+});
+
+test("Arexvy uwzględnia rekomendację PSO 2027 dla osób 50+ oraz 18+ z grup ryzyka", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "arexvy");
+  assert.ok(algorithm);
+  const adult50 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adult50["age-50-plus"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, adult50).outcome, "proceed_to_full_assessment");
+
+  const adultRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultRisk["age-18-plus"] = "yes";
+  adultRisk["increased-risk"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, adultRisk).outcome, "proceed_to_full_assessment");
+
+  const adultNoRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultNoRisk["age-18-plus"] = "yes";
+  adultNoRisk["increased-risk"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, adultNoRisk).outcome, "verify_eligibility");
+
+  const pregnant = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  pregnant["pregnancy-arexvy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, pregnant).outcome, "medical_review");
+});
+
+test("PEP tężca wiąże opóźnienie zaopatrzenia i otyłość z oceną dawki LIT", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["skin-break"] = "yes";
+  answers["high-risk-wound"] = "yes";
+  answers["primary-series-complete"] = "unknown";
+  answers["wound-over-24h"] = "yes";
+  answers["adult-obesity"] = "yes";
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.ok(result.matchedRuleIds.includes("lit-dose-500-obesity"));
+  assert.ok(result.matchedRuleIds.includes("lit-dose-500-delayed"));
+
+  answers["high-risk-wound"] = "no";
+  const inconsistent = evaluateAlgorithm(algorithm, answers);
+  assert.ok(inconsistent.matchedRuleIds.includes("delayed-wound-risk-conflict"));
+});
+
+test("kontekstowe odpowiedzi poprawnie rozróżniają okno ciąży i opóźnione zaopatrzenie rany", () => {
+  const pregnancy = getInterviewAnswerOptions({ id: "gestational-week", text: "Czy tydzień ciąży mieści się w oknie podania?" });
+  assert.ok(pregnancy.some((item) => item.value === "yes" && item.label.includes("24. a 36.")));
+  assert.ok(pregnancy.some((item) => item.value === "no" && item.label.includes("poza")));
+  assert.ok(pregnancy.some((item) => item.value === "unknown" && item.label.includes("Nie potrafię potwierdzić")));
+
+  const wound = getInterviewAnswerOptions({ id: "wound-over-24h", text: "Czy od zranienia do pierwszego zaopatrzenia minęło ponad 24 godziny?" });
+  assert.ok(wound.some((item) => item.value === "yes" && item.label.includes("zaopatrzono z opóźnieniem")));
+  assert.ok(wound.some((item) => item.value === "no" && item.label.includes("w ciągu 24 godzin")));
 });
