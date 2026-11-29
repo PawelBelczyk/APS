@@ -3,7 +3,7 @@ import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
-type Choice = "hold" | "consult" | "proceed";
+type Choice = "hold" | "consult" | "proceed" | "redirect";
 const procedure = [
   ["Sprawdź komunikaty GIF i serię preparatu", "Upewnij się, że seria nie została wstrzymana ani wycofana."],
   ["Zweryfikuj łańcuch chłodniczy", "Sprawdź udokumentowane warunki przechowywania i ewentualne odchylenia."],
@@ -31,6 +31,7 @@ export default function App() {
   const [privacyDelivered, setPrivacyDelivered] = useState(false);
   const [questionnaireIssued, setQuestionnaireIssued] = useState(false);
 
+  const correctChoice: Choice = patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold";
   const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
   const progress = useMemo(() => Math.round((asked.length / patient.interviewQuestions.length) * 55 + (phase === "decision" || phase === "outcome" ? 25 : 0) + (phase === "outcome" && showProcedure ? procedureStep / procedure.length * 20 : 0)), [asked.length, phase, showProcedure, procedureStep, patient.interviewQuestions.length]);
 
@@ -40,16 +41,31 @@ export default function App() {
   }
   function decide(value: Choice) {
     setChoice(value);
-    const correct = value === "hold";
+    const correct = value === correctChoice;
     if (correct) {
       setScore((n) => n + 10);
-      setFeedback("Dobra decyzja. Nie przechodzisz automatycznie do podania. Najpierw trzeba ustalić konkretny preparat, sprawdzić jego ChPL i uzupełnić brakujące informacje.");
+      setFeedback(
+        value === "consult"
+          ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
+          : value === "redirect"
+            ? "Prawidłowo. Najpierw trzeba potwierdzić właściwy zakres świadczenia i skierować pacjenta do odpowiedniego miejsca."
+            : value === "proceed"
+              ? "Prawidłowo — scenariusz pozwala kontynuować, ale nadal wymagane są pełna kwalifikacja, identyfikacja preparatu i sprawdzenie ChPL."
+              : patient.expectedOutcome === "defer"
+                ? "Prawidłowo. Odrocz szczepienie do czasu ustąpienia przyczyny i przeprowadź ponowną ocenę."
+                : "Prawidłowo. Nie rozstrzygaj kwalifikacji na podstawie niepełnych danych. Uzupełnij wywiad i zweryfikuj konkretny preparat."
+      );
     } else {
       setMistakes((n) => n + 1);
-      setFeedback(value === "consult" ? "To ostrożne postępowanie, ale w tym scenariuszu najpierw można uzupełnić brakujące dane. Konsultacja będzie właściwa, jeśli po ich zebraniu pozostaną wątpliwości." : "Zatrzymaj się. Nie ma podstaw do przejścia do podania: nie ustalono konkretnego preparatu ani nie wyjaśniono w pełni historii szczepień.");
+      setFeedback(
+        value === "proceed"
+          ? "Nie przechodź do podania. W tym przypadku istnieje nierozstrzygnięty problem kliniczny lub formalny."
+          : "To ostrożna decyzja, ale nie jest najlepiej dopasowana do tego przypadku. Przeanalizuj wskazówki i uzasadnienie."
+      );
     }
     setPhase("outcome");
   }
+
   function reset() {
     setPhase("welcome"); setAsked([]); setActiveQuestion(null); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0); setProcedureStep(0); setShowProcedure(false);
@@ -98,14 +114,15 @@ export default function App() {
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
         <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p></div>
         <div className="game-decision-list">
-          <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Uzupełniam informacje i sprawdzam konkretny preparat.</small></span><b>→</b></button>
-          <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na dodatkową konsultację</strong><small>Gdy po zebraniu danych pozostają wątpliwości.</small></span><b>→</b></button>
-          <button className="risky-choice" onClick={() => decide("proceed")}><span className="decision-icon">!</span><span><strong>Przechodzę do podania</strong><small>Decyduję, że zebrane informacje wystarczają.</small></span><b>→</b></button>
+          <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odaczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
+          <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span><b>→</b></button>
+          <button onClick={() => decide("redirect")}><span className="decision-icon">↗</span><span><strong>Kieruję do właściwego punktu</strong><small>Gdy świadczenie wykracza poza zakres tego punktu.</small></span><b>→</b></button>
+          <button className="risky-choice" onClick={() => decide("proceed")}><span className="decision-icon">!</span><span><strong>Kontynuuję kwalifikację do szczepienia</strong><small>Nie oznacza automatycznej zgody na podanie.</small></span><b>→</b></button>
         </div>
       </>}
       {phase === "outcome" && <>
-        <div className="game-section-head"><span className="game-eyebrow">INFORMACJA ZWROTNA</span><h2>{choice === "hold" ? "Dobra decyzja — bezpieczeństwo przede wszystkim" : choice === "consult" ? "Ostrożne postępowanie" : "Zatrzymaj się — brakuje podstaw"}</h2></div>
-        <div className={choice === "hold" ? "decision-feedback success" : "decision-feedback caution"}><strong>{choice === "hold" ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong><p>{feedback}</p></div>
+        <div className="game-section-head"><span className="game-eyebrow">INFORMACJA ZWROTNA</span><h2>{choice === correctChoice ? "Prawidłowa decyzja w tym przypadku" : "Przeanalizuj ponownie swój wybór"}</h2></div>
+        <div className={choice === correctChoice ? "decision-feedback success" : "decision-feedback caution"}><strong>{choice === correctChoice ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong><p>{feedback}</p></div>
         <div className="learning-box"><strong>Wnioski z przypadku</strong>{patient.learningPoints.map((point) => <p key={point}>• {point}</p>)}</div>
         <div className="game-section-head procedure-heading"><span className="game-eyebrow">CO DALEJ?</span><h2>Przebieg po pozytywnej kwalifikacji</h2><p>Ta lista jest dostępna jako ćwiczenie proceduralne. W tym przypadku nie oznacza zgody na podanie szczepionki.</p></div>
         <button className="procedure-toggle" onClick={() => setShowProcedure((value) => !value)}>{showProcedure ? "Zwiń procedurę" : "Przećwicz kolejne czynności"} <span>{showProcedure ? "−" : "+"}</span></button>
