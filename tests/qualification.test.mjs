@@ -290,7 +290,7 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
     "patient-033": "need_more_information",
     "patient-034": "need_more_information",
     "patient-035": "consult",
-    "patient-036": "proceed",
+    "patient-036": "consult",
     "patient-037": "proceed",
     "patient-038": "need_more_information",
     "patient-039": "defer",
@@ -301,6 +301,52 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
   assert.equal(new Set(patients.map((patient) => patient.id)).size, patients.length, "ID pacjentów muszą być unikalne");
 });
 
+
+
+test("HPV rozróżnia wiek apteczny, schemat 2- i 3-dawkowy oraz kontynuację produktu", () => {
+  for (const algorithmId of ["gardasil-9", "cervarix"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm);
+    const base = () => {
+      const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+      answers["hpv-adult-18-plus"] = "yes";
+      answers["hpv-age-eligible"] = "yes";
+      answers["hpv-first-dose-age-under15"] = "yes";
+      answers["hpv-previous-doses"] = "no";
+      return answers;
+    };
+
+    let answers = base();
+    let result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "proceed_to_full_assessment");
+    assert.ok(result.matchedRuleIds.includes("hpv-two-dose-schedule"));
+
+    answers["hpv-first-dose-age-under15"] = "no";
+    result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "proceed_to_full_assessment");
+    assert.ok(result.matchedRuleIds.includes("hpv-three-dose-schedule"));
+
+    answers["hpv-previous-doses"] = "yes";
+    answers["hpv-dose-records"] = "yes";
+    answers["hpv-same-product"] = "yes";
+    result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "proceed_to_full_assessment");
+    assert.ok(result.matchedRuleIds.includes("hpv-continue-same-product"));
+
+    answers["hpv-existing-infection"] = "yes";
+    result = evaluateAlgorithm(algorithm, answers);
+    assert.ok(result.matchedRuleIds.includes("hpv-existing-infection"));
+
+    answers["hpv-syncope"] = "yes";
+    result = evaluateAlgorithm(algorithm, answers);
+    assert.ok(result.matchedRuleIds.includes("hpv-syncope"));
+
+    answers["hpv-adult-18-plus"] = "no";
+    result = evaluateAlgorithm(algorithm, answers);
+    assert.equal(result.outcome, "medical_review");
+    assert.ok(result.matchedRuleIds.includes("hpv-under-18-pharmacy"));
+  }
+});
 
 test("algorytm grypy obejmuje kluczowe ścieżki przesiewowe dorosłych", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-adults");
