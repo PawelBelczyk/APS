@@ -1,5 +1,6 @@
 import type { ScreeningAnswer } from "../qualification/types";
 import type { PatientCase, PatientInterviewResponse, QualificationOutcome } from "./shared";
+import { createPatientReportedFact, createScenarioPatientFacts, type PatientConditionCode, type PatientVaccinationRecord } from "./patientFacts";
 
 type DialogueEntries = Record<string, [ScreeningAnswer, string]>;
 
@@ -20,6 +21,9 @@ type PneumoCaseInput = {
   explanation: string;
   learningPoints: string[];
   responses: DialogueEntries;
+  conditions?: PatientConditionCode[];
+  vaccinationHistoryCompleteness?: "complete" | "partial" | "unknown";
+  vaccinations?: PatientVaccinationRecord[];
 };
 
 function makePneumoCase(input: PneumoCaseInput): PatientCase {
@@ -27,6 +31,12 @@ function makePneumoCase(input: PneumoCaseInput): PatientCase {
     id: input.id,
     name: input.name,
     age: input.age,
+    facts: createScenarioPatientFacts({
+      age: input.age,
+      conditions: (input.conditions ?? []).map((code) => createPatientReportedFact(code, "Rozpoznanie lub czynnik ryzyka podany w opisie scenariusza; wymaga potwierdzenia w dokumentacji.")),
+      vaccinationHistoryCompleteness: input.vaccinationHistoryCompleteness,
+      vaccinations: input.vaccinations,
+    }),
     requestedVaccine: "Szczepienie przeciw pneumokokom",
     qualificationAlgorithmId: "pneumococci-adults",
     questionnaireId: "general",
@@ -106,6 +116,7 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-050",
     name: "Marek Zieliński",
     age: 56,
+    vaccinationHistoryCompleteness: "complete",
     introduction: "Skończyłem 56 lat i chciałbym zabezpieczyć się przed zapaleniem płuc. Nigdy wcześniej nie szczepiłem się przeciw pneumokokom.",
     expectedOutcome: "proceed",
     explanation: "Wywiad wskazuje na osobę po ukończeniu 50 lat bez wcześniejszego szczepienia, z potwierdzoną dokumentacją. Można przejść do pełnej oceny i wyboru preparatu na podstawie aktualnych zaleceń, ChPL, dostępności i finansowania.",
@@ -120,6 +131,8 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-051",
     name: "Agnieszka Wójcik",
     age: 43,
+    conditions: ["diabetes", "asthma"],
+    vaccinationHistoryCompleteness: "complete",
     introduction: "Mam 43 lata, cukrzycę i astmę. Lekarz zasugerował szczepienie przeciw pneumokokom, ale chciałabym zrozumieć, czy rzeczywiście dotyczy mnie takie zalecenie.",
     diseases: ["Cukrzyca typu 2", "Astma"],
     medications: ["Metformina", "Wziewny glikokortykosteroid i lek rozszerzający oskrzela"],
@@ -137,6 +150,8 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-052",
     name: "Tadeusz Lewandowski",
     age: 69,
+    vaccinationHistoryCompleteness: "complete",
+    vaccinations: [{"productId":"pcv13","productName":"Prevenar 13","vaccine":"pneumococci","date":{"value":null,"precision":"approximate","description":"Około dwa lata przed wizytą."},"status":"documented","source":{"kind":"medical_record","description":"Wpis w dokumentacji szczepień w scenariuszu."}}],
     introduction: "Mam 69 lat. Dwa lata temu dostałem Prevenar 13. Chciałbym sprawdzić, czy powinienem przyjąć kolejną szczepionkę.",
     expectedOutcome: "proceed",
     explanation: "Pacjent potwierdza wcześniejsze PCV13 i odstęp co najmniej 12 miesięcy. Algorytm pozwala przejść do pełnej oceny możliwego schematu uzupełniającego; nie wybiera automatycznie PCV20, PCV21 ani PPSV23.",
@@ -158,6 +173,8 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-053",
     name: "Elżbieta Kamińska",
     age: 62,
+    vaccinationHistoryCompleteness: "complete",
+    vaccinations: [{"productId":"pcv13","productName":"Prevenar 13","vaccine":"pneumococci","date":{"value":null,"precision":"approximate","description":"Około cztery miesiące przed wizytą."},"status":"documented","source":{"kind":"medical_record","description":"Wpis w dokumentacji szczepień w scenariuszu."}}],
     introduction: "Mam 62 lata. Cztery miesiące temu zaszczepiłam się Prevenarem 13. Czy mogę już przyjąć kolejną szczepionkę?",
     expectedOutcome: "defer",
     explanation: "Po PCV13 nie upłynęło 12 miesięcy. Pacjentka nie zgłasza czynnika wysokiego ryzyka, który mógłby uzasadniać rozważenie krótszego odstępu. Nie planuj kolejnej dawki przed wymaganym terminem.",
@@ -180,6 +197,8 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-054",
     name: "Andrzej Pawlak",
     age: 74,
+    vaccinationHistoryCompleteness: "complete",
+    vaccinations: [{"productId":"pcv20","productName":"Prevenar 20","vaccine":"pneumococci","date":{"value":null,"precision":"approximate","description":"W zeszłym roku; dokładna data do potwierdzenia."},"status":"patient_reported","source":{"kind":"patient_statement","description":"Deklaracja pacjenta w scenariuszu."}}],
     introduction: "Mam 74 lata. W zeszłym roku przyjąłem Prevenar 20. Czy powinienem teraz powtórzyć szczepienie przeciw pneumokokom?",
     expectedOutcome: "need_more_information",
     explanation: "Pacjent potwierdza wcześniejsze PCV20. W standardowym schemacie dorosłych nie planuje się rutynowo kolejnej dawki, ale należy potwierdzić produkt, datę i ewentualne szczególne okoliczności kliniczne.",
@@ -201,6 +220,8 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-055",
     name: "Monika Szymańska",
     age: 45,
+    conditions: ["hematopoietic_transplant", "immunosuppressive_treatment"],
+    vaccinationHistoryCompleteness: "partial",
     introduction: "Mam 45 lat i kilka lat temu przeszłam przeszczepienie szpiku. Chciałabym zaszczepić się przeciw pneumokokom, bo lekarz przypomniał mi o szczepieniach po przeszczepie.",
     diseases: ["Stan po przeszczepieniu komórek krwiotwórczych"],
     medications: ["Leczenie immunosupresyjne — szczegóły do potwierdzenia"],
