@@ -50,25 +50,25 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
-          id: "prior-pcv13", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "prior-pcv13", evidenceRequirement: "documented" as const,
           text: "Czy w historii szczepień jest PCV13 (Prevenar 13)?",
           purpose: "PCV13 może wymagać uzupełnienia innym preparatem. Konieczna jest dokładna data podania oraz sprawdzenie wieku i czynników ryzyka.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-pcv15", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "prior-pcv15", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PCV15 (Vaxneuvance)?",
           purpose: "PCV15 jest elementem schematu sekwencyjnego. W typowym schemacie dorosłych dawkę PPSV23 rozważa się po co najmniej 12 miesiącach; w wybranych grupach wysokiego ryzyka możliwy jest krótszy odstęp. Potwierdź datę i dostępność preparatu — PCV15 może nie być dostępna w zwykłej dystrybucji aptecznej w Polsce.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-ppsv23", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
           purpose: "Po PPSV23 kolejną decyzję podejmuje się z uwzględnieniem odstępu co najmniej 12 miesięcy oraz wieku i ryzyka. Ustal dokładną datę.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-pcv20-21", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "prior-pcv20-21", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PCV20 (Prevenar 20) lub PCV21 (Capvaxive)?",
           purpose: "W standardowym schemacie dorosłych po pojedynczej dawce PCV20 lub PCV21 nie planuje się rutynowo kolejnej dawki. Potwierdź dokładny produkt i datę; po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
@@ -86,7 +86,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "interval-8w-pneumo", evidenceRequirement: "patient_reported_allowed" as const,
+          id: "interval-8w-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli nie minęło 12 miesięcy: czy minęło co najmniej 8 tygodni od poprzedniej dawki?",
           purpose: "Krótszy odstęp może być rozważany wyłącznie w określonych grupach wysokiego ryzyka i zgodnie z konkretnym schematem. Nie stosuj go automatycznie.",
           showWhen: { questionId: "interval-12m-pneumo", answer: "no" },
