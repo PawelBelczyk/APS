@@ -146,6 +146,7 @@ export default function App() {
       {phase === "conversation" && <>
         {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Pacjent dodaje · kwestia organizacyjna, nie wynik kwalifikacji</strong><p>„Mam własną szczepionkę. Kupiłem/am ją wcześniej i przyniosłem/am ze sobą, ale nie wiem, czy podczas transportu była w odpowiedniej temperaturze”.</p></div>}
 {activeAlgorithm ? <QualificationInterview
+          key={activeAlgorithm.id}
           algorithm={activeAlgorithm}
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => setAlgorithmAnswers((current) => { const next = { ...current }; clearIds.forEach((id) => delete next[id]); next[questionId] = answer; return next; })}
