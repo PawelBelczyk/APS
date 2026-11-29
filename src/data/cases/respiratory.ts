@@ -1,4 +1,4 @@
-import type { PatientCase } from "./shared";
+import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { buildAlgorithmPatientResponses, makeExpandedCase, makeQuestions } from "./shared";
 
 export const respiratoryPatients: PatientCase[] = [
@@ -273,6 +273,32 @@ export const respiratoryPatients: PatientCase[] = [
       medications: ["Wziewne leki podtrzymujące"],
       learningPoints: ["Wskazania do szczepienia RSV zależą od wieku, ryzyka i aktualnych zaleceń.", "Ustal, czy pacjent nie otrzymał już dawki RSV.", "Sprawdź ChPL i zalecenia dla konkretnego preparatu."]
     })
+
+  makeExpandedCase({
+    id: "patient-056", name: "Katarzyna Wójcik", age: 32, vaccine: "Szczepienie przeciw RSV — Abrysvo",
+    qualificationAlgorithmId: "abrysvo", expectedOutcome: "need_more_information",
+    questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz wywiadu — grypa / RSV / COVID-19",
+    intro: "Jestem w ciąży i chciałabym zapytać o szczepienie, które może chronić moje dziecko przed RSV.",
+    health: "Czuję się dobrze, ciąża przebiega bez powikłań.", fever: "Nie mam gorączki.",
+    allergy: "Nie znam alergii na składniki szczepionek.", severe: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu.",
+    chronic: "Nie choruję przewlekle i nie przyjmuję leków immunosupresyjnych.", bleeding: "Nie mam zaburzeń krzepnięcia.",
+    previous: "Nie byłam wcześniej szczepiona przeciw RSV.", recent: "Nie otrzymałam ostatnio innych szczepień.",
+    special: "Jestem w 31. tygodniu ciąży. Chcę wiedzieć, czy mogę otrzymać Abrysvo.",
+    learningPoints: ["Abrysvo ma odrębną ścieżkę szczepienia w ciąży.", "Ustal dokładny tydzień ciąży i sprawdź aktualną polską ChPL.", "Nie przenoś wskazania ciążowego na Arexvy."]
+  }),
+  makeExpandedCase({
+    id: "patient-057", name: "Andrzej Kaczmarek", age: 67, vaccine: "Szczepienie przeciw RSV — Abrysvo",
+    qualificationAlgorithmId: "abrysvo", expectedOutcome: "need_more_information",
+    questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz wywiadu — grypa / RSV / COVID-19",
+    intro: "Mam 67 lat i choruję na serce. Chciałbym sprawdzić, czy szczepienie przeciw RSV jest dla mnie odpowiednie.",
+    health: "Obecnie czuję się stabilnie, bez infekcji.", fever: "Nie mam gorączki.",
+    allergy: "Nie znam alergii na składniki szczepionek.", severe: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu.",
+    chronic: "Mam przewlekłą niewydolność serca i pozostaję pod opieką kardiologa.", bleeding: "Nie mam zaburzeń krzepnięcia.",
+    previous: "Nie byłem wcześniej szczepiony przeciw RSV.", recent: "Nie otrzymałem ostatnio innych szczepień.",
+    special: "Mam 67 lat, przewlekłą chorobę serca i chciałbym ustalić wskazanie do szczepienia.",
+    diseases: ["Przewlekła niewydolność serca"],
+    learningPoints: ["Ustal wskazanie dorosłego niezależnie od ścieżki ciążowej.", "Ocena ryzyka klinicznego i krajowych zaleceń nie zastępuje sprawdzenia ChPL.", "Sprawdź, czy pacjent otrzymał już dawkę RSV."]
+  }),
 ];
 
 
@@ -280,5 +306,47 @@ export const respiratoryPatients: PatientCase[] = [
 for (const patient of respiratoryPatients) {
   if (patient.qualificationAlgorithmId === "influenza-adults" || patient.qualificationAlgorithmId === "covid19-adults") {
     patient.patientResponses = buildAlgorithmPatientResponses(patient);
+  }
+}
+
+const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
+  "patient-025": {
+    "acute-severe-illness": { answer: "no", response: "Czuję się stabilnie, nie mam gorączki ani objawów ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po wcześniejszej dawce ani na składniki szczepionki." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani małopłytkowości." },
+    "previous-dose": { answer: "no", response: "Nie byłem wcześniej szczepiony przeciw RSV." },
+    "age-60-plus": { answer: "yes", response: "Mam 69 lat." },
+    "pregnancy-arexvy": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "gb-history": { answer: "no", response: "Nie chorowałem na zespół Guillaina-Barrégo i nie miałem poważnych objawów neurologicznych po szczepieniu." },
+    "immunosuppression-arexvy": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
+  },
+  "patient-056": {
+    "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu ani na składniki preparatu." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani małopłytkowości." },
+    "previous-dose": { answer: "no", response: "Nie byłam wcześniej szczepiona przeciw RSV." },
+    "abrysvo-age": { answer: "yes", response: "Mam 32 lata." },
+    "pregnant": { answer: "yes", response: "Tak, jestem w ciąży." },
+    "gestational-week": { answer: "yes", response: "To 31. tydzień ciąży." },
+    "immunocompromised": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
+    "guillain-barre-history": { answer: "no", response: "Nie chorowałam na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
+  },
+  "patient-057": {
+    "acute-severe-illness": { answer: "no", response: "Czuję się stabilnie, nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po wcześniejszych szczepieniach." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani małopłytkowości." },
+    "previous-dose": { answer: "no", response: "Nie byłem wcześniej szczepiony przeciw RSV." },
+    "abrysvo-age": { answer: "yes", response: "Mam 67 lat." },
+    "pregnant": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "immunocompromised": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
+    "guillain-barre-history": { answer: "no", response: "Nie chorowałem na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
+  },
+};
+for (const patient of respiratoryPatients) {
+  if (patient.qualificationAlgorithmId === "abrysvo" || patient.qualificationAlgorithmId === "arexvy") {
+    patient.patientResponses = rsvDialogue[patient.id];
   }
 }
