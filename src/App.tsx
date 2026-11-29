@@ -193,6 +193,17 @@ export default function App() {
               ...getKnownPatientAnswers(updatedPatient),
             }));
           }}
+          onUpdatePatientFacts={(updatedFacts) => {
+            const withoutStaleAnswers = { ...updatedFacts, interviewAnswers: [] };
+            const mappedAnswers = getKnownPatientAnswers({ ...patient, facts: withoutStaleAnswers });
+            const cleanedFacts = {
+              ...updatedFacts,
+              interviewAnswers: (updatedFacts.interviewAnswers ?? []).filter((item) => !(item.questionId in mappedAnswers)),
+            };
+            const updatedPatient = { ...patient, facts: cleanedFacts };
+            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
+            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
+          }}
           onRecordPatientFact={(fact) => {
             const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
             let updatedFacts: PatientFacts = currentFacts;
