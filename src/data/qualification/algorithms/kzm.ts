@@ -3,7 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const kzmAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "tick-borne-encephalitis", evidenceRequirement: "documented" as const,pathway: "routine",
+      id: "tick-borne-encephalitis",pathway: "routine",
       vaccineType: "inactivated",
       productId: "tbe-product-family",
       vaccine: "Kleszczowe zapalenie mózgu (KZM)",
@@ -15,76 +15,76 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
-          id: "tbe-adult-18-plus",
+          id: "tbe-adult-18-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
           purpose: "Szczepienia przeciw KZM w aptece są realizowane u osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu prowadzącego szczepienia dzieci.",
         },
         {
-          id: "tbe-exposure",
+          id: "tbe-exposure", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy często przebywa Pani/Pan w lesie, na łąkach, działce lub w innych miejscach, gdzie może dojść do ukąszenia przez kleszcza?",
           purpose: "Ustal częstość i charakter ekspozycji: praca w terenie, rekreacja, miejsce zamieszkania i planowane podróże. Szczepienie jest profilaktyką przed ekspozycją, a nie leczeniem po ukąszeniu.",
         },
         {
-          id: "tbe-acute-illness",
+          id: "tbe-acute-illness", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy obecnie występuje umiarkowana lub ostra choroba albo pacjent jest w trakcie leczenia ostrej infekcji?",
           purpose: "Dla FSME-IMMUN szczepienie należy przełożyć w przypadku umiarkowanej lub ostrej choroby, z gorączką lub bez. Dla Encepur sprawdź zapis ChPL dotyczący ostrej fazy choroby i okresu po wyleczeniu.",
         },
         {
-          id: "tbe-product",
+          id: "tbe-product", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy wiadomo, którym preparatem rozpoczęto lub planuje się szczepienie: FSME-IMMUN czy Encepur?",
           purpose: "Ustal dokładną nazwę i wariant preparatu. Preferuj kontynuację tym samym produktem; ewentualna zamiana wymaga indywidualnej weryfikacji, szczególnie w schemacie przyspieszonym.",
         },
         {
-          id: "tbe-fsme-product",
+          id: "tbe-fsme-product", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy wybranym preparatem jest FSME-IMMUN 0,5 ml dla dorosłych?",
           purpose: "Rozróżnij FSME-IMMUN od Encepur Adults, ponieważ mają różne schematy dawek. Dla pacjentów w aptece obowiązuje ścieżka dla dorosłych.",
           showWhen: { questionId: "tbe-product", answer: "yes" },
         },
         {
-          id: "tbe-encepur-egg-allergy",
+          id: "tbe-encepur-egg-allergy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma alergię na białko jaja kurzego lub albuminę jaja?",
           purpose: "Encepur Adults zawiera pozostałości albuminy jaja kurzego; zgodnie z ChPL alergia na ten składnik stanowi przeciwwskazanie. Pytanie dotyczy tylko sytuacji, gdy wybrano Encepur Adults.",
           showWhen: { questionId: "tbe-fsme-product", answer: "no" },
         },
         {
-          id: "tbe-dose-history",
+          id: "tbe-dose-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent otrzymał już co najmniej jedną dawkę szczepionki przeciw KZM?",
           purpose: "Jeśli tak, dopytaj o daty wszystkich dawek, nazwę preparatu, schemat (klasyczny/szybki) i ewentualne dawki przypominające. Nie rozpoczynaj automatycznie cyklu od początku.",
         },
         {
-          id: "tbe-dose-records",
+          id: "tbe-dose-records", evidenceRequirement: "documented" as const,
           text: "Czy ma Pani/Pan dokumentację potwierdzającą nazwy i daty wszystkich dawek przeciw KZM?",
           purpose: "Historia szczepień jest kluczowa: schemat FSME-IMMUN różni się od Encepur, a dawki przypominające zależą także od wieku i schematu podstawowego. Brak dokumentacji wymaga weryfikacji.",
           showWhen: { questionId: "tbe-dose-history", answer: "yes" },
         },
         {
-          id: "tbe-severe-egg-allergy",
+          id: "tbe-severe-egg-allergy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy po spożyciu jaj lub kontakcie z białkami kurzymi wystąpiła kiedykolwiek ciężka reakcja, np. anafilaksja?",
           purpose: "Ciężka nadwrażliwość na białka jaja/kurze ma znaczenie dla obu preparatów, ale zwykła alergia na jajo lub dodatni test nie oznaczają automatycznie takiego samego ryzyka. Sprawdź ChPL wybranego produktu.",
         },
         {
-          id: "tbe-fsme-egg-allergy",
+          id: "tbe-fsme-egg-allergy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma jakąkolwiek alergię na białko jaja kurzego lub białka kurze?",
           purpose: "W FSME-IMMUN ciężka reakcja anafilaktyczna jest przeciwwskazaniem, a łagodniejsza alergia wymaga szczególnej ostrożności i gotowości do leczenia reakcji alergicznej.",
           showWhen: { questionId: "tbe-fsme-product", answer: "yes" },
         },
         {
-          id: "tbe-neurological-history",
+          id: "tbe-neurological-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy występowała u Pani/Pana ciężka choroba neurologiczna, drgawki lub istotne następstwa neurologiczne?",
           purpose: "To nie jest automatyczne przeciwwskazanie. ChPL Encepur zaleca szczególną uwagę przy ciężkich chorobach neurologicznych w wywiadzie; ustal rozpoznanie, stabilność i konsultację, jeśli potrzebna.",
         },
         {
-          id: "tbe-immunosuppression",
+          id: "tbe-immunosuppression", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy występuje niedobór odporności albo leczenie immunosupresyjne?",
           purpose: "Szczepionki są inaktywowane, więc immunosupresja nie oznacza automatycznie zakazu szczepienia. Może jednak osłabiać odpowiedź; sposób i termin szczepienia wymagają indywidualnej oceny.",
         },
         {
-          id: "tbe-pregnancy",
+          id: "tbe-pregnancy", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka jest w ciąży lub karmi piersią?",
           purpose: "Nie jest to automatycznie przeciwwskazanie bezwzględne. Szczepienie w ciąży należy rozważyć tylko wtedy, gdy ryzyko zakażenia jest szczególnie istotne; sprawdź ChPL i konsultację.",
         },
         {
-          id: "tbe-near-exposure",
+          id: "tbe-near-exposure", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy planowana jest ekspozycja na kleszcze w najbliższych tygodniach, zanim będzie możliwe uzyskanie odpowiedzi po szczepieniu?",
           purpose: "Szczepienie nie daje natychmiastowej ochrony. Omów realny termin ekspozycji, możliwy schemat konkretnego produktu i dodatkowe metody ochrony przed kleszczami.",
         },
