@@ -3,8 +3,10 @@ import { makeExpandedCase } from "./shared";
 
 export const hpvPatients: PatientCase[] = [
   makeExpandedCase({
-    id: "patient-020", name: "Julia Pawłowska", age: 27,
+    id: "patient-020",
+    expectedOutcome: "need_more_information", name: "Julia Pawłowska", age: 27,
     vaccine: "Szczepienie przeciw HPV — Gardasil 9",
+    qualificationAlgorithmId: "gardasil-9",
     questionnaireId: "general", questionnaireTitle: "Wywiad dotyczący HPV",
     intro: "Mam 27 lat i nigdy nie byłam szczepiona przeciw HPV. Czy szczepienie może mi jeszcze pomóc?",
     health: "Czuję się dobrze.", fever: "Nie, temperatura 36,6°C.", allergy: "Nie znam alergii na składniki szczepionek.",
@@ -14,8 +16,10 @@ export const hpvPatients: PatientCase[] = [
     learningPoints: ["U dorosłych decyzja o szczepieniu jest indywidualna.", "Szczepienie nie leczy istniejącego zakażenia HPV.", "Zweryfikuj wskazania, schemat i aktualne zasady refundacji."]
   }),
   makeExpandedCase({
-    id: "patient-036", name: "Maja Zielińska", age: 12,
+    id: "patient-036",
+    expectedOutcome: "proceed", name: "Maja Zielińska", age: 12,
     vaccine: "Szczepienie przeciw HPV — Gardasil 9",
+    qualificationAlgorithmId: "gardasil-9",
     questionnaireId: "general", questionnaireTitle: "Kontynuacja szczepienia HPV",
     intro: "Mam 12 lat. Pierwszą dawkę Gardasil 9 dostałam 10 miesięcy temu. Przyszłam na drugą dawkę.",
     health: "Czuję się dobrze, normalnie chodzę do szkoły.", fever: "Nie mam gorączki ani ostrej infekcji.",
@@ -26,8 +30,10 @@ export const hpvPatients: PatientCase[] = [
     learningPoints: ["Wiek w chwili pierwszej dawki decyduje o schemacie.", "W programie dziecięcym druga dawka jest podawana po 6–12 miesiącach.", "Przed podaniem potwierdź datę i preparat w dokumentacji."]
   }),
   makeExpandedCase({
-    id: "patient-037", name: "Kacper Wójcik", age: 24,
+    id: "patient-037",
+    expectedOutcome: "proceed", name: "Kacper Wójcik", age: 24,
     vaccine: "Szczepienie przeciw HPV — Cervarix",
+    qualificationAlgorithmId: "cervarix",
     questionnaireId: "general", questionnaireTitle: "Szczepienie HPV — młody dorosły",
     intro: "Mam 24 lata, nigdy nie byłem szczepiony przeciw HPV. Słyszałem o bezpłatnym programie dla młodych dorosłych.",
     health: "Czuję się dobrze.", fever: "Nie mam gorączki ani ostrej infekcji.",
@@ -38,8 +44,10 @@ export const hpvPatients: PatientCase[] = [
     learningPoints: ["Program dla młodych dorosłych dotyczy Cervarix i wymaga rozpoczęcia przed 25. urodzinami.", "Schemat to 0, 1 i 6 miesięcy, z zakończeniem do 31 maja 2027 r.", "GIS informował o zakończeniu przyjmowania nowych zamówień od 1 listopada 2026 r.; trzeba potwierdzić dostępność w POZ."]
   }),
   makeExpandedCase({
-    id: "patient-038", name: "Anna Kamińska", age: 34,
+    id: "patient-038",
+    expectedOutcome: "need_more_information", name: "Anna Kamińska", age: 34,
     vaccine: "Szczepienie przeciw HPV — Gardasil 9",
+    qualificationAlgorithmId: "gardasil-9",
     questionnaireId: "general", questionnaireTitle: "Szczepienie HPV u osoby dorosłej",
     intro: "Mam 34 lata. W badaniu wykryto u mnie HPV. Czy szczepionka może wyleczyć zakażenie?",
     health: "Czuję się dobrze.", fever: "Nie mam gorączki.", allergy: "Nie znam alergii na składniki szczepionek.",
@@ -50,8 +58,10 @@ export const hpvPatients: PatientCase[] = [
     learningPoints: ["Szczepionka nie leczy aktualnego zakażenia ani zmian.", "Możliwa korzyść wobec typów HPV, z którymi pacjentka nie miała kontaktu, wymaga indywidualnej oceny.", "Kontynuuj diagnostykę i badania przesiewowe zgodnie z zaleceniami."]
   }),
   makeExpandedCase({
-    id: "patient-039", name: "Ewa Lewandowska", age: 29,
+    id: "patient-039",
+    expectedOutcome: "defer", name: "Ewa Lewandowska", age: 29,
     vaccine: "Szczepienie przeciw HPV — Cervarix",
+    qualificationAlgorithmId: "cervarix",
     questionnaireId: "general", questionnaireTitle: "Szczepienie HPV — szczególne okoliczności",
     intro: "Mam 29 lat i chciałabym rozpocząć szczepienie przeciw HPV. Jestem w ciąży.",
     health: "Poza ciążą czuję się dobrze.", fever: "Nie mam gorączki.", allergy: "Nie znam alergii na składniki szczepionek.",
