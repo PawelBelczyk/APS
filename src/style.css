@@ -159,3 +159,24 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .questionnaire-banner span{font-size:8px;letter-spacing:1px;font-weight:800;color:#a66a3e}
 .questionnaire-banner strong{font:700 11px Manrope;color:#455247}
 .questionnaire-banner small{font-size:9px;line-height:1.45;color:#879087}
+
+
+/* Learning library based on mgr.farm materials */
+.learning-library{margin:18px 0 0}
+.learning-library-heading{padding:4px 2px 13px}
+.learning-library-heading h2{font:800 19px Manrope;letter-spacing:-.4px;margin:6px 0}
+.learning-library-heading p{font-size:11px;line-height:1.6;color:#7d8981;margin:0;max-width:720px}
+.learning-library-list{display:grid;gap:8px}
+.learning-module{background:#fff;border:1px solid #eee3d8;border-radius:11px;overflow:hidden}
+.learning-module summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:#455247}
+.learning-module summary::-webkit-details-marker{display:none}
+.learning-module summary b{font-size:17px;color:#e8751a;font-weight:500}
+.learning-module[open] summary{border-bottom:1px solid #f0ece7;background:#fffaf5}
+.learning-module-body{padding:13px 15px 15px}
+.learning-module-body>p{font-size:10px;line-height:1.6;color:#8a603e;margin:0 0 9px}
+.learning-module-body ul{margin:0 0 11px;padding-left:17px}
+.learning-module-body li{font-size:10px;line-height:1.6;color:#657168;margin:5px 0}
+.learning-module-body>a,.learning-further a{font-size:9px;line-height:1.5;color:#b85a17;text-decoration:none;font-weight:700}
+.learning-further{display:grid;gap:7px;margin-top:10px;padding:13px 15px;background:#fff;border:1px solid #eee3d8;border-radius:11px}
+.learning-further strong{font:800 10px Manrope;color:#59665d;margin-bottom:2px}
+@media(max-width:650px){.learning-library-heading h2{font-size:17px}.learning-module summary{padding:12px}.learning-module-body{padding:12px}}
