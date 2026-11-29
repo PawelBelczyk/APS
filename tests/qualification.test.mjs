@@ -1128,3 +1128,14 @@ test("KZM nie pozwala automatycznie podać kolejnej dawki bez weryfikacji produk
   answers["tbe-dose-records"] = "no";
   assert.notEqual(evaluateAlgorithm(algorithm, answers).matchedRuleIds.includes("tbe-prior-dose-history"), true);
 });
+
+
+test("odpowiedzi na pytania o ciężką alergię nie mylą jej z łagodną lub kontaktową reakcją", () => {
+  const neomycin = getInterviewAnswerOptions({ id: "neomycin", text: "Czy wystąpiła ciężka reakcja na neomycynę?" });
+  assert.ok(neomycin.some((item) => item.value === "yes" && item.label.includes("ciężka reakcja nadwrażliwości")));
+  assert.ok(neomycin.some((item) => item.value === "no" && item.label.includes("kontaktowa reakcja skórna")));
+
+  const egg = getInterviewAnswerOptions({ id: "tbe-severe-egg-allergy", text: "Czy po jajach wystąpiła ciężka reakcja?" });
+  assert.ok(egg.some((item) => item.value === "yes" && item.label.includes("ciężka reakcja")));
+  assert.ok(egg.some((item) => item.value === "no" && item.label.includes("Zwykła alergia")));
+});
