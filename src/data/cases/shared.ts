@@ -201,8 +201,18 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-dose-records": { answer: recordConfirmed ? "yes" : hasPrevious === "no" ? "no" : "unknown", response: recordConfirmed ? previous : hasPrevious === "no" ? "Nie otrzymywałam/otrzymywałem wcześniej dawek HPV." : "Nie mam przy sobie dokumentacji wcześniejszych dawek." },
     "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
     "hpv-immunosuppression": make(chronic),
-    "hpv-pregnancy": make(special),
-    "hpv-existing-infection": make(special),
+    "hpv-pregnancy": {
+      answer: /jestem w ciąży|jestem ciężarna|podejrzewam ciążę|drugi trymestr/i.test(special) ? "yes"
+        : /nie jestem w ciąży|nie jestem ciężarna/i.test(special) ? "no" : "unknown",
+      response: /jestem w ciąży|jestem ciężarna|podejrzewam ciążę|drugi trymestr/i.test(special) ? special
+        : /nie jestem w ciąży|nie jestem ciężarna/i.test(special) ? special
+        : "Nie przekazałam/przekazałem informacji o ciąży.",
+    },
+    "hpv-existing-infection": {
+      answer: /dodatni wynik HPV|zakażenie HPV|rozpoznane zakażenie HPV|dysplazj|kłykcin/i.test(special) ? "yes"
+        : /nie mam rozpoznanego zakażenia HPV|nie mam zakażenia HPV/i.test(special) ? "no" : "unknown",
+      response: special || "Nie mam teraz tej informacji.",
+    },
     "hpv-funding": { answer: "unknown", response: "Chciałabym/chciałbym poznać aktualne możliwości finansowania. Proszę sprawdzić moje uprawnienia i dostępność preparatu." },
     "hpv-syncope": { answer: "unknown", response: "Nie przypominam sobie, czy wcześniej wystąpiło omdlenie podczas iniekcji. Proszę dopytać." },
   };
