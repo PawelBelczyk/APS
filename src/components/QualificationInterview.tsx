@@ -297,7 +297,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       </div>
       <div className="algorithm-result-actions">
         <span>Wywiad zakończony: {answeredCount} informacji</span>
-        <button type="button" className="algorithm-back" onClick={() => setReviewMode(true)}>← Wróć do rozmowy i sprawdź odpowiedzi</button>\n        <button type="button" className="algorithm-back" onClick={() => { setCurrentIndex(0); setReviewMode(true); }}>← Wróć do pytań i sprawdź odpowiedzi</button>\n        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
+        <button type="button" className="algorithm-back" onClick={() => setReviewMode(true)}>← Wróć do rozmowy i sprawdź odpowiedzi</button>\n        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
       </div>
     </div>}
   </section>;
