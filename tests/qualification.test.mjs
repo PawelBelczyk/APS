@@ -61,6 +61,35 @@ test("każdy algorytm ma pytania, reguły i unikalne identyfikatory lokalne", ()
   }
 });
 
+test("każda reguła rzeczywistego algorytmu ma osiągalne warunki", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    const byId = new Map(algorithm.questions.map((question) => [question.id, question]));
+    function reveal(questionId, answers, path = new Set()) {
+      assert.ok(!path.has(questionId), algorithm.id + ": cykl przy " + questionId);
+      const question = byId.get(questionId);
+      assert.ok(question, algorithm.id + ": reguła wskazuje brakujące pytanie " + questionId);
+      if (!question.showWhen) return;
+      const next = new Set(path);
+      next.add(questionId);
+      reveal(question.showWhen.questionId, answers, next);
+      answers[question.showWhen.questionId] = question.showWhen.answer;
+    }
+
+    for (const rule of algorithm.rules) {
+      const answers = {};
+      for (const condition of rule.when) {
+        reveal(condition.questionId, answers);
+        if (answers[condition.questionId] !== undefined) {
+          assert.equal(answers[condition.questionId], condition.answer, algorithm.id + "/" + rule.id + ": sprzeczne warunki zależności");
+        }
+        answers[condition.questionId] = condition.answer;
+      }
+      const result = evaluateAlgorithm(algorithm, answers);
+      assert.ok(result.matchedRuleIds.includes(rule.id), algorithm.id + "/" + rule.id + ": reguła nie może zostać uruchomiona");
+    }
+  }
+});
+
 test("brak odpowiedzi nie może dać wyniku przejścia do pełnej oceny", () => {
   for (const algorithm of qualificationAlgorithms) {
     const result = evaluateAlgorithm(algorithm, {});
@@ -121,6 +150,12 @@ test("reguły o wyższym priorytecie wygrywają przy kilku dopasowaniach", () =>
   const result = evaluateAlgorithm(algorithm, { parent: "unknown", independent: "yes" });
   assert.equal(result.outcome, "medical_review");
   assert.deepEqual(result.matchedRuleIds, ["independent-review"]);
+});
+test("przeciwwskazanie ma pierwszeństwo przed konsultacją", () => {
+  const algorithm = makeFixture();
+  const result = evaluateAlgorithm(algorithm, { parent: "yes", child: "yes", independent: "yes" });
+  assert.equal(result.outcome, "do_not_vaccinate");
+  assert.deepEqual(result.matchedRuleIds, ["child-block"]);
 });
 
 test("odpowiedzi na widoczne pytania nie oznaczają automatycznej decyzji o podaniu", () => {
