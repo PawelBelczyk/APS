@@ -189,7 +189,8 @@ export default function App() {
         </div>
         <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} zebranych informacji</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
 
-        </>}      </>}
+        </>}
+      </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
         <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && shingrixAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{shingrixAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
