@@ -224,6 +224,17 @@ test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
     "patient-037": "cervarix",
     "patient-038": "gardasil-9",
     "patient-039": "cervarix",
+    "patient-001": "influenza-adults",
+    "patient-002": "influenza-adults",
+    "patient-004": "influenza-adults",
+    "patient-005": "influenza-adults",
+    "patient-007": "influenza-adults",
+    "patient-009": "influenza-adults",
+    "patient-012": "influenza-adults",
+    "patient-013": "influenza-adults",
+    "patient-014": "influenza-adults",
+    "patient-015": "influenza-adults",
+    "patient-016": "influenza-adults",
   };
   for (const [patientId, algorithmId] of Object.entries(expected)) {
     assert.equal(byId.get(patientId)?.qualificationAlgorithmId, algorithmId, patientId);
@@ -258,4 +269,45 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
     assert.equal(byId.get(patientId)?.expectedOutcome, outcome, patientId);
   }
   assert.equal(new Set(patients.map((patient) => patient.id)).size, patients.length, "ID pacjentów muszą być unikalne");
+});
+
+
+test("algorytm grypy obejmuje kluczowe ścieżki przesiewowe dorosłych", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-adults");
+  assert.ok(algorithm, "brak algorytmu grypy");
+  const questionIds = new Set(algorithm.questions.map((question) => question.id));
+  for (const id of [
+    "adult-18-plus-flu",
+    "flu-current-season-dose",
+    "age-60-plus-flu",
+    "pregnancy-flu",
+    "egg-allergy-flu",
+    "gbs-after-flu-vaccine",
+    "immunosuppression-flu",
+    "flu-product-confirmed",
+  ]) {
+    assert.ok(questionIds.has(id), "brak pytania " + id);
+  }
+  const ruleIds = new Set(algorithm.rules.map((rule) => rule.id));
+  for (const id of [
+    "flu-under-18",
+    "flu-already-vaccinated-this-season",
+    "flu-gbs-within-six-weeks",
+    "flu-immunosuppression",
+    "flu-product-not-confirmed",
+  ]) {
+    assert.ok(ruleIds.has(id), "brak reguły " + id);
+  }
+});
+
+test("alergia na białko jaja nie jest automatycznie regułą blokującą w algorytmie grypy", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-adults");
+  assert.ok(algorithm);
+  assert.equal(
+    algorithm.rules.some((rule) =>
+      rule.outcome === "do_not_vaccinate"
+      && rule.when.some((condition) => condition.questionId === "egg-allergy-flu"),
+    ),
+    false,
+  );
 });
