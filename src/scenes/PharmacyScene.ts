@@ -9,23 +9,20 @@ export class PharmacyScene extends Phaser.Scene {
   }
 
   preload() {
-    this.load.image('pharmacy-map', '/apteka-tlo.jpg');
+    this.load.image('pharmacy-map', '/pharmacy-map.jpg');
   }
 
   create() {
-    // Tło dopasowujemy do planszy 1000 × 600.
-    this.add.image(500, 300, 'pharmacy-map').setDisplaySize(1066, 600);
+    this.add.image(500, 300, 'pharmacy-map').setDisplaySize(1000, 667);
 
-    // Krótka podpowiedź sterowania w lewym górnym rogu.
     this.add.text(18, 18, 'RUCH: STRZAŁKI  |  ZWIEDZAJ APTEKĘ', {
       fontFamily: 'Arial, sans-serif',
       fontSize: '15px',
       color: '#ffffff',
-      backgroundColor: '#1e3a5f',
+      backgroundColor: '#153b70',
       padding: { x: 10, y: 7 },
     }).setScrollFactor(0).setDepth(10);
 
-    // Start w otwartej, centralnej części apteki.
     this.player = new Player(this, 500, 455);
     this.player.setDepth(5);
   }
