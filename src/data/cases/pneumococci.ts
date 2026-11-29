@@ -62,14 +62,6 @@ const noPriorVaccine = {
   "pneumo-documentation": ["yes", "Tak. Mam dostęp do dokumentacji i można potwierdzić dotychczasową historię szczepień oraz rozpoznania."] as [ScreeningAnswer, string],
 };
 
-const noPriorProducts = {
-  "prior-pcv13": ["no", "Nie, nie otrzymałem/am Prevenaru 13."] as [ScreeningAnswer, string],
-  "prior-pcv15": ["no", "Nie, nie otrzymałem/am Vaxneuvance."] as [ScreeningAnswer, string],
-  "prior-ppsv23": ["no", "Nie, nie otrzymałem/am Pneumovax 23."] as [ScreeningAnswer, string],
-  "prior-pcv20-21": ["no", "Nie, nie otrzymałem/am Prevenaru 20 ani Capvaxive."] as [ScreeningAnswer, string],
-  "prior-pcv10-or-other": ["no", "Nie, nie przypominam sobie innych szczepionek pneumokokowych."] as [ScreeningAnswer, string],
-};
-
 const learning = [
   "Nie utożsamiaj wieku, choroby przewlekłej i wskazania do szczepienia — ustal konkretne kryteria.",
   "PCV13, PCV15, PCV20, PCV21 i PPSV23 nie są automatycznie zamienne.",
