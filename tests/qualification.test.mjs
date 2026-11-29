@@ -767,3 +767,33 @@ test("dialog krztuścowy rozróżnia ciążę, nieznany cykl i przeciwwskazanie 
   assert.equal(byId.get("patient-043")?.patientResponses?.["encephalopathy-after-pertussis"].answer, "yes");
   assert.equal(byId.get("patient-040")?.patientResponses?.["product-confirmed-pertussis"].answer, "yes");
 });
+
+
+test("RSV ma jawne dialogi pacjentów dla Abrysvo i Arexvy", () => {
+  for (const algorithmId of ["abrysvo", "arexvy"]) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+    assert.ok(algorithm, "brak algorytmu " + algorithmId);
+    const cases = patients.filter((patient) => patient.qualificationAlgorithmId === algorithmId);
+    assert.ok(cases.length > 0, "brak pacjentów dla " + algorithmId);
+    for (const patient of cases) {
+      assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+      const answers = Object.fromEntries(Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]));
+      for (const question of getVisibleAlgorithmQuestions(algorithm, answers)) {
+        const response = patient.patientResponses[question.id];
+        assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+        assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+        assert.ok(["yes", "no", "unknown"].includes(response.answer));
+      }
+    }
+  }
+});
+
+test("dialog RSV rozdziela ciążową ścieżkę Abrysvo od Arexvy", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  assert.equal(byId.get("patient-056")?.qualificationAlgorithmId, "abrysvo");
+  assert.equal(byId.get("patient-056")?.patientResponses?.pregnant.answer, "yes");
+  assert.equal(byId.get("patient-056")?.patientResponses?.["gestational-week"].answer, "yes");
+  assert.equal(byId.get("patient-057")?.patientResponses?.pregnant.answer, "no");
+  assert.equal(byId.get("patient-025")?.patientResponses?.["age-60-plus"].answer, "yes");
+  assert.equal(byId.get("patient-025")?.patientResponses?.["pregnancy-arexvy"].answer, "no");
+});
