@@ -343,3 +343,97 @@ test("mapper nie przenosi odpowiedzi z innego algorytmu do aktywnej ścieżki", 
   };
   assert.equal(getKnownPatientAnswers(withOldAnswer)["covid-risk-group"], undefined);
 });
+
+
+test("dokładna data pneumokokowej dawki wylicza wymagany odstęp tylko przy kompletnej dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-052");
+  assert.ok(patient?.facts);
+  const date = new Date(Date.now() - 70 * 86_400_000).toISOString().slice(0, 10);
+  const withExactDate = {
+    ...patient,
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [{
+          ...patient.facts.vaccinationHistory.records[0],
+          date: { value: date, precision: "exact", description: "Dokładna data z dokumentacji." },
+          status: "documented",
+        }],
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(withExactDate);
+  assert.equal(answers["interval-12m-pneumo"], "no");
+  assert.equal(answers["interval-8w-pneumo"], "yes");
+});
+
+test("niedawne szczepienie Tdap jest widoczne w ścieżce Abrysvo nawet bez wcześniejszej dawki RSV", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const tdapPatient = {
+    ...patient,
+    qualificationAlgorithmId: "abrysvo",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "partial",
+        records: [{
+          productId: "boostrix",
+          productName: "Boostrix",
+          vaccine: "pertussis",
+          date: { value: new Date().toISOString().slice(0, 10), precision: "exact", description: "Data z dokumentacji." },
+          status: "documented",
+          source: { kind: "medical_record", description: "Historia szczepień." },
+        }],
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(tdapPatient)["tdap-recent-or-planned"], "yes");
+});
+
+test("ciężka alergia na białko jaja jest odróżniana od łagodnej reakcji w algorytmie KZM", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const allergyPatient = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "białko jaja kurzego", reaction: "anafilaksja po spożyciu" },
+        status: "documented",
+        source: { kind: "medical_record", description: "Alergia potwierdzona." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(allergyPatient);
+  assert.equal(answers["tbe-encepur-egg-allergy"], "yes");
+  assert.equal(answers["tbe-fsme-egg-allergy"], "yes");
+  assert.equal(answers["tbe-severe-egg-allergy"], "yes");
+});
+
+test("dwie udokumentowane dawki MMR w kompletnej historii uzupełniają pytanie o serię", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const mmrPatient = {
+    ...patient,
+    qualificationAlgorithmId: "priorix-mmr",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [1, 2].map((doseNumber) => ({
+          productId: "priorix",
+          productName: "Priorix",
+          vaccine: "mmr",
+          date: { value: `2010-0${doseNumber}-15`, precision: "exact", description: "Data z dokumentacji." },
+          doseNumber,
+          status: "documented",
+          source: { kind: "medical_record", description: "Historia szczepień." },
+        })),
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(mmrPatient)["mmr-complete-series"], "yes");
+});
