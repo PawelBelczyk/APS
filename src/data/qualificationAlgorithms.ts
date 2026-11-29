@@ -620,6 +620,13 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         source: "PSO 2027 oraz specjalistyczne rekomendacje dla osób po HSCT",
       },
       {
+        id: "pneumo-no-documentation",
+        when: [{ questionId: "pneumo-documentation", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "Nie udało się potwierdzić historii szczepień lub czynników ryzyka w dokumentacji. Nie uznawaj samej niepewnej pamięci pacjenta za dowód braku wcześniejszych dawek; uzupełnij dane przed ustaleniem schematu.",
+        source: "Zasada bezpieczeństwa algorytmu edukacyjnego — potwierdzenie dokumentacji szczepień i wskazania",
+      },
+      {
         id: "pneumo-no-prior-vaccine",
         when: [{ questionId: "any-pneumo-vaccine", answer: "no" }, { questionId: "adult-19-plus", answer: "yes" }],
         outcome: "proceed_to_full_assessment",
