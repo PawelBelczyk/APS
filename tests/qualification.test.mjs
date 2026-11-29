@@ -808,7 +808,7 @@ test("pytania zależne są czyszczone rekurencyjnie, ale pytania niezależne poz
 });
 
 test("wynik algorytmu jest mapowany na jedną decyzję gracza", () => {
-  assert.equal(getAlgorithmDecisionChoice("do_not_vaccinate"), "hold");
+  assert.equal(getAlgorithmDecisionChoice("do_not_vaccinate"), "consult");
   assert.equal(getAlgorithmDecisionChoice("defer_and_reassess"), "hold");
   assert.equal(getAlgorithmDecisionChoice("verify_eligibility"), "hold");
   assert.equal(getAlgorithmDecisionChoice("medical_review"), "consult");
