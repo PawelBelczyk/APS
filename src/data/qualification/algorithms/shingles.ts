@@ -76,7 +76,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "young-adult-no-risk-data",
-          when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "yes" }, { questionId: "increased-zoster-risk", answer: "no" }],
+          when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "yes" }, { questionId: "increased-zoster-risk", answer: "no" }, { questionId: "immunosuppression", answer: "no" }],
           outcome: "verify_eligibility",
           explanation: "Dla osoby poniżej 50 lat nie wykazano w wywiadzie warunku zwiększonego ryzyka wymaganego przez wskazanie rejestracyjne. Zweryfikuj wiek, wskazanie i aktualne krajowe kryteria.",
           source: "EMA Shingrix EPAR — wskazanie",
