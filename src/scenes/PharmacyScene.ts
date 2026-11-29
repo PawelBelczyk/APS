@@ -3,6 +3,8 @@ import Phaser from 'phaser';
 import { Player } from '../entities/Player';
 
 export class PharmacyScene extends Phaser.Scene {
+  private player!: Player;
+
   constructor() {
     super('PharmacyScene');
   }
@@ -19,7 +21,10 @@ export class PharmacyScene extends Phaser.Scene {
       color: '#64748b',
     }).setOrigin(0.5);
 
-    // Tworzymy gracza wewnątrz sceny
-    new Player(this, 500, 400);
+    this.player = new Player(this, 500, 400);
+  }
+
+  update(_time: number, delta: number) {
+    this.player.update(delta);
   }
 }
