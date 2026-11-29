@@ -1279,6 +1279,28 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
   result = evaluateAlgorithm(arexvy, arexvyImmunosuppressed);
   assert.equal(result.outcome, "proceed_to_full_assessment");
   assert.ok(result.matchedRuleIds.includes("arexvy-immunosuppression"));
+
+  const youngAbrysvoImmunosuppressed = Object.fromEntries(abrysvo.questions.map((question) => [question.id, "no"]));
+  youngAbrysvoImmunosuppressed["adult-18-plus-rsv"] = "yes";
+  youngAbrysvoImmunosuppressed["pregnant"] = "no";
+  youngAbrysvoImmunosuppressed["abrysvo-age-50-plus"] = "no";
+  youngAbrysvoImmunosuppressed["abrysvo-age-18-plus"] = "yes";
+  youngAbrysvoImmunosuppressed["abrysvo-increased-risk"] = "no";
+  youngAbrysvoImmunosuppressed.immunocompromised = "yes";
+  result = evaluateAlgorithm(abrysvo, youngAbrysvoImmunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("abrysvo-immunocompromised"));
+
+  const youngArexvyImmunosuppressed = Object.fromEntries(arexvy.questions.map((question) => [question.id, "no"]));
+  youngArexvyImmunosuppressed["adult-18-plus-rsv"] = "yes";
+  youngArexvyImmunosuppressed["pregnancy-arexvy"] = "no";
+  youngArexvyImmunosuppressed["age-50-plus"] = "no";
+  youngArexvyImmunosuppressed["age-18-plus"] = "yes";
+  youngArexvyImmunosuppressed["increased-risk"] = "no";
+  youngArexvyImmunosuppressed["immunosuppression-arexvy"] = "yes";
+  result = evaluateAlgorithm(arexvy, youngArexvyImmunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("arexvy-immunosuppression"));
 });
 
 
@@ -1455,6 +1477,15 @@ test("Shingrix uwzględnia ryzyko u młodych dorosłych, immunosupresję i przeb
   immunosuppressed["age-50-plus"] = "yes";
   immunosuppressed.immunosuppression = "yes";
   result = evaluateAlgorithm(algorithm, immunosuppressed);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("shingrix-immunosuppression"));
+
+  const youngImmunosuppressed = base();
+  youngImmunosuppressed["age-50-plus"] = "no";
+  youngImmunosuppressed["age-18-49"] = "yes";
+  youngImmunosuppressed["increased-zoster-risk"] = "no";
+  youngImmunosuppressed.immunosuppression = "yes";
+  result = evaluateAlgorithm(algorithm, youngImmunosuppressed);
   assert.equal(result.outcome, "proceed_to_full_assessment");
   assert.ok(result.matchedRuleIds.includes("shingrix-immunosuppression"));
 
