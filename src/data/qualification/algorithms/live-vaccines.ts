@@ -1,5 +1,5 @@
 import type { QualificationAlgorithm } from "../types";
-import { commonQuestions, commonRules } from "../shared";
+import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSafetyRules } from "../shared";
 
 export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
   {
@@ -12,25 +12,11 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       indicationSummary: "Żywa, atenuowana szczepionka MMR. Wywiad musi szczególnie uwzględniać ciążę, ciężką immunosupresję, ciężką reakcję na składniki oraz podanie immunoglobulin lub preparatów krwi. Zakres kwalifikacji w aptece i wiek pacjenta trzeba potwierdzić niezależnie od wskazania rejestracyjnego.",
       questions: [
         ...commonQuestions,
-        {
-          id: "pregnancy",
-          text: "Czy pacjentka jest w ciąży lub może być w ciąży?",
-          purpose: "Ciąża jest przeciwwskazaniem do szczepionki żywej MMR. W razie niepewności nie podawaj szczepionki i wyjaśnij sytuację.",
-        },
+        ...liveVaccineSafetyQuestions,
         {
           id: "pregnancy-plans",
           text: "Czy pacjentka planuje ciążę w najbliższym miesiącu?",
           purpose: "Po szczepieniu MMR należy unikać zajścia w ciążę przez okres wskazany w aktualnej ChPL (dla Priorix 1 miesiąc).",
-        },
-        {
-          id: "severe-immunodeficiency",
-          text: "Czy występuje ciężki pierwotny lub wtórny niedobór odporności albo aktualne leczenie immunosupresyjne?",
-          purpose: "Żywe szczepionki mogą być przeciwwskazane przy ciężkiej immunosupresji. Ustal dokładne rozpoznanie, lek, dawkę i czas terapii.",
-        },
-        {
-          id: "blood-products",
-          text: "Czy w ostatnim czasie podano krew, preparaty krwi lub immunoglobuliny?",
-          purpose: "Przeciwciała biernie nabyte mogą zaburzać odpowiedź na żywą szczepionkę. Ustal produkt i datę; odstęp zależy od preparatu i ChPL.",
         },
         {
           id: "neomycin",
@@ -42,35 +28,10 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           text: "Czy występuje alergia na białko jaja? Jak przebiegała reakcja?",
           purpose: "Nie kwalifikuj automatycznie jako przeciwwskazania. Sprawdź aktualne ostrzeżenia ChPL i historię ciężkich reakcji.",
         },
-        {
-          id: "recent-live-vaccine",
-          text: "Czy w ostatnim czasie podano inną szczepionkę żywą? Jaki preparat i kiedy?",
-          purpose: "Sprawdź wymagane odstępy między szczepionkami żywymi oraz możliwość podania tego samego dnia zgodnie z ChPL.",
-        },
       ],
       rules: [
         ...commonRules,
-        {
-          id: "pregnancy",
-          when: [{ questionId: "pregnancy", answer: "yes" }],
-          outcome: "do_not_vaccinate",
-          explanation: "Nie podawaj Priorix w ciąży — ciąża jest przeciwwskazaniem dla tej żywej szczepionki.",
-          source: "Priorix SmPC/ChPL, punkt 4.3",
-        },
-        {
-          id: "severe-immunodeficiency",
-          when: [{ questionId: "severe-immunodeficiency", answer: "yes" }],
-          outcome: "do_not_vaccinate",
-          explanation: "Ciężki niedobór odporności lub aktualne leczenie immunosupresyjne może stanowić przeciwwskazanie do żywej szczepionki. Nie podawaj bez jednoznacznego wyjaśnienia stanu i weryfikacji ChPL.",
-          source: "Priorix SmPC/ChPL, punkt 4.3",
-        },
-        {
-          id: "blood-products",
-          when: [{ questionId: "blood-products", answer: "yes" }],
-          outcome: "medical_review",
-          explanation: "Ustal rodzaj preparatu krwi/immunoglobuliny i datę podania. Nie wyliczaj odstępu z pamięci — zastosuj aktualną tabelę z ChPL.",
-          source: "Priorix SmPC/ChPL, punkty 4.5 i 4.4",
-        },
+        ...liveVaccineSafetyRules,
         {
           id: "pregnancy-plans",
           when: [{ questionId: "pregnancy-plans", answer: "yes" }],
