@@ -120,7 +120,7 @@ export const respiratoryPatients: PatientCase[] = [
       publicIntroduction: "Mam 16 lat i chciałabym zaszczepić się przeciw COVID-19.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
       interviewQuestions: makeQuestions({health:"Czuję się dobrze.", fever:"Nie, nie miałam gorączki. Temperatura 36,5°C.", allergy:"Nie znam alergii.", severe:"Nie.", chronic:"Nie choruję przewlekle.", bleeding:"Nie mam zaburzeń krzepnięcia ani nie przyjmuję takich leków.", previous:"Szczepienia zgodnie z kalendarzem.", recent:"Nie otrzymałam ostatnio szczepienia.", special:"Mam 16 lat. Trzeba zweryfikować aktualne kryteria wieku, uprawnienia i miejsce realizacji świadczenia."}),
-      expectedOutcome: "need_more_information",
+      expectedOutcome: "consult",
       explanation: "Nie zakładaj automatycznie, że pacjentka może zostać zaszczepiona w aptece ani że jest to wykluczone. Zweryfikuj aktualny zakres świadczenia, kryteria wieku, zasady zgody przedstawiciela ustawowego i właściwy punkt realizacji.",
       learningPoints: ["Wiek pacjenta wpływa na wskazania, preparat, dawkowanie i uprawnienia.", "Nie przenoś dawnych zasad organizacyjnych bez sprawdzenia aktualnych przepisów.", "W razie braku uprawnień skieruj pacjentkę do właściwego świadczeniodawcy."]
     },
@@ -287,7 +287,7 @@ export const respiratoryPatients: PatientCase[] = [
   }),
   makeExpandedCase({
     id: "patient-057", name: "Andrzej Kaczmarek", age: 67, vaccine: "Szczepienie przeciw RSV — Abrysvo",
-    qualificationAlgorithmId: "abrysvo", expectedOutcome: "need_more_information",
+    qualificationAlgorithmId: "abrysvo", expectedOutcome: "proceed",
     questionnaireId: "influenza-rsv-covid", questionnaireTitle: "Kwestionariusz wywiadu — grypa / RSV / COVID-19",
     intro: "Mam 67 lat i choruję na serce. Chciałbym sprawdzić, czy szczepienie przeciw RSV jest dla mnie odpowiednie.",
     health: "Obecnie czuję się stabilnie, bez infekcji.", fever: "Nie mam gorączki.",
