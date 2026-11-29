@@ -197,7 +197,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-age-eligible": { answer: age >= 9 ? "yes" : "no", response: `Mam ${age} lat.` },
     "hpv-adult-over26": { answer: age >= 27 ? "yes" : "no", response: `Mam ${age} lat.` },
     "hpv-first-dose-age-under15": { answer: age < 15 ? "yes" : "no", response: age < 15 ? `Pierwszą dawkę rozpoczęłam/rozpocząłem przed 15. urodzinami.` : `Mam ${age} lat; cykl rozpoczynam po 15. urodzinach.` },
-    "hpv-previous-doses": make(hasPrevious === "yes" ? previous : hasPrevious === "no" ? previous : ""),
+    "hpv-previous-doses": { answer: hasPrevious, response: previous || "Nie pamiętam, czy otrzymałam/otrzymałem wcześniejsze dawki." },
     "hpv-dose-records": { answer: recordConfirmed ? "yes" : hasPrevious === "no" ? "no" : "unknown", response: recordConfirmed ? previous : hasPrevious === "no" ? "Nie otrzymywałam/otrzymywałem wcześniej dawek HPV." : "Nie mam przy sobie dokumentacji wcześniejszych dawek." },
     "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
     "hpv-immunosuppression": make(chronic),
