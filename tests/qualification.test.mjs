@@ -704,6 +704,6 @@ test("dialog HPV zachowuje rozróżnienie wieku, ciąży i nieznanej dokumentacj
   assert.equal(byId.get("patient-036")?.patientResponses?.["hpv-age-eligible"].answer, "yes");
   assert.equal(byId.get("patient-036")?.patientResponses?.["hpv-first-dose-age-under15"].answer, "yes");
   assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-pregnancy"].answer, "yes");
-  assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-previous-doses"].answer, "no");
+  assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-previous-doses"].answer, "no");\n  assert.equal(byId.get("patient-038")?.patientResponses?.["hpv-pregnancy"].answer, "unknown");\n  assert.equal(byId.get("patient-038")?.patientResponses?.["hpv-existing-infection"].answer, "yes");\n  assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-pregnancy"].answer, "yes");\n  assert.equal(byId.get("patient-039")?.patientResponses?.["hpv-existing-infection"].answer, "unknown");
   assert.equal(byId.get("patient-020")?.patientResponses?.["hpv-funding"].answer, "unknown");
 });
