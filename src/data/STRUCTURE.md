@@ -12,7 +12,16 @@
 
 - `patients.ts` — publiczny rejestr pacjentów.
 - `cases/shared.ts` — typy i fabryka wspólnych pytań dla przypadków.
-- `cases/` — przypadki pogrupowane tematycznie, m.in. `pertussis.ts` dla Tdap oraz `tetanus-post-exposure.ts` dla odrębnego kwestionariusza urazowego. Przypadek wskazuje algorytm przez jawne `qualificationAlgorithmId`.
+- `cases/` — przypadki pogrupowane tematycznie, m.in. `pertussis.ts` dla Tdap oraz `tetanus-post-exposure.ts` dla odrębnego kwestionariusza urazowego. Przypadek wskazuje algorytm przez jawne `qualificationAlgorithmId` i przechowuje `patientResponses`: wypowiedź pacjenta oraz oczekiwaną interpretację `yes` / `no` / `unknown` dla pytania algorytmu.
+
+## Mechanizm rozmowy i spójność decyzji
+
+- `QualificationInterview.tsx` prowadzi rozmowę według kategorii pytań; kategorie pokazują wyłącznie pytania aktualnie widoczne w ścieżce algorytmu.
+- Farmaceuta interpretuje wypowiedź pacjenta jako `yes`, `no` albo `unknown`. Odpowiedź można ponownie otworzyć i skorygować; zmiana odpowiedzi nadrzędnej usuwa odpowiedzi potomne i ich wpisy z historii.
+- `getDependentQuestionIds()` zwraca zależne pytania do wyczyszczenia, a `getVisibleAlgorithmQuestions()` ponownie wylicza aktywną ścieżkę.
+- `evaluateAlgorithm()` ocenia aktualnie zapisane odpowiedzi. `unknown` nie jest traktowane jak `no`; nierozstrzygnięte wymagane informacje prowadzą do weryfikacji.
+- `caseDecision.ts` mapuje cel scenariusza na oczekiwane działanie. Testy porównują bazowe odpowiedzi pacjenta z wynikiem algorytmu, dopuszczając, że np. `medical_review` może oznaczać konsultację albo pilne skierowanie.
+- Nowe scenariusze powinny deklarować odpowiedzi jawnie, per pacjent i pytanie. Nie rozszerzaj heurystycznych parserów tekstu bez testów semantycznych.
 
 ## Zasady rozwoju
 
