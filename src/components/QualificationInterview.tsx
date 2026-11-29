@@ -17,6 +17,13 @@ type Props = {
   allAnswered: boolean;
   onContinue: () => void;
   onRecordVaccination: (record: { productId: string; productName: string; date: string; precision: "exact" | "approximate" }) => void;
+  onRecordPatientFact: (fact:
+    | { kind: "condition"; code: string; label: string }
+    | { kind: "allergy"; allergen: string; reaction: string }
+    | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
+    | { kind: "pregnancy"; week: number }
+    | { kind: "illness"; description: string }
+  ) => void;
 };
 
 function getQuestionRecordEvidence(questionId: string, patient: PatientCase) {
@@ -115,6 +122,17 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [vaccineDate, setVaccineDate] = useState("");
   const [vaccineDatePrecision, setVaccineDatePrecision] = useState<"exact" | "approximate">("approximate");
   const [vaccinationSaved, setVaccinationSaved] = useState(false);
+  const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness">("condition");
+  const [conditionCode, setConditionCode] = useState("diabetes");
+  const [conditionLabel, setConditionLabel] = useState("");
+  const [allergen, setAllergen] = useState("");
+  const [allergyReaction, setAllergyReaction] = useState("");
+  const [medicationName, setMedicationName] = useState("");
+  const [medicationIngredient, setMedicationIngredient] = useState("");
+  const [medicationPurpose, setMedicationPurpose] = useState("");
+  const [pregnancyWeek, setPregnancyWeek] = useState("28");
+  const [illnessDescription, setIllnessDescription] = useState("");
+  const [factSaved, setFactSaved] = useState(false);
   const vaccineProducts = [
     { id: "pcv13", name: "Prevenar 13" },
     { id: "pcv15", name: "Vaxneuvance" },
@@ -170,6 +188,52 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   }
 
   const isEditing = selectedQuestion !== null;
+  const conditionOptions = [
+    ["diabetes", "Cukrzyca"], ["asthma", "Astma"], ["copd", "POChP"],
+    ["chronic_lung_disease", "Inna przewlekła choroba płuc"],
+    ["chronic_heart_disease", "Przewlekła choroba serca"],
+    ["chronic_kidney_disease", "Przewlekła choroba nerek"],
+    ["chronic_liver_disease", "Przewlekła choroba wątroby"],
+    ["immunodeficiency", "Niedobór odporności"],
+    ["severe_immunodeficiency", "Potwierdzony ciężki niedobór odporności"],
+    ["immunosuppressive_treatment", "Leczenie immunosupresyjne"],
+    ["asplenia", "Brak śledziony / asplenia"],
+    ["hematopoietic_transplant", "Przeszczepienie komórek krwiotwórczych"],
+    ["cochlear_implant", "Implant ślimakowy"], ["csf_leak", "Wyciek płynu mózgowo-rdzeniowego"],
+    ["hpv_infection", "Zakażenie HPV"], ["active_herpes_zoster", "Aktywny półpasiec"],
+    ["history_herpes_zoster", "Przebyte zachorowanie na półpasiec"],
+    ["guillain_barre_syndrome", "Zespół Guillaina-Barrégo"],
+    ["myocarditis_after_covid_vaccine", "Zapalenie mięśnia sercowego po szczepieniu przeciw COVID-19"],
+    ["pericarditis_after_covid_vaccine", "Zapalenie osierdzia po szczepieniu przeciw COVID-19"],
+    ["thrombocytopenia", "Małopłytkowość"], ["coagulation_disorder", "Zaburzenia krzepnięcia"],
+    ["progressive_neurological_disease", "Postępująca choroba neurologiczna"],
+    ["encephalopathy_after_pertussis_vaccine", "Encefalopatia po szczepieniu przeciw krztuścowi"],
+    ["guillain_barre_after_tetanus_toxoid", "GBS po anatoksynie tężcowej"],
+    ["neurological_disease", "Choroba neurologiczna"],
+    ["healthcare_worker", "Pracownik ochrony zdrowia"],
+    ["long_term_care_resident", "Mieszkaniec placówki opieki długoterminowej"],
+    ["postpartum", "Okres połogu"],
+    ["pregnancy_at_risk_of_preterm_birth", "Ciąża z ryzykiem porodu przedwczesnego"],
+    ["close_contact_with_infant", "Bliski kontakt z niemowlęciem"],
+    ["smoking", "Palenie tytoniu"], ["alcohol_use_disorder", "Zaburzenie używania alkoholu"],
+  ];
+  function savePatientFact() {
+    if (factKind === "condition") {
+      const option = conditionOptions.find(([code]) => code === conditionCode);
+      onRecordPatientFact({ kind: "condition", code: conditionCode, label: option?.[1] ?? conditionCode });
+    } else if (factKind === "allergy" && allergen.trim()) {
+      onRecordPatientFact({ kind: "allergy", allergen: allergen.trim(), reaction: allergyReaction.trim() });
+    } else if (factKind === "medication" && medicationName.trim()) {
+      onRecordPatientFact({ kind: "medication", name: medicationName.trim(), activeIngredient: medicationIngredient.trim(), purpose: medicationPurpose.trim() });
+    } else if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) {
+      onRecordPatientFact({ kind: "pregnancy", week: Number(pregnancyWeek) });
+    } else if (factKind === "illness" && illnessDescription.trim()) {
+      onRecordPatientFact({ kind: "illness", description: illnessDescription.trim() });
+    } else {
+      return;
+    }
+    setFactSaved(true);
+  }
 
   return (
     <section className="algorithm-module">
@@ -306,6 +370,44 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
           </div>
         </details>
       )}
+
+      <details className="pneumo-dialogue-history patient-fact-capture">
+        <summary><span>Dodaj informację do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
+        <div className="pneumo-history-content">
+          <p>Zapisz konkretną informację, którą pacjent właśnie przekazał. Zostanie oznaczona jako deklaracja pacjenta, nie jako potwierdzona dokumentacja.</p>
+          <label className="interview-fact-field">
+            <span>Co chcesz zapisać?</span>
+            <select value={factKind} onChange={(event) => { setFactKind(event.target.value as typeof factKind); setFactSaved(false); }}>
+              <option value="condition">Choroba lub czynnik ryzyka</option>
+              <option value="allergy">Alergia i reakcja</option>
+              <option value="medication">Przyjmowany lek</option>
+              <option value="pregnancy">Ciąża — tydzień</option>
+              <option value="illness">Aktualna choroba / infekcja</option>
+            </select>
+          </label>
+          {factKind === "condition" && <>
+            <label className="interview-fact-field"><span>Rozpoznanie / czynnik</span>
+              <select value={conditionCode} onChange={(event) => { setConditionCode(event.target.value); setFactSaved(false); }}>
+                {conditionOptions.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+              </select>
+            </label>
+            <small>Wybierz konkretną informację — nie łącz różnych chorób w jedną kategorię.</small>
+          </>}
+          {factKind === "allergy" && <>
+            <label className="interview-fact-field"><span>Na co pacjent jest uczulony?</span><input value={allergen} onChange={(event) => { setAllergen(event.target.value); setFactSaved(false); }} placeholder="Np. białko jaja, neomycyna" /></label>
+            <label className="interview-fact-field"><span>Jaka była reakcja?</span><input value={allergyReaction} onChange={(event) => { setAllergyReaction(event.target.value); setFactSaved(false); }} placeholder="Np. wysypka, obrzęk, anafilaksja" /></label>
+          </>}
+          {factKind === "medication" && <>
+            <label className="interview-fact-field"><span>Nazwa leku</span><input value={medicationName} onChange={(event) => { setMedicationName(event.target.value); setFactSaved(false); }} placeholder="Np. Metotreksat" /></label>
+            <label className="interview-fact-field"><span>Substancja czynna (jeśli znana)</span><input value={medicationIngredient} onChange={(event) => { setMedicationIngredient(event.target.value); setFactSaved(false); }} placeholder="Np. metotreksat" /></label>
+            <label className="interview-fact-field"><span>Powód stosowania (opcjonalnie)</span><input value={medicationPurpose} onChange={(event) => { setMedicationPurpose(event.target.value); setFactSaved(false); }} placeholder="Np. choroba autoimmunologiczna" /></label>
+          </>}
+          {factKind === "pregnancy" && <label className="interview-fact-field"><span>Tydzień ciąży</span><input type="number" min="1" max="42" value={pregnancyWeek} onChange={(event) => { setPregnancyWeek(event.target.value); setFactSaved(false); }} /></label>}
+          {factKind === "illness" && <label className="interview-fact-field"><span>Co dolega pacjentowi?</span><input value={illnessDescription} onChange={(event) => { setIllnessDescription(event.target.value); setFactSaved(false); }} placeholder="Np. gorączka 38,5°C i dreszcze" /></label>}
+          <button type="button" className="game-primary" onClick={savePatientFact}>Zapisz w profilu pacjenta</button>
+          {factSaved && <small role="status">Zapisano. Informacja została oznaczona jako deklaracja pacjenta i uwzględniona w ponownej ocenie dostępnych danych.</small>}
+        </div>
+      </details>
 
       <div className="algorithm-progress">
         <span>USTALONE INFORMACJE</span>
