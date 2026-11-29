@@ -1133,6 +1133,7 @@ test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jaj
 
   for (const [questionId, ruleId] of [
     ["pregnancy-flu", "flu-pregnancy"],
+    ["postpartum-flu", "flu-postpartum"],
     ["age-60-plus-flu", "flu-age-60-plus"],
     ["chronic-risk-flu", "flu-chronic-risk"],
     ["egg-allergy-flu", "flu-egg-allergy"],
