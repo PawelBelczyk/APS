@@ -335,11 +335,18 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .pneumo-category-heading p{margin:3px 0 0;font-size:9px;line-height:1.45;color:#879087}
 .pneumo-category-heading>span{flex:0 0 auto;min-width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#eef4ee;color:#63806a;font-size:9px;font-weight:800}
 .pneumo-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pneumo-category-heading>span{min-width:36px;padding:0 6px;border-radius:20px}
 .pneumo-question-choice{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:57px;padding:11px 12px;border:1px solid #eee8df;border-radius:10px;background:#fff;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
-.pneumo-question-choice:hover{border-color:#e6b184;background:#fffaf5;transform:translateY(-1px)}
+.pneumo-question-choice:hover:not(:disabled){border-color:#e6b184;background:#fffaf5;transform:translateY(-1px)}
 .pneumo-question-choice strong{font:700 10px/1.4 Manrope;color:#455247}
 .pneumo-question-choice b{flex:0 0 auto;font-size:9px;color:#a94e0b;white-space:nowrap}
 .pneumo-question-choice b i{font-style:normal;font-size:15px}
+.pneumo-question-choice.is-answered{border-color:#e3ebe3;background:#f8fbf8;cursor:default}
+.pneumo-question-choice.is-answered strong{color:#657267}
+.pneumo-question-choice.needs-clarification{border-color:#ead9b8;background:#fffbf3}
+.pneumo-question-choice.needs-clarification strong{color:#78613c}
+.pneumo-question-status{flex:0 0 auto;font-size:8px;line-height:1.35;font-weight:700;color:#66806b;white-space:nowrap}
+.pneumo-question-choice.needs-clarification .pneumo-question-status{color:#a16c24}
 .pneumo-selected-question{justify-content:flex-start}
 .pneumo-selected-question .patient-dialogue{margin:0}
 .pneumo-selected-question .game-primary{align-self:flex-end}
