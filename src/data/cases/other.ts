@@ -1,4 +1,4 @@
-import type { PatientCase } from "./shared";
+import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { makeExpandedCase } from "./shared";
 
 export const otherPatients: PatientCase[] = [
@@ -186,3 +186,20 @@ export const otherPatients: PatientCase[] = [
       learningPoints: ["Szczepionka przeciw żółtej gorączce jest żywa atenuowana.", "Wymaga szczególnie starannej oceny przeciwwskazań i ryzyka podróżnego.", "Zweryfikuj, czy punkt ma wymagane uprawnienia do realizacji szczepienia i wydania międzynarodowego świadectwa."]
     })
 ];
+
+
+const shinglesDialogue: Record<string, PatientInterviewResponse> = {
+  "acute-severe-illness": { answer: "no", response: "Obecnie czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
+  "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu ani na składniki Shingrix." },
+  "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii anafilaksji ani ciężkiej alergii." },
+  "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani małopłytkowości." },
+  "previous-dose": { answer: "no", response: "Nie otrzymałam wcześniej szczepionki przeciw półpaścowi." },
+  "age-50-plus": { answer: "yes", response: "Mam 66 lat." },
+  "active-zoster": { answer: "no", response: "Nie mam obecnie wysypki, bólu ani objawów aktywnego półpaśca." },
+  "past-zoster": { answer: "yes", response: "Przebyłam półpasiec kilka lat temu. Ostry epizod już się zakończył." },
+  "immunosuppression": { answer: "no", response: "Mam cukrzycę typu 2, ale nie przyjmuję leków immunosupresyjnych i nie mam rozpoznanego ciężkiego niedoboru odporności." },
+  "shingrix-dose-history": { answer: "no", response: "Nie przyjęłam jeszcze pierwszej dawki Shingrix." },
+};
+for (const patient of otherPatients) {
+  if (patient.qualificationAlgorithmId === "shingrix") patient.patientResponses = shinglesDialogue;
+}
