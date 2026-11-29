@@ -130,7 +130,7 @@ export default function App() {
     {phase === "welcome" && <section className="game-card welcome-card">
       <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
       <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
-      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers(nextPatient)); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
+      <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); setAlgorithmAnswers(getKnownPatientAnswers({ ...nextPatient, facts: patientFactsOverrides[nextPatient.id] ?? nextPatient.facts })); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
       <details className="vaccine-catalog">
         <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
         <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
@@ -176,16 +176,24 @@ export default function App() {
               status: "patient_reported",
               source: { kind: "patient_statement", description: "Informacja przekazana przez pacjenta podczas symulowanej rozmowy." },
             };
+            const updatedFacts: PatientFacts = {
+              ...currentFacts,
+              vaccinationHistory: {
+                completeness: currentFacts.vaccinationHistory.completeness === "unknown"
+                  ? "partial" : currentFacts.vaccinationHistory.completeness,
+                records: [...currentFacts.vaccinationHistory.records, vaccination],
+              },
+            };
+            const updatedPatient = { ...patient, facts: updatedFacts };
             setPatientFactsOverrides((current) => ({
               ...current,
-              [patient.id]: {
-                ...currentFacts,
-                vaccinationHistory: {
-                  completeness: currentFacts.vaccinationHistory.completeness === "unknown"
-                    ? "partial" : currentFacts.vaccinationHistory.completeness,
-                  records: [...currentFacts.vaccinationHistory.records, vaccination],
-                },
-              },
+              [patient.id]: updatedFacts,
+            }));
+            // Zapis faktu od razu aktualizuje odpowiedzi silnika. Deklaracja pacjenta
+            // uzupełnia znany produkt, ale nie potwierdza kompletności dokumentacji.
+            setAlgorithmAnswers((current) => ({
+              ...current,
+              ...getKnownPatientAnswers(updatedPatient),
             }));
           }}
           answers={algorithmAnswers}
