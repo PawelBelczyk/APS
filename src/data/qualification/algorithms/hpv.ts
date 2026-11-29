@@ -12,7 +12,7 @@ const hpvLearningPoints = [
 ];
 
 const commonHpvQuestions = [
-  ...commonQuestions,
+  ...commonQuestions.filter((question) => question.id !== "previous-dose"),
   { id: "hpv-age-eligible", text: "Czy pacjent ma ukończone 9 lat?", purpose: "Oba preparaty są wskazane od 9. roku życia." },
   { id: "hpv-adult-over26", text: "Czy pacjent ma ukończone 27 lat?", purpose: "U osób powyżej 26 lat decyzja o szczepieniu jest indywidualna; oceń potencjalną korzyść, wcześniejszą ekspozycję i oczekiwania pacjenta." },
   { id: "hpv-first-dose-age-under15", text: "Czy pierwszą dawkę podano (lub planuje się podać) przed ukończeniem 15. roku życia?", purpose: "Schemat z ChPL zależy od wieku w chwili pierwszej dawki, a nie od aktualnego wieku przy kolejnej dawce." },
