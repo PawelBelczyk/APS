@@ -18,7 +18,7 @@ export type PatientCase = {
   age: number;
   requestedVaccine: string;
   qualificationAlgorithmId?: string;
-  questionnaireId: "influenza-rsv-covid" | "shingles" | "live-attenuated" | "general";
+  questionnaireId: "influenza-rsv-covid" | "shingles" | "live-attenuated" | "pertussis" | "general";
   questionnaireTitle: string;
   publicIntroduction: string;
   medicalHistory: {
