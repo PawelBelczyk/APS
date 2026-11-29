@@ -101,3 +101,62 @@ export function makeExpandedCase(input: ExpandedCaseInput): PatientCase {
     learningPoints: input.learningPoints,
   };
 }
+
+
+/** Tworzy deterministyczne odpowiedzi do dialogu na podstawie danych konkretnego przypadku.
+ * Brak jednoznacznej informacji pozostaje "unknown" — nie zgadujemy odpowiedzi klinicznej.
+ */
+export function buildAlgorithmPatientResponses(patient: PatientCase): Record<string, PatientInterviewResponse> {
+  const entries = patient.interviewQuestions;
+  const find = (...ids: string[]) => entries.find((item) => ids.includes(item.id));
+  const from = (entry: InterviewQuestion | undefined): PatientInterviewResponse => {
+    if (!entry) return { answer: "unknown", response: "Nie mam teraz pewności. Proszę sprawdzić to w mojej dokumentacji." };
+    const value = entry.answer.trim();
+    const lower = value.toLocaleLowerCase("pl");
+    let answer: ScreeningAnswer = "unknown";
+    if (/^(nie|nie\s|nigdy|brak|żadn|nie\s(dotyczy|mam|choruję|przyjmuję|wystąpił|wystąpiła))/i.test(lower)) answer = "no";
+    else if (/^(tak|mam|wystąpił|wystąpiła|przyjmuję|choruję|otrzymałem|otrzymałam|jestem)/i.test(lower)) answer = "yes";
+    return { answer, response: value };
+  };
+  const responses: Record<string, PatientInterviewResponse> = {};
+  const add = (id: string, entry?: InterviewQuestion) => { responses[id] = from(entry); };
+  const isCovid = patient.qualificationAlgorithmId === "covid19-adults";
+  const isFlu = patient.qualificationAlgorithmId === "influenza-adults";
+  const ageQuestion = isCovid ? "covid-adult-18-plus" : "adult-18-plus-flu";
+  add(ageQuestion, undefined);
+  responses[ageQuestion] = {
+    answer: patient.age >= 18 ? "yes" : "no",
+    response: patient.age >= 18 ? `Mam ${patient.age} lat, jestem osobą pełnoletnią.` : `Mam ${patient.age} lat, nie jestem osobą pełnoletnią.`,
+  };
+  const common = {
+    "acute-severe-illness": find("current-health", "fever", "current-illness", "current-health"),
+    "severe-allergy-to-product": find("severe-allergy", "previous-vaccine-reaction"),
+    "uncertain-allergy-history": find("allergy", "allergy-components"),
+    "bleeding-risk": find("coagulation", "bleeding-risk"),
+  };
+  Object.entries(common).forEach(([id, entry]) => add(id, entry));
+  if (isFlu) {
+    add("flu-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
+    responses["age-60-plus-flu"] = { answer: patient.age >= 60 ? "yes" : "no", response: patient.age >= 60 ? `Mam ${patient.age} lat.` : `Mam ${patient.age} lat, czyli mniej niż 60.` };
+    add("pregnancy-flu", find("pregnancy"));
+    add("egg-allergy-flu", find("allergy", "allergy-components"));
+    add("gbs-after-flu-vaccine", find("neurological"));
+    add("immunosuppression-flu", find("chronic-diseases", "chronic-immune"));
+    add("chronic-risk-flu", find("chronic-diseases", "chronic-immune"));
+    add("recent-other-vaccine-flu", find("recent-vaccine", "recent-other-vaccine"));
+    add("flu-recent-infection", find("special-context", "special"));
+    add("flu-product-confirmed", undefined);
+  }
+  if (isCovid) {
+    add("covid-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
+    add("covid-severe-immunodeficiency", find("chronic-immune", "chronic-diseases"));
+    add("covid-risk-group", find("chronic-immune", "chronic-diseases"));
+    add("covid-pregnancy", find("pregnancy"));
+    add("covid-healthcare-worker", find("special-context", "special"));
+    add("covid-long-term-care", find("special-context", "special"));
+    add("covid-myocarditis-history", find("previous-vaccine-reaction", "special-context", "special"));
+    add("covid-recent-infection", find("special-context", "special", "current-health"));
+    add("covid-product-confirmed", undefined);
+  }
+  return responses;
+}
