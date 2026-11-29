@@ -124,7 +124,6 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [vaccinationSaved, setVaccinationSaved] = useState(false);
   const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness">("condition");
   const [conditionCode, setConditionCode] = useState("diabetes");
-  const [conditionLabel, setConditionLabel] = useState("");
   const [allergen, setAllergen] = useState("");
   const [allergyReaction, setAllergyReaction] = useState("");
   const [medicationName, setMedicationName] = useState("");
