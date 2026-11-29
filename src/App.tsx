@@ -60,12 +60,6 @@ export default function App() {
   const [score, setScore] = useState(0);
   const [mistakes, setMistakes] = useState(0);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
-  const [ownVaccineName, setOwnVaccineName] = useState("");
-  const [ownVaccineBatch, setOwnVaccineBatch] = useState("");
-  const [ownVaccineExpiry, setOwnVaccineExpiry] = useState("");
-  const [ownVaccineSignedAt, setOwnVaccineSignedAt] = useState("");
-  const [ownVaccineSignature, setOwnVaccineSignature] = useState("");
-  const [ownVaccineStatementAccepted, setOwnVaccineStatementAccepted] = useState(false);
 
   const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
   const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
@@ -81,7 +75,7 @@ export default function App() {
       setScore((n) => n + 10);
       setFeedback(
         ownVaccineEvent
-          ? "Prawidłowo. Wstrzymaj wykorzystanie preparatu do czasu niezależnego potwierdzenia zgodności z ChPL, wiarygodnych warunków transportu i przechowywania, integralności opakowania, serii, terminu ważności oraz zgodności z procedurą placówki. Oświadczenie pacjenta nie jest dowodem zachowania łańcucha chłodniczego."
+          ? "Prawidłowo. Nie używaj automatycznie szczepionki przyniesionej przez pacjenta. Sprawdź procedurę apteki, preparat i jego dokumentację oraz ustal, jak długo i w jakich warunkach był transportowany. Warunki przechowywania muszą być zgodne z ChPL. Jeśli nie można ich wiarygodnie potwierdzić albo procedura apteki nie dopuszcza takiego rozwiązania — wstrzymaj podanie i zaproponuj preparat zapewniony przez punkt szczepień."
           : algorithmEvaluation
           ? algorithmEvaluation.explanation + " Wynik algorytmu jest wyłącznie wskazówką edukacyjną; przed decyzją sprawdź aktualną polską ChPL, wskazanie, dokumentację i zakres uprawnień."
           : value === "consult"
@@ -109,8 +103,6 @@ export default function App() {
     setPhase("welcome"); setAsked([]); setConversationIndex(0); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0);
     setOwnVaccineEvent(Math.random() < 0.3);
-    setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
-    setOwnVaccineSignature(""); setOwnVaccineStatementAccepted(false);
     setAlgorithmAnswers({});
   }
 
@@ -136,27 +128,7 @@ export default function App() {
         <p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p>
         <a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Ochrona danych pacjenta ↗</a>
       </div>
-      {ownVaccineEvent && <section className="own-vaccine-event">
-        <span className="game-eyebrow">ZDARZENIE LOSOWE · DODATKOWA SYTUACJA</span>
-        <h2>Pacjent przyniósł własną szczepionkę</h2>
-        <p className="own-vaccine-intro">„Kupiłem/am szczepionkę poza apteką i przyniosłem/am ją ze sobą. Czy mogą mnie Państwo nią zaszczepić?”</p>
-        <div className="own-vaccine-warning"><strong>Nie przyjmuj preparatu automatycznie.</strong> Samo oświadczenie pacjenta nie potwierdza zachowania łańcucha chłodniczego. Trzeba ocenić możliwość zweryfikowania transportu i przechowywania, stan opakowania, serię, termin ważności, warunki z ChPL oraz procedury placówki. Jeśli nie można wiarygodnie potwierdzić warunków — nie wykorzystuj preparatu.</div>
-        <h3>Oświadczenie pacjenta dotyczące wykonania szczepienia z wykorzystaniem preparatu nabytego poza punktem szczepień</h3>
-        <p>Zwracam się z prośbą o rozważenie wykorzystania do szczepienia preparatu, który samodzielnie dostarczyłem/am:</p>
-        <div className="own-vaccine-fields">
-          <label>Nazwa szczepionki<input value={ownVaccineName} onChange={(e) => setOwnVaccineName(e.target.value)} placeholder="Nazwa preparatu"/></label>
-          <label>Numer serii<input value={ownVaccineBatch} onChange={(e) => setOwnVaccineBatch(e.target.value)} placeholder="Numer serii"/></label>
-          <label>Data ważności<input type="date" value={ownVaccineExpiry} onChange={(e) => setOwnVaccineExpiry(e.target.value)}/></label>
-          <label>Data i godzina podpisu<input type="datetime-local" value={ownVaccineSignedAt} onChange={(e) => setOwnVaccineSignedAt(e.target.value)}/></label>
-        </div>
-        <p>Oświadczam, że według mojej wiedzy szczepionka była przechowywana i transportowana z zachowaniem łańcucha chłodniczego oraz na zasadach określonych w Charakterystyce Produktu Leczniczego, w warunkach mających zapewnić jej jakość.</p>
-        <p>Zostałem/am poinformowany/a o możliwych skutkach nieprawidłowego przechowywania i transportu szczepionki i zrozumiałem/am te informacje.</p>
-        <p>Potwierdzam, że przekazałem/am personelowi wszystkie znane mi informacje dotyczące zakupu, transportu i przechowywania preparatu.</p>
-        <label className="own-vaccine-confirm"><input type="checkbox" checked={ownVaccineStatementAccepted} onChange={(e) => setOwnVaccineStatementAccepted(e.target.checked)}/><span>Potwierdzam zapoznanie się z powyższym oświadczeniem.</span></label>
-        <label className="own-vaccine-signature">Podpis pacjenta — wpisz imię i nazwisko<input value={ownVaccineSignature} onChange={(e) => setOwnVaccineSignature(e.target.value)} placeholder="Imię i nazwisko pacjenta"/></label>
-        <small className="own-vaccine-date">W symulatorze wpisanie imienia i nazwiska jest potwierdzeniem szkoleniowym, a nie kwalifikowanym podpisem elektronicznym.</small>
-        <p className="own-vaccine-legal"><strong>Ważne:</strong> podpis pacjenta dokumentuje złożone oświadczenie, ale sam w sobie nie dowodzi zachowania łańcucha chłodniczego, nie zastępuje niezależnej oceny personelu i nie przenosi automatycznie odpowiedzialności prawnej za świadczenie. Wzór wymaga zatwierdzenia przez podmiot prowadzący aptekę i dostosowania do aktualnych przepisów oraz procedur.</p>
-      </section>}
+      {ownVaccineEvent && <div className="own-vaccine-event"><strong>Dodatkowa sytuacja:</strong> Pacjent mówi: „Mam już kupioną szczepionkę. Przyniosłem ją ze sobą — czy mogą mnie Państwo nią zaszczepić?”</div>}
       <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij wizytę <span>→</span></button>
     </section>}
     {phase !== "welcome" && <><section className="game-patient-strip">
@@ -176,7 +148,7 @@ export default function App() {
         /> : <>
         <div className="game-section-head"><span className="game-eyebrow">KWESTIONARIUSZ I WYWIAD</span><h2>Przeprowadź wywiad zdrowotny</h2><p>Przejdź przez wszystkie obszary. Odpowiedzi pacjenta odsłaniają informacje istotne dla dalszej oceny.</p><div className="questionnaire-banner"><span>FORMULARZ DLA TEGO SZCZEPIENIA</span><strong>{patient.questionnaireTitle}</strong><small>Wersja edukacyjna — odpowiedzi pacjenta są częścią symulowanego przypadku.</small></div></div>
         <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div></div>
-        {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Dodatkowa informacja od pacjenta</strong><p>Pacjent przyniósł szczepionkę nabytą poza punktem szczepień. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie zostało wypełnione i podpisane w symulacji — nadal wymaga niezależnej weryfikacji warunków przechowywania i transportu." : "Oświadczenie nie zostało jeszcze podpisane. Nie wolno traktować preparatu jako gotowego do użycia."}</p></div>}<div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
+        {ownVaccineEvent && <div className="own-vaccine-dialogue"><strong>Pacjent dodaje</strong><p>„Szczepionkę kupiłem/am wcześniej. Nie wiem, czy podczas transportu cały czas była w odpowiedniej temperaturze”.</p></div>}<div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
         <div className="pharmacy-conversation" aria-live="polite">
           <div className="conversation-counter"><span>ROZMOWA Z PACJENTEM</span><strong>{Math.min(conversationIndex + 1, patient.interviewQuestions.length)} / {patient.interviewQuestions.length}</strong></div>
           <div className="conversation-track"><i style={{width: ((asked.length / patient.interviewQuestions.length) * 100) + "%"}} /></div>
@@ -197,7 +169,7 @@ export default function App() {
       </>}
       {phase === "decision" && <>
         <div className="game-section-head"><span className="game-eyebrow">TWOJA DECYZJA</span><h2>Jaki będzie następny krok?</h2><p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p></div>
-        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Preparat własny pacjenta:</strong> {ownVaccineName || "nazwa nieuzupełniona"}; seria: {ownVaccineBatch || "brak danych"}; ważność: {ownVaccineExpiry || "brak danych"}. {ownVaccineStatementAccepted && ownVaccineSignature.trim() ? "Oświadczenie podpisane — to nie zastępuje weryfikacji łańcucha chłodniczego." : "Brak podpisanego oświadczenia — nie wykorzystuj preparatu."}</p>}</div>
+        <div className="decision-context"><strong>Co wiemy?</strong><p>{patient.explanation}</p>{algorithmEvaluation && activeAlgorithm && <div className="algorithm-decision-summary"><strong>Wynik przesiewowy: {algorithmEvaluation.outcome.replaceAll("_", " ")}</strong><p>{algorithmEvaluation.explanation}</p><ul>{activeAlgorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul></div>}{ownVaccineEvent && <p><strong>Własna szczepionka pacjenta:</strong> nie używaj jej bez sprawdzenia procedury apteki i wiarygodnej oceny warunków transportu oraz przechowywania zgodnie z ChPL.</p>}</div>
         <div className="game-decision-list">
           <button onClick={() => decide("hold")}><span className="decision-icon">Ⅱ</span><span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span><b>→</b></button>
           <button onClick={() => decide("consult")}><span className="decision-icon">＋</span><span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span><b>→</b></button>
