@@ -3,7 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const kzmAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "tick-borne-encephalitis",
+      id: "tick-borne-encephalitis", evidenceRequirement: "documented",
       pathway: "routine",
       vaccineType: "inactivated",
       productId: "tbe-product-family",
