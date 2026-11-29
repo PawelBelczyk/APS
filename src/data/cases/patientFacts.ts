@@ -46,6 +46,9 @@ export type PatientConditionCode =
   | "neurological_disease"
   | "healthcare_worker"
   | "long_term_care_resident"
+  | "postpartum"
+  | "pregnancy_at_risk_of_preterm_birth"
+  | "close_contact_with_infant"
   | "other";
 
 export type PatientAllergyFact = {
