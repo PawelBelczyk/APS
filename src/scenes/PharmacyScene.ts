@@ -72,8 +72,7 @@ export class PharmacyScene extends Phaser.Scene {
       .setStrokeStyle(2, 0x7c3f2a);
     const head = this.add.circle(0, -32, 15, 0xf2c9a5)
       .setStrokeStyle(2, 0x9a684c);
-    const hair = this.add.arc(0, -35, 15, 180, 360, false, 0x594236)
-      .setOrigin(0.5);
+    const hair = this.add.ellipse(0, -42, 28, 14, 0x594236);
     const name = this.add.text(-52, 30, patient.name, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '13px',
@@ -241,6 +240,18 @@ export class PharmacyScene extends Phaser.Scene {
       this.finishButton.setVisible(true);
       this.assessmentText.setText('Zebrano odpowiedzi na wszystkie pytania. Możesz teraz podsumować wywiad.');
     }
+  }
+
+  private getOutcomeLabel(outcome: PatientCase['expectedOutcome']): string {
+    const labels: Record<PatientCase['expectedOutcome'], string> = {
+      proceed: 'MOŻNA KONTYNUOWAĆ PO WERYFIKACJI',
+      defer: 'ODROCZENIE — WYMAGA OCENY',
+      consult: 'KONSULTACJA',
+      out_of_scope: 'POZA ZAKRESEM',
+      need_more_information: 'POTRZEBNE DALSZE INFORMACJE',
+    };
+
+    return labels[outcome];
   }
 
   private finishInterview() {
