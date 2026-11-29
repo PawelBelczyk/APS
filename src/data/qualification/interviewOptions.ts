@@ -286,6 +286,14 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
+  if (/adult-obesity|otyłość|otylosc/.test(key)) {
+    return [
+      option("yes", "Tak, mam rozpoznaną otyłość", "Ustal aktualne BMI i znaczenie kliniczne."),
+      option("no", "Nie, nie mam rozpoznanej otyłości", "Pacjent zaprzecza rozpoznaniu."),
+      option("unknown", "Nie wiem / nie znam swojego BMI", "Wymaga doprecyzowania."),
+    ];
+  }
+
   if (/age-|adult-patient|adult-18|age\d|wiek|lat.*ukoń|pełnoletn/.test(key)) {
     return [
       option("yes", "Tak, spełniam kryterium wieku", "Wiek mieści się w wymaganym zakresie."),
