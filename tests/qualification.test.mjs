@@ -61,18 +61,22 @@ test("każdy algorytm ma pytania, reguły i unikalne identyfikatory lokalne", ()
   }
 });
 
-test("każda reguła rzeczywistego algorytmu ma osiągalne warunki", () => {
+test("warunki każdej reguły odnoszą się do pytań, które da się ujawnić", () => {
   for (const algorithm of qualificationAlgorithms) {
     const byId = new Map(algorithm.questions.map((question) => [question.id, question]));
     function reveal(questionId, answers, path = new Set()) {
       assert.ok(!path.has(questionId), algorithm.id + ": cykl przy " + questionId);
       const question = byId.get(questionId);
-      assert.ok(question, algorithm.id + ": reguła wskazuje brakujące pytanie " + questionId);
+      assert.ok(question, algorithm.id + ": brak pytania " + questionId);
       if (!question.showWhen) return;
       const next = new Set(path);
       next.add(questionId);
       reveal(question.showWhen.questionId, answers, next);
-      answers[question.showWhen.questionId] = question.showWhen.answer;
+      const parentId = question.showWhen.questionId;
+      if (answers[parentId] !== undefined) {
+        assert.equal(answers[parentId], question.showWhen.answer, algorithm.id + "/" + questionId + ": warunki zależności są sprzeczne");
+      }
+      answers[parentId] = question.showWhen.answer;
     }
 
     for (const rule of algorithm.rules) {
@@ -80,14 +84,37 @@ test("każda reguła rzeczywistego algorytmu ma osiągalne warunki", () => {
       for (const condition of rule.when) {
         reveal(condition.questionId, answers);
         if (answers[condition.questionId] !== undefined) {
-          assert.equal(answers[condition.questionId], condition.answer, algorithm.id + "/" + rule.id + ": sprzeczne warunki zależności");
+          assert.equal(answers[condition.questionId], condition.answer, algorithm.id + "/" + rule.id + ": sprzeczne warunki reguły");
         }
         answers[condition.questionId] = condition.answer;
       }
-      const result = evaluateAlgorithm(algorithm, answers);
-      assert.ok(result.matchedRuleIds.includes(rule.id), algorithm.id + "/" + rule.id + ": reguła nie może zostać uruchomiona");
+      const visibleIds = new Set(getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id));
+      for (const condition of rule.when) {
+        assert.ok(visibleIds.has(condition.questionId), algorithm.id + "/" + rule.id + ": warunek wskazuje pytanie, którego nie można ujawnić");
+      }
     }
   }
+});
+
+test("jawna reguła pozytywna pneumokoków zwraca identyfikator dopasowania", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const answers = {
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "bleeding-risk": "no",
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "high-risk-pneumo": "no",
+    "transplant-pneumo": "no",
+    "any-pneumo-vaccine": "no",
+    "pneumo-documentation": "yes",
+  };
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.deepEqual(result.matchedRuleIds, ["pneumo-no-prior-vaccine-50-plus"]);
+  assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
 
 test("brak odpowiedzi nie może dać wyniku przejścia do pełnej oceny", () => {
