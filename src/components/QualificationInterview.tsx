@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { getVisibleAlgorithmQuestions, type AlgorithmEvaluation, type QualificationAlgorithm, type ScreeningAnswer } from "../data/qualificationAlgorithms";
+import { getDependentQuestionIds, getVisibleAlgorithmQuestions, type AlgorithmEvaluation, type QualificationAlgorithm, type ScreeningAnswer } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
 
 type Props = {
@@ -145,6 +145,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
 function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
+  const [reviewMode, setReviewMode] = useState(false);
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);
   const isPneumococcal = algorithm.id === "pneumococci-adults";
@@ -175,20 +176,20 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
   function savePatientResponse() {
     if (!selectedQuestion || !selectedResponse) return;
-    const clearIds = new Set<string>();
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const question of algorithm.questions) {
-        if (question.showWhen && (question.showWhen.questionId === selectedQuestion.id || clearIds.has(question.showWhen.questionId)) && !clearIds.has(question.id)) {
-          clearIds.add(question.id);
-          changed = true;
-        }
-      }
-    }
-    onAnswer(selectedQuestion.id, selectedResponse.answer, [...clearIds]);
-    setAskedQuestionIds((current) => current.includes(selectedQuestion.id) ? current : [...current, selectedQuestion.id]);
+    const previousAnswer = answers[selectedQuestion.id];
+    const answerChanged = previousAnswer !== selectedResponse.answer;
+    const clearIds = answerChanged
+      ? getDependentQuestionIds(algorithm, selectedQuestion.id)
+      : [];
+    onAnswer(selectedQuestion.id, selectedResponse.answer, clearIds);
+    setAskedQuestionIds((current) => {
+      const next = new Set(current);
+      clearIds.forEach((id) => next.delete(id));
+      next.add(selectedQuestion.id);
+      return [...next];
+    });
     setSelectedQuestionId(null);
+    setReviewMode(false);
   }
 
   return <section className="algorithm-module">
@@ -284,7 +285,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => setSelectedQuestionId(null)}>← Wybierz inne pytanie</button>}
     </>}
 
-    {allAnswered && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
+    {allAnswered && !reviewMode && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
       <strong>{outcomeLabels[evaluation.outcome]}</strong>
       <p>{evaluation.explanation}</p>
       {evaluation.matchedRuleIds.length > 0 && <small>Powód: {evaluation.matchedRuleIds.join(", ")}</small>}
@@ -296,7 +297,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       </div>
       <div className="algorithm-result-actions">
         <span>Wywiad zakończony: {answeredCount} informacji</span>
-        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
+        <button type="button" className="algorithm-back" onClick={() => setReviewMode(true)}>← Wróć do rozmowy i sprawdź odpowiedzi</button>\n        <button type="button" className="algorithm-back" onClick={() => { setCurrentIndex(0); setReviewMode(true); }}>← Wróć do pytań i sprawdź odpowiedzi</button>\n        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
       </div>
     </div>}
   </section>;
@@ -323,19 +324,11 @@ export default function QualificationInterview({ algorithm, patient, answers, on
 
   function chooseAnswer(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
-    const clearIds = new Set<string>();
-    let changed = true;
-    while (changed) {
-      changed = false;
-      for (const question of algorithm.questions) {
-        if (question.showWhen && (question.showWhen.questionId === currentQuestion.id || clearIds.has(question.showWhen.questionId)) && !clearIds.has(question.id)) {
-          clearIds.add(question.id);
-          changed = true;
-        }
-      }
-    }
-    onAnswer(currentQuestion.id, answer, [...clearIds]);
-    setCurrentIndex((index) => index + 1);
+    const answerChanged = answers[currentQuestion.id] !== answer;
+    const clearIds = answerChanged ? getDependentQuestionIds(algorithm, currentQuestion.id) : [];
+    onAnswer(currentQuestion.id, answer, clearIds);
+    setCurrentIndex((index) => Math.min(index + 1, visibleQuestions.length - 1));
+    setReviewMode(false);
   }
 
   return <section className="algorithm-module">
@@ -350,7 +343,7 @@ export default function QualificationInterview({ algorithm, patient, answers, on
       <small>Wersja edukacyjna · {algorithm.checkedAt} · wymaga sprawdzenia aktualnej polskiej ChPL.</small>
       {algorithm.learningPoints && <ul className="algorithm-learning-points">{algorithm.learningPoints.map((point) => <li key={point}>{point}</li>)}</ul>}
     </div>
-    {!allAnswered && currentQuestion && <>
+    {(!allAnswered || reviewMode) && currentQuestion && <>
       <div className="algorithm-progress">
         <span>PYTANIE {Math.min(currentIndex + 1, visibleQuestions.length)} Z {visibleQuestions.length}</span>
         <strong>{answeredCount}/{visibleQuestions.length}</strong>
@@ -372,7 +365,7 @@ export default function QualificationInterview({ algorithm, patient, answers, on
         <span>Odpowiedź zapisuje się po wybraniu przycisku.</span>
       </div>
     </>}
-    {allAnswered && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
+    {allAnswered && !reviewMode && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
       <strong>{outcomeLabels[evaluation.outcome]}</strong>
       <p>{evaluation.explanation}</p>
       {evaluation.matchedRuleIds.length > 0 && <small>Powód: {evaluation.matchedRuleIds.join(", ")}</small>}
@@ -383,7 +376,7 @@ export default function QualificationInterview({ algorithm, patient, answers, on
         <div className="algorithm-source-links">{algorithm.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
       </div>
       <div className="algorithm-result-actions">
-        <button type="button" className="algorithm-back" onClick={() => setCurrentIndex(Math.max(visibleQuestions.length - 1, 0))}>← Wróć do pytań</button>
+        <button type="button" className="algorithm-back" onClick={() => { setCurrentIndex(0); setReviewMode(true); }}>← Wróć do pytań</button>
         <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
       </div>
     </div>}
