@@ -171,5 +171,10 @@ export function getKnownPatientAnswers(patient: PatientCase): Record<string, Scr
 
   Object.assign(answers, mapDocumentedConditionAnswers(facts, patient.qualificationAlgorithmId ?? ""));
   Object.assign(answers, mapVaccinationAnswers(facts, patient.qualificationAlgorithmId ?? ""));
+  // Odpowiedzi już zebrane w rozmowie mają pierwszeństwo przed automatycznym
+  // prefilllem z dokumentacji, ponieważ mogą zawierać nowsze ustalenia.
+  for (const interviewFact of facts.interviewAnswers ?? []) {
+    answers[interviewFact.questionId] = interviewFact.answer;
+  }
   return answers;
 }
