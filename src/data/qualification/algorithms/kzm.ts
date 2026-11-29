@@ -14,7 +14,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Profilaktyczne szczepienie inaktywowaną szczepionką przeciw KZM. Rozważ je u osób mieszkających, pracujących lub wypoczywających na terenach ryzyka, zwłaszcza przy częstym kontakcie z naturą. Schemat i dawki przypominające różnią się między FSME-IMMUN i Encepur — nie wolno przenosić terminów z jednego produktu na drugi.",
       questions: [
-        ...commonQuestions,
+        ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
           id: "tbe-exposure",
           text: "Czy często przebywa Pani/Pan w lesie, na łąkach, działce lub w innych miejscach, gdzie może dojść do ukąszenia przez kleszcza?",
