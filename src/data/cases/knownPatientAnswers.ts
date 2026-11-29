@@ -95,7 +95,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["immunocompromised", has(immuneConditions)],
     ["immunosuppression-arexvy", has(immuneConditions)],
     ["tbe-immunosuppression", has(immuneConditions)],
-    ["severe-immunodeficiency", has(["immunosuppressive_treatment", "hematopoietic_transplant"])],
+    ["increased-zoster-risk", has(immuneConditions)],
     ["immunodeficiency-review", has(["immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant"])],
   ];
   for (const [questionId, conditionPresent] of mappings) {
@@ -179,7 +179,7 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
     for (const id of [
       "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
       "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
-      "severe-immunodeficiency",
+      "increased-zoster-risk",
     ]) setAnswer(answers, algorithmId, id, "yes");
   }
   if (takingAnticoagulant) setAnswer(answers, algorithmId, "bleeding-risk", "yes");
@@ -247,7 +247,8 @@ function mapVaccinationAnswers(
     "arexvy": ["rsv", "arexvy"],
     "tick-borne-encephalitis": ["kzm", "tick-borne-encephalitis", "encephalitis"],
     "priorix-mmr": ["mmr", "priorix"],
-    "pertussis-adults": ["pertussis", "tdap", "krztusiec"],
+    "tdap-adacel-adults": ["pertussis", "tdap", "krztusiec", "adacel"],
+    "tdap-boostrix-adults": ["pertussis", "tdap", "krztusiec", "boostrix"],
     "tetanus-post-exposure-adults": ["tetanus", "td", "tdap", "tężec", "tezec"],
   };
   const aliases = vaccineAliases[algorithmId] ?? [algorithmId];
@@ -313,10 +314,18 @@ function mapVaccinationAnswers(
     if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
   }
 
-  if (algorithmId === "pertussis-adults" || algorithmId === "tetanus-post-exposure-adults") {
-    const doseCount = documented.reduce((sum, record) => sum + (record.doseNumber ? 1 : 0), 0);
-    if (doseCount >= 3) setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "yes");
-    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "no");
+  if (algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") {
+    const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
+    if (highestRecordedDose >= 3 || documented.length >= 3) {
+      setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "yes");
+    } else if (completeDocumentedHistory) {
+      setAnswer(answers, algorithmId, "primary-series-complete-pertussis", "no");
+    }
+  }
+  if (algorithmId === "tetanus-post-exposure-adults") {
+    const highestRecordedDose = documented.reduce((highest, record) => Math.max(highest, record.doseNumber ?? 0), 0);
+    if (highestRecordedDose >= 3 || documented.length >= 3) setAnswer(answers, algorithmId, "primary-series-complete", "yes");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "primary-series-complete", "no");
   }
   return answers;
 }
