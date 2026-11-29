@@ -36,7 +36,9 @@ export default function App() {
     ? qualificationAlgorithms.find((item) => item.id === "shingrix") ?? null
     : patient.requestedVaccine.toLowerCase().includes("pneumokok")
       ? qualificationAlgorithms.find((item) => item.id === "pneumococci-adults") ?? null
-      : null;
+      : patient.requestedVaccine.toLowerCase().includes("kleszczowemu zapaleniu mózgu") || patient.requestedVaccine.toLowerCase().includes("kzm")
+        ? qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis") ?? null
+        : null;
   const algorithmVisibleQuestions = activeAlgorithm
     ? activeAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
     : [];
