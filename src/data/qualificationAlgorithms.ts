@@ -56,6 +56,7 @@ export type QualificationAlgorithm = {
   rules: AlgorithmRule[];
   alwaysVerify: string[];
   sources: Array<{ label: string; url: string; sections: string[] }>;
+  learningPoints?: string[];
 };
 
 const commonQuestions: AlgorithmQuestion[] = [
@@ -509,7 +510,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
     version: "0.2.0",
     checkedAt: "2026-11-29",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: "Algorytm dla dorosłych. PSO 2027 zaleca szczepienie przeciw pneumokokom osobom po ukończeniu 50 lat oraz osobom po ukończeniu 19 lat z grup ryzyka; jako alternatywę dla PCV20 wskazuje PCV21. Dobór preparatu i dalszych dawek zależy od wcześniejszej historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
+    indicationSummary: "Pneumokoki przenoszą się drogą kropelkową i mogą powodować zakażenia nieinwazyjne (np. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (np. sepsę i zapalenie opon mózgowo-rdzeniowych). Ryzyko ciężkiego przebiegu rośnie u seniorów i osób z chorobami przewlekłymi lub zaburzeniami odporności. PSO 2027 zaleca szczepienie dorosłych po ukończeniu 50 lat oraz osób po ukończeniu 19 lat z grup ryzyka. Wybór preparatu i dalszych dawek zależy od wieku, historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -525,8 +526,8 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       },
       {
         id: "risk-factor-pneumo",
-        text: "Jeśli pacjent ma 19–49 lat: czy występuje czynnik ryzyka ciężkiego zakażenia pneumokokowego?",
-        purpose: "Dopytaj o konkretne choroby i okoliczności: przewlekłe choroby płuc, serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego. Zweryfikuj rozpoznanie i dokumentację.",
+        text: "Jeśli pacjent ma 19–49 lat: czy występuje choroba lub sytuacja zwiększająca ryzyko zakażenia pneumokokowego?",
+        purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
         showWhen: { questionId: "age-50-plus-pneumo", answer: "no" },
       },
       {
@@ -556,7 +557,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       {
         id: "prior-pcv15",
         text: "Czy pacjent otrzymał PCV15 (Vaxneuvance)?",
-        purpose: "PCV15 jest elementem schematu sekwencyjnego. Potwierdź dostępność preparatu, datę i planowaną dawkę uzupełniającą; w Polsce dostępność rynkowa może być ograniczona.",
+        purpose: "PCV15 jest elementem schematu sekwencyjnego. W typowym schemacie dorosłych dawkę PPSV23 rozważa się po co najmniej 12 miesiącach; w wybranych grupach wysokiego ryzyka możliwy jest krótszy odstęp. Potwierdź datę i dostępność preparatu — PCV15 może nie być dostępna w zwykłej dystrybucji aptecznej w Polsce.",
         showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
       },
       {
@@ -567,8 +568,8 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       },
       {
         id: "prior-pcv20-21",
-        text: "Czy pacjent otrzymał PCV20 (Prevenar 20/Apexxnar) lub PCV21 (Capvaxive)?",
-        purpose: "Po podaniu PCV20 lub PCV21 rutynowo nie planuje się kolejnej dawki w standardowym schemacie dorosłych. Potwierdź preparat, datę i brak szczególnej sytuacji klinicznej.",
+        text: "Czy pacjent otrzymał PCV20 (Prevenar 20) lub PCV21 (Capvaxive)?",
+        purpose: "W standardowym schemacie dorosłych po pojedynczej dawce PCV20 lub PCV21 nie planuje się rutynowo kolejnej dawki. Potwierdź dokładny produkt i datę; po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat.",
         showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
       },
       {
@@ -627,10 +628,17 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         source: "Zasada bezpieczeństwa algorytmu edukacyjnego — potwierdzenie dokumentacji szczepień i wskazania",
       },
       {
-        id: "pneumo-no-prior-vaccine",
-        when: [{ questionId: "any-pneumo-vaccine", answer: "no" }, { questionId: "adult-19-plus", answer: "yes" }],
+        id: "pneumo-no-prior-vaccine-50-plus",
+        when: [{ questionId: "any-pneumo-vaccine", answer: "no" }, { questionId: "adult-19-plus", answer: "yes" }, { questionId: "age-50-plus-pneumo", answer: "yes" }],
         outcome: "proceed_to_full_assessment",
-        explanation: "Wywiad wskazuje na brak wcześniejszego szczepienia. W grupie objętej zaleceniami rozważana jest pojedyncza dawka PCV20 lub PCV21; wybór preparatu, wskazanie, dostępność, ChPL i finansowanie trzeba potwierdzić przed podaniem.",
+        explanation: "Wywiad wskazuje na brak wcześniejszego szczepienia u osoby po ukończeniu 50 lat. Zgodnie z PSO 2027 można rozważyć schemat PCV20/PCV21 albo PCV13 z PPSV23. Wybór zależy od dostępności, ChPL, wskazań i finansowania — nie wybieraj automatycznie preparatu.",
+        source: "PSO 2027, część II.B i VII.C; rekomendacje eksperckie dla dorosłych z 22.07.2026",
+      },
+      {
+        id: "pneumo-no-prior-vaccine-19-49-risk",
+        when: [{ questionId: "any-pneumo-vaccine", answer: "no" }, { questionId: "adult-19-plus", answer: "yes" }, { questionId: "age-50-plus-pneumo", answer: "no" }, { questionId: "risk-factor-pneumo", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Wywiad wskazuje na brak wcześniejszego szczepienia u osoby w wieku 19–49 lat z czynnikiem ryzyka. Można rozważyć schemat dla grup ryzyka: PCV20/PCV21 albo PCV13 z PPSV23, z odstępem zależnym od rodzaju ryzyka i konkretnego schematu.",
         source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
       },
       {
@@ -644,7 +652,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         id: "pneumo-prior-pcv13-interval-ok",
         when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
         outcome: "proceed_to_full_assessment",
-        explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć uzupełnienie schematu PCV20/PCV21 albo PPSV23 — wybór zależy od wieku, ryzyka, dostępności i aktualnych zaleceń. Nie wybieraj automatycznie preparatu.",
+        explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć PCV20/PCV21 albo PPSV23. Dotyczy to osób w wieku ≥65 lat oraz odpowiednich grup ryzyka w wieku 19–64 lat. Ustal wiek, dokładny czynnik ryzyka, dostępność, ChPL i aktualne zalecenia — nie wybieraj automatycznie preparatu.",
         source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
       },
       {
@@ -658,7 +666,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         id: "pneumo-prior-ppsv23-interval-ok",
         when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
         outcome: "proceed_to_full_assessment",
-        explanation: "Po wcześniejszym PPSV23 można rozważyć jedną dawkę PCV20 lub PCV21 po co najmniej 12 miesiącach. Potwierdź wiek, wskazanie, datę, dostępność i ChPL.",
+        explanation: "U osoby w wieku ≥65 lat po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach. U młodszych dorosłych z grup ryzyka schemat wymaga indywidualnego potwierdzenia w aktualnych zaleceniach. Potwierdź wiek, wskazanie, datę, dostępność i ChPL.",
         source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
       },
       {
@@ -706,7 +714,9 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
     ],
     alwaysVerify: [
       "Wiek i wskazanie: PSO 2027 zaleca szczepienie osobom po ukończeniu 50 lat oraz osobom po ukończeniu 19 lat z grup ryzyka.",
-      "PSO 2027 wymienia PCV21 jako alternatywę dla PCV20; PCV21 nie było ujęte w PSO 2026.",
+      "PSO 2027: u osób po ukończeniu 50 lat skrócony kalendarz wskazuje PCV13 + PPSV23 albo PCV20/PCV21; w wieku 19–49 lat szczepienie jest zalecane w grupach ryzyka.",
+      "PCV20 (Prevenar 20) ma w ChPL dla dorosłych schemat pojedynczej dawki; nie ustalono potrzeby ponownego szczepienia PCV20. PCV21 (Capvaxive) ma odrębną ChPL — sprawdź jej dawkowanie.",
+      "PCV13 i PCV15 to szczepionki skoniugowane; PPSV23 to szczepionka polisacharydowa. Nie opisuj PCV jako zapewniających stałą ochronę przez 4–5 lat — czas trwania ochrony nie jest uniwersalną regułą dawkowania.",
       "Pełna historia szczepień: PCV10, PCV13, PCV15, PCV20, PCV21 i PPSV23 — nazwa preparatu, data i kolejność dawek.",
       "Dokładne czynniki ryzyka, w szczególności niedobór odporności, implant ślimakowy, wyciek PMR i przeszczepienie komórek krwiotwórczych.",
       "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
@@ -717,11 +727,21 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       "Koadministracja z innymi szczepionkami, w tym przeciw grypie i COVID-19, zależy od ChPL konkretnego produktu.",
       "W aptece realizuj wyłącznie świadczenia mieszczące się w aktualnym zakresie uprawnień, umowy i procedur placówki.",
     ],
+    learningPoints: [
+      "Pneumokoki mogą wywoływać zakażenia nieinwazyjne (m.in. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (m.in. sepsę i zapalenie opon mózgowo-rdzeniowych).",
+      "PCV10 (Synflorix), PCV13 (Prevenar 13), PCV15 (Vaxneuvance), PCV20 (Prevenar 20) i PCV21 (Capvaxive) to szczepionki skoniugowane; PPSV23 (Pneumovax 23) jest szczepionką polisacharydową.",
+      "Koniugacja polisacharydów z białkiem nośnikowym wpływa na charakter odpowiedzi immunologicznej; nie oznacza to, że każda szczepionka PCV jest zamienna z inną.",
+      "W Polsce w 2025 r. dostępne dla dorosłych są PCV13, PCV20 i PCV21; PCV15 nie jest standardowo dostępna w aptekach, a PPSV23 bywa trudno dostępna. Sprawdzaj stan rynku w dniu wizyty.",
+      "Dawka PCV20 dla dorosłych wynosi 0,5 ml domięśniowo. Nie przenoś drogi podania PPSV23 (IM lub SC) na szczepionki skoniugowane — sprawdź ChPL konkretnego produktu.",
+      "Szczepienie przeciw pneumokokom można rozważać równolegle z innymi szczepieniami, ale zasady koadministracji trzeba sprawdzić w ChPL i aktualnych zaleceniach dla konkretnych produktów.",
+      "Typowe działania niepożądane obejmują miejscowy ból i zaczerwienienie oraz przemijające objawy ogólne. Ciężka nadwrażliwość na składnik lub poprzednią dawkę jest przeciwwskazaniem; ostra choroba z gorączką może uzasadniać odroczenie.",
+      "Łagodne przeziębienie bez istotnego pogorszenia stanu ogólnego nie jest automatycznym przeciwwskazaniem do szczepienia.",
+    ],
     sources: [
-      { label: "GIS — Program Szczepień Ochronnych na 2027 rok", url: "https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2027-rok", sections: ["Część II.B — szczepienia zalecane dla dorosłych"] },
+      { label: "GIS — Program Szczepień Ochronnych na 2027 rok", url: "https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2027-rok", sections: ["Część II.B — szczepienia zalecane dla dorosłych", "VII.C — skrócony kalendarz dla dorosłych"] },
       { label: "Medycyna Praktyczna — aktualne rekomendacje szczepień dorosłych (22.07.2026)", url: "https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych", sections: ["schematy według wcześniejszych szczepień", "odstępy między dawkami", "dostępność PCV-15 i PCV-21"] },
       { label: "NIZP PZH — Szczepionka przeciw pneumokokom, schemat u dorosłych", url: "https://szczepienia.pzh.gov.pl/szczepionki/pneumokoki/", sections: ["schemat szczepienia dorosłych", "refundacja"] },
-      { label: "EMA — Apexxnar / Prevenar 20", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-20", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
+      { label: "EMA — Prevenar 20, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.8", "6.6"] },
       { label: "EMA — Capvaxive", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/capvaxive", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
       { label: "EMA — Prevenar 13", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
       { label: "EMA — Pneumovax 23", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/pneumovax-23", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
