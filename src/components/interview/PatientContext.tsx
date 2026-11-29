@@ -35,8 +35,8 @@ export function PatientContextSummary({ patient }: Pick<Props, "patient">) {
 }
 
 export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFact }: Props) {
+  if (!patient.facts) return null;
   return (
-{patient.facts && (
   <details className="pneumo-dialogue-history patient-record-panel">
     <summary><span>Pełny profil i źródła informacji</span><i aria-hidden="true">⌄</i></summary>
     <div className="pneumo-history-content">
@@ -106,6 +106,5 @@ export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFac
       )}
     </div>
   </details>
-)}
   );
 }
