@@ -18,6 +18,27 @@ const answerOptions: Array<{ value: ScreeningAnswer; label: string }> = [
   { value: "unknown", label: "NIE WIEM" },
 ];
 
+const questionTileLabels: Record<string, string> = {
+  "acute-severe-illness": "Samopoczucie i gorączka",
+  "severe-allergy-to-product": "Ciężka reakcja alergiczna",
+  "uncertain-allergy-history": "Historia alergii",
+  "bleeding-risk": "Krzepnięcie i leki",
+  "adult-19-plus": "Wiek pacjenta",
+  "age-50-plus-pneumo": "Wiek 50+",
+  "risk-factor-pneumo": "Choroby przewlekłe i ryzyko",
+  "high-risk-pneumo": "Czynniki wysokiego ryzyka",
+  "transplant-pneumo": "Przeszczepienie",
+  "any-pneumo-vaccine": "Wcześniejsze szczepienia",
+  "prior-pcv13": "Prevenar 13",
+  "prior-pcv15": "Vaxneuvance",
+  "prior-ppsv23": "Pneumovax 23",
+  "prior-pcv20-21": "Prevenar 20 / Capvaxive",
+  "prior-pcv10-or-other": "Inny preparat lub niepewna historia",
+  "interval-12m-pneumo": "Odstęp 12 miesięcy",
+  "interval-8w-pneumo": "Odstęp 8 tygodni",
+  "pneumo-documentation": "Dokumentacja szczepień",
+};
+
 const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   do_not_vaccinate: "Nie podawać — przeciwwskazanie do wyjaśnienia",
   defer_and_reassess: "Odroczyć i ponownie ocenić",
@@ -83,17 +104,23 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
       <div><i style={{ width: (answeredCount / Math.max(visibleQuestions.length, 1) * 100) + "%" }} /></div>
     </div>
 
-    {askedQuestionIds.length > 0 && <div className="pneumo-dialogue-history" aria-live="polite">
-      <strong>Dotychczasowa rozmowa</strong>
-      {askedQuestionIds.map((id) => {
-        const question = algorithm.questions.find((item) => item.id === id);
-        const response = patient.patientResponses?.[id]?.response ?? "Nie udało się ustalić tej informacji.";
-        return question ? <article className="pneumo-history-item" key={id}>
-          <span>FARMACEUTA</span><p>{question.text}</p>
-          <span>PACJENT</span><p>„{response}”</p>
-        </article> : null;
-      })}
-    </div>}
+    {askedQuestionIds.length > 0 && <details className="pneumo-dialogue-history">
+      <summary>
+        <span>Historia rozmowy</span>
+        <b>{askedQuestionIds.length} {askedQuestionIds.length === 1 ? "odpowiedź" : askedQuestionIds.length < 5 ? "odpowiedzi" : "odpowiedzi"}</b>
+        <i aria-hidden="true">⌄</i>
+      </summary>
+      <div className="pneumo-history-content" aria-live="polite">
+        {askedQuestionIds.map((id) => {
+          const question = algorithm.questions.find((item) => item.id === id);
+          const response = patient.patientResponses?.[id]?.response ?? "Nie udało się ustalić tej informacji.";
+          return question ? <article className="pneumo-history-item" key={id}>
+            <span>FARMACEUTA</span><p>{question.text}</p>
+            <span>PACJENT</span><p>„{response}”</p>
+          </article> : null;
+        })}
+      </div>
+    </details>}
 
     {!allAnswered && <>
       {selectedQuestion && selectedResponse ? <article className="algorithm-current-question pneumo-selected-question">
@@ -110,9 +137,14 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
           <strong>O co chcesz zapytać?</strong>
           <span>{unansweredQuestions.length} dostępnych pytań</span>
         </div>
-        {unansweredQuestions.map((question, index) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)}>
-          <span>{index + 1}</span><strong>{question.text}</strong><b>Zapytaj →</b>
-        </button>)}
+        <div className="pneumo-question-grid">
+          {unansweredQuestions.map((question, index) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)} aria-label={"Zapytaj pacjenta: " + question.text}>
+            <span>{index + 1}</span>
+            <strong>{questionTileLabels[question.id] ?? question.text}</strong>
+            <small>{question.purpose}</small>
+            <b>Zapytaj <i aria-hidden="true">→</i></b>
+          </button>)}
+        </div>
       </div>}
       {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => setSelectedQuestionId(null)}>← Wybierz inne pytanie</button>}
     </>}
