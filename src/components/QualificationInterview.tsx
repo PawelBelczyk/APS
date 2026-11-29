@@ -302,7 +302,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       />
 
       <PatientFactEditor
-        patient={patient} editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
+        editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
         factSaved={factSaved} setFactSaved={setFactSaved} conditionCode={conditionCode} setConditionCode={setConditionCode}
         allergen={allergen} setAllergen={setAllergen} allergyReaction={allergyReaction} setAllergyReaction={setAllergyReaction}
         medicationName={medicationName} setMedicationName={setMedicationName}
