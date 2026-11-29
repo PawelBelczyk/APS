@@ -530,3 +530,9 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
  .patient-context-caption{font-size:7px;letter-spacing:.6px}
  .patient-context-facts>div{padding:9px}
 }
+
+.patient-fact-actions{display:flex;gap:7px;margin-top:7px}
+.patient-fact-actions button{border:1px solid #e3e9e1;border-radius:7px;background:#fff;padding:5px 9px;color:#59745e;font:600 9px 'DM Sans',sans-serif;cursor:pointer}
+.patient-fact-actions button:last-child{color:#987064}
+.patient-fact-actions button:hover{background:#f2f7f1;border-color:#cbd9c9}
+.patient-fact-capture .algorithm-back{margin:8px 0 0 8px;min-height:36px;font-size:10px}
