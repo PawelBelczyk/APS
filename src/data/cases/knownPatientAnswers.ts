@@ -196,14 +196,15 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
   // jednoznacznym wskazaniu preparatu/składnika oraz ciężkiej reakcji.
-  const productSpecificAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, productTerms.filter(Boolean)),
+  const productSpecificAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, productTerms.filter(Boolean)),
   );
-  const documentedSevereProductAllergy = productSpecificAllergies.some(
-    (allergy) => allergy.status === "documented" && severeReaction(allergy),
+  const productSpecificAllergies = productSpecificAllergyFacts.map((fact) => fact.value);
+  const documentedSevereProductAllergy = productSpecificAllergyFacts.some(
+    (fact) => fact.status === "documented" && severeReaction(fact.value),
   );
-  const reportedSevereProductAllergy = productSpecificAllergies.some(
-    (allergy) => allergy.status === "patient_reported" && severeReaction(allergy),
+  const reportedSevereProductAllergy = productSpecificAllergyFacts.some(
+    (fact) => fact.status === "patient_reported" && severeReaction(fact.value),
   );
   if (documentedSevereProductAllergy) {
     setAnswer(answers, algorithmId, "severe-allergy-to-product", "yes");
