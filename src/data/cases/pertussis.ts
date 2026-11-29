@@ -122,6 +122,7 @@ const pertussisDialogue: Record<string, Record<string, PatientInterviewResponse>
   "patient-041": {
     "adult-18-plus-pertussis": { answer: "yes", response: "Mam 31 lat." },
     "pregnancy-pertussis": { answer: "yes", response: "Jestem w 30. tygodniu ciąży." },
+    "pregnancy-week-27-36-pertussis": { answer: "yes", response: "Tak, jestem w 30. tygodniu ciąży, czyli w standardowym oknie szczepienia." },
     "primary-series-complete-pertussis": { answer: "yes", response: "Mam udokumentowane co najmniej trzy dawki szczepienia podstawowego." },
     "last-dose-over-10y-pertussis": { answer: "yes", response: "Ostatnią dawkę Tdap otrzymałam ponad 10 lat temu." },
     "contact-infant-pertussis": { answer: "yes", response: "Oczekuję dziecka i będę miała z nim stały kontakt." },
