@@ -272,8 +272,7 @@ export const respiratoryPatients: PatientCase[] = [
       diseases: ["Przewlekła obturacyjna choroba płuc"],
       medications: ["Wziewne leki podtrzymujące"],
       learningPoints: ["Wskazania do szczepienia RSV zależą od wieku, ryzyka i aktualnych zaleceń.", "Ustal, czy pacjent nie otrzymał już dawki RSV.", "Sprawdź ChPL i zalecenia dla konkretnego preparatu."]
-    })
-
+    }),
   makeExpandedCase({
     id: "patient-056", name: "Katarzyna Wójcik", age: 32, vaccine: "Szczepienie przeciw RSV — Abrysvo",
     qualificationAlgorithmId: "abrysvo", expectedOutcome: "need_more_information",
