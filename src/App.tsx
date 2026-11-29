@@ -4,6 +4,17 @@ import { learningSections, furtherMaterials } from "./data/learningMaterials";
 
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
+const pharmacyVaccineCatalog = [
+  "COVID-19", "Grypa", "Kleszczowe zapalenie mózgu (KZM)",
+  "Błonica i tężec (szczepionka monowalentna lub dwuskładnikowa)",
+  "Błonica, tężec i krztusiec (szczepionka skojarzona)", "HPV",
+  "Pneumokoki", "Półpasiec", "Odra, świnka i różyczka (MMR)",
+  "Poliomyelitis (polio)", "WZW A i/lub WZW B",
+  "RSV", "Ospa wietrzna", "Dur brzuszny",
+  "Błonica, tężec, krztusiec i polio (szczepionka skojarzona)",
+  "Meningokoki typu B", "Meningokoki typu ACWY", "Żółta gorączka (żółta febra)"
+];
+
 const procedure = [
   ["Sprawdź komunikaty GIF i serię preparatu", "Upewnij się, że seria nie została wstrzymana ani wycofana."],
   ["Zweryfikuj łańcuch chłodniczy", "Sprawdź udokumentowane warunki przechowywania i ewentualne odchylenia."],
@@ -94,6 +105,12 @@ export default function App() {
       <span className="game-eyebrow">DYŻUR SZKOLENIOWY</span><h1>Pacjent czeka na Twoją pomoc.</h1>
       <p>Porozmawiaj, zbierz informacje i zdecyduj, co zrobić dalej. Twoim celem jest bezpieczeństwo pacjenta — nie każda wizyta musi zakończyć się szczepieniem.</p>
       <label className="scenario-picker"><span>WYBIERZ SCENARIUSZ PACJENTA</span><select value={selectedPatientId} onChange={(event) => setSelectedPatientId(event.target.value)}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} dostępnych przypadków szkoleniowych</small></label>
+      <details className="vaccine-catalog">
+        <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
+        <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
+        <ol>{pharmacyVaccineCatalog.map((vaccine) => <li key={vaccine}>{vaccine}</li>)}</ol>
+        <a href="https://pacjent.gov.pl/aktualnosc/zaszczep-sie-w-aptece" target="_blank" rel="noreferrer">Pacjent.gov.pl — aktualny wykaz szczepień w aptekach ↗</a>
+      </details>
       <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
       <div className="intake-panel">
         <div className="intake-heading"><span className="intake-icon">▤</span><div><strong>Rejestracja i dokumenty</strong><small>PRZED ROZPOCZĘCIEM WYWIADU</small></div></div>
@@ -167,7 +184,7 @@ export default function App() {
         <div className="game-card-footer"><span>Wynik: {score} pkt · Błędne decyzje: {mistakes}</span><button className="game-primary" onClick={reset}>Rozpocznij ponownie ↻</button></div>
       </>}
     </section></>}
-    <details className="game-sources"><summary>Materiały edukacyjne i źródła</summary><p>W projekcie wykorzystujemy odrębne wzory kwestionariuszy zależnie od rodzaju szczepienia. Materiały mgr.farm obejmują m.in. formularz ogólny, grypa/RSV/COVID-19, półpasiec, szczepionki atenuowane, zgodę na szczepienie oraz klauzulę informacyjną.</p><a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer">mgr.farm — formularze i materiały do pobrania ↗</a><p>Zakres czynności zależy od aktualnych przepisów, ChPL, kompetencji i procedur placówki.</p><a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer">GIS/GIF — wytyczne dla punktów szczepień</a><a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer">GIS — szczepienia zalecane w aptekach</a><a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer">Ministerstwo Zdrowia — świadczenia w aptekach</a></details>
+    <details className="game-sources"><summary>Materiały edukacyjne i źródła</summary><p>W projekcie wykorzystujemy odrębne wzory kwestionariuszy zależnie od rodzaju szczepienia. Materiały mgr.farm obejmują m.in. formularz ogólny, grypa/RSV/COVID-19, półpasiec, szczepionki atenuowane, zgodę na szczepienie oraz klauzulę informacyjną.</p><a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer">mgr.farm — formularze i materiały do pobrania ↗</a><p>Zakres czynności zależy od aktualnych przepisów, ChPL, kompetencji i procedur placówki.</p><a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer">GIS/GIF — wytyczne dla punktów szczepień</a><a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer">GIS — szczepienia zalecane w aptekach</a><a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer">Ministerstwo Zdrowia — świadczenia w aptekach</a><a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer">NFZ — wykaz 18 kategorii szczepień w aptekach (2026) ↗</a></details>
     <section className="learning-library">
       <div className="learning-library-heading"><span className="game-eyebrow">BAZA WIEDZY</span><h2>Procedury i sytuacje w punkcie szczepień</h2><p>Materiały szkoleniowe opracowane na podstawie publicznie dostępnych dokumentów mgr.farm. Otwórz wybrany moduł, aby przejrzeć najważniejsze zagadnienia.</p></div>
       <div className="learning-library-list">
