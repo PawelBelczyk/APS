@@ -1276,6 +1276,21 @@ test("pneumokoki uwzględniają PSO 2027 u osób 50–64 lata po PCV13 lub PPSV2
   assert.ok(result.matchedRuleIds.includes("pneumo-prior-ppsv23-interval-ok"));
 });
 
+
+test("podejrzenie tężca wymaga pilnej pomocy także wtedy, gdy pacjent nie pamięta rany", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["adult-patient"] = "yes";
+  answers["skin-break"] = "no";
+  answers["tetanus-symptoms"] = "yes";
+  const visible = getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id);
+  assert.ok(visible.includes("tetanus-symptoms"));
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "medical_review");
+  assert.ok(result.matchedRuleIds.includes("suspected-tetanus-emergency"));
+});
+
 test("PEP tężca wiąże opóźnienie zaopatrzenia i otyłość z oceną dawki LIT", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tetanus-post-exposure-adults");
   assert.ok(algorithm);
