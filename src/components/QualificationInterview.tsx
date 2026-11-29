@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { getVisibleAlgorithmQuestions, type AlgorithmEvaluation, type QualificationAlgorithm, type ScreeningAnswer } from "../data/qualificationAlgorithms";
+import type { PatientCase } from "../data/cases/shared";
 
 type Props = {
   algorithm: QualificationAlgorithm;
+  patient: PatientCase;
   answers: Record<string, ScreeningAnswer>;
   onAnswer: (questionId: string, answer: ScreeningAnswer, clearQuestionIds: string[]) => void;
   evaluation: AlgorithmEvaluation;
@@ -24,8 +26,129 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-export default function ShingrixQualification({ algorithm, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
+function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
+  const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
+  const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
+  const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
+  const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);
+  const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
+  const selectedResponse = selectedQuestion
+    ? patient.patientResponses?.[selectedQuestion.id] ?? {
+      answer: "unknown" as const,
+      response: "Nie potrafię teraz odpowiedzieć. Musimy to sprawdzić w dokumentacji.",
+    }
+    : null;
+  const answeredCount = visibleQuestions.filter((question) => answers[question.id] !== undefined).length;
+  const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
+
+  function savePatientResponse() {
+    if (!selectedQuestion || !selectedResponse) return;
+    const clearIds = new Set<string>();
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const question of algorithm.questions) {
+        if (question.showWhen && (question.showWhen.questionId === selectedQuestion.id || clearIds.has(question.showWhen.questionId)) && !clearIds.has(question.id)) {
+          clearIds.add(question.id);
+          changed = true;
+        }
+      }
+    }
+    onAnswer(selectedQuestion.id, selectedResponse.answer, [...clearIds]);
+    setAskedQuestionIds((current) => current.includes(selectedQuestion.id) ? current : [...current, selectedQuestion.id]);
+    setSelectedQuestionId(null);
+  }
+
+  return <section className="algorithm-module">
+    <div className="game-section-head">
+      <span className="game-eyebrow">ROZMOWA · PNEUMOKOKI</span>
+      <h2>Przeprowadź wywiad z pacjentem</h2>
+      <p>To Ty prowadzisz rozmowę. Wybierz pytanie, wysłuchaj odpowiedzi i zdecyduj, o co warto dopytać.</p>
+    </div>
+    <div className="algorithm-product-note">
+      <strong>{algorithm.product}</strong>
+      <span>{algorithm.indicationSummary}</span>
+      <small>Wersja edukacyjna · {algorithm.checkedAt} · wymaga sprawdzenia aktualnej polskiej ChPL.</small>
+      {algorithm.learningPoints && <ul className="algorithm-learning-points">{algorithm.learningPoints.map((point) => <li key={point}>{point}</li>)}</ul>}
+    </div>
+
+    <div className="patient-dialogue">
+      <span className="dialogue-avatar">🧑🏻</span>
+      <div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div>
+    </div>
+
+    <div className="algorithm-progress">
+      <span>INFORMACJE ZEBRANE W WYWIADZIE</span>
+      <strong>{answeredCount}/{visibleQuestions.length}</strong>
+      <div><i style={{ width: (answeredCount / Math.max(visibleQuestions.length, 1) * 100) + "%" }} /></div>
+    </div>
+
+    {askedQuestionIds.length > 0 && <div className="pneumo-dialogue-history" aria-live="polite">
+      <strong>Dotychczasowa rozmowa</strong>
+      {askedQuestionIds.map((id) => {
+        const question = algorithm.questions.find((item) => item.id === id);
+        const response = patient.patientResponses?.[id]?.response ?? "Nie udało się ustalić tej informacji.";
+        return question ? <article className="pneumo-history-item" key={id}>
+          <span>FARMACEUTA</span><p>{question.text}</p>
+          <span>PACJENT</span><p>„{response}”</p>
+        </article> : null;
+      })}
+    </div>}
+
+    {!allAnswered && <>
+      {selectedQuestion && selectedResponse ? <article className="algorithm-current-question pneumo-selected-question">
+        <span className="algorithm-question-purpose">FARMACEUTA PYTA</span>
+        <h3>{selectedQuestion.text}</h3>
+        <div className="patient-dialogue patient-reply">
+          <span className="dialogue-avatar">🧑🏻</span>
+          <div><small>{patient.name} · PACJENT</small><p>„{selectedResponse.response}”</p></div>
+        </div>
+        <div className="answer-relevance"><strong>Znaczenie kliniczne</strong>{selectedQuestion.purpose}</div>
+        <button type="button" className="game-primary" onClick={savePatientResponse}>Zapisz odpowiedź w wywiadzie →</button>
+      </article> : <div className="pneumo-question-picker">
+        <div className="pneumo-picker-heading">
+          <strong>O co chcesz zapytać?</strong>
+          <span>{unansweredQuestions.length} dostępnych pytań</span>
+        </div>
+        {unansweredQuestions.map((question, index) => <button type="button" className="pneumo-question-choice" key={question.id} onClick={() => setSelectedQuestionId(question.id)}>
+          <span>{index + 1}</span><strong>{question.text}</strong><b>Zapytaj →</b>
+        </button>)}
+      </div>}
+      {selectedQuestion && <button type="button" className="algorithm-back" onClick={() => setSelectedQuestionId(null)}>← Wybierz inne pytanie</button>}
+    </>}
+
+    {allAnswered && <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
+      <strong>{outcomeLabels[evaluation.outcome]}</strong>
+      <p>{evaluation.explanation}</p>
+      {evaluation.matchedRuleIds.length > 0 && <small>Powód: {evaluation.matchedRuleIds.join(", ")}</small>}
+      {hasUnknown && <small>Odpowiedź „NIE WIEM” pozostaje nierozstrzygnięta — nie traktuj jej jak „NIE”.</small>}
+      <div className="algorithm-footnote">
+        <strong>Przed decyzją sprawdź:</strong>
+        <ul>{algorithm.alwaysVerify.map((item) => <li key={item}>{item}</li>)}</ul>
+        <div className="algorithm-source-links">{algorithm.sources.map((source) => <a key={source.url} href={source.url} target="_blank" rel="noreferrer">{source.label} ↗</a>)}</div>
+      </div>
+      <div className="algorithm-result-actions">
+        <span>Wywiad zakończony: {answeredCount} informacji</span>
+        <button className="game-primary" onClick={onContinue}>Przejdź do decyzji →</button>
+      </div>
+    </div>}
+  </section>;
+}
+
+export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
+  if (algorithm.id === "pneumococci-adults") {
+    return <PneumococcalConversation
+      algorithm={algorithm}
+      patient={patient}
+      answers={answers}
+      onAnswer={onAnswer}
+      evaluation={evaluation}
+      allAnswered={allAnswered}
+      onContinue={onContinue}
+    />;
+  }
+
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const currentQuestion = visibleQuestions[Math.min(currentIndex, Math.max(visibleQuestions.length - 1, 0))];
   const answeredCount = visibleQuestions.filter((question) => answers[question.id] !== undefined).length;
