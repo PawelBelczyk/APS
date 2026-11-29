@@ -1,74 +1,112 @@
 import type { QualificationAlgorithm } from "../types";
 import { commonQuestions, commonRules } from "../shared";
 
+const hpvLearningPoints = [
+  "HPV obejmuje wiele typów wirusa. Typy wysokiego ryzyka mogą prowadzić do zmian przednowotworowych i nowotworów szyjki macicy, odbytu, sromu, pochwy, prącia oraz części nowotworów głowy i szyi; typy 6 i 11 odpowiadają przede wszystkim za większość kłykcin kończystych.",
+  "Gardasil 9 obejmuje typy HPV 6, 11, 16, 18, 31, 33, 45, 52 i 58. Cervarix obejmuje typy 16 i 18. Obie szczepionki są rekombinowane i niezawierające żywego wirusa.",
+  "Szczepienie jest profilaktyczne: nie leczy aktywnego zakażenia, dysplazji, raka ani kłykcin. Przebyte zakażenie jednym typem nie oznacza braku potencjalnej korzyści wobec pozostałych typów objętych szczepionką.",
+  "Szczepienie dotyczy dziewcząt i chłopców. Największą korzyść populacyjną uzyskuje się przed ekspozycją na HPV, ale u dorosłych decyzja może być indywidualna.",
+  "Szczepienie nie zastępuje badań przesiewowych szyjki macicy ani diagnostyki zmian. Pacjent powinien kontynuować badania zgodnie z aktualnym programem i zaleceniami lekarza.",
+  "Po szczepieniu może wystąpić omdlenie wazowagalne. Szczególnie u młodzieży należy szczepić w bezpiecznej pozycji i obserwować pacjenta przez około 15 minut.",
+  "Dawka każdego z preparatów wynosi 0,5 ml domięśniowo. Nie miesza się szczepionek w jednej strzykawce; przy jednoczesnym podaniu stosuje się odrębne miejsca wkłucia.",
+];
+
+const commonHpvQuestions = [
+  ...commonQuestions,
+  { id: "hpv-age-eligible", text: "Czy pacjent ma ukończone 9 lat?", purpose: "Oba preparaty są wskazane od 9. roku życia." },
+  { id: "hpv-first-dose-age-under15", text: "Czy pierwszą dawkę podano (lub planuje się podać) przed ukończeniem 15. roku życia?", purpose: "Schemat z ChPL zależy od wieku w chwili pierwszej dawki, a nie od aktualnego wieku przy kolejnej dawce." },
+  { id: "hpv-previous-doses", text: "Czy pacjent otrzymał wcześniej jakąkolwiek dawkę szczepionki przeciw HPV?", purpose: "Ustal, czy rozpoczynasz cykl, czy go kontynuujesz. Nie rozpoczynaj automatycznie całego cyklu od początku." },
+  { id: "hpv-dose-records", text: "Czy dokumentacja wcześniejszych dawek potwierdza nazwę preparatu, daty i liczbę dawek?", purpose: "Pytanie dotyczy osób z wcześniejszym szczepieniem. Nie zakładaj wymienności preparatów.", showWhen: { questionId: "hpv-previous-doses", answer: "yes" as const } },
+  { id: "hpv-immunosuppression", text: "Czy pacjent ma istotne zaburzenia odporności lub przyjmuje leczenie immunosupresyjne?", purpose: "Odpowiedź immunologiczna może być słabsza. Potrzebna jest indywidualna ocena i potwierdzenie schematu." },
+  { id: "hpv-pregnancy", text: "Czy pacjentka jest w ciąży lub podejrzewa ciążę?", purpose: "Nie rozpoczynaj ani nie kontynuuj planowych dawek w ciąży; odrocz pozostałe dawki do zakończenia ciąży." },
+  { id: "hpv-existing-infection", text: "Czy pacjent ma rozpoznane zakażenie HPV, nieprawidłowy wynik cytologii/HPV, dysplazję lub kłykciny?", purpose: "Szczepionka nie leczy istniejącej infekcji ani zmian. Sama dodatnia historia HPV nie jest automatycznie przeciwwskazaniem." },
+  { id: "hpv-funding", text: "Czy pacjent chce skorzystać z finansowania publicznego lub refundacji?", purpose: "Zasady różnią się zależnie od wieku, preparatu, daty rozpoczęcia cyklu i aktualnej dostępności." },
+  { id: "hpv-syncope", text: "Czy pacjent wcześniej mdlał podczas iniekcji lub szczepienia?", purpose: "Omdlenie nie jest przeciwwskazaniem, ale wymaga bezpiecznej pozycji i obserwacji po szczepieniu." },
+];
+
+const gardasilRules = [
+  ...commonRules,
+  { id: "hpv-under-9", when: [{ questionId: "hpv-age-eligible", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Gardasil 9 jest wskazany od 9. roku życia. Dla młodszych dzieci standardowa ścieżka nie ma zastosowania; zweryfikuj aktualną ChPL.", source: "Gardasil 9 ChPL, punkt 4.1" },
+  { id: "hpv-pregnancy", when: [{ questionId: "hpv-pregnancy", answer: "yes" as const }], outcome: "defer_and_reassess" as const, explanation: "Odrocz szczepienie do zakończenia ciąży. Jeśli cykl został rozpoczęty, pozostałe dawki podaj po ciąży.", source: "Gardasil 9 ChPL, punkt 4.6" },
+  { id: "hpv-immunosuppression", when: [{ questionId: "hpv-immunosuppression", answer: "yes" as const }], outcome: "medical_review" as const, explanation: "U osób z osłabioną odpornością odpowiedź na szczepienie może być niewystarczająca. Ustal przyczynę i stopień immunosupresji oraz potwierdź schemat; nie traktuj jej jako automatycznego przeciwwskazania.", source: "Gardasil 9 ChPL, punkt 4.4; aktualne zalecenia krajowe" },
+  { id: "hpv-bleeding-risk", when: [{ questionId: "bleeding-risk", answer: "yes" as const }], outcome: "medical_review" as const, explanation: "Małopłytkowość, zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe wymagają oceny ryzyka krwawienia po podaniu domięśniowym.", source: "Gardasil 9 ChPL, punkt 4.4" },
+  { id: "hpv-unknown-dose-history", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Nie ustalono preparatu, dat lub liczby dawek. Odtwórz historię szczepienia przed kontynuacją.", source: "Gardasil 9 ChPL, punkt 4.2–4.4" },
+  { id: "hpv-unknown-dose-history", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Historia dawek wymaga potwierdzenia. Zweryfikuj produkt i daty przed kontynuacją.", source: "Gardasil 9 ChPL, punkt 4.2–4.4" },
+  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Sprawdź, do którego programu lub poziomu refundacji pacjent może należeć. Pilotażowy program dla młodych dorosłych 19–26 lat dotyczy Cervarix, a nie Gardasil 9.", source: "GIS, komunikaty dotyczące finansowania HPV od 1.10.2026; Ministerstwo Zdrowia" },
+];
+
+const cervarixRules = [
+  ...commonRules,
+  { id: "hpv-under-9", when: [{ questionId: "hpv-age-eligible", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Cervarix jest przeznaczony do stosowania od 9. roku życia. Dla młodszych dzieci standardowa ścieżka nie ma zastosowania.", source: "Cervarix ChPL, punkt 4.1–4.2" },
+  { id: "hpv-pregnancy", when: [{ questionId: "hpv-pregnancy", answer: "yes" as const }], outcome: "defer_and_reassess" as const, explanation: "Zaleca się odroczenie lub przerwanie cyklu do zakończenia ciąży. Kontynuuj szczepienie po ciąży, zgodnie z dokumentacją i ChPL.", source: "Cervarix ChPL, punkt 4.6" },
+  { id: "hpv-immunosuppression", when: [{ questionId: "hpv-immunosuppression", answer: "yes" as const }], outcome: "medical_review" as const, explanation: "Leki immunosupresyjne mogą osłabiać odpowiedź na szczepienie. Nie jest to automatyczne przeciwwskazanie; potwierdź indywidualny schemat i oczekiwaną korzyść.", source: "Cervarix ChPL, punkt 4.4–4.5" },
+  { id: "hpv-bleeding-risk", when: [{ questionId: "bleeding-risk", answer: "yes" as const }], outcome: "medical_review" as const, explanation: "Oceń ryzyko krwawienia po podaniu domięśniowym i zastosuj środki ostrożności odpowiednie dla pacjenta.", source: "Cervarix ChPL, punkt 4.4" },
+  { id: "hpv-unknown-dose-history", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Nie ustalono preparatu, dat lub liczby wcześniejszych dawek. Odtwórz historię szczepienia przed kontynuacją; zaleca się dokończenie cyklu tym samym preparatem.", source: "Cervarix ChPL, punkt 4.2–4.4" },
+  { id: "hpv-unknown-dose-history", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Historia dawek wymaga potwierdzenia. Nie zakładaj wymienności Cervarix i Gardasil 9.", source: "Cervarix ChPL, punkt 4.2–4.4" },
+  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Program dla młodych dorosłych dotyczy Cervarix: osoby w wieku 19–26 lat, które wcześniej nie rozpoczęły szczepienia, muszą rozpocząć cykl przed ukończeniem 25 lat i otrzymać 3 dawki 0, 1, 6 do 31.05.2027. GIS informował 03.11.2026 o zakończeniu przyjmowania nowych zamówień od 1.11.2026; potwierdź, czy POZ ma przydzielony zapas. Nie gwarantuj dostępności.", source: "GIS, komunikat nr 2 z 03.11.2026; komunikat GIS z 02.10.2026" },
+];
+
+const commonAlwaysVerify = [
+  "Wiek w dniu pierwszej dawki, nie tylko wiek aktualny.",
+  "Daty, nazwy preparatów, liczbę dawek i odstępy; preferuj dokończenie cyklu tym samym preparatem. Nie zakładaj wymienności Cervarix i Gardasil 9.",
+  "Dawka 0,5 ml domięśniowo. Gardasil 9: mięsień naramienny lub przednio-boczna część uda; Cervarix: mięsień naramienny.",
+  "Ciąża: odroczyć szczepienie do jej zakończenia. Immunosupresja może ograniczać odpowiedź, ale nie jest automatycznym przeciwwskazaniem.",
+  "Małopłytkowość i zaburzenia krzepnięcia wymagają ostrożności przy iniekcji domięśniowej.",
+  "Omdlenie: bezpieczna pozycja i obserwacja około 15 minut. Nie mieszaj szczepionek w jednej strzykawce; przy koadministracji stosuj odrębne miejsca wkłucia i sprawdź ChPL.",
+  "Szczepienie nie leczy zakażenia HPV ani zmian i nie zastępuje badań przesiewowych szyjki macicy.",
+  "Przed obietnicą finansowania sprawdź aktualne kryteria wieku, preparat, datę rozpoczęcia cyklu, miejsce realizacji i rzeczywistą dostępność.",
+];
+
 export const hpvAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "gardasil-9",
-      vaccine: "HPV",
-      product: "Gardasil 9",
-      version: "0.1.0",
-      checkedAt: "2026-11-29",
-      status: "draft_requires_pharmacist_review",
-      indicationSummary: "Szczepionka rekombinowana, niezawierająca żywego wirusa. ChPL obejmuje czynne uodparnianie od 9. roku życia; schemat zależy od wieku w chwili pierwszej dawki. Kwalifikacja do szczepienia w aptece wymaga osobnego sprawdzenia kryteriów wieku i uprawnień.",
-      questions: [
-        ...commonQuestions,
-        {
-          id: "age-under-15-at-first-dose",
-          text: "Czy pacjent miał mniej niż 15 lat w dniu pierwszej dawki Gardasil 9?",
-          purpose: "Schemat 2- lub 3-dawkowy zależy od wieku w chwili pierwszej dawki. Sprawdź dokładne daty i aktualną ChPL.",
-        },
-        {
-          id: "dose-dates",
-          text: "Ile dawek HPV pacjent otrzymał, jakie to były preparaty i w jakich datach?",
-          purpose: "Ustal pełną historię dawek. Nie zakładaj, że każda dawka lub produkt może być dowolnie zamieniany.",
-        },
-        {
-          id: "previous-hpv-hypersensitivity",
-          text: "Czy po Gardasil 9, Gardasil lub Silgard wystąpiła nadwrażliwość?",
-          purpose: "Nadwrażliwość po wcześniejszym podaniu wymienionych preparatów jest przeciwwskazaniem do Gardasil 9.",
-        },
-        {
-          id: "syncope",
-          text: "Czy pacjent miał omdlenie po iniekcji lub szczepieniu?",
-          purpose: "Zaplanuj bezpieczną pozycję i obserwację; omdlenie nie jest samo w sobie przeciwwskazaniem.",
-        },
-        {
-          id: "pregnancy-hpv",
-          text: "Czy pacjentka jest w ciąży?",
-          purpose: "Nie zaleca się stosowania Gardasil 9 w ciąży; szczepienie należy odroczyć do zakończenia ciąży zgodnie z ChPL.",
-        },
-        {
-          id: "thrombocytopenia",
-          text: "Czy występuje małopłytkowość lub zaburzenie krzepnięcia zwiększające ryzyko krwawienia po podaniu domięśniowym?",
-          purpose: "To środek ostrożności związany z drogą domięśniową, a nie automatyczne przeciwwskazanie.",
-        },
-      ],
-      rules: [
-        ...commonRules,
-        {
-          id: "previous-hpv-hypersensitivity",
-          when: [{ questionId: "previous-hpv-hypersensitivity", answer: "yes" }],
-          outcome: "do_not_vaccinate",
-          explanation: "ChPL wskazuje, że osoby z nadwrażliwością po wcześniejszym Gardasil 9 lub Gardasil/Silgard nie powinny otrzymać Gardasil 9.",
-          source: "Gardasil 9 ChPL, punkt 4.3",
-        },
-        {
-          id: "pregnancy",
-          when: [{ questionId: "pregnancy-hpv", answer: "yes" }],
-          outcome: "defer_and_reassess",
-          explanation: "Odrocz podanie do zakończenia ciąży; nie jest to wskazanie do rozpoczynania szczepienia w ciąży.",
-          source: "Gardasil 9 ChPL, punkt 4.6",
-        },
-      ],
-      alwaysVerify: [
-        "Wiek w chwili pierwszej dawki i aktualny schemat dawkowania z punktu 4.2 ChPL.",
-        "Daty, nazwy preparatów i kompletność wcześniejszego cyklu.",
-        "Aktualna polska ChPL Gardasil 9, punkty 4.1–4.6.",
-        "Ciąża, nadwrażliwość po wcześniejszych dawkach i ryzyko krwawienia.",
-        "Nie utożsamiaj szczepienia HPV z leczeniem istniejącego zakażenia HPV.",
-      ],
-      sources: [
-        { label: "EMA — Gardasil 9, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.6"] },
-      ],
-    }
+    id: "gardasil-9",
+    vaccine: "HPV",
+    product: "Gardasil 9",
+    version: "1.0.0",
+    checkedAt: "2026-11-29",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: "9-walentna rekombinowana szczepionka profilaktyczna przeciw HPV 6, 11, 16, 18, 31, 33, 45, 52 i 58, wskazana od 9. roku życia. Wiek przy pierwszej dawce: 9–14 lat — 2 dawki (0, 6–12 mies. w polskim programie; ChPL 5–13 mies.); od 15 lat — 3 dawki (0, 2, 6 mies.).",
+    questions: commonHpvQuestions,
+    rules: gardasilRules,
+    alwaysVerify: [
+      ...commonAlwaysVerify,
+      "Schemat 3-dawkowy Gardasil 9: 0, 2, 6 miesięcy; dawka 2 co najmniej 1 miesiąc po dawce 1, dawka 3 co najmniej 3 miesiące po dawce 2; wszystkie w ciągu roku.",
+      "W schemacie 2-dawkowym Gardasil 9 ChPL dopuszcza 5–13 miesięcy; w polskim programie dziecięcym odstęp wynosi 6–12 miesięcy. Jeśli druga dawka została podana przed 5. miesiącem, ChPL wymaga trzeciej dawki.",
+      "Nie ma danych potwierdzających wymienność Gardasil 9 z preparatami dwuwalentnymi lub czterowalentnymi. Wcześniejszy cykl innym preparatem wymaga weryfikacji.",
+      "Gardasil 9: karmienie piersią jest dopuszczalne według ChPL.",
+    ],
+    sources: [
+      { label: "EMA — Gardasil 9, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"] },
+      { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
+      { label: "GIS — finansowanie HPV dla młodych dorosłych", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin"] },
+    ],
+    learningPoints: hpvLearningPoints,
+  },
+  {
+    id: "cervarix",
+    vaccine: "HPV",
+    product: "Cervarix",
+    version: "1.0.0",
+    checkedAt: "2026-11-29",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: "2-walentna rekombinowana szczepionka profilaktyczna przeciw onkogennym typom HPV 16 i 18, wskazana od 9. roku życia. Wiek przy pierwszej dawce: 9–14 lat — 2 dawki (0, 6–12 mies. w polskim programie; ChPL 5–13 mies.); od 15 lat — 3 dawki (0, 1, 6 mies.).",
+    questions: commonHpvQuestions,
+    rules: cervarixRules,
+    alwaysVerify: [
+      ...commonAlwaysVerify,
+      "Schemat Cervarix: od 15 lat — 3 dawki 0, 1, 6 miesięcy; jeśli druga dawka w schemacie 2-dawkowym została podana przed upływem 5 miesięcy od pierwszej, ChPL wymaga trzeciej dawki.",
+      "Zaleca się dokończenie cyklu Cervarix tym samym preparatem. Nie zakładaj wymienności z Gardasil 9.",
+      "Cervarix: przy jednoczesnym podaniu innych szczepionek stosuj odrębne miejsca wkłucia.",
+      "Program dziecięcy: rozpoczęcie przed ukończeniem 14. roku życia, 2 dawki w odstępie 6–12 miesięcy; druga dawka może być podana po 14. urodzinach, jeśli pierwsza została podana w odpowiednim wieku.",
+      "Program dla młodych dorosłych (stan na 29.11.2026): Cervarix, osoby 19–26 lat, które nie rozpoczęły wcześniej szczepienia; pierwsza dawka przed 25. urodzinami; 3 dawki 0, 1, 6 do 31.05.2027. GIS informował 03.11.2026 o zakończeniu przyjmowania nowych zamówień; potwierdź zapas w konkretnej placówce POZ.",
+      "Poza programem sprawdź aktualną refundację i wskazania konkretnego pacjenta. Nie utożsamiaj rejestracji produktu z kryteriami finansowania.",
+    ],
+    sources: [
+      { label: "EMA — Cervarix, charakterystyka produktu", url: "https://www.ema.europa.eu/en/documents/product-information/cervarix-epar-product-information_en.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"] },
+      { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
+      { label: "GIS — komunikat nr 2 z 03.11.2026", url: "https://www.gov.pl/web/gis/komunikat-nr-2-glownego-inspektora-sanitarnego-ws-bezplatnych-szczepien-przeciw-wirusowi-brodawczaka-ludzkiego-hpv-u-osob-doroslych-w-wieku-19-26-lat---przekazanie-dodatkowych-dawek-szczepionki-2-walentnej", sections: ["kryteria", "dostępność", "schemat"] },
+      { label: "GIS — komunikat z 02.10.2026 o programie 19–26 lat", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin"] },
+    ],
+    learningPoints: hpvLearningPoints,
+  },
 ];
