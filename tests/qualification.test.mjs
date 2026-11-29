@@ -6,10 +6,15 @@ import {
   evaluateAlgorithm,
   getVisibleAlgorithmQuestions,
   qualificationAlgorithms,
+  routineQualificationAlgorithms,
+  postExposureQualificationAlgorithms,
 } from "../src/data/qualificationAlgorithms.ts";
 
 const makeFixture = () => ({
   id: "fixture",
+  pathway: "routine",
+  vaccineType: "inactivated",
+  productId: "test-product",
   vaccine: "Test",
   product: "Test product",
   version: "1.0.0",
@@ -358,4 +363,51 @@ test("immunosupresja i ciąża nie są automatycznymi przeciwwskazaniami w algor
     ),
     false,
   );
+});
+
+
+test("algorytmy jawnie deklarują ścieżkę, typ szczepionki i produkt", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    assert.ok(["routine", "post_exposure"].includes(algorithm.pathway), algorithm.id);
+    assert.ok(["inactivated", "live_attenuated", "recombinant", "conjugate", "polysaccharide", "mixed"].includes(algorithm.vaccineType), algorithm.id);
+    assert.ok(algorithm.productId?.trim(), algorithm.id + ": brak productId");
+    assert.ok(algorithm.sources.length > 0, algorithm.id + ": brak źródeł");
+    for (const source of algorithm.sources) assert.match(source.url, /^https:\/\//, algorithm.id + ": nieprawidłowy URL źródła");
+  }
+});
+
+test("rejestry rutynowy i poekspozycyjny są rozdzielone", () => {
+  assert.ok(routineQualificationAlgorithms.length > 0);
+  assert.ok(routineQualificationAlgorithms.every((item) => item.pathway === "routine"));
+  assert.ok(postExposureQualificationAlgorithms.every((item) => item.pathway === "post_exposure"));
+  assert.equal(qualificationAlgorithms.length, routineQualificationAlgorithms.length + postExposureQualificationAlgorithms.length);
+});
+
+test("każda reguła ma uzasadnienie źródłowe i wskazuje istniejące pytania", () => {
+  for (const algorithm of qualificationAlgorithms) {
+    const ids = new Set(algorithm.questions.map((question) => question.id));
+    for (const rule of algorithm.rules) {
+      assert.ok(rule.source?.trim(), algorithm.id + "/" + rule.id + ": brak źródła");
+      assert.ok(rule.explanation?.trim(), algorithm.id + "/" + rule.id + ": brak uzasadnienia");
+      for (const condition of rule.when) assert.ok(ids.has(condition.questionId), algorithm.id + "/" + rule.id);
+    }
+  }
+});
+
+test("HPV i RSV zachowują odrębne algorytmy produktowe", () => {
+  for (const [a, b] of [["gardasil-9", "cervarix"], ["abrysvo", "arexvy"]]) {
+    const first = qualificationAlgorithms.find((item) => item.id === a);
+    const second = qualificationAlgorithms.find((item) => item.id === b);
+    assert.ok(first && second);
+    assert.notEqual(first.productId, second.productId);
+  }
+});
+
+test("MMR korzysta ze wspólnej warstwy bezpieczeństwa szczepionek żywych", () => {
+  const mmr = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(mmr);
+  const questions = new Set(mmr.questions.map((item) => item.id));
+  for (const id of ["pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine"]) assert.ok(questions.has(id), id);
+  const rules = new Set(mmr.rules.map((item) => item.id));
+  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products"]) assert.ok(rules.has(id), id);
 });
