@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { patients } from "../src/data/patients.ts";
+import { getCaseDecisionChoice } from "../src/data/caseDecision.ts";
 import {
   evaluateAlgorithm,
   getVisibleAlgorithmQuestions,
@@ -190,4 +192,48 @@ test("odpowiedzi na widoczne pytania nie oznaczają automatycznej decyzji o poda
   const result = evaluateAlgorithm(algorithm, { parent: "no", independent: "yes" });
   assert.equal(result.outcome, "medical_review");
   assert.notEqual(result.outcome, "proceed");
+});
+
+test("każdy pacjent z przypisanym algorytmem wskazuje istniejący algorytm", () => {
+  const algorithmIds = new Set(qualificationAlgorithms.map((algorithm) => algorithm.id));
+  const linkedPatients = patients.filter((patient) => patient.qualificationAlgorithmId);
+  assert.ok(linkedPatients.length > 0);
+  for (const patient of linkedPatients) {
+    assert.ok(
+      algorithmIds.has(patient.qualificationAlgorithmId),
+      patient.id + ": brak algorytmu " + patient.qualificationAlgorithmId,
+    );
+    assert.ok(patient.expectedOutcome, patient.id + ": brak docelowej decyzji scenariusza");
+  }
+});
+
+test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  const expected = {
+    "patient-010": "pneumococci-adults",
+    "patient-017": "tick-borne-encephalitis",
+    "patient-020": "gardasil-9",
+    "patient-021": "shingrix",
+    "patient-022": "priorix-mmr",
+    "patient-025": "arexvy",
+    "patient-032": "pneumococci-adults",
+    "patient-033": "tick-borne-encephalitis",
+    "patient-034": "tick-borne-encephalitis",
+    "patient-035": "tick-borne-encephalitis",
+    "patient-036": "gardasil-9",
+    "patient-037": "cervarix",
+    "patient-038": "gardasil-9",
+    "patient-039": "cervarix",
+  };
+  for (const [patientId, algorithmId] of Object.entries(expected)) {
+    assert.equal(byId.get(patientId)?.qualificationAlgorithmId, algorithmId, patientId);
+  }
+});
+
+test("decyzja docelowa wynika z przypadku, a nie z losowego zdarzenia operacyjnego", () => {
+  assert.equal(getCaseDecisionChoice("proceed"), "proceed");
+  assert.equal(getCaseDecisionChoice("consult"), "consult");
+  assert.equal(getCaseDecisionChoice("out_of_scope"), "redirect");
+  assert.equal(getCaseDecisionChoice("defer"), "hold");
+  assert.equal(getCaseDecisionChoice("need_more_information"), "hold");
 });
