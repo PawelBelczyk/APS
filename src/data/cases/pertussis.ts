@@ -1,4 +1,4 @@
-import type { PatientCase } from "./shared";
+import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { makeExpandedCase } from "./shared";
 
 export const pertussisPatients: PatientCase[] = [
@@ -96,3 +96,79 @@ export const pertussisPatients: PatientCase[] = [
     learningPoints: ["Encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce z komponentem krztuścowym jest przeciwwskazaniem w ChPL.", "Nie należy utożsamiać typowych odczynów poszczepiennych z encefalopatią.", "Wymagaj dokumentacji i oceny medycznej."]
   })
 ];
+
+
+/**
+ * Jawne odpowiedzi scenariuszowe. Nie wyprowadzamy statusu klinicznego
+ * z ogólnych opisów pacjenta przez heurystyki tekstowe.
+ */
+const pertussisDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
+  "patient-040": {
+    "adult-18-plus-pertussis": { answer: "yes", response: "Mam 38 lat." },
+    "pregnancy-pertussis": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "primary-series-complete-pertussis": { answer: "yes", response: "Mam udokumentowane co najmniej trzy dawki szczepienia podstawowego." },
+    "last-dose-over-10y-pertussis": { answer: "yes", response: "Ostatnią dawkę przypominającą otrzymałem ponad 10 lat temu." },
+    "contact-infant-pertussis": { answer: "yes", response: "W rodzinie niedługo pojawi się noworodek. Będę miał z nim bliski kontakt." },
+    "healthcare-worker-pertussis": { answer: "no", response: "Nie pracuję w ochronie zdrowia." },
+    "encephalopathy-after-pertussis": { answer: "no", response: "Nie, nigdy nie wystąpiła u mnie encefalopatia po szczepieniu." },
+    "gbs-after-tetanus-toxoid": { answer: "no", response: "Nie rozpoznano u mnie zespołu Guillaina-Barrégo po szczepieniu." },
+    "progressive-neuro-disease-pertussis": { answer: "no", response: "Nie mam postępującej choroby neurologicznej ani niekontrolowanej padaczki." },
+    "product-confirmed-pertussis": { answer: "yes", response: "Wybrany preparat to Adacel. Sprawdziliśmy serię, termin ważności i warunki przechowywania." },
+    "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie miałem ciężkiej reakcji po wcześniejszej dawce ani na składniki tego preparatu." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii anafilaksji ani ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych." },
+  },
+  "patient-041": {
+    "adult-18-plus-pertussis": { answer: "yes", response: "Mam 31 lat." },
+    "pregnancy-pertussis": { answer: "yes", response: "Jestem w 30. tygodniu ciąży." },
+    "primary-series-complete-pertussis": { answer: "yes", response: "Mam udokumentowane co najmniej trzy dawki szczepienia podstawowego." },
+    "last-dose-over-10y-pertussis": { answer: "yes", response: "Ostatnią dawkę Tdap otrzymałam ponad 10 lat temu." },
+    "contact-infant-pertussis": { answer: "yes", response: "Oczekuję dziecka i będę miała z nim stały kontakt." },
+    "healthcare-worker-pertussis": { answer: "no", response: "Nie pracuję w ochronie zdrowia." },
+    "encephalopathy-after-pertussis": { answer: "no", response: "Nie wystąpiła u mnie encefalopatia po szczepieniu." },
+    "gbs-after-tetanus-toxoid": { answer: "no", response: "Nie rozpoznano u mnie zespołu Guillaina-Barrégo po szczepieniu." },
+    "progressive-neuro-disease-pertussis": { answer: "no", response: "Nie choruję na postępującą chorobę neurologiczną." },
+    "product-confirmed-pertussis": { answer: "yes", response: "Wstępnie wskazano Boostrix, ale szczepienie powinno zostać zrealizowane w POZ w ramach ścieżki dla ciężarnych." },
+    "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, ciąża przebiega prawidłowo, nie mam gorączki." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja alergiczna po szczepieniu." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii anafilaksji." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia." },
+  },
+  "patient-042": {
+    "adult-18-plus-pertussis": { answer: "yes", response: "Mam 46 lat." },
+    "pregnancy-pertussis": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "primary-series-complete-pertussis": { answer: "unknown", response: "Pamiętam szczepienia w dzieciństwie, ale nie mam dokumentacji i nie wiem, czy otrzymałem co najmniej trzy dawki." },
+    "last-dose-over-10y-pertussis": { answer: "unknown", response: "Nie pamiętam daty ostatniej dawki. Najpierw musimy odtworzyć historię szczepień." },
+    "contact-infant-pertussis": { answer: "no", response: "Nie mam obecnie bliskiego kontaktu z noworodkiem ani niemowlęciem." },
+    "healthcare-worker-pertussis": { answer: "no", response: "Nie pracuję w ochronie zdrowia." },
+    "encephalopathy-after-pertussis": { answer: "no", response: "Nie przypominam sobie encefalopatii po szczepieniu." },
+    "gbs-after-tetanus-toxoid": { answer: "no", response: "Nie rozpoznano u mnie zespołu Guillaina-Barrégo po szczepieniu." },
+    "progressive-neuro-disease-pertussis": { answer: "no", response: "Nie mam postępującej choroby neurologicznej ani niekontrolowanej padaczki." },
+    "product-confirmed-pertussis": { answer: "unknown", response: "Nie wybraliśmy jeszcze preparatu, bo najpierw trzeba ustalić historię dawek i potrzebny schemat." },
+    "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "unknown", response: "Nie pamiętam, czy po wcześniejszych szczepieniach wystąpiła reakcja. Nie mam dokumentacji." },
+    "uncertain-allergy-history": { answer: "unknown", response: "Nie potrafię teraz dokładnie opisać wcześniejszych reakcji. Musimy to wyjaśnić." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia." },
+  },
+  "patient-043": {
+    "adult-18-plus-pertussis": { answer: "yes", response: "Mam 54 lata." },
+    "pregnancy-pertussis": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "primary-series-complete-pertussis": { answer: "yes", response: "Mam udokumentowane szczepienie podstawowe — co najmniej trzy dawki." },
+    "last-dose-over-10y-pertussis": { answer: "yes", response: "Od ostatniej dawki minęło ponad 10 lat." },
+    "contact-infant-pertussis": { answer: "no", response: "Nie mam bliskiego kontaktu z noworodkiem ani niemowlęciem." },
+    "healthcare-worker-pertussis": { answer: "no", response: "Nie pracuję w ochronie zdrowia." },
+    "encephalopathy-after-pertussis": { answer: "yes", response: "W dokumentacji odnotowano encefalopatię o nieznanej etiologii w ciągu 7 dni po szczepieniu zawierającym komponent krztuścowy." },
+    "gbs-after-tetanus-toxoid": { answer: "no", response: "Nie rozpoznano u mnie zespołu Guillaina-Barrégo po szczepieniu." },
+    "progressive-neuro-disease-pertussis": { answer: "no", response: "Obecnie nie mam postępującej choroby neurologicznej ani niekontrolowanej padaczki." },
+    "product-confirmed-pertussis": { answer: "yes", response: "Rozważano Adacel, ale z powodu odnotowanej encefalopatii nie należy podawać Tdap w standardowej ścieżce." },
+    "acute-severe-illness": { answer: "no", response: "Obecnie czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
+    "severe-allergy-to-product": { answer: "no", response: "Nie miałam anafilaksji ani ciężkiej reakcji alergicznej." },
+    "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii ciężkiej alergii." },
+    "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych." },
+  },
+};
+
+for (const patient of pertussisPatients) {
+  patient.patientResponses = pertussisDialogue[patient.id];
+}
