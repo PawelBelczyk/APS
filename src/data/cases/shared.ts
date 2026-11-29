@@ -200,16 +200,20 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
     };
     add("egg-allergy-flu", find("allergy", "allergy-components"));
     add("gbs-after-flu-vaccine", find("neurological"));
-    add("immunosuppression-flu", find("chronic-diseases", "chronic-immune"));
-    add("chronic-risk-flu", find("chronic-diseases", "chronic-immune"));
+    const chronicEntry = find("chronic-diseases", "chronic-immune");
+    const chronicText = chronicEntry?.answer ?? "";
+    responses["immunosuppression-flu"] = { answer: classifyImmunosuppressionStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
+    responses["chronic-risk-flu"] = { answer: classifyChronicRiskStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
     add("recent-other-vaccine-flu", find("recent-vaccine", "recent-other-vaccine"));
     add("flu-recent-infection", find("special-context", "special"));
     add("flu-product-confirmed", undefined);
   }
   if (isCovid) {
     add("covid-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
-    add("covid-severe-immunodeficiency", find("chronic-immune", "chronic-diseases"));
-    add("covid-risk-group", find("chronic-immune", "chronic-diseases"));
+    const chronicEntry = find("chronic-immune", "chronic-diseases");
+    const chronicText = chronicEntry?.answer ?? "";
+    responses["covid-severe-immunodeficiency"] = { answer: classifySevereImmunodeficiencyStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
+    responses["covid-risk-group"] = { answer: classifyCovidRiskGroupStatement(chronicText), response: chronicText || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." };
     add("covid-pregnancy", find("pregnancy"));
     add("covid-healthcare-worker", find("special-context", "special"));
     add("covid-long-term-care", find("special-context", "special"));
@@ -266,7 +270,7 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-previous-doses": { answer: hasPrevious, response: previous || "Nie pamiętam, czy otrzymałam/otrzymałem wcześniejsze dawki." },
     "hpv-dose-records": { answer: recordConfirmed ? "yes" : hasPrevious === "no" ? "no" : "unknown", response: recordConfirmed ? previous : hasPrevious === "no" ? "Nie otrzymywałam/otrzymywałem wcześniej dawek HPV." : "Nie mam przy sobie dokumentacji wcześniejszych dawek." },
     "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
-    "hpv-immunosuppression": make(chronic),
+    "hpv-immunosuppression": { answer: classifyImmunosuppressionStatement(chronic), response: chronic || "Nie mam teraz tej informacji. Proszę sprawdzić dokumentację." },
     "hpv-pregnancy": { answer: pregnancyAnswer, response: special || "Nie przekazałam/przekazałem informacji o ciąży." },
     "hpv-existing-infection": { answer: infectionAnswer, response: special || "Nie mam teraz tej informacji." },
     "hpv-funding": { answer: fundingAnswer, response: special || "Proszę sprawdzić aktualne możliwości finansowania." },
