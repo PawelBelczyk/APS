@@ -262,8 +262,7 @@ export class PharmacyScene extends Phaser.Scene {
     this.interviewCompleted = true;
 
     this.assessmentText.setText(
-      'WYNIK EDUKACYJNY: POTRZEBNE DALSZE INFORMACJE\n' +
-      'Nie rozstrzygaj kwalifikacji automatycznie. Ustal konkretny preparat, sprawdź jego aktualną ChPL i oceń kompletność dokumentacji.',
+      `WYNIK EDUKACYJNY: ${this.getOutcomeLabel(this.activePatient.expectedOutcome)}\\n${this.activePatient.explanation}`,
     );
 
     this.answerText.setText(
