@@ -600,3 +600,50 @@ test("przypadki PEP tężca używają odrębnego kwestionariusza i algorytmu", (
     assert.equal(patient.expectedOutcome, outcome);
   }
 });
+
+
+test("pneumokoki mają osiem przypadków z odpowiedziami pacjenta do rozmowy", () => {
+  const cases = patients.filter((patient) => patient.qualificationAlgorithmId === "pneumococci-adults");
+  assert.equal(cases.length, 8);
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+
+  for (const patient of cases) {
+    assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
+    const answers = Object.fromEntries(
+      Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]),
+    );
+    const visible = getVisibleAlgorithmQuestions(algorithm, answers);
+    for (const question of visible) {
+      const response = patient.patientResponses[question.id];
+      assert.ok(response, patient.id + ": brak odpowiedzi dla " + question.id);
+      assert.ok(response.response.trim(), patient.id + ": pusta wypowiedź dla " + question.id);
+      assert.ok(["yes", "no", "unknown"].includes(response.answer), patient.id + ": nieprawidłowa odpowiedź " + question.id);
+    }
+  }
+});
+
+test("scenariusze pneumokokowe ćwiczą różne ścieżki decyzji algorytmu", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  const expected = {
+    "patient-010": "verify_eligibility",
+    "patient-032": "verify_eligibility",
+    "patient-050": "proceed_to_full_assessment",
+    "patient-051": "proceed_to_full_assessment",
+    "patient-052": "proceed_to_full_assessment",
+    "patient-053": "defer_and_reassess",
+    "patient-054": "verify_eligibility",
+    "patient-055": "medical_review",
+  };
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+
+  for (const [patientId, outcome] of Object.entries(expected)) {
+    const patient = byId.get(patientId);
+    assert.ok(patient, "brak przypadku " + patientId);
+    const answers = Object.fromEntries(
+      Object.entries(patient.patientResponses ?? {}).map(([id, response]) => [id, response.answer]),
+    );
+    assert.equal(evaluateAlgorithm(algorithm, answers).outcome, outcome, patientId);
+  }
+});
