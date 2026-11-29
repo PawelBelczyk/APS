@@ -20,7 +20,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
           purpose: "To jedna z grup objętych wskazaniem rejestracyjnym. Osobno potwierdź krajowe kryteria realizacji i finansowania.",
         },
         {
-          id: "age-18-49", evidenceRequirement: "documented" as const,
+          id: "age-18-49", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Jeśli pacjent nie ma 50 lat: czy ma co najmniej 18 lat?",
           purpose: "Wiek 18–49 lat wymaga dodatkowego potwierdzenia zwiększonego ryzyka półpaśca.",
           showWhen: { questionId: "age-50-plus", answer: "no" },
