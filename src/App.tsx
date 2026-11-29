@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { patients } from "./data/patients";
+import { getCaseDecisionChoice } from "./data/caseDecision";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import { evaluateAlgorithm, getVisibleAlgorithmQuestions, qualificationAlgorithms, type ScreeningAnswer } from "./data/qualificationAlgorithms";
 import QualificationInterview from "./components/QualificationInterview";
@@ -41,10 +42,6 @@ export default function App() {
   const algorithmAllAnswered = algorithmVisibleQuestions.length > 0
     && algorithmVisibleQuestions.every((item) => algorithmAnswers[item.id] !== undefined);
   const algorithmEvaluation = activeAlgorithm ? evaluateAlgorithm(activeAlgorithm, algorithmAnswers) : null;
-  const algorithmChoice: Choice | null = algorithmEvaluation
-    ? algorithmEvaluation.outcome === "medical_review" ? "consult"
-      : algorithmEvaluation.outcome === "proceed_to_full_assessment" ? "proceed" : "hold"
-    : null;
   const [phase, setPhase] = useState<Phase>("welcome");
   const [asked, setAsked] = useState<string[]>([]);
   const [conversationIndex, setConversationIndex] = useState(0);
@@ -54,9 +51,7 @@ export default function App() {
   const [mistakes, setMistakes] = useState(0);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
 
-  const correctChoice: Choice = patient.expectedOutcome === "consult" ? "consult"
-    : patient.expectedOutcome === "out_of_scope" ? "redirect"
-      : patient.expectedOutcome === "proceed" ? "proceed" : "hold";
+  const correctChoice: Choice = getCaseDecisionChoice(patient.expectedOutcome);
   const conversationProgress = activeAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
