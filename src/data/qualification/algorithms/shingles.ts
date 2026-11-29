@@ -3,7 +3,7 @@ import { commonQuestions, commonRules } from "../shared";
 
 export const shinglesAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "shingrix", evidenceRequirement: "documented" as const,pathway: "routine",
+      id: "shingrix",pathway: "routine",
       vaccineType: "recombinant",
       productId: "shingrix",
       vaccine: "Półpasiec",
@@ -15,44 +15,44 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
-          id: "age-50-plus",
+          id: "age-50-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma co najmniej 50 lat?",
           purpose: "To jedna z grup objętych wskazaniem rejestracyjnym. Osobno potwierdź krajowe kryteria realizacji i finansowania.",
         },
         {
-          id: "age-18-49",
+          id: "age-18-49", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent nie ma 50 lat: czy ma co najmniej 18 lat?",
           purpose: "Wiek 18–49 lat wymaga dodatkowego potwierdzenia zwiększonego ryzyka półpaśca.",
           showWhen: { questionId: "age-50-plus", answer: "no" },
         },
         {
-          id: "increased-zoster-risk",
+          id: "increased-zoster-risk", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent ma 18–49 lat: czy istnieje udokumentowane zwiększone ryzyko półpaśca związane z chorobą lub leczeniem?",
           purpose: "Ustal konkretne rozpoznanie, terapię i dokumentację; samo ogólne stwierdzenie „obniżona odporność” nie wystarcza.",
           showWhen: { questionId: "age-18-49", answer: "yes" },
         },
         {
-          id: "pregnancy-shingrix",
+          id: "pregnancy-shingrix", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka jest w ciąży lub podejrzewa ciążę?",
           purpose: "Brak danych klinicznych dotyczących stosowania Shingrix w ciąży; ChPL zaleca unikanie szczepienia w tym okresie.",
         },
         {
-          id: "active-zoster",
+          id: "active-zoster", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma obecnie aktywny półpasiec lub objawy sugerujące aktywny epizod?",
           purpose: "Aktywna choroba wymaga odrębnej oceny i odroczenia szczepienia do czasu ustąpienia ostrego epizodu zgodnie z ChPL i zaleceniami.",
         },
         {
-          id: "past-zoster",
+          id: "past-zoster", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent przebył półpasiec? Jeśli tak, kiedy zakończył się epizod i czy występują nadal objawy?",
           purpose: "Przebycie półpaśca samo w sobie nie wyklucza szczepienia; ustal czas od epizodu i aktualny stan.",
         },
         {
-          id: "immunosuppression",
+          id: "immunosuppression", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma niedobór odporności lub przyjmuje leczenie immunosupresyjne?",
           purpose: "Shingrix jest szczepionką niezawierającą żywego wirusa. Immunosupresja może wpływać na wskazanie i odpowiedź immunologiczną; ustal rodzaj leczenia i termin.",
         },
         {
-          id: "shingrix-dose-history",
+          id: "shingrix-dose-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent otrzymał już co najmniej jedną dawkę Shingrix? Jeśli tak, ile dawek i kiedy?",
           purpose: "Shingrix wymaga dwóch dawek. Ustal, czy cykl jest rozpoczęty lub zakończony, datę każdej dawki i odstęp; po dwóch dawkach nie planuj rutynowo kolejnych.",
         },
