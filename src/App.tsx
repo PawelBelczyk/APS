@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { patients } from "./data/patients";
 
 type Stage = "interview" | "assessment" | "preparation" | "vaccination" | "observation";
@@ -10,6 +10,16 @@ const stages: { id: Stage; label: string; caption: string }[] = [
   { id: "preparation", label: "Przygotowanie", caption: "Sprawdź stanowisko" },
   { id: "vaccination", label: "Procedura", caption: "Przejdź przez etapy" },
   { id: "observation", label: "Zakończenie", caption: "Utrwal wiedzę" },
+];
+
+const learningResources = [
+  { title: "Wytyczne GIS i GIF dla punktów szczepień", description: "Organizacja punktu, przechowywanie, transport i łańcuch chłodniczy.", category: "OFICJALNE WYTYCZNE", url: "https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" },
+  { title: "Szczepienia zalecane w aptekach", description: "Rola farmaceuty, przebieg wizyty i wymagane kwalifikacje.", category: "GIS · GIF", url: "https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" },
+  { title: "Co zrobić, żeby się zaszczepić?", description: "Informacje dla pacjenta i opis ścieżki szczepienia.", category: "GIS", url: "https://www.gov.pl/web/gis/co-zrobic-zeby-sie-zaszczepic" },
+  { title: "Szczepienia obowiązkowe i zalecane", description: "Program Szczepień Ochronnych i kalendarze szczepień.", category: "GIS", url: "https://www.gov.pl/web/gis/szczepienia-obowiazkowe-i-zalecane-dla-dzieci-i-doroslych" },
+  { title: "Szczepienia.info", description: "Materiały NIZP PZH dla pacjentów i pracowników medycznych.", category: "NIZP PZH · PIB", url: "https://szczepienia.pzh.gov.pl/" },
+  { title: "Zaszczep się wiedzą", description: "Edukacja pacjentów, szczepienia dorosłych, fakty i mity. Kampania społeczna wspierana przez INFARMĘ.", category: "KAMPANIA EDUKACYJNA", url: "https://zaszczepsiewiedza.pl/" },
+  { title: "Zaszczep w sobie zdrowie", description: "Materiały o szczepieniach dorosłych i seniorów.", category: "NIZP PZH", url: "https://szczepienia.pzh.gov.pl/kampania-szczepienia/" },
 ];
 
 const prepTasks = [
@@ -49,16 +59,9 @@ export default function App() {
   const interviewComplete = revealed.length === patient.interviewQuestions.length;
   const prepComplete = checkedTasks.length === prepTasks.length;
   const procedureComplete = checkedProcedure.length === procedureSteps.length;
-  const progress = useMemo(() => {
-    const partial = stage === "interview"
-      ? revealed.length / patient.interviewQuestions.length
-      : stage === "preparation"
-        ? checkedTasks.length / prepTasks.length
-        : stage === "vaccination"
-          ? checkedProcedure.length / procedureSteps.length
-          : stage === "observation" && finished ? 1 : 0;
-    return Math.min(100, Math.round(((activeIndex + partial) / stages.length) * 100));
-  }, [activeIndex, stage, revealed.length, checkedTasks.length, checkedProcedure.length, finished, patient.interviewQuestions.length]);
+  const completedActions = revealed.length + (decision ? 1 : 0) + checkedTasks.length + checkedProcedure.length + (finished ? 1 : 0);
+  const totalActions = patient.interviewQuestions.length + 1 + prepTasks.length + procedureSteps.length + 1;
+  const progress = Math.round((completedActions / totalActions) * 100);
 
   function reveal(id: string) {
     setSelectedQuestion(id);
@@ -149,10 +152,10 @@ export default function App() {
               </div>
               <div className="answer-card">
                 <div className="answer-top"><span className="answer-symbol">“</span><div><strong>{selected ? "Odpowiedź pacjentki" : "Rozpocznij rozmowę"}</strong><small>{selected ? "Informacja z wywiadu" : "Wybierz jedno z pytań powyżej"}</small></div></div>
-                <p>{selected ? selected.answer : "Odpowiedzi są ujawniane stopniowo. Zbierz wszystkie informacje, zanim przejdziesz do oceny."}</p>
+                <p>{selected ? selected.answer : patient.publicIntroduction}</p>
                 {selected && <div className="why-note"><strong>Dlaczego to ważne?</strong><p>{selected.relevance}</p></div>}
               </div>
-              <div className="work-footer"><span className="helper-text"><Icon>ⓘ</Icon> Nie pomijaj pytań — kompletność wywiadu ma znaczenie.</span><button className="primary-button" disabled={!interviewComplete} onClick={() => setStage("assessment")}>Przejdź do oceny <span>→</span></button></div>
+              <div className="work-footer"><span className="helper-text"><Icon>ⓘ</Icon> {interviewComplete ? "Wywiad zebrany. Możesz przejść do oceny." : "Wybierz pytania w dowolnej kolejności. Odpowiedzi pozostaną dostępne."}</span><button className="primary-button" disabled={!interviewComplete} onClick={() => setStage("assessment")}>Przejdź do oceny <span>→</span></button></div>
             </>}
 
             {stage === "assessment" && <>
@@ -195,16 +198,26 @@ export default function App() {
           <aside className="side-column">
             <div className="side-panel panel">
               <div className="side-title"><span className="section-label">KARTA PACJENTKI</span><strong>W skrócie</strong></div>
-              <div className="side-fact"><span>Stan zdrowia</span><strong>Bez zgłaszanych objawów</strong></div>
-              <div className="side-fact"><span>Alergie</span><strong>Pyłki roślin</strong></div>
-              <div className="side-fact"><span>Leki</span><strong>Cetyryzyna doraźnie</strong></div>
+              <div className="side-fact"><span>Choroby przewlekłe</span><strong>{patient.medicalHistory.diseases.length ? patient.medicalHistory.diseases.join(", ") : "Nie zgłoszono"}</strong></div>
+              <div className="side-fact"><span>Objawy obecne</span><strong>{patient.medicalHistory.currentSymptoms.length ? patient.medicalHistory.currentSymptoms.join(", ") : "Nie zgłoszono"}</strong></div>
+              <div className="side-fact"><span>Alergie</span><strong>{patient.medicalHistory.allergies.length ? patient.medicalHistory.allergies.join(", ") : "Nie zgłoszono"}</strong></div>
+              <div className="side-fact"><span>Leki</span><strong>{patient.medicalHistory.medications.length ? patient.medicalHistory.medications.join(", ") : "Nie zgłoszono"}</strong></div>
               <div className="side-fact"><span>Wywiad</span><strong>{revealed.length} z {patient.interviewQuestions.length} odpowiedzi</strong></div>
               <div className="side-tip"><span>✦</span><p>Nie zakładaj, że brak informacji oznacza brak przeciwwskazań. Dopytaj, jeśli odpowiedź jest niejasna.</p></div>
             </div>
             <div className="side-panel panel">
               <div className="side-title"><span className="section-label">TWOJE ZADANIE</span><strong>{stages[activeIndex].label}</strong></div>
               <p className="task-copy">{stages[activeIndex].caption}. Skup się na jednym kroku i przejdź dalej dopiero wtedy, gdy masz wystarczające informacje.</p>
-              <div className="task-progress"><div style={{ width: progress + "%" }}/></div><small>{progress}% postępu wizyty</small>
+              <div className="task-progress"><div style={{ width: progress + "%" }}/></div><small>{progress}% ukończonych działań</small>
+            </div>
+            <div className="side-panel panel resources-panel">
+              <div className="side-title"><span className="section-label">BAZA WIEDZY</span><strong>Sprawdzone materiały</strong></div>
+              <p className="resources-intro">Otwórz źródło, gdy chcesz pogłębić temat. Przepisy i ChPL konkretnego preparatu mają pierwszeństwo przed materiałami edukacyjnymi.</p>
+              <div className="resource-list">
+                {learningResources.map((resource) => <a className="resource-link" href={resource.url} target="_blank" rel="noreferrer" key={resource.title}>
+                  <span className="resource-category">{resource.category}</span><strong>{resource.title}</strong><small>{resource.description}</small><span className="resource-arrow">Otwórz źródło ↗</span>
+                </a>)}
+              </div>
             </div>
           </aside>
         </section>
