@@ -169,7 +169,7 @@ const rules: AlgorithmRule[] = [
       { questionId: "high-risk-wound", answer: "yes" },
     ],
     outcome: "medical_review",
-    explanation: "Pełne szczepienie, ostatnia dawka ponad 10 lat temu i rana wysokiego ryzyka: PSO 2026 wskazuje jedną dawkę przypominającą T lub Td oraz LIT 250/500 j.m. Lekarz ustala preparat i dawkę LIT; 500 j.m. rozważa się m.in. przy ranie powikłanej, opóźnieniu >24 h lub otyłości dorosłego.",
+    explanation: "Pełne szczepienie, ostatnia dawka ponad 10 lat temu i rana wysokiego ryzyka: PSO 2026 wskazuje jedną dawkę przypominającą T lub Td, a u dorosłych w odpowiedniej sytuacji także Tdap (zakup Tdap może być odpłatny), oraz LIT 250/500 j.m. Lekarz ustala preparat i dawkę LIT; 500 j.m. rozważa się m.in. przy ranie powikłanej, opóźnieniu >24 h lub otyłości dorosłego.",
     source: "PSO 2026 — tabela PEP, wiersz 2, kolumna wysokiego ryzyka; Medycyna Praktyczna, 15.07.2026",
   },
   {
