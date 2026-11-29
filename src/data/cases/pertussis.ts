@@ -79,7 +79,7 @@ export const pertussisPatients: PatientCase[] = [
     qualificationAlgorithmId: "tdap-adacel-adults",
     expectedOutcome: "consult",
     questionnaireId: "pertussis",
-    questionnaireTitle: "Kwestionariusz ukierunkowany — bezpieczeństwo Tdap",
+    questionnaireTitle: "Kwestionariusz ukierunkowany — krztusiec / bezpieczeństwo Tdap",
     intro: "Chciałabym zaszczepić się przeciw krztuścowi, ale po poprzednim szczepieniu miałam poważne powikłanie neurologiczne.",
     health: "Obecnie czuję się dobrze.",
     fever: "Nie, temperatura 36,6°C.",
