@@ -257,8 +257,29 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       </div>
 
       {patient.facts && (
+        <section className="patient-context-strip" aria-label="Najważniejsze informacje o pacjencie">
+          <div className="patient-context-heading">
+            <span className="patient-context-avatar">👤</span>
+            <div><strong>{patient.name}</strong><small>{patient.facts.age.value} lat · {patient.requestedVaccine}</small></div>
+            <span className="patient-context-caption">KONTEKST WIZYTY</span>
+          </div>
+          <div className="patient-context-facts">
+            <div><span>Rozpoznania</span><strong>{patient.facts.conditions.length}</strong><small>{patient.facts.conditions.length ? patient.facts.conditions.slice(0,2).map((fact) => fact.value.replaceAll("_"," ")).join(" · ") : "Brak wpisów"}</small></div>
+            <div><span>Alergie</span><strong>{patient.facts.allergies.length}</strong><small>{patient.facts.allergies.length ? patient.facts.allergies.slice(0,2).map((fact) => fact.value.allergen).join(" · ") : "Brak wpisów"}</small></div>
+            <div><span>Leki</span><strong>{patient.facts.medications.length}</strong><small>{patient.facts.medications.length ? patient.facts.medications.slice(0,2).map((fact) => fact.value.name).join(" · ") : "Brak wpisów"}</small></div>
+            <div><span>Szczepienia</span><strong>{patient.facts.vaccinationHistory.records.length}</strong><small>{patient.facts.vaccinationHistory.completeness === "complete" ? "Historia kompletna w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "Historia częściowa" : "Historia nieustalona"}</small></div>
+          </div>
+          {(patient.facts.pregnancyWeek || patient.facts.currentIllness) && <div className="patient-context-alerts">
+            {patient.facts.pregnancyWeek && <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>}
+            {patient.facts.currentIllness && <span>Aktualne dolegliwości: {patient.facts.currentIllness.value}</span>}
+          </div>}
+          <small className="patient-context-footnote">Wpisy mogą pochodzić z dokumentacji lub deklaracji pacjenta. Puste pole nie oznacza wykluczenia danego czynnika.</small>
+        </section>
+      )}
+
+      {patient.facts && (
         <details className="pneumo-dialogue-history patient-record-panel">
-          <summary><span>Profil pacjenta — dostępne informacje</span><i aria-hidden="true">⌄</i></summary>
+          <summary><span>Pełny profil i źródła informacji</span><i aria-hidden="true">⌄</i></summary>
           <div className="pneumo-history-content">
             <p><strong>Profil pacjenta w symulacji.</strong> Zawiera dane scenariusza i informacje zapisane podczas rozmowy. Każdy wpis zachowuje źródło; brak wpisu nie oznacza braku choroby, alergii ani szczepienia.</p>
             <article className="pneumo-history-item">
