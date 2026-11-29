@@ -38,8 +38,15 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
       },
       {
         id: "pregnancy-flu",
-        text: "Czy pacjentka jest w ciąży lub w okresie połogu?",
-        purpose: "Szczepienie inaktywowaną szczepionką przeciw grypie jest zalecane w ciąży. Zweryfikuj wskazanie i aktualną ChPL konkretnego preparatu.",
+        text: "Czy pacjentka jest w ciąży?",
+        purpose: "Szczepienie inaktywowaną szczepionką przeciw grypie jest zalecane w każdym trymestrze.",
+        showWhen: { questionId: "adult-18-plus-flu", answer: "yes" },
+      },
+      {
+        id: "postpartum-flu",
+        text: "Czy pacjentka jest w okresie połogu?",
+        purpose: "Kobiety w połogu należą do grupy, dla której szczepienie przeciw grypie jest zalecane i szczepionka może być bezpłatna.",
+        required: false,
         showWhen: { questionId: "adult-18-plus-flu", answer: "yes" },
       },
       {
@@ -107,6 +114,13 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
         outcome: "proceed_to_full_assessment",
         explanation: "Szczepienie inaktywowaną szczepionką przeciw grypie jest zalecane w ciąży. PSO 2027 dopuszcza podanie przez cały okres ciąży; przejdź do pełnej oceny i potwierdź konkretny preparat.",
         source: "PSO 2027, część II.C — szczepienia zalecane kobiet w ciąży.",
+      },
+      {
+        id: "flu-postpartum",
+        when: [{ questionId: "postpartum-flu", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Kobiety w połogu należą do grupy, dla której szczepienie przeciw grypie jest zalecane i szczepionka może być bezpłatna. Przejdź do pełnej oceny i potwierdź uprawnienie do refundacji oraz konkretny preparat.",
+        source: "NIZP PZH — refundacja szczepionek przeciw grypie 2026/2027.",
       },
       {
         id: "flu-age-60-plus",
