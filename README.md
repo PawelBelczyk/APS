@@ -17,11 +17,16 @@ npm install
 npm run dev
 ```
 
-Kontrola typów i kompilacji:
+Testy silnika kwalifikacji oraz kontrola typów i kompilacji:
 
 ```bash
+npm test
 npm run build
 ```
+
+Testy sprawdzają strukturę algorytmów, zależności pytań, priorytety reguł,
+obsługę odpowiedzi „NIE WIEM” i wybrane ścieżki kwalifikacji. Nie zastępują
+merytorycznej weryfikacji algorytmów na podstawie aktualnych ChPL i PSO.
 
 > Po zmianie stosu technologicznego wykonaj `npm install`, aby npm odświeżył plik `package-lock.json`.
 
