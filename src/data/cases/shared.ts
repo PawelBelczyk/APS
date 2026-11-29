@@ -189,10 +189,10 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
   const recordConfirmed = hasPrevious === "yes" && new RegExp(product, "i").test(previous);
   const severeAnswer = classify(severe);
   const pregnancyAnswer: ScreeningAnswer = /jestem w ciąży|jestem ciężarna|podejrzewam ciążę|drugim trymestrze ciąży/i.test(special) ? "yes"
-    : /nie dotyczy mnie ciąża|nie jestem w ciąży|nie jestem ciężarna/i.test(special) ? "no" : "unknown";
+    : /nie dotyczy mnie ciąża|nie jestem w ciąży|nie jest w ciąży|nie jestem ciężarna/i.test(special) ? "no" : "unknown";
   const infectionAnswer: ScreeningAnswer = /dodatni wynik HPV|zakażenie HPV|rozpoznane zakażenie HPV|dysplazj|kłykcin/i.test(special) ? "yes"
-    : /nie mam rozpoznanego zakażenia HPV|nie mam zakażenia HPV/i.test(special) ? "no" : "unknown";
-  const syncopeAnswer: ScreeningAnswer = /omdlen/i.test(special)
+    : /nie mam rozpoznanego zakażenia HPV|nie ma rozpoznanego zakażenia HPV|nie mam zakażenia HPV|nie ma zakażenia HPV/i.test(special) ? "no" : "unknown";
+  const syncopeAnswer: ScreeningAnswer = /omdlen|omdleń/i.test(special)
     ? (/nie wystąpiło omdlenie|nie było omdlenia|nie mdlałam|nie mdlałem|ani omdleń/i.test(special) ? "no" : "yes")
     : "unknown";
   const fundingAnswer: ScreeningAnswer = /program|finansowan|refund|bezpłatn/i.test(special) ? "yes" : "unknown";
