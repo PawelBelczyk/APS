@@ -1,4 +1,5 @@
 import type { ScreeningAnswer } from "../qualification/types";
+import type { PatientFacts } from "./patientFacts";
 
 export type PatientInterviewResponse = {
   answer: ScreeningAnswer;
@@ -23,6 +24,8 @@ export type PatientCase = {
   id: string;
   name: string;
   age: number;
+  /** Ustrukturyzowane informacje dostępne przed rozpoczęciem rozmowy. */
+  facts?: PatientFacts;
   requestedVaccine: string;
   qualificationAlgorithmId?: string;
   questionnaireId: "influenza-rsv-covid" | "shingles" | "live-attenuated" | "pertussis" | "tetanus-post-exposure" | "general";
