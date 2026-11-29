@@ -26,6 +26,28 @@ const hpvQuestionCategories: Array<{ id: QuestionCategory; title: string; descri
   { id: "safety", title: "3. Oceń bezpieczeństwo", description: "Ciąża, odporność, alergie, ostra choroba i bezpieczeństwo iniekcji.", questionIds: ["acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "hpv-immunosuppression", "hpv-pregnancy", "bleeding-risk", "hpv-syncope"] },
 ];
 
+const kzmQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
+  { id: "indication", title: "1. Ustal wskazanie do szczepienia", description: "Ekspozycja na kleszcze, wiek i termin planowanej aktywności.", questionIds: ["tbe-exposure", "tbe-age", "tbe-near-exposure"] },
+  { id: "history", title: "2. Sprawdź historię szczepień", description: "Preparat, wcześniejsze dawki i dokumentacja — schematy FSME-IMMUN i Encepur są różne.", questionIds: ["tbe-product", "tbe-fsme-product", "tbe-age-16", "tbe-dose-history", "tbe-dose-records"] },
+  { id: "safety", title: "3. Oceń bezpieczeństwo podania", description: "Ostra choroba, alergia na białka jaja, choroby neurologiczne, odporność i ryzyko krwawienia.", questionIds: ["tbe-acute-illness", "tbe-severe-egg-allergy", "tbe-neurological-history", "tbe-immunosuppression", "tbe-pregnancy", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"] },
+];
+
+const kzmQuestionTileLabels: Record<string, string> = {
+  "tbe-exposure": "Kontakt z kleszczami",
+  "tbe-age": "Wiek i wariant szczepionki",
+  "tbe-near-exposure": "Planowana ekspozycja",
+  "tbe-product": "Wybór preparatu",
+  "tbe-fsme-product": "Czy to FSME-IMMUN?",
+  "tbe-age-16": "Granica 16 lat",
+  "tbe-dose-history": "Wcześniejsze dawki",
+  "tbe-dose-records": "Dokumentacja szczepień",
+  "tbe-acute-illness": "Ostra choroba",
+  "tbe-severe-egg-allergy": "Ciężka alergia na jajo",
+  "tbe-neurological-history": "Wywiad neurologiczny",
+  "tbe-immunosuppression": "Odporność i leczenie",
+  "tbe-pregnancy": "Ciąża lub karmienie",
+};
+
 const questionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
   {
     id: "indication",
@@ -190,7 +212,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                     key={question.id}
                     onClick={() => setSelectedQuestionId(question.id)}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
-                    <strong>{questionTileLabels[question.id] ?? question.text}</strong>
+                    <strong>{(isKzm ? kzmQuestionTileLabels[question.id] : undefined) ?? questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
                       ? <small className="pneumo-question-status">{needsClarification ? "⚠ Do wyjaśnienia · zmień" : "✓ Odpowiedź zapisana · zmień"}</small>
                       : <b>Zapytaj <i aria-hidden="true">→</i></b>}
@@ -224,7 +246,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
 
 export default function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue }: Props) {
   const [currentIndex, setCurrentIndex] = useState(0);
-  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix") {
+  if (algorithm.id === "pneumococci-adults" || algorithm.id === "influenza-adults" || algorithm.id === "covid19-adults" || algorithm.id === "gardasil-9" || algorithm.id === "cervarix" || algorithm.id === "tick-borne-encephalitis") {
     return <PneumococcalConversation
       algorithm={algorithm}
       patient={patient}
