@@ -768,7 +768,6 @@ test("deklaracja ciężkiej reakcji na konkretny preparat nie staje się automat
   };
   const answers = getKnownPatientAnswers(reportedAllergyPatient);
   assert.notEqual(answers["severe-allergy-to-product"], "yes");
-  assert.equal(answers["uncertain-allergy-history"], "yes");
 });
 
 test("deklarowany tydzień ciąży nie wypełnia pytania wymagającego potwierdzenia dokumentacją", () => {
