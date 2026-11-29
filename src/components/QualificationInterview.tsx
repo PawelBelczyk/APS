@@ -49,7 +49,7 @@ const shinglesQuestionCategories: Array<{ id: QuestionCategory; title: string; d
 ];
 
 const mmrQuestionCategories: Array<{ id: QuestionCategory; title: string; description: string; questionIds: string[] }> = [
-  { id: "indication", title: "1. Ustal wskazanie i planowanie ciąży", description: "Wcześniejsze dawki MMR i termin planowanej ciąży.", questionIds: ["previous-dose", "pregnancy-plans"] },
+  { id: "indication", title: "1. Ustal wskazanie i planowanie ciąży", description: "Wiek, wcześniejsze dawki MMR i termin planowanej ciąży.", questionIds: ["adult-18-plus-mmr", "previous-dose", "pregnancy-plans"] },
   { id: "history", title: "2. Sprawdź historię i odstępy", description: "Preparaty krwi, immunoglobuliny i inne szczepionki żywe.", questionIds: ["blood-products", "recent-live-vaccine"] },
   { id: "safety", title: "3. Oceń bezpieczeństwo szczepionki żywej", description: "Ciąża, odporność, alergie i ostra choroba.", questionIds: ["pregnancy", "severe-immunodeficiency", "neomycin", "egg-allergy", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"] },
 ];
