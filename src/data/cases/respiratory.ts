@@ -328,6 +328,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "previous-dose": { answer: "no", response: "Nie byłam wcześniej szczepiona przeciw RSV." },
     "pregnant": { answer: "yes", response: "Tak, jestem w ciąży." },
     "gestational-week": { answer: "yes", response: "To 31. tydzień ciąży." },
+    "tdap-recent-or-planned": { answer: "no", response: "Nie otrzymałam Tdap w ostatnich dwóch tygodniach i nie planuję go w najbliższych dwóch tygodniach." },
     "immunocompromised": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
     "guillain-barre-history": { answer: "no", response: "Nie chorowałam na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
   },
