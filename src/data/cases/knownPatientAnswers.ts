@@ -428,10 +428,6 @@ function mapVaccinationAnswers(
     ? Math.floor((Date.now() - new Date(`${latestExactDate}T00:00:00Z`).getTime()) / 86_400_000)
     : null;
 
-  if (algorithmId === "pneumococci-adults" && completeDocumentedHistory && elapsedDays !== null && elapsedDays >= 0) {
-    setAnswer(answers, algorithmId, "interval-12m-pneumo", elapsedDays >= 365 ? "yes" : "no");
-    if (elapsedDays < 365) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
-  }
   if (algorithmId === "tdap-adacel-adults" || algorithmId === "tdap-boostrix-adults") {
     if (completeDocumentedHistory && elapsedYears !== null) {
       setAnswer(answers, algorithmId, "last-dose-over-10y-pertussis", elapsedYears >= 10 ? "yes" : "no");
