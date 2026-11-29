@@ -274,3 +274,11 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Wskazania do szczepienia RSV zależą od wieku, ryzyka i aktualnych zaleceń.", "Ustal, czy pacjent nie otrzymał już dawki RSV.", "Sprawdź ChPL i zalecenia dla konkretnego preparatu."]
     })
 ];
+
+
+// Odpowiedzi dialogowe są przypisane do identyfikatorów pytań silnika kwalifikacji.
+for (const patient of respiratoryPatients) {
+  if (patient.qualificationAlgorithmId === "influenza-adults" || patient.qualificationAlgorithmId === "covid19-adults") {
+    patient.patientResponses = buildAlgorithmPatientResponses(patient);
+  }
+}
