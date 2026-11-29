@@ -1399,6 +1399,11 @@ test("Priorix odróżnia ciążę, planowanie ciąży i brak pełnego schematu M
   planning["pregnancy-plans"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, planning).outcome, "defer_and_reassess");
 
+  const severeImmuneDeficiency = base();
+  severeImmuneDeficiency["severe-immunodeficiency"] = "yes";
+  severeImmuneDeficiency["priorix-confirmed-severe-immunodeficiency"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, severeImmuneDeficiency).outcome, "do_not_vaccinate");
+
   const unknownHistory = base();
   unknownHistory["mmr-complete-series"] = "unknown";
   assert.equal(evaluateAlgorithm(algorithm, unknownHistory).outcome, "verify_eligibility");
