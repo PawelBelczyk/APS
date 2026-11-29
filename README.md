@@ -1,13 +1,11 @@
 # Vaccination Quest — Punkt szczepień w aptece
 
-Edukacyjna gra 2D o obsłudze pacjenta i procesie zbierania informacji przed szczepieniem w aptece.
-
-Projekt łączy farmację z technologią: gracz porusza się po aptece, rozmawia z pacjentami, przeprowadza wywiad i uczy się rozpoznawać, kiedy zebrane informacje są niewystarczające do podjęcia decyzji.
+Edukacyjna aplikacja webowa symulująca obsługę pacjenta w punkcie szczepień. Projekt łączy wiedzę farmaceutyczną z praktycznym zastosowaniem React i TypeScript.
 
 ## Technologie
 
+- React 19
 - TypeScript
-- Phaser 4
 - Vite
 
 ## Uruchomienie lokalne
@@ -19,40 +17,41 @@ npm install
 npm run dev
 ```
 
-Kontrola kompilacji i typów:
+Kontrola typów i kompilacji:
 
 ```bash
 npm run build
 ```
 
-## Sterowanie
-
-- **Strzałki** — poruszanie się po aptece.
-- **E** — rozpoczęcie rozmowy, gdy gracz znajduje się blisko pacjenta.
-- **Kliknięcie pytania** — ujawnienie odpowiedzi pacjenta.
-- **Escape** — zamknięcie okna rozmowy.
-- **Zakończ wywiad** — podsumowanie zebranych informacji po zadaniu wszystkich pytań.
+> Po zmianie stosu technologicznego wykonaj `npm install`, aby npm odświeżył plik `package-lock.json`.
 
 ## Aktualny prototyp
 
-Pierwszy scenariusz to Anna Nowak, 34 lata, która zgłasza się z prośbą o szczepienie przeciw grypie.
+Główny ekran to nowoczesny panel apteczny z kartą pacjenta i etapami wizyty:
 
-W trakcie rozmowy gracz może zebrać informacje o:
-- aktualnych objawach,
-- alergiach,
-- chorobach przewlekłych i przyjmowanych lekach,
-- wcześniejszych szczepieniach i reakcjach.
+1. **Wywiad** — stopniowe odkrywanie odpowiedzi pacjentki.
+2. **Ocena informacji** — wybór dalszego postępowania i informacja zwrotna.
+3. **Przygotowanie** — interaktywna lista kontrolna stanowiska.
+4. **Szczepienie** — edukacyjny przegląd etapów procedury.
+5. **Obserwacja i dokumentacja** — wnioski oraz notatka z symulacji.
 
-Odpowiedzi są ujawniane stopniowo. Podsumowanie przypomina, że sam wywiad nie upoważnia do automatycznego rozstrzygnięcia kwalifikacji — znaczenie ma konkretny preparat, jego aktualna Charakterystyka Produktu Leczniczego (ChPL), wskazania, przeciwwskazania, aktualne przepisy i kompletność dokumentacji.
+Pierwszy scenariusz to Anna Nowak, 34 lata, zgłaszająca się z prośbą o szczepienie przeciw grypie. Odpowiedzi z wywiadu są pobierane z typowanego modułu `src/data/patients.ts`.
+
+## Struktura
+
+- `src/App.tsx` — ekran aplikacji, etapy wizyty i interakcje.
+- `src/data/patients.ts` — typy i dane scenariuszy pacjentów.
+- `src/main.tsx` — punkt wejścia React.
+- `src/style.css` — responsywny interfejs panelu aptecznego.
+- `APS.html` — zachowana, niezależna wersja referencyjna wcześniejszego prototypu.
 
 ## Kierunek rozwoju
 
-1. Rozbudowa modelu pacjenta i bazy scenariuszy.
-2. Rozmowa z wyborem pytań i pamiętaniem zebranych odpowiedzi.
-3. Etap oceny informacji i uzasadniania decyzji.
-4. Przygotowanie stanowiska i kontrola procedury przed szczepieniem.
-5. Symulacja wykonania szczepienia, obserwacji i dokumentacji.
-6. Punkty edukacyjne, informacja zwrotna i scenariusze o rosnącym poziomie trudności.
+1. Rozbudowa bazy pacjentów i rozgałęzionych scenariuszy.
+2. Osobne moduły dla wywiadu, oceny i przebiegu procedury.
+3. Testy jednostkowe logiki scenariuszy i interakcji.
+4. Punkty edukacyjne, historia prób i poziomy trudności.
+5. Weryfikacja merytoryczna każdego przypadku na podstawie aktualnych przepisów, zaleceń i ChPL.
 
 ## Ważne zastrzeżenie
 
