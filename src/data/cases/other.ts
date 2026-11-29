@@ -195,6 +195,7 @@ const shinglesDialogue: Record<string, PatientInterviewResponse> = {
   "bleeding-risk": { answer: "no", response: "Nie mam zaburzeń krzepnięcia ani małopłytkowości." },
   "previous-dose": { answer: "no", response: "Nie otrzymałam wcześniej szczepionki przeciw półpaścowi." },
   "age-50-plus": { answer: "yes", response: "Mam 66 lat." },
+  "pregnancy-shingrix": { answer: "no", response: "Nie jestem w ciąży i nie podejrzewam ciąży." },
   "active-zoster": { answer: "no", response: "Nie mam obecnie wysypki, bólu ani objawów aktywnego półpaśca." },
   "past-zoster": { answer: "yes", response: "Przebyłam półpasiec kilka lat temu. Ostry epizod już się zakończył." },
   "immunosuppression": { answer: "no", response: "Mam cukrzycę typu 2, ale nie przyjmuję leków immunosupresyjnych i nie mam rozpoznanego ciężkiego niedoboru odporności." },
