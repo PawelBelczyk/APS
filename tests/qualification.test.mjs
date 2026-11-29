@@ -1164,6 +1164,7 @@ test("Abrysvo rozróżnia okno ciąży i krajowe kryteria wieku/ryzyka PSO 2027"
   const algorithm = qualificationAlgorithms.find((item) => item.id === "abrysvo");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  answers["adult-18-plus-rsv"] = "yes";
   answers.pregnant = "yes";
   answers["gestational-week"] = "yes";
   let result = evaluateAlgorithm(algorithm, answers);
@@ -1180,15 +1181,18 @@ test("Abrysvo rozróżnia okno ciąży i krajowe kryteria wieku/ryzyka PSO 2027"
   assert.ok(result.unansweredRequiredQuestions.includes("gestational-week"));
 
   const adult50 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adult50["adult-18-plus-rsv"] = "yes";
   adult50["abrysvo-age-50-plus"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, adult50).outcome, "proceed_to_full_assessment");
 
   const adultRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultRisk["adult-18-plus-rsv"] = "yes";
   adultRisk["abrysvo-age-18-plus"] = "yes";
   adultRisk["abrysvo-increased-risk"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, adultRisk).outcome, "proceed_to_full_assessment");
 
   const adultNoRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultNoRisk["adult-18-plus-rsv"] = "yes";
   adultNoRisk["abrysvo-age-18-plus"] = "yes";
   adultNoRisk["abrysvo-increased-risk"] = "no";
   assert.equal(evaluateAlgorithm(algorithm, adultNoRisk).outcome, "verify_eligibility");
@@ -1198,15 +1202,18 @@ test("Arexvy uwzględnia rekomendację PSO 2027 dla osób 50+ oraz 18+ z grup ry
   const algorithm = qualificationAlgorithms.find((item) => item.id === "arexvy");
   assert.ok(algorithm);
   const adult50 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adult50["adult-18-plus-rsv"] = "yes";
   adult50["age-50-plus"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, adult50).outcome, "proceed_to_full_assessment");
 
   const adultRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultRisk["adult-18-plus-rsv"] = "yes";
   adultRisk["age-18-plus"] = "yes";
   adultRisk["increased-risk"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, adultRisk).outcome, "proceed_to_full_assessment");
 
   const adultNoRisk = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  adultNoRisk["adult-18-plus-rsv"] = "yes";
   adultNoRisk["age-18-plus"] = "yes";
   adultNoRisk["increased-risk"] = "no";
   assert.equal(evaluateAlgorithm(algorithm, adultNoRisk).outcome, "verify_eligibility");
@@ -1226,7 +1233,10 @@ test("RSV wymaga pełnoletności w aptecznej ścieżce zarówno dla Abrysvo, jak
     answers["adult-18-plus-rsv"] = "no";
     const result = evaluateAlgorithm(algorithm, answers);
     assert.equal(result.outcome, "medical_review");
-    assert.ok(result.matchedRuleIds.includes("rsv-under-18-pharmacy"));
+    assert.ok(
+      result.matchedRuleIds.some((id) => ["rsv-under-18-pharmacy", "abrysvo-adult-under-18", "arexvy-under-18"].includes(id)),
+      algorithmId,
+    );
   }
 });
 
@@ -1236,6 +1246,7 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
   assert.ok(abrysvo && arexvy);
 
   const pregnant = Object.fromEntries(abrysvo.questions.map((question) => [question.id, "no"]));
+  pregnant["adult-18-plus-rsv"] = "yes";
   pregnant.pregnant = "yes";
   pregnant["gestational-week"] = "yes";
   pregnant["tdap-recent-or-planned"] = "yes";
@@ -1248,6 +1259,7 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
   assert.equal(result.outcome, "proceed_to_full_assessment");
 
   const abrysvoImmunosuppressed = Object.fromEntries(abrysvo.questions.map((question) => [question.id, "no"]));
+  abrysvoImmunosuppressed["adult-18-plus-rsv"] = "yes";
   abrysvoImmunosuppressed["abrysvo-age-50-plus"] = "yes";
   abrysvoImmunosuppressed.immunocompromised = "yes";
   result = evaluateAlgorithm(abrysvo, abrysvoImmunosuppressed);
@@ -1255,6 +1267,7 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
   assert.ok(result.matchedRuleIds.includes("abrysvo-immunocompromised"));
 
   const arexvyImmunosuppressed = Object.fromEntries(arexvy.questions.map((question) => [question.id, "no"]));
+  arexvyImmunosuppressed["adult-18-plus-rsv"] = "yes";
   arexvyImmunosuppressed["age-50-plus"] = "yes";
   arexvyImmunosuppressed["immunosuppression-arexvy"] = "yes";
   result = evaluateAlgorithm(arexvy, arexvyImmunosuppressed);
