@@ -27,6 +27,12 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "pregnant", answer: "yes" },
         },
         {
+          id: "tdap-recent-or-planned",
+          text: "Czy szczepienie Tdap wykonano w ciągu ostatnich 14 dni albo jest planowane w ciągu najbliższych 14 dni?",
+          purpose: "PSO 2027 i ChPL Abrysvo zalecają zachowanie co najmniej 2 tygodni między Tdap a Abrysvo. Jednoczesne podanie można rozważyć indywidualnie po decyzji lekarza.",
+          showWhen: { questionId: "gestational-week", answer: "yes" },
+        },
+        {
           id: "abrysvo-age-50-plus",
           text: "Czy pacjent ma ukończone 50 lat?",
           purpose: "PSO 2027 zaleca szczepienie przeciw RSV wszystkim osobom po ukończeniu 50 lat, niezależnie od dodatkowych czynników ryzyka.",
@@ -63,6 +69,20 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           outcome: "proceed_to_full_assessment",
           explanation: "Pacjentka mieści się w rejestracyjnym oknie 24.–36. tygodnia ciąży. Przejdź do pełnej oceny, sprawdź aktualną ChPL, sezonowość, przeciwwskazania i organizację szczepienia.",
           source: "Abrysvo ChPL, punkty 4.1–4.2; Szczepienia.Info — RSV w ciąży.",
+        },
+        {
+          id: "tdap-rsv-short-interval",
+          when: [{ questionId: "tdap-recent-or-planned", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Nie zachowano zalecanego 2-tygodniowego odstępu między Tdap a Abrysvo albo planowane jest podanie jednoczasowe. Standardowo zachowaj co najmniej 2 tygodnie; wspólną wizytę można rozważyć wyłącznie indywidualnie po decyzji lekarza.",
+          source: "PSO 2027, część II.C; Abrysvo ChPL, punkt 4.5.",
+        },
+        {
+          id: "abrysvo-immunocompromised",
+          when: [{ questionId: "immunocompromised", answer: "yes" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Immunosupresja nie jest automatycznym przeciwwskazaniem do Abrysvo. Skuteczność może być niższa; uwzględnij rodzaj i nasilenie immunosupresji w pełnej ocenie oraz poinformuj pacjentkę o możliwej słabszej odpowiedzi.",
+          source: "Abrysvo ChPL, punkt 4.4.",
         },
         {
           id: "pregnancy-outside-window",
@@ -117,13 +137,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       alwaysVerify: [
         "Aktualna polska ChPL Abrysvo, zwłaszcza punkty 4.1, 4.2, 4.4 i 6.6.",
         "Wskazanie dorosłego vs szczepienie w ciąży — to odrębne ścieżki.",
-        "Aktualny tydzień ciąży i krajowe zalecenia obowiązujące w dniu wizyty.",
+        "Aktualny tydzień ciąży, sezonowość oraz odstęp co najmniej 2 tygodni między Tdap i Abrysvo; wyjątek jednoczasowego podania wymaga indywidualnej decyzji lekarza.",
         "Małopłytkowość/zaburzenia krzepnięcia przy podaniu domięśniowym.",
         "Rekonstytucja, kontrola wyglądu i pełna identyfikowalność serii.",
       ],
       sources: [
         { label: "EMA — Abrysvo, polska ChPL (aktualizacja 14.09.2026)", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
-        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["II.B — szczepienia zalecane dorosłych, RSV"] },
+        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["II.B — szczepienia zalecane dorosłych, RSV", "II.C — szczepienia zalecane kobiet w ciąży, odstęp Tdap–RSV"] },
         { label: "NIZP PZH — kiedy podać Abrysvo w ciąży", url: "https://szczepienia.pzh.gov.pl/faq/kiedy-nalezy-podac-szczepionke-przeciw-rsv-kobiecie-w-ciazy/", sections: ["24.–36. tydzień ChPL", "preferowane 32.–36. tydzień"] },
       ],
     },
@@ -219,6 +239,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           source: "Arexvy ChPL, punkt 4.4 — sprawdzić aktualną wersję",
         },
         {
+          id: "arexvy-immunosuppression",
+          when: [{ questionId: "immunosuppression-arexvy", answer: "yes" }],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Niedobór odporności ani leczenie immunosupresyjne nie są automatycznym przeciwwskazaniem do Arexvy. Dane dotyczące bezpieczeństwa i immunogenności w tej grupie są ograniczone, a odpowiedź może być słabsza; uwzględnij stan pacjenta i leczenie w pełnej ocenie.",
+          source: "Arexvy ChPL, punkt 4.4.",
+        },
+        {
           id: "arexvy-previous-dose",
           when: [{ questionId: "previous-dose", answer: "yes" }],
           outcome: "verify_eligibility",
@@ -235,7 +262,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
       sources: [
         { label: "EMA — Arexvy, aktualna europejska informacja o produkcie", url: "https://www.ema.europa.eu/pl/medicines/human/EPAR/arexvy", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
-        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["II.B — szczepienia zalecane dorosłych, RSV"] },
+        { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["II.B — szczepienia zalecane dorosłych, RSV"] },
       ],
     }
 ];
