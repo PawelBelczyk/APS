@@ -166,12 +166,17 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       productId: "arexvy",
       vaccine: "RSV",
       product: "Arexvy",
-      version: "0.1.0",
+      version: "0.2.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Rekombinowana, adiuwantowana szczepionka RSV. Aktualna europejska ChPL obejmuje dorosłych od 18. roku życia. PSO 2027 zaleca szczepienie osobom od 50 lat oraz osobom od 18 lat ze zwiększonym ryzykiem RSV. Arexvy nie służy do szczepienia ciężarnych w celu ochrony niemowlęcia; to odrębne wskazanie Abrysvo.",
       questions: [
         ...commonQuestions,
+        {
+          id: "adult-18-plus-rsv",
+          text: "Czy pacjent ukończył 18 lat?",
+          purpose: "Apteczna ścieżka szczepień RSV dotyczy osób dorosłych. Osoby niepełnoletnie kieruj do POZ lub punktu szczepień dzieci.",
+        },
         {
           id: "pregnancy-arexvy",
           text: "Czy pacjentka jest w ciąży?",
@@ -208,6 +213,13 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
       rules: [
         ...commonRules,
+        {
+          id: "rsv-under-18-pharmacy",
+          when: [{ questionId: "adult-18-plus-rsv", answer: "no" }],
+          outcome: "medical_review",
+          explanation: "Pacjent nie ukończył 18 lat. Apteczna ścieżka szczepień RSV dotyczy osób dorosłych; skieruj do POZ lub punktu szczepień dzieci.",
+          source: "GIS — wykaz szczepień realizowanych w aptekach; PSO 2027.",
+        },
         {
           id: "arexvy-adult-50-plus",
           when: [{ questionId: "pregnancy-arexvy", answer: "no" }, { questionId: "age-50-plus", answer: "yes" }],
