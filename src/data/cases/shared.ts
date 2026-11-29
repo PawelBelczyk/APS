@@ -160,3 +160,52 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
   }
   return responses;
 }
+
+
+/** Jawne, zachowawcze mapowanie danych scenariusza HPV na pytania algorytmu. */
+export function buildHpvPatientResponses(patient: PatientCase): Record<string, PatientInterviewResponse> {
+  const entries = patient.interviewQuestions;
+  const get = (...ids: string[]) => entries.find((entry) => ids.includes(entry.id));
+  const text = (entry: InterviewQuestion | undefined) => entry?.answer.trim() ?? "";
+  const classify = (value: string): ScreeningAnswer => {
+    const normalized = value.toLocaleLowerCase("pl");
+    if (/^(nie\b|nigdy\b|brak\b|nie mam\b|nie wystąpił|nie wystąpiła)/i.test(normalized)) return "no";
+    if (/^(tak\b|mam\b|wystąpił|wystąpiła|jestem\b|otrzymał|otrzymała)/i.test(normalized)) return "yes";
+    return "unknown";
+  };
+  const make = (value: string): PatientInterviewResponse => ({
+    answer: value ? classify(value) : "unknown",
+    response: value || "Nie mam pewności. Proszę sprawdzić to w mojej dokumentacji.",
+  });
+  const result: Record<string, PatientInterviewResponse> = {};
+  const add = (id: string, value: string) => { result[id] = make(value); };
+  const age = patient.age;
+  const previous = text(get("previous-vaccine"));
+  const special = text(get("special-context"));
+  const chronic = text(get("chronic-immune"));
+  const acute = text(get("current-health")) + " " + text(get("fever"));
+  const allergy = text(get("severe-allergy")) + " " + text(get("allergy"));
+  const hasPrevious = /nie otrzyma|nie byłam|nie byłem|nigdy/i.test(previous) ? "no" : /otrzyma|dawka|Gardasil|Cervarix/i.test(previous) ? "yes" : "unknown";
+  const product = patient.qualificationAlgorithmId === "gardasil-9" ? "Gardasil 9" : "Cervarix";
+  const recordConfirmed = hasPrevious === "yes" && new RegExp(product, "i").test(previous);
+  const values: Record<string, PatientInterviewResponse> = {
+    "acute-severe-illness": make(acute),
+    "severe-allergy-to-product": make(text(get("severe-allergy"))),
+    "uncertain-allergy-history": make(text(get("allergy"))),
+    "bleeding-risk": make(text(get("coagulation"))),
+    "previous-dose": make(previous),
+    "hpv-age-eligible": { answer: age >= 9 ? "yes" : "no", response: `Mam ${age} lat.` },
+    "hpv-adult-over26": { answer: age >= 27 ? "yes" : "no", response: `Mam ${age} lat.` },
+    "hpv-first-dose-age-under15": { answer: age < 15 ? "yes" : "no", response: age < 15 ? `Pierwszą dawkę rozpoczęłam/rozpocząłem przed 15. urodzinami.` : `Mam ${age} lat; cykl rozpoczynam po 15. urodzinach.` },
+    "hpv-previous-doses": make(hasPrevious === "yes" ? previous : hasPrevious === "no" ? previous : ""),
+    "hpv-dose-records": { answer: recordConfirmed ? "yes" : hasPrevious === "no" ? "no" : "unknown", response: recordConfirmed ? previous : hasPrevious === "no" ? "Nie otrzymywałam/otrzymywałem wcześniej dawek HPV." : "Nie mam przy sobie dokumentacji wcześniejszych dawek." },
+    "hpv-same-product": { answer: hasPrevious === "no" ? "no" : recordConfirmed ? "yes" : "unknown", response: hasPrevious === "no" ? "To moje pierwsze szczepienie przeciw HPV." : recordConfirmed ? `Wcześniejsza dawka była preparatem ${product}.` : "Nie potrafię potwierdzić nazwy wcześniejszego preparatu." },
+    "hpv-immunosuppression": make(chronic),
+    "hpv-pregnancy": make(special),
+    "hpv-existing-infection": make(special),
+    "hpv-funding": { answer: "unknown", response: "Chciałabym/chciałbym poznać aktualne możliwości finansowania. Proszę sprawdzić moje uprawnienia i dostępność preparatu." },
+    "hpv-syncope": { answer: "unknown", response: "Nie przypominam sobie, czy wcześniej wystąpiło omdlenie podczas iniekcji. Proszę dopytać." },
+  };
+  for (const [id, response] of Object.entries(values)) result[id] = response;
+  return result;
+}
