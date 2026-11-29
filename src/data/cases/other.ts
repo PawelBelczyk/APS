@@ -39,6 +39,8 @@ export const otherPatients: PatientCase[] = [
   makeExpandedCase({
       id: "patient-021", name: "Elżbieta Król", age: 66,
       vaccine: "Szczepienie przeciw półpaścowi",
+      qualificationAlgorithmId: "shingrix",
+      expectedOutcome: "proceed",
       questionnaireId: "shingles", questionnaireTitle: "Kwestionariusz wywiadu — półpasiec",
       intro: "Mam 66 lat i chciałabym zaszczepić się przeciw półpaścowi. Kilka lat temu chorowałam na półpasiec.",
       health: "Obecnie czuję się dobrze, nie mam wysypki ani bólu.",
