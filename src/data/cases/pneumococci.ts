@@ -1,54 +1,230 @@
-import type { PatientCase } from "./shared";
-import { makeQuestions } from "./shared";
+import type { ScreeningAnswer } from "../qualification/types";
+import type { PatientCase, PatientInterviewResponse, QualificationOutcome } from "./shared";
+
+type DialogueEntries = Record<string, [ScreeningAnswer, string]>;
+
+function dialogue(entries: DialogueEntries): Record<string, PatientInterviewResponse> {
+  return Object.fromEntries(
+    Object.entries(entries).map(([id, [answer, response]]) => [id, { answer, response }]),
+  );
+}
+
+type PneumoCaseInput = {
+  id: string;
+  name: string;
+  age: number;
+  introduction: string;
+  diseases?: string[];
+  medications?: string[];
+  expectedOutcome: QualificationOutcome;
+  explanation: string;
+  learningPoints: string[];
+  responses: DialogueEntries;
+};
+
+function makePneumoCase(input: PneumoCaseInput): PatientCase {
+  return {
+    id: input.id,
+    name: input.name,
+    age: input.age,
+    requestedVaccine: "Szczepienie przeciw pneumokokom",
+    qualificationAlgorithmId: "pneumococci-adults",
+    questionnaireId: "general",
+    questionnaireTitle: "Wywiad ukierunkowany — pneumokoki u dorosłych",
+    publicIntroduction: input.introduction,
+    medicalHistory: {
+      diseases: input.diseases ?? [],
+      medications: input.medications ?? [],
+      allergies: [],
+      previousReactions: [],
+      currentSymptoms: [],
+    },
+    interviewQuestions: [],
+    patientResponses: dialogue(input.responses),
+    expectedOutcome: input.expectedOutcome,
+    explanation: input.explanation,
+    learningPoints: input.learningPoints,
+  };
+}
+
+const commonClear = {
+  "acute-severe-illness": ["no", "Nie. Czuję się normalnie, nie mam gorączki ani infekcji."] as [ScreeningAnswer, string],
+  "severe-allergy-to-product": ["no", "Nie. Nie miałem/am ciężkiej reakcji po szczepionce przeciw pneumokokom."] as [ScreeningAnswer, string],
+  "uncertain-allergy-history": ["no", "Nie przypominam sobie niejasnej ani ciężkiej reakcji alergicznej."] as [ScreeningAnswer, string],
+  "bleeding-risk": ["no", "Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych."] as [ScreeningAnswer, string],
+  "adult-19-plus": ["yes", "Tak, mam ukończone 19 lat."] as [ScreeningAnswer, string],
+  "high-risk-pneumo": ["no", "Nie. Nie mam rozpoznanego niedoboru odporności, implantu ślimakowego ani wycieku płynu mózgowo-rdzeniowego."] as [ScreeningAnswer, string],
+  "transplant-pneumo": ["no", "Nie przechodziłem/am przeszczepienia komórek krwiotwórczych."] as [ScreeningAnswer, string],
+};
+
+const noPriorVaccine = {
+  "any-pneumo-vaccine": ["no", "Nie, nigdy nie szczepiłem/am się przeciw pneumokokom. Sprawdziłem/am historię szczepień i nie ma w niej takiej dawki."] as [ScreeningAnswer, string],
+  "pneumo-documentation": ["yes", "Tak. Mam dostęp do dokumentacji i można potwierdzić dotychczasową historię szczepień oraz rozpoznania."] as [ScreeningAnswer, string],
+};
+
+const noPriorProducts = {
+  "prior-pcv13": ["no", "Nie, nie otrzymałem/am Prevenaru 13."] as [ScreeningAnswer, string],
+  "prior-pcv15": ["no", "Nie, nie otrzymałem/am Vaxneuvance."] as [ScreeningAnswer, string],
+  "prior-ppsv23": ["no", "Nie, nie otrzymałem/am Pneumovax 23."] as [ScreeningAnswer, string],
+  "prior-pcv20-21": ["no", "Nie, nie otrzymałem/am Prevenaru 20 ani Capvaxive."] as [ScreeningAnswer, string],
+  "prior-pcv10-or-other": ["no", "Nie, nie przypominam sobie innych szczepionek pneumokokowych."] as [ScreeningAnswer, string],
+};
+
+const learning = [
+  "Nie utożsamiaj wieku, choroby przewlekłej i wskazania do szczepienia — ustal konkretne kryteria.",
+  "PCV13, PCV15, PCV20, PCV21 i PPSV23 nie są automatycznie zamienne.",
+  "Przed ustaleniem schematu potwierdź nazwę preparatu, datę każdej dawki i dokumentację.",
+  "Wynik algorytmu jest etapem edukacyjnym, a nie ostateczną kwalifikacją ani zgodą na podanie.",
+];
 
 export const pneumococciPatients: PatientCase[] = [
-  {
-      id: "patient-010", name: "Krystyna Duda", age: 71, requestedVaccine: "Szczepienie przeciw pneumokokom",
-      qualificationAlgorithmId: "pneumococci-adults",
-      questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
-      publicIntroduction: "Mam przewlekłą chorobę płuc. Lekarz wspominał, że warto zaszczepić się przeciw pneumokokom.",
-      medicalHistory: { diseases: ["Przewlekła choroba płuc"], medications: ["Leczenie przewlekłe — do ustalenia"], allergies: [], previousReactions: [], currentSymptoms: [] },
-      interviewQuestions: makeQuestions({health:"Mam rozpoznaną przewlekłą chorobę płuc, obecnie bez zaostrzenia.", fever:"Nie, temperatura 36,6°C.", allergy:"Nie znam alergii.", severe:"Nie.", chronic:"Tak, przewlekła choroba płuc. Lekarz zalecił rozważenie szczepienia.", bleeding:"Nie mam zaburzeń krzepnięcia ani nie przyjmuję leków przeciwkrzepliwych.", previous:"Nie szczepiłam się dotąd przeciw pneumokokom.", recent:"Nie otrzymałam ostatnio innych szczepień.", special:"Trzeba ustalić rozpoznanie, wcześniejsze dawki szczepionek pneumokokowych i aktualny schemat."}),
-      expectedOutcome: "need_more_information",
-      explanation: "Stabilna przewlekła choroba płuc nie jest sama w sobie przeciwwskazaniem. Należy ustalić wcześniejsze szczepienia, wskazania, schemat i uprawnienia do realizacji świadczenia.",
-      learningPoints: ["Choroba przewlekła może zwiększać wskazania do szczepienia, a nie wykluczać je.", "Ustal historię szczepień i konkretny preparat.", "Konsultacja jest potrzebna, jeśli dane kliniczne lub schemat pozostają niejasne."]
+  makePneumoCase({
+    id: "patient-010",
+    name: "Krystyna Duda",
+    age: 71,
+    introduction: "Mam przewlekłą chorobę płuc. Lekarz wspominał, że warto zaszczepić się przeciw pneumokokom, ale nie pamiętam, czy kiedyś już taką szczepionkę dostałam.",
+    diseases: ["Przewlekła choroba płuc"],
+    medications: ["Leczenie wziewne — dokładne preparaty do ustalenia"],
+    expectedOutcome: "need_more_information",
+    explanation: "Pacjentka ma wskazania do dalszej oceny, ale nie potrafi potwierdzić historii szczepień. Nie traktuj braku pamięci jako dowodu, że nigdy nie była szczepiona. Najpierw uzupełnij dokumentację.",
+    learningPoints: [...learning, "Nieznana historia szczepień wymaga weryfikacji, a nie automatycznego rozpoczęcia schematu."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 71 lat."] ,
+      "any-pneumo-vaccine": ["unknown", "Nie pamiętam. Być może szczepiono mnie podczas pobytu w szpitalu, ale nie mam żadnego dokumentu."],
+      "pneumo-documentation": ["no", "Nie mam teraz dokumentacji. Mogę spróbować sprawdzić IKP albo zadzwonić do przychodni."],
     },
-  {
+  }),
+  makePneumoCase({
     id: "patient-032",
     name: "Janina Kowalska",
     age: 68,
-    requestedVaccine: "Szczepienie przeciw pneumokokom",
-      qualificationAlgorithmId: "pneumococci-adults",
-    questionnaireId: "general",
-    questionnaireTitle: "Wywiad ukierunkowany — pneumokoki u dorosłych",
-    publicIntroduction: "Dzień dobry. Mam 68 lat i słyszałam, że w moim wieku warto zaszczepić się przeciw pneumokokom. Nie wiem jednak, którą szczepionkę wybrać.",
-    medicalHistory: {
-      diseases: ["Cukrzyca typu 2", "Przewlekła choroba płuc — stabilna"],
-      medications: ["Metformina", "Leki wziewne"],
-      allergies: [],
-      previousReactions: [],
-      currentSymptoms: []
-    },
-    interviewQuestions: [
-      { id: "pneumo-goal", question: "Co skłoniło Panią do rozważenia szczepienia przeciw pneumokokom?", answer: "Lekarz wspomniał o nim podczas wizyty. Mam cukrzycę i przewlekłą chorobę płuc, ale obecnie czuję się dobrze.", relevance: "Wiek i choroby współistniejące mogą wpływać na ryzyko choroby pneumokokowej. Rozpoznania i ich znaczenie trzeba potwierdzić w dostępnej dokumentacji lub wiarygodnym wywiadzie." },
-      { id: "pneumo-history", question: "Czy była Pani wcześniej szczepiona przeciw pneumokokom? Może pamięta Pani nazwę szczepionki?", answer: "Nie przypominam sobie takiego szczepienia. Nie mam przy sobie dokumentacji.", relevance: "Nieznany status szczepienia nie jest równoznaczny z pewnością, że pacjentka jest nieszczepiona. Spróbuj ustalić historię w IKP/dokumentacji lub u poprzedniego świadczeniodawcy." },
-      { id: "pneumo-product", question: "Czy kojarzy Pani nazwy Prevenar 13, Prevenar 20, Vaxneuvance albo Pneumovax 23?", answer: "Nie. Żadnej z tych nazw nie kojarzę.", relevance: "Schemat zależy od konkretnego preparatu: PCV13, PCV15, PCV20 i PPSV23 nie są automatycznie zamienne. Nie dobieraj schematu wyłącznie na podstawie liczby serotypów." },
-      { id: "pneumo-immunity", question: "Czy ma Pani chorobę lub przyjmuje leki, które istotnie osłabiają odporność?", answer: "Nie przyjmuję leków obniżających odporność. Leczę cukrzycę i chorobę płuc.", relevance: "Ustal dokładne rozpoznania, leczenie i ewentualną immunosupresję. Czynniki ryzyka mogą wpływać na zalecany odstęp między dawkami." },
-      { id: "pneumo-allergy", question: "Czy po szczepieniach albo lekach wystąpiła kiedyś ciężka reakcja alergiczna?", answer: "Nie. Po szczepieniu przeciw grypie miałam tylko bolące ramię przez dwa dni.", relevance: "Odróżnij typowy miejscowy odczyn od anafilaksji. W razie podejrzenia ciężkiej reakcji ustal preparat, składnik, objawy i czas wystąpienia." },
-      { id: "pneumo-now", question: "Czy obecnie ma Pani gorączkę, ostrą infekcję lub zaostrzenie choroby przewlekłej?", answer: "Nie. Nie mam gorączki ani objawów infekcji. Choroba płuc jest stabilna.", relevance: "Łagodna infekcja bez istotnego pogorszenia stanu ogólnego nie musi oznaczać odroczenia. Ostra choroba o umiarkowanym lub ciężkim przebiegu może przemawiać za odroczeniem." },
-      { id: "pneumo-recent", question: "Czy w ostatnim czasie otrzymała Pani inne szczepienia, na przykład przeciw grypie lub COVID-19?", answer: "Szczepienie przeciw grypie przyjęłam miesiąc temu. COVID-19 w poprzednim sezonie.", relevance: "Koadministrację i ewentualne odstępy weryfikuj dla konkretnych preparatów i aktualnych zaleceń. Nie zakładaj automatycznie wymaganego odstępu." },
-      { id: "pneumo-records", question: "Czy może Pani sprawdzić historię szczepień lub skontaktować się z przychodnią, w której była Pani wcześniej szczepiona?", answer: "Mogę sprawdzić IKP, ale nie wiem, czy wszystkie szczepienia są tam zapisane.", relevance: "Przed wyborem schematu spróbuj potwierdzić daty i nazwy wcześniejszych dawek. Niepewność co do historii może wymagać uzupełnienia danych." },
-      { id: "pneumo-final", question: "Czy ma Pani dokumentację chorób przewlekłych i listę przyjmowanych leków?", answer: "Mam listę leków w telefonie. Dokumentację choroby płuc mogę dostarczyć później.", relevance: "Zweryfikuj wskazania, uprawnienia do świadczenia, odpłatność/refundację i konkretny preparat. Nie deklaruj refundacji wyłącznie na podstawie wieku lub ustnego wywiadu." }
-    ],
+    introduction: "Mam 68 lat, cukrzycę i przewlekłą chorobę płuc. Chciałabym się zaszczepić, ale nie wiem, którą szczepionkę wybrać. Nie pamiętam też wszystkich szczepień.",
+    diseases: ["Cukrzyca typu 2", "Przewlekła choroba płuc — stabilna"],
+    medications: ["Metformina", "Leki wziewne"],
     expectedOutcome: "need_more_information",
-    explanation: "Można kontynuować rozmowę, ale nie należy jeszcze wskazywać preparatu ani podawać szczepionki. Trzeba potwierdzić wcześniejsze dawki, dokładne czynniki ryzyka, wskazania, status refundacji oraz aktualny schemat dla konkretnego produktu.",
-    learningPoints: [
-      "PCV13, PCV15, PCV20 i PPSV23 różnią się składem i odpowiedzią immunologiczną; nie traktuj ich jako zamienników.",
-      "Schemat zależy od wieku, czynników ryzyka, wcześniejszych dawek i konkretnego preparatu.",
-      "PCV20 bywa stosowana jako schemat jednodawkowy, ale każdorazowo sprawdź aktualną ChPL i polskie zalecenia.",
-      "Po PCV13 lub PCV15 możliwość i termin dawki PPSV23 zależą od indywidualnej sytuacji oraz aktualnych rekomendacji; nie kopiuj automatycznie tabeli z materiału historycznego.",
-      "PPSV23 jest szczepionką polisacharydową, a PCV szczepionkami skoniugowanymi — różni je mechanizm odpowiedzi immunologicznej.",
-      "Przed decyzją sprawdź aktualne zasady refundacji, kwalifikacji i realizacji szczepienia w aptece."
-    ]
-  }
+    explanation: "Wiek i choroby przewlekłe przemawiają za oceną wskazań, ale niepewna historia szczepień i brak potwierdzenia dokumentacji nie pozwalają jeszcze ustalić preparatu ani schematu.",
+    learningPoints: [...learning, "Choroba przewlekła nie jest automatycznie przeciwwskazaniem.", "Nie wybieraj preparatu wyłącznie na podstawie wieku."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 68 lat."],
+      "any-pneumo-vaccine": ["unknown", "Nie kojarzę nazw szczepionek. Nie mogę wykluczyć, że kiedyś dostałam którąś z nich."],
+      "pneumo-documentation": ["no", "Nie mam przy sobie karty szczepień. Mogę sprawdzić IKP, ale nie wiem, czy historia będzie kompletna."],
+    },
+  }),
+  makePneumoCase({
+    id: "patient-050",
+    name: "Marek Zieliński",
+    age: 56,
+    introduction: "Skończyłem 56 lat i chciałbym zabezpieczyć się przed zapaleniem płuc. Nigdy wcześniej nie szczepiłem się przeciw pneumokokom.",
+    expectedOutcome: "proceed",
+    explanation: "Wywiad wskazuje na osobę po ukończeniu 50 lat bez wcześniejszego szczepienia, z potwierdzoną dokumentacją. Można przejść do pełnej oceny i wyboru preparatu na podstawie aktualnych zaleceń, ChPL, dostępności i finansowania.",
+    learningPoints: [...learning, "U osoby po ukończeniu 50 lat brak wcześniejszego szczepienia może pozwalać na przejście do pełnej oceny schematu."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 56 lat."],
+      ...noPriorVaccine,
+    },
+  }),
+  makePneumoCase({
+    id: "patient-051",
+    name: "Agnieszka Wójcik",
+    age: 43,
+    introduction: "Mam 43 lata, cukrzycę i astmę. Lekarz zasugerował szczepienie przeciw pneumokokom, ale chciałabym zrozumieć, czy rzeczywiście dotyczy mnie takie zalecenie.",
+    diseases: ["Cukrzyca typu 2", "Astma"],
+    medications: ["Metformina", "Wziewny glikokortykosteroid i lek rozszerzający oskrzela"],
+    expectedOutcome: "proceed",
+    explanation: "Pacjentka ma mniej niż 50 lat, ale zgłasza choroby przewlekłe mogące stanowić czynniki ryzyka. Po potwierdzeniu rozpoznań i braku wcześniejszych dawek można przejść do pełnej oceny wskazania i schematu.",
+    learningPoints: [...learning, "U dorosłych w wieku 19–49 lat kluczowe jest ustalenie konkretnego czynnika ryzyka i jego potwierdzenie."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["no", "Nie, mam 43 lata."],
+      "risk-factor-pneumo": ["yes", "Tak. Mam rozpoznaną cukrzycę typu 2 i astmę. Mogę pokazać listę leków i dokumentację."],
+      ...noPriorVaccine,
+    },
+  }),
+  makePneumoCase({
+    id: "patient-052",
+    name: "Tadeusz Lewandowski",
+    age: 69,
+    introduction: "Mam 69 lat. Dwa lata temu dostałem Prevenar 13. Chciałbym sprawdzić, czy powinienem przyjąć kolejną szczepionkę.",
+    expectedOutcome: "proceed",
+    explanation: "Pacjent potwierdza wcześniejsze PCV13 i odstęp co najmniej 12 miesięcy. Algorytm pozwala przejść do pełnej oceny możliwego schematu uzupełniającego; nie wybiera automatycznie PCV20, PCV21 ani PPSV23.",
+    learningPoints: [...learning, "Po PCV13 sprawdź dokładną datę, wiek i czynniki ryzyka przed rozważeniem kolejnej dawki."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 69 lat."],
+      "any-pneumo-vaccine": ["yes", "Tak. Dwa lata temu przyjąłem Prevenar 13. Mam wpis w dokumentacji."],
+      "prior-pcv13": ["yes", "Tak, to był Prevenar 13. Data podania jest zapisana w karcie szczepień."],
+      "prior-pcv15": ["no", "Nie otrzymałem Vaxneuvance."],
+      "prior-ppsv23": ["no", "Nie otrzymałem Pneumovax 23."],
+      "prior-pcv20-21": ["no", "Nie otrzymałem Prevenaru 20 ani Capvaxive."],
+      "prior-pcv10-or-other": ["no", "Nie otrzymałem innych szczepionek pneumokokowych."],
+      "interval-12m-pneumo": ["yes", "Tak, od podania minęły około dwa lata."],
+      "pneumo-documentation": ["yes", "Tak, mam kartę szczepień z nazwą preparatu i datą."],
+    },
+  }),
+  makePneumoCase({
+    id: "patient-053",
+    name: "Elżbieta Kamińska",
+    age: 62,
+    introduction: "Mam 62 lata. Cztery miesiące temu zaszczepiłam się Prevenarem 13. Czy mogę już przyjąć kolejną szczepionkę?",
+    expectedOutcome: "defer",
+    explanation: "Po PCV13 nie upłynęło 12 miesięcy. Pacjentka nie zgłasza czynnika wysokiego ryzyka, który mógłby uzasadniać rozważenie krótszego odstępu. Nie planuj kolejnej dawki przed wymaganym terminem.",
+    learningPoints: [...learning, "Krótszy odstęp po PCV13 nie jest regułą dla każdego pacjenta — wymaga określonych czynników wysokiego ryzyka i potwierdzenia schematu."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 62 lata."],
+      "any-pneumo-vaccine": ["yes", "Tak, Prevenar 13 podano mi cztery miesiące temu."],
+      "prior-pcv13": ["yes", "Tak, mam wpis: Prevenar 13."],
+      "prior-pcv15": ["no", "Nie, nie miałam Vaxneuvance."],
+      "prior-ppsv23": ["no", "Nie, nie miałam Pneumovax 23."],
+      "prior-pcv20-21": ["no", "Nie, nie miałam Prevenaru 20 ani Capvaxive."],
+      "prior-pcv10-or-other": ["no", "Nie przypominam sobie innych szczepionek pneumokokowych."],
+      "interval-12m-pneumo": ["no", "Nie, minęły dopiero cztery miesiące."],
+      "interval-8w-pneumo": ["yes", "Tak, minęło więcej niż osiem tygodni."],
+      "pneumo-documentation": ["yes", "Tak, mam dokumentację z dokładną datą szczepienia."],
+    },
+  }),
+  makePneumoCase({
+    id: "patient-054",
+    name: "Andrzej Pawlak",
+    age: 74,
+    introduction: "Mam 74 lata. W zeszłym roku przyjąłem Prevenar 20. Czy powinienem teraz powtórzyć szczepienie przeciw pneumokokom?",
+    expectedOutcome: "need_more_information",
+    explanation: "Pacjent potwierdza wcześniejsze PCV20. W standardowym schemacie dorosłych nie planuje się rutynowo kolejnej dawki, ale należy potwierdzić produkt, datę i ewentualne szczególne okoliczności kliniczne.",
+    learningPoints: [...learning, "Po PCV20 nie zakładaj automatycznej potrzeby kolejnej dawki; potwierdź dokumentację i sytuacje szczególne."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["yes", "Tak, mam 74 lata."],
+      "any-pneumo-vaccine": ["yes", "Tak, w zeszłym roku dostałem Prevenar 20."],
+      "prior-pcv13": ["no", "Nie, nie miałem Prevenaru 13."],
+      "prior-pcv15": ["no", "Nie, nie miałem Vaxneuvance."],
+      "prior-ppsv23": ["no", "Nie, nie miałem Pneumovax 23."],
+      "prior-pcv20-21": ["yes", "Tak, to był Prevenar 20. Data jest zapisana w IKP."],
+      "prior-pcv10-or-other": ["no", "Nie, nie otrzymałem innych preparatów."],
+      "interval-12m-pneumo": ["yes", "Tak, minął już ponad rok."],
+      "pneumo-documentation": ["yes", "Tak, mam potwierdzenie nazwy i daty podania."],
+    },
+  }),
+  makePneumoCase({
+    id: "patient-055",
+    name: "Monika Szymańska",
+    age: 45,
+    introduction: "Mam 45 lat i kilka lat temu przeszłam przeszczepienie szpiku. Chciałabym zaszczepić się przeciw pneumokokom, bo lekarz przypomniał mi o szczepieniach po przeszczepie.",
+    diseases: ["Stan po przeszczepieniu komórek krwiotwórczych"],
+    medications: ["Leczenie immunosupresyjne — szczegóły do potwierdzenia"],
+    expectedOutcome: "consult",
+    explanation: "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny, wielodawkowy schemat. Nie należy stosować uproszczonego algorytmu dla pozostałych dorosłych; konieczny jest plan zespołu transplantacyjnego lub specjalisty.",
+    learningPoints: [...learning, "Po HSCT nie stosuj rutynowego schematu dla pozostałych dorosłych — potrzebny jest odrębny plan specjalistyczny."],
+    responses: {
+      ...commonClear,
+      "age-50-plus-pneumo": ["no", "Nie, mam 45 lat."],
+      "risk-factor-pneumo": ["yes", "Tak. Jestem po przeszczepieniu szpiku i nadal pozostaję pod opieką poradni transplantacyjnej."],
+      "high-risk-pneumo": ["yes", "Tak, po przeszczepieniu mam obniżoną odporność i przyjmuję leki immunosupresyjne."],
+      "transplant-pneumo": ["yes", "Tak, przeszłam przeszczepienie komórek krwiotwórczych."],
+      "any-pneumo-vaccine": ["unknown", "Nie pamiętam wszystkich dawek podanych po przeszczepieniu. Muszę sprawdzić plan szczepień w poradni."],
+      "pneumo-documentation": ["yes", "Tak, dokumentację ma moja poradnia transplantacyjna."],
+    },
+  }),
 ];
