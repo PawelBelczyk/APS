@@ -2,32 +2,24 @@
 
 ## Algorytmy kwalifikacji
 
-- `qualificationAlgorithms.ts` — publiczny rejestr algorytmów używany przez aplikację.
-- `qualification/types.ts` — wspólne typy odpowiedzi, pytań, reguł i wyników.
-- `qualification/shared.ts` — wspólne pytania i reguły bezpieczeństwa.
-- `qualification/algorithms/` — osobny moduł dla każdego obszaru szczepień:
-  - `shingles.ts`
-  - `live-vaccines.ts`
-  - `hpv.ts`
-  - `rsv.ts`
-  - `pneumococci.ts`
-  - `kzm.ts`
+- `qualificationAlgorithms.ts` — publiczny rejestr oraz osobne rejestry ścieżek rutynowych i poekspozycyjnych.
+- `qualification/types.ts` — typy odpowiedzi, pytań, reguł, typu szczepionki, produktu i ścieżki klinicznej.
+- `qualification/shared.ts` — pytania i reguły o rzeczywiście wspólnym znaczeniu, w tym wspólna warstwa bezpieczeństwa szczepionek żywych.
+- `qualification/algorithms/` — odrębny algorytm dla każdego produktu lub wspólnego schematu. Każdy algorytm deklaruje `pathway`, `vaccineType` i `productId`; różne ChPL lub schematy wymagają jawnego rozróżnienia produktu.
+- Każda reguła zawiera opis źródła, a algorytm przechowuje listę źródeł z adresami URL.
 
 ## Przypadki pacjentów
 
-- `patients.ts` — publiczny rejestr pacjentów; zachowuje kolejność według identyfikatora.
+- `patients.ts` — publiczny rejestr pacjentów.
 - `cases/shared.ts` — typy i fabryka wspólnych pytań dla przypadków.
-- `cases/` — przypadki pogrupowane tematycznie:
-  - `respiratory.ts` — grypa, COVID-19 i RSV
-  - `pneumococci.ts`
-  - `kzm.ts`
-  - `shingles.ts`
-  - `hpv.ts`
-  - `live-vaccines.ts`
-  - `other.ts` — szczepienia, które nie mają jeszcze własnej grupy
+- `cases/` — przypadki pogrupowane tematycznie. Przypadek wskazuje algorytm przez jawne `qualificationAlgorithmId`.
 
-## Zasada rozwoju
+## Zasady rozwoju
 
-Nowy algorytm dodawaj jako osobny plik w `qualification/algorithms/`, a nowe przypadki pacjentów w odpowiednim pliku `cases/`. Następnie dopisz moduł do właściwego rejestru. Wspólne reguły umieszczaj w `qualification/shared.ts` tylko wtedy, gdy rzeczywiście mają takie samo znaczenie dla różnych szczepionek.
+1. Nie łącz produktów o różnych ChPL lub schematach tylko dlatego, że chronią przed tą samą chorobą.
+2. Wspólną warstwę bezpieczeństwa stosuj tylko tam, gdzie znaczenie kliniczne jest wspólne; reguły produktowe pozostają w module produktu.
+3. Szczepienia rutynowe i profilaktykę poekspozycyjną prowadź osobnymi ścieżkami.
+4. Każdy algorytm powinien mieć przypadki typowe i graniczne.
+5. Każda reguła musi mieć uzasadnienie źródłowe; testy sprawdzają kompletność źródeł, spójność pytań i routing.
 
 Algorytmy są materiałem edukacyjnym i nie zastępują pełnej kwalifikacji, aktualnej ChPL ani obowiązujących uprawnień.
