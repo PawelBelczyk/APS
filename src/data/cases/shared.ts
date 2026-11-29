@@ -122,29 +122,33 @@ export function classifyPatientStatement(value: string): ScreeningAnswer {
     /(?<![\p{L}])brak (?:danych|informacji|dokumentacji|pewności)/u,
     /(?<![\p{L}])trudno (?:powiedzieć|ustalić)/u,
     /(?<![\p{L}])nie znam (?:daty|nazwy|preparatu|szczegółów)/u,
+    /(?<![\p{L}])nie znam (?:alergii|chorób|leków)/u,
+    /(?<![\p{L}])nie przypominam sobie/u,
   ];
   if (unknownPatterns.some((pattern) => pattern.test(normalized))) return "unknown";
 
   const negativePatterns = [
-    /(?<![\p{L}])nie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|dotyczy)/u,
+    /(?<![\p{L}])nie (?:mam|występuje|wystąpił[ay]?|otrzymał[ae]?m?|przyjmuję|choruję|jestem|był[ae]m?|miał(?:em|am|a|o)?|dotyczy)/u,
     /(?<![\p{L}])nigdy(?![\p{L}])/u,
     /(?<![\p{L}])brak(?![\p{L}])/u,
     /(?<![\p{L}])żadn\p{L}*/u,
     /(?<![\p{L}])bez objawów/u,
     /(?<![\p{L}])czuję się dobrze/u,
   ];
-  if (negativePatterns.some((pattern) => pattern.test(normalized))) return "no";
-
   const positivePatterns = [
     /(?<![\p{L}])tak(?![\p{L}])/u,
-    /(?<![\p{L}])mam(?![\p{L}])/u,
-    /(?<![\p{L}])wystąpił[ay]?(?![\p{L}])/u,
-    /(?<![\p{L}])przyjmuję(?![\p{L}])/u,
-    /(?<![\p{L}])choruję(?![\p{L}])/u,
-    /(?<![\p{L}])otrzymał[ae]?m?(?![\p{L}])/u,
-    /(?<![\p{L}])jestem(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])mam(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])wystąpił[ay]?(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])przyjmuję(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])choruję(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])otrzymał[ae]?m?(?![\p{L}])/u,
+    /(?<!nie )(?<![\p{L}])jestem(?![\p{L}])/u,
   ];
-  if (positivePatterns.some((pattern) => pattern.test(normalized))) return "yes";
+  const hasNegative = negativePatterns.some((pattern) => pattern.test(normalized));
+  const hasPositive = positivePatterns.some((pattern) => pattern.test(normalized));
+  if (hasNegative && hasPositive) return "unknown";
+  if (hasNegative) return "no";
+  if (hasPositive) return "yes";
   return "unknown";
 }
 
