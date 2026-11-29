@@ -269,5 +269,11 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           </div>
         </div>
       )}
+      {!allAnswered && !requiredQuestions.some((question) => answers[question.id] === undefined) && (
+        <div className="algorithm-result caution">
+          <strong>Brakuje informacji do dalszej oceny</strong>
+          <p>Nie można przejść dalej, dopóki wymagane pytania nie zostaną wyjaśnione.</p>
+        </div>
+      )}
   </>);
 }
