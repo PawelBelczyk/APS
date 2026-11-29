@@ -20,7 +20,6 @@ const questions: AlgorithmQuestion[] = [
     id: "tetanus-symptoms",
     text: "Czy występują objawy mogące sugerować tężec: szczękościsk, trudności w połykaniu, bolesna sztywność lub skurcze mięśni?",
     purpose: "Podejrzenie rozwijającego się tężca jest stanem nagłym. Nie jest to już profilaktyka poekspozycyjna — konieczna jest natychmiastowa pomoc szpitalna.",
-    showWhen: { questionId: "skin-break", answer: "yes" },
   },
   {
     id: "wound-emergency",
@@ -258,7 +257,7 @@ export const tetanusPostExposureAlgorithms: QualificationAlgorithm[] = [
     productId: "tetanus-pep-protocol-2026",
     vaccine: "Tężec — profilaktyka poekspozycyjna po zranieniu",
     product: "Algorytm PEP: T / Td / Tdap oraz ludzka immunoglobulina przeciwtężcowa (LIT)",
-    version: "0.2.0",
+    version: "0.3.0",
     checkedAt: "2026-11-29",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Odrębna ścieżka po naruszeniu ciągłości skóry. Łączy ocenę ryzyka rany i historii szczepień z tabelą PEP PSO 2027. To algorytm edukacyjny dla dorosłych — nie uprawnia do leczenia rany ani podania szczepionki/LIT w aptece. Pacjent wymaga pilnej oceny lekarskiej.",
@@ -282,7 +281,7 @@ export const tetanusPostExposureAlgorithms: QualificationAlgorithm[] = [
     sources: [
       {
         label: "GIS — Program Szczepień Ochronnych na rok 2027, część I.E — profilaktyka poekspozycyjna przeciw tężcowi",
-        url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d",
+        url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60",
         sections: ["część I.E — profilaktyka poekspozycyjna przeciw tężcowi", "tabela PEP"],
       },
       {
