@@ -291,10 +291,18 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   // Dla ogólnego pytania o ostrą chorobę wymagamy sygnałów ciężkości;
   // dla pytania KZM o umiarkowaną/ostrą infekcję wystarcza jawny wpis aktualnej choroby.
   const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
+  const moderateOrAcuteSignals = [
+    ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
+    "zapalenie pluc", "ostre zapalenie", "infekcja wymagajaca leczenia",
+  ];
   if (severeSignals.some((signal) => description.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
-  setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
+  // Samo wpisanie dowolnej dolegliwości (np. kataru) nie oznacza
+  // umiarkowanej/ostrej choroby wymagającej odroczenia szczepienia KZM.
+  if (moderateOrAcuteSignals.some((signal) => description.includes(normalized(signal)))) {
+    setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
+  }
   return answers;
 }
 
