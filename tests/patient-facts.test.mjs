@@ -437,3 +437,130 @@ test("dwie udokumentowane dawki MMR w kompletnej historii uzupełniają pytanie 
   };
   assert.equal(getKnownPatientAnswers(mmrPatient)["mmr-complete-series"], "yes");
 });
+
+
+test("szczegółowe rozpoznania trafiają do pytań właściwego algorytmu, a nie do podobnych pytań ogólnych", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const withSpecificDiagnosis = {
+    ...patient,
+    qualificationAlgorithmId: "covid19-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "severe_immunodeficiency",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie specjalistyczne." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(withSpecificDiagnosis)["covid-severe-immunodeficiency"], "yes");
+
+  const genericDiagnosis = {
+    ...withSpecificDiagnosis,
+    facts: {
+      ...withSpecificDiagnosis.facts,
+      conditions: [{
+        value: "immunodeficiency",
+        status: "documented",
+        source: { kind: "medical_record", description: "Niedobór odporności bez określenia ciężkości." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(genericDiagnosis)["covid-severe-immunodeficiency"], undefined);
+});
+
+test("rozpoznane HPV i przebyte choroby trafiają do odpowiednich pytań", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const hpvPatient = {
+    ...patient,
+    qualificationAlgorithmId: "gardasil-9",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "hpv_infection",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie w dokumentacji." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(hpvPatient)["hpv-existing-infection"], "yes");
+
+  const zosterPatient = {
+    ...patient,
+    qualificationAlgorithmId: "shingrix",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "history_herpes_zoster",
+        status: "documented",
+        source: { kind: "medical_record", description: "Przebyte zachorowanie." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(zosterPatient)["past-zoster"], "yes");
+});
+
+test("czynniki społeczne i neurologiczne są mapowane tylko do pytań, które rzeczywiście je dotyczą", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const healthcareWorker = {
+    ...patient,
+    qualificationAlgorithmId: "tdap-boostrix-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "healthcare_worker",
+        status: "documented",
+        source: { kind: "medical_record", description: "Dane zawodowe." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(healthcareWorker)["healthcare-worker-pertussis"], "yes");
+
+  const neurologicalPatient = {
+    ...patient,
+    qualificationAlgorithmId: "tdap-boostrix-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "progressive_neurological_disease",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie neurologiczne." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(neurologicalPatient)["progressive-neuro-disease-pertussis"], "yes");
+});
+
+test("brak reakcji alergicznej daje nierozstrzygniętą informację tylko dla alergii związanej ze szczepionką", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const relevantUnknownAllergy = {
+    ...patient,
+    qualificationAlgorithmId: "priorix-mmr",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "Priorix", reaction: "" },
+        status: "unknown",
+        source: { kind: "other", description: "Nieustalona historia reakcji." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(relevantUnknownAllergy)["uncertain-allergy-history"], "unknown");
+
+  const unrelatedAllergy = {
+    ...relevantUnknownAllergy,
+    facts: {
+      ...relevantUnknownAllergy.facts,
+      allergies: [{
+        value: { allergen: "penicylina", reaction: "" },
+        status: "unknown",
+        source: { kind: "other", description: "Nieustalona historia reakcji." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(unrelatedAllergy)["uncertain-allergy-history"], undefined);
+});
