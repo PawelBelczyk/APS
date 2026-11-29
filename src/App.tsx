@@ -49,6 +49,8 @@ export default function App() {
   const [feedback, setFeedback] = useState("");
   const [score, setScore] = useState(0);
   const [mistakes, setMistakes] = useState(0);
+  const [decisionPointAwarded, setDecisionPointAwarded] = useState(false);
+  const [decisionMistakeRecorded, setDecisionMistakeRecorded] = useState(false);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
 
   const correctChoice: Choice = getCaseDecisionChoice(patient.expectedOutcome);
@@ -79,7 +81,7 @@ export default function App() {
     setChoice(value);
     const correct = value === correctChoice;
     if (correct) {
-      setScore((n) => n + 10);
+      if (!decisionPointAwarded) { setScore((n) => n + 10); setDecisionPointAwarded(true); }
       setFeedback(
         value === "consult"
           ? "Prawidłowo. W tym przypadku potrzebna jest indywidualna konsultacja i weryfikacja dokumentacji przed podjęciem decyzji."
@@ -95,7 +97,7 @@ export default function App() {
         setFeedback((current) => current + " Dodatkowo: nie używaj automatycznie preparatu przyniesionego przez pacjenta. Niezależnie od decyzji klinicznej oceń procedurę apteki i możliwość wiarygodnego potwierdzenia warunków transportu/przechowywania zgodnie z ChPL; w razie wątpliwości nie używaj tego preparatu.");
       }
     } else {
-      setMistakes((n) => n + 1);
+      if (!decisionMistakeRecorded) { setMistakes((n) => n + 1); setDecisionMistakeRecorded(true); }
       setFeedback(
         value === "proceed"
           ? "Nie przechodź do podania. W tym przypadku istnieje nierozstrzygnięty problem kliniczny lub formalny."
@@ -107,7 +109,7 @@ export default function App() {
 
   function reset() {
     setPhase("welcome"); setAsked([]); setConversationIndex(0); setChoice(null);
-    setFeedback(""); setScore(0); setMistakes(0);
+    setFeedback(""); setScore(0); setMistakes(0); setDecisionPointAwarded(false); setDecisionMistakeRecorded(false);
     setOwnVaccineEvent(Math.random() < 0.3);
     setAlgorithmAnswers({});
   }
