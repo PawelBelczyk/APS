@@ -26,3 +26,30 @@ test("brak faktu nie oznacza ujemnej informacji o alergii lub chorobie", () => {
   assert.deepEqual(patient.facts.conditions, []);
   assert.equal(patient.facts.vaccinationHistory.completeness, "complete");
 });
+
+import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
+
+test("automatycznie pomija wyłącznie udokumentowane choroby i szczepienia", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-052");
+  assert.ok(patient);
+  const answers = getKnownPatientAnswers(patient);
+  assert.equal(answers["prior-pcv13"], "yes");
+  assert.equal(answers["any-pneumo-vaccine"], "yes");
+});
+
+test("deklaracja pacjenta nie jest automatycznie traktowana jako potwierdzony fakt", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient);
+  const answers = getKnownPatientAnswers(patient);
+  assert.equal(answers["transplant-pneumo"], undefined);
+  assert.equal(answers["high-risk-pneumo"], undefined);
+});
+
+test("niekompletna lub mieszana historia nie generuje automatycznych odpowiedzi przeczących", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient);
+  const answers = getKnownPatientAnswers(patient);
+  assert.equal(answers["any-pneumo-vaccine"], undefined);
+  assert.equal(answers["prior-pcv13"], undefined);
+  assert.equal(answers["prior-ppsv23"], undefined);
+});
