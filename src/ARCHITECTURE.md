@@ -29,6 +29,7 @@ Katalog `features` grupuje operacje według obszaru produktu, a nie według rodz
 
 Docelowe moduły:
 - `features/patient-profile` — aktualizacja, walidacja i prezentacja faktów pacjenta.
+- `features/visit/useVisit.ts` — stan i przebieg wizyty: aktywny algorytm, odpowiedzi, widoczne pytania, ocena, postęp, decyzja, punktacja, reset i wybór kolejnego scenariusza.
 - `features/visit` — stan wizyty, przejścia między etapami, odpowiedzi i wynik ćwiczenia.
 - `features/qualification` — koordynacja danych wejściowych i wywołania silnika; bez kopiowania reguł klinicznych.
 - `features/learning-resources` — materiały edukacyjne i źródła.
@@ -39,7 +40,7 @@ Moduły funkcjonalne mogą korzystać z domeny, ale domena nie może importować
 
 - Komponenty prezentacyjne pokazują dane i zgłaszają intencje użytkownika przez callbacki.
 - Nie powinny samodzielnie implementować reguł klinicznych ani mutować modelu pacjenta.
-- `App.tsx` jest obecnie kompozytorem głównego widoku i właścicielem części stanu wizyty. To nadal zbyt duży komponent; kolejnym etapem będzie przeniesienie koordynacji wizyty do hooka/modułu `features/visit`, a następnie wydzielenie widoków etapów.
+- `App.tsx` jest kompozytorem głównego widoku. Przechowuje wybór pacjenta, nadpisania faktów i stan panelu zasobów, a przebieg wizyty deleguje do `features/visit/useVisit.ts`. Nadal zawiera markup wszystkich etapów i obsługę formularzy profilu — kolejnym etapem będzie wydzielenie widoków etapów oraz adapterów zdarzeń do mniejszych komponentów.
 - Nie należy tworzyć abstrakcji tylko po to, by zmniejszyć liczbę linii. Wydzielenie ma mieć jedną odpowiedzialność i testowalny kontrakt.
 
 ## Zasady zależności
@@ -55,7 +56,7 @@ Moduły funkcjonalne mogą korzystać z domeny, ale domena nie może importować
 ## Kolejność dalszej refaktoryzacji
 
 1. Wydzielić i przetestować operacje domenowe profilu pacjenta. **Wykonane.**
-2. Wydzielić zarządzanie stanem wizyty i synchronizację odpowiedzi z profilem do `features/visit`; dodać testy regresyjne zmiany faktów i odpowiedzi zależnych.
+2. Wydzielić zarządzanie stanem wizyty do `features/visit/useVisit.ts`. **Wykonane.** Synchronizacja faktów i odpowiedzi nadal wymaga testów integracyjnych; hook nie jest jeszcze pełną granicą dla operacji profilu.
 3. Podzielić `QualificationInterview` na mniejsze komponenty: pytanie, historia, profil pacjenta, formularz faktu i historia szczepień.
 4. Podzielić widoki `App` na etapy wizyty i panel zasobów.
 5. Dopiero potem rozważyć trwały zapis danych lub backend. Warstwa persystencji nie może być mieszana z algorytmami klinicznymi.
