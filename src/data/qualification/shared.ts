@@ -65,7 +65,7 @@ export const liveVaccineSafetyQuestions: AlgorithmQuestion[] = [
 ];
 
 export const liveVaccineSafetyRules: AlgorithmRule[] = [
-  { id: "live-vaccine-pregnancy", when: [{ questionId: "pregnancy", answer: "yes" }], outcome: "do_not_vaccinate", explanation: "Nie podawaj żywej szczepionki w ciąży, jeżeli ciąża jest przeciwwskazaniem w ChPL danego produktu. Zweryfikuj dokumentację konkretnej szczepionki.", source: "ChPL konkretnej żywej szczepionki, punkt 4.3" },
+  { id: "live-vaccine-pregnancy", when: [{ questionId: "pregnancy", answer: "yes" }], outcome: "medical_review", explanation: "Ciąża może być przeciwwskazaniem do konkretnej żywej szczepionki. Zatrzymaj decyzję i sprawdź, czy aktualna ChPL danego produktu wymienia ciążę jako przeciwwskazanie; nie przenoś tej reguły automatycznie na wszystkie produkty.", source: "ChPL konkretnej żywej szczepionki, punkty 4.3 i 4.6" },
   { id: "live-vaccine-severe-immunodeficiency", when: [{ questionId: "severe-immunodeficiency", answer: "yes" }], outcome: "medical_review", explanation: "Wstrzymaj decyzję i ustal dokładny rodzaj niedoboru odporności lub immunosupresji. Znaczenie i zakres przeciwwskazania zależą od produktu oraz sytuacji klinicznej.", source: "ChPL konkretnej żywej szczepionki, punkty 4.3–4.4" },
   { id: "live-vaccine-blood-products", when: [{ questionId: "blood-products", answer: "yes" }], outcome: "medical_review", explanation: "Ustal rodzaj preparatu krwi/immunoglobuliny i datę podania. Nie wyliczaj odstępu z pamięci — zastosuj aktualną tabelę z ChPL.", source: "ChPL konkretnej żywej szczepionki, punkt 4.5" },
 ];
