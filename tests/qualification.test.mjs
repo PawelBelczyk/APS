@@ -237,3 +237,25 @@ test("decyzja docelowa wynika z przypadku, a nie z losowego zdarzenia operacyjne
   assert.equal(getCaseDecisionChoice("defer"), "hold");
   assert.equal(getCaseDecisionChoice("need_more_information"), "hold");
 });
+
+test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  const expected = {
+    "patient-017": "need_more_information",
+    "patient-020": "need_more_information",
+    "patient-021": "proceed",
+    "patient-022": "need_more_information",
+    "patient-025": "proceed",
+    "patient-033": "need_more_information",
+    "patient-034": "need_more_information",
+    "patient-035": "consult",
+    "patient-036": "proceed",
+    "patient-037": "proceed",
+    "patient-038": "need_more_information",
+    "patient-039": "defer",
+  };
+  for (const [patientId, outcome] of Object.entries(expected)) {
+    assert.equal(byId.get(patientId)?.expectedOutcome, outcome, patientId);
+  }
+  assert.equal(new Set(patients.map((patient) => patient.id)).size, patients.length, "ID pacjentów muszą być unikalne");
+});
