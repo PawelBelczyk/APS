@@ -960,7 +960,7 @@ test("dialog Shingrix, MMR i PEP zachowuje krytyczne rozróżnienia kliniczne", 
   assert.equal(byId.get("patient-021")?.patientResponses?.["age-50-plus"].answer, "yes");
   assert.equal(byId.get("patient-021")?.patientResponses?.["past-zoster"].answer, "yes");
   assert.equal(byId.get("patient-021")?.patientResponses?.["active-zoster"].answer, "no");
-  assert.equal(byId.get("patient-022")?.patientResponses?.["previous-dose"].answer, "unknown");
+  assert.equal(byId.get("patient-022")?.patientResponses?.["mmr-complete-series"].answer, "unknown");
   assert.equal(byId.get("patient-022")?.patientResponses?.pregnancy.answer, "no");
   assert.equal(byId.get("patient-022")?.patientResponses?.["pregnancy-plans"].answer, "yes");
   assert.equal(byId.get("patient-044")?.patientResponses?.["high-risk-wound"].answer, "yes");
@@ -1372,7 +1372,7 @@ test("KZM nie pozwala automatycznie podać kolejnej dawki bez weryfikacji produk
   const algorithm = qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
-  answers["tbe-age"] = "yes";
+  answers["tbe-adult-18-plus"] = "yes";
   answers["tbe-exposure"] = "yes";
   answers["tbe-product"] = "yes";
   answers["tbe-fsme-product"] = "no";
