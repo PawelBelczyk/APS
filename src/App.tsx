@@ -8,7 +8,7 @@ import QualificationInterview from "./components/QualificationInterview";
 type Phase = "welcome" | "conversation" | "decision" | "outcome";
 type Choice = "hold" | "consult" | "proceed" | "redirect";
 const pharmacyVaccineCatalog = [
-  "COVID-19", "Grypa", "Krztusiec (Tdap)", "Kleszczowe zapalenie mózgu (KZM)",
+  "COVID-19", "Grypa", "Kleszczowe zapalenie mózgu (KZM)",
   "Błonica i tężec (szczepionka monowalentna lub dwuskładnikowa)",
   "Błonica, tężec i krztusiec (szczepionka skojarzona)", "HPV",
   "Pneumokoki", "Półpasiec", "Odra, świnka i różyczka (MMR)",
