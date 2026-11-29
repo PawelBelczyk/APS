@@ -536,3 +536,33 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .patient-fact-actions button:last-child{color:#987064}
 .patient-fact-actions button:hover{background:#f2f7f1;border-color:#cbd9c9}
 .patient-fact-capture .algorithm-back{margin:8px 0 0 8px;min-height:36px;font-size:10px}
+
+
+/* Discreet access to knowledge base and source documents */
+.game-top-actions{gap:9px}
+.resource-icon-button{width:36px;height:36px;display:grid;place-items:center;border:1px solid #e8ebe5;border-radius:10px;background:rgba(255,255,255,.82);color:#718075;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.resource-icon-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.resource-icon-button:hover{background:#f4f8f3;border-color:#cfdccf;color:#49694f}
+.resource-icon-button:focus-visible,.resource-close:focus-visible{outline:3px solid #c5d8c5;outline-offset:2px}
+.resource-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:22px;background:rgba(35,45,38,.34);backdrop-filter:blur(3px)}
+.resource-dialog{width:min(720px,100%);max-height:min(82vh,820px);overflow:auto;padding:clamp(18px,3vw,28px);border:1px solid #e7eae4;border-radius:18px;background:#fff;box-shadow:0 24px 80px rgba(28,39,30,.2)}
+.resource-dialog-header{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;padding-bottom:15px;border-bottom:1px solid #edf0ea}
+.resource-dialog-header h2{margin:5px 0 0;font:800 23px Manrope;color:#2f4135;letter-spacing:-.5px}
+.resource-close{width:34px;height:34px;flex:0 0 34px;border:1px solid #e8ebe5;border-radius:9px;background:#fff;color:#69766c;font-size:23px;line-height:1;cursor:pointer}
+.resource-dialog .learning-library-heading{padding:16px 0 13px}
+.resource-dialog .learning-library-heading h3{margin:0 0 6px;font:700 14px Manrope;color:#405547}
+.resource-dialog .learning-library-heading p,.resource-intro{font-size:11px;line-height:1.65;color:#758176}
+.resource-dialog .learning-library-list{gap:8px}
+.resource-link-list{display:grid;gap:8px;margin-top:14px}
+.resource-link-list a{display:grid;gap:4px;padding:12px 14px;border:1px solid #e9eee7;border-radius:10px;background:#fbfcfa;color:#49694f;text-decoration:none}
+.resource-link-list a:hover{border-color:#cbd9c9;background:#f5f9f4}
+.resource-link-list strong{font-size:11px;line-height:1.5}
+.resource-link-list span{font-size:10px;color:#7c897e}
+.resource-disclaimer{margin:16px 0 0;padding-top:12px;border-top:1px solid #edf0ea;font-size:10px;line-height:1.6;color:#8a958b}
+@media(max-width:650px){
+ .game-top-actions{gap:5px}
+ .resource-icon-button{width:33px;height:33px}
+ .resource-overlay{align-items:end;padding:8px}
+ .resource-dialog{max-height:88vh;border-radius:16px;padding:17px 14px}
+ .resource-dialog-header h2{font-size:20px}
+}
