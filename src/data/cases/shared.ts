@@ -17,6 +17,7 @@ export type PatientCase = {
   name: string;
   age: number;
   requestedVaccine: string;
+  qualificationAlgorithmId?: string;
   questionnaireId: "influenza-rsv-covid" | "shingles" | "live-attenuated" | "general";
   questionnaireTitle: string;
   publicIntroduction: string;
@@ -54,6 +55,8 @@ export function makeQuestions(answers: Record<string, string>): InterviewQuestio
 
 type ExpandedCaseInput = {
   id: string; name: string; age: number; vaccine: string;
+  qualificationAlgorithmId?: string;
+  expectedOutcome?: QualificationOutcome;
   questionnaireId: PatientCase["questionnaireId"]; questionnaireTitle: string;
   intro: string; health: string; fever: string; allergy: string; severe: string;
   chronic: string; bleeding: string; previous: string; recent: string; special: string;
@@ -68,6 +71,8 @@ export function makeExpandedCase(input: ExpandedCaseInput): PatientCase {
     name: input.name,
     age: input.age,
     requestedVaccine: input.vaccine,
+    qualificationAlgorithmId: input.qualificationAlgorithmId,
+    expectedOutcome: input.expectedOutcome ?? "need_more_information",
     questionnaireId: input.questionnaireId,
     questionnaireTitle: input.questionnaireTitle,
     publicIntroduction: input.intro,
