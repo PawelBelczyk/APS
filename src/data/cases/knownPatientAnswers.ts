@@ -4,6 +4,7 @@ import type {
   PatientConditionCode,
   PatientAllergyFact,
   PatientMedicationFact,
+  PatientFact,
 } from "./patientFacts";
 import type { ScreeningAnswer } from "../qualification/types";
 import { qualificationAlgorithms } from "../qualificationAlgorithms";
@@ -214,9 +215,7 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
 }
 
 function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const medications = facts.medications
-    .filter((fact) => fact.status === "documented")
-    .map((fact) => fact.value);
+  const medications = facts.medications.filter((fact) => fact.status !== "unknown");
   const answers: Record<string, ScreeningAnswer> = {};
   const immunosuppressants = [
     "prednizon", "prednisolon", "metotreksat", "azatiopryna", "mykofenolan",
@@ -227,21 +226,26 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
     "warfaryna", "acenokumarol", "apiksaban", "rywaroksaban", "dabigatran",
     "edoksaban", "heparyna", "enoksaparyna", "nadroparyna",
   ];
-  const searchable = (medication: PatientMedicationFact) =>
-    normalized(`${medication.name} ${medication.activeIngredient ?? ""} ${medication.purpose ?? ""}`);
-  const takingImmunosuppressant = medications.some((medication) =>
-    immunosuppressants.some((name) => searchable(medication).includes(normalized(name))),
+  const searchable = (fact: PatientFact<PatientMedicationFact>) =>
+    normalized(`${fact.value.name} ${fact.value.activeIngredient ?? ""}`);
+  const isUsableForQuestion = (fact: PatientFact<PatientMedicationFact>, questionId: string) =>
+    fact.status === "documented"
+    || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId);
+  const takingImmunosuppressant = (questionId: string) => medications.some((fact) =>
+    isUsableForQuestion(fact, questionId)
+    && immunosuppressants.some((name) => searchable(fact).includes(normalized(name))),
   );
-  const takingAnticoagulant = medications.some((medication) =>
-    anticoagulants.some((name) => searchable(medication).includes(normalized(name))),
+  const takingAnticoagulant = medications.some((fact) =>
+    isUsableForQuestion(fact, "bleeding-risk")
+    && anticoagulants.some((name) => searchable(fact).includes(normalized(name))),
   );
 
-  if (takingImmunosuppressant) {
-    for (const id of [
-      "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
-      "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
-      "increased-zoster-risk",
-    ]) setAnswer(answers, algorithmId, id, "yes");
+  for (const id of [
+    "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
+    "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
+    "increased-zoster-risk",
+  ]) {
+    if (takingImmunosuppressant(id)) setAnswer(answers, algorithmId, id, "yes");
   }
   if (takingAnticoagulant) setAnswer(answers, algorithmId, "bleeding-risk", "yes");
   return answers;
