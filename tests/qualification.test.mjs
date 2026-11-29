@@ -1432,6 +1432,11 @@ test("Shingrix uwzględnia ryzyko u młodych dorosłych, immunosupresję i przeb
   activeZoster["active-zoster"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, activeZoster).outcome, "defer_and_reassess");
 
+  const pregnancy = base();
+  pregnancy["age-50-plus"] = "yes";
+  pregnancy["pregnancy-shingrix"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, pregnancy).outcome, "defer_and_reassess");
+
   const underage = base();
   underage["age-50-plus"] = "no";
   underage["age-18-49"] = "no";
