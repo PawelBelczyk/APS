@@ -15,7 +15,12 @@
 - Każdy fakt zachowuje status i źródło. Rozróżniamy dane udokumentowane (`documented`) od deklaracji pacjenta (`patient_reported`) i informacji nieustalonych (`unknown`).
 - `PatientInterviewFact` przechowuje identyfikator pytania, odpowiedź silnika, dosłowną wypowiedź pacjenta i źródło. Dzięki temu odpowiedź z rozmowy może wrócić do silnika po ponownym otwarciu wizyty.
 - Brak wpisu nie jest odpowiedzią przeczącą. Niekompletna historia szczepień nie może być automatycznie uznana za brak wcześniejszych dawek.
-- `cases/knownPatientAnswers.ts` jest wspólną warstwą mapowania profilu na odpowiedzi algorytmu. Automatycznie uzupełnia wiek, jawnie udokumentowane czynniki ryzyka, rozpoznane rekordy szczepień i wcześniej zapisane odpowiedzi z rozmowy. Mapowania specyficzne dla produktu pozostają jawne.
+- `cases/knownPatientAnswers.ts` jest wspólną warstwą mapowania profilu na konkretne pytania aktywnego algorytmu. Sprawdza identyfikatory pytań w rejestrze algorytmów — nie tworzy odpowiedzi dla pytań z innych ścieżek.
+- Mapowanie obejmuje wiek, choroby i czynniki ryzyka, alergeny oraz reakcje, leki immunosupresyjne i przeciwkrzepliwe, tydzień ciąży, aktualną chorobę oraz historię szczepień (produkt, dawka, data i dokładność daty).
+- Kody chorób są szczegółowe tam, gdzie algorytm wymaga rozróżnienia klinicznego (np. ogólny niedobór odporności vs potwierdzony ciężki niedobór, przebyte vs aktywne półpasiec, HPV, GBS, zapalenie mięśnia sercowego po szczepieniu, zaburzenia krzepnięcia, kontakt z niemowlęciem).
+- Mapowanie jest konserwatywne: ogólna alergia na lek nie oznacza alergii na szczepionkę; łagodna reakcja nie jest ciężką anafilaksją; lek immunosupresyjny nie dowodzi ciężkiego niedoboru odporności; sam tydzień ciąży nie potwierdza ryzyka porodu przedwczesnego.
+- Daty i odstępy szczepień są wyliczane wyłącznie z dokładnych dat udokumentowanych i kompletnej historii, gdy brak nowszej nieznanej dawki. Pytania o bieżący sezon nie są rozstrzygane na podstawie samego faktu wcześniejszego szczepienia.
+- Odpowiedzi `no` są generowane tylko wtedy, gdy kompletna historia lub jawny fakt rzeczywiście to uzasadnia. Brak danych, data przybliżona, nieznane źródło lub niepełna historia pozostają nierozstrzygnięte.
 - Deklaracja wcześniejszego preparatu może uzupełnić nazwę zgłoszonej dawki, ale nie potwierdza dokumentacji ani kompletności historii. Dalsze pytania o dokumentację pozostają aktywne.
 - `cases/` — scenariusze pacjentów i przygotowane wypowiedzi używane w symulacji.
 
