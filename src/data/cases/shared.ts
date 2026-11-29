@@ -177,7 +177,7 @@ function classifyPatientConcept(
   for (const pattern of patterns) {
     for (const match of normalized.matchAll(new RegExp(pattern.source, "gu"))) {
       found = true;
-      const prefix = normalized.slice(Math.max(0, (match.index ?? 0) - 55), match.index);
+      const prefix = normalized.slice(Math.max(0, (match.index ?? 0) - 55), match.index ?? 0);
       const negated = /(?:\bnie\s+(?:mam|choruję|rozpoznano|zdiagnozowano|przyjmuję|stosuję|biorę|jestem|występuje|zgłaszam|leczę\s+się)\b[^.!?;,]{0,38}|\bbez\s+(?:rozpoznanych?\s+)?|\bbrak\s+(?:rozpoznanych?\s+)?)[\s,]*$/u.test(prefix);
       if (!negated) return "yes";
     }
@@ -216,7 +216,7 @@ const severeImmunodeficiencyPatterns = [
 ];
 
 const chronicNegativePatterns = [
-  /nie\s+(?:choruję|mam|rozpoznano\s+u\s+mnie)\s+(?:żadnych?\s+)?chor[oó]b\s+przewlekł\w*/u,
+  /nie\s+(?:choruję|mam|rozpoznano\s+u\s+mnie|zgłaszam)\s+(?:żadnych?\s+)?chor[oó]b\s+przewlekł\w*/u,\n  /nie\s+choruję\s+przewlekle/u,
   /nie\s+leczę\s+się\s+przewlekle/u,
   /bez\s+chor[oó]b\s+przewlekł\w*/u,
 ];
