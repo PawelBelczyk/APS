@@ -281,9 +281,9 @@ export const tetanusPostExposureAlgorithms: QualificationAlgorithm[] = [
     ],
     sources: [
       {
-        label: "GIS — Program Szczepień Ochronnych na rok 2026, profilaktyka poekspozycyjna przeciw tężcowi",
+        label: "GIS — Program Szczepień Ochronnych na rok 2027, część I.E — profilaktyka poekspozycyjna przeciw tężcowi",
         url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d",
-        sections: ["część I.C — szczepienia poekspozycyjne", "tabela „Profilaktyka poekspozycyjna przeciw tężcowi”"],
+        sections: ["część I.E — profilaktyka poekspozycyjna przeciw tężcowi", "tabela PEP"],
       },
       {
         label: "Medycyna Praktyczna — Szczepienia w stanach nagłych: tężec (15.07.2026)",
