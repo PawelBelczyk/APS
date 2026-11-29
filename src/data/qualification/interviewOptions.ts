@@ -294,7 +294,7 @@ export function getInterviewAnswerOptions(question: Pick<AlgorithmQuestion, "id"
     ];
   }
 
-  if (/age-|adult-patient|adult-18|age\d|wiek|lat.*ukoń|pełnoletn/.test(key)) {
+  if (/abrysvo-age|age-|adult-patient|adult-18|age\d|wiek|lat.*ukoń|pełnoletn/.test(key)) {
     return [
       option("yes", "Tak, spełniam kryterium wieku", "Wiek mieści się w wymaganym zakresie."),
       option("no", "Nie, nie spełniam kryterium wieku", "Wiek jest poza wymaganym zakresem."),
