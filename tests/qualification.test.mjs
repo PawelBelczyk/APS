@@ -879,3 +879,12 @@ test("dialog Shingrix, MMR i PEP zachowuje krytyczne rozróżnienia kliniczne", 
   assert.equal(byId.get("patient-046")?.patientResponses?.["last-dose-under-5y"].answer, "yes");
   assert.equal(byId.get("patient-049")?.patientResponses?.["tetanus-symptoms"].answer, "yes");
 });
+
+
+test("każdy przypadek przypisany do algorytmu ma przygotowane odpowiedzi pacjenta", () => {
+  const algorithmCases = patients.filter((patient) => patient.qualificationAlgorithmId);
+  assert.ok(algorithmCases.length > 0);
+  for (const patient of algorithmCases) {
+    assert.ok(patient.patientResponses, patient.id + ": przypadek algorytmiczny nie ma dialogu pacjenta");
+  }
+});
