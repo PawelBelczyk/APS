@@ -3,8 +3,7 @@ import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSa
 
 export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
   {
-      id: "priorix-mmr", evidenceRequirement: "documented",
-      pathway: "routine",
+      id: "priorix-mmr",pathway: "routine",
       vaccineType: "live_attenuated",
       productId: "priorix",
       vaccine: "Odra, świnka, różyczka (MMR)",
