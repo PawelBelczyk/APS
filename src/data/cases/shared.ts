@@ -88,7 +88,6 @@ export function makeExpandedCase(input: ExpandedCaseInput): PatientCase {
       severe: input.severe, chronic: input.chronic, bleeding: input.bleeding,
       previous: input.previous, recent: input.recent, special: input.special,
     }),
-    expectedOutcome: "need_more_information",
     explanation: "Nie podejmuj decyzji wyłącznie na podstawie krótkiego wywiadu. Ustal wskazanie, historię szczepień i odporności, konkretny preparat, schemat, przeciwwskazania oraz aktualne uprawnienia i zasady finansowania. Sprawdź aktualną ChPL.",
     learningPoints: input.learningPoints,
   };
