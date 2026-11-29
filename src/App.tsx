@@ -32,13 +32,16 @@ export default function App() {
   const [selectedPatientId, setSelectedPatientId] = useState(patients[0].id);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>({});
-  const activeAlgorithm = patient.requestedVaccine.toLowerCase().includes("półpaśc")
+  const requestedVaccine = patient.requestedVaccine.toLowerCase();
+  const activeAlgorithm = requestedVaccine.includes("półpaśc")
     ? qualificationAlgorithms.find((item) => item.id === "shingrix") ?? null
-    : patient.requestedVaccine.toLowerCase().includes("pneumokok")
+    : requestedVaccine.includes("pneumokok")
       ? qualificationAlgorithms.find((item) => item.id === "pneumococci-adults") ?? null
-      : patient.requestedVaccine.toLowerCase().includes("kleszczowemu zapaleniu mózgu") || patient.requestedVaccine.toLowerCase().includes("kzm")
+      : requestedVaccine.includes("kleszczowemu zapaleniu mózgu") || requestedVaccine.includes("kzm")
         ? qualificationAlgorithms.find((item) => item.id === "tick-borne-encephalitis") ?? null
-        : null;
+        : requestedVaccine.includes("hpv")
+          ? qualificationAlgorithms.find((item) => item.id === (requestedVaccine.includes("cervarix") ? "cervarix" : "gardasil-9")) ?? null
+          : null;
   const algorithmVisibleQuestions = activeAlgorithm
     ? activeAlgorithm.questions.filter((item) => !item.showWhen || algorithmAnswers[item.showWhen.questionId] === item.showWhen.answer)
     : [];
