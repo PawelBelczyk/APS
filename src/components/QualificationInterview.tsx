@@ -74,7 +74,9 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
-  const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);\n  const isPneumococcal = algorithm.id === "pneumococci-adults";\n  const categories = isPneumococcal ? questionCategories : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
+  const unansweredQuestions = visibleQuestions.filter((question) => answers[question.id] === undefined);
+  const isPneumococcal = algorithm.id === "pneumococci-adults";
+  const categories = isPneumococcal ? questionCategories : [{ id: "indication" as const, title: "Wywiad z pacjentem", description: "Wybierz temat, o który chcesz zapytać. Odpowiedzi pacjenta aktualizują ocenę algorytmu.", questionIds: visibleQuestions.map((question) => question.id) }];
   const selectedQuestion = visibleQuestions.find((question) => question.id === selectedQuestionId);
   const selectedResponse = selectedQuestion
     ? patient.patientResponses?.[selectedQuestion.id] ?? {
@@ -180,8 +182,7 @@ function PneumococcalConversation({ algorithm, patient, answers, onAnswer, evalu
                   return <button type="button"
                     className={"pneumo-question-choice" + (isAnswered ? " is-answered" : "") + (needsClarification ? " needs-clarification" : "")}
                     key={question.id}
-                    onClick={() => !isAnswered && setSelectedQuestionId(question.id)}
-                    disabled={isAnswered}
+                    onClick={() => setSelectedQuestionId(question.id)}
                     aria-label={(needsClarification ? "Wymaga wyjaśnienia: " : isAnswered ? "Odpowiedź zapisana: " : "Zapytaj pacjenta: ") + question.text}>
                     <strong>{questionTileLabels[question.id] ?? question.text}</strong>
                     {isAnswered
