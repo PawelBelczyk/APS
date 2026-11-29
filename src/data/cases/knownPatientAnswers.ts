@@ -81,7 +81,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
       codes.includes(fact.value)
       && fact.status !== "unknown"
       && (fact.status === "documented"
-        || algorithmId !== "pneumococci-adults" && !questionRequiresDocumentation(algorithmId, questionId)),
+        || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId)),
     );
   const mappings: Array<[string, PatientConditionCode[]]> = [
     ["risk-factor-pneumo", chronicRiskConditions],
@@ -406,11 +406,13 @@ function mapVaccinationAnswers(
     return answers;
   }
   if (hasAnyKnownDose) {
-    for (const id of ["previous-dose", "flu-current-season-dose", "covid-current-season-dose"]) {
-      // Pytania o konkretny sezon nie są rozstrzygane na podstawie samego faktu
-      // wcześniejszego szczepienia — data musi być osobno oceniona.
-      if (id === "previous-dose") setAnswer(answers, algorithmId, id, "yes");
+    // Ogólne pytanie o wcześniejszą dawkę może być wypełnione wyłącznie
+    // źródłem dopuszczonym przez metadane tego konkretnego pytania.
+    if (documented.length > 0 || (reported.length > 0 && !questionRequiresDocumentation(algorithmId, "previous-dose"))) {
+      setAnswer(answers, algorithmId, "previous-dose", "yes");
     }
+    // Pytania o konkretny sezon wymagają osobnej oceny daty i nie są
+    // rozstrzygane na podstawie samego faktu wcześniejszego szczepienia.
   } else if (completeDocumentedHistory) {
     setAnswer(answers, algorithmId, "previous-dose", "no");
   }
@@ -451,8 +453,9 @@ function mapVaccinationAnswers(
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
-    const matchingProduct = relevant.some((record) => normalized(record.productId) === expectedProduct);
-    const otherProduct = relevant.some((record) => normalized(record.productId) !== expectedProduct);
+    const documentedRelevant = relevant.filter((record) => record.status === "documented");
+    const matchingProduct = documentedRelevant.some((record) => normalized(record.productId) === expectedProduct);
+    const otherProduct = documentedRelevant.some((record) => normalized(record.productId) !== expectedProduct);
     if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
     else if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
   }
