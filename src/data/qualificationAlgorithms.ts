@@ -122,15 +122,21 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
     questions: [
       ...commonQuestions,
       {
-        id: "age",
-        text: "Ile lat ma pacjent?",
-        purpose: "Zweryfikuj wskazanie rejestracyjne: ≥50 lat albo ≥18 lat ze zwiększonym ryzykiem półpaśca. Osobno potwierdź krajowe kryteria realizacji i finansowania.",
+        id: "age-50-plus",
+        text: "Czy pacjent ma co najmniej 50 lat?",
+        purpose: "To jedna z grup objętych wskazaniem rejestracyjnym. Osobno potwierdź krajowe kryteria realizacji i finansowania.",
+      },
+      {
+        id: "age-18-49",
+        text: "Jeśli pacjent nie ma 50 lat: czy ma co najmniej 18 lat?",
+        purpose: "Wiek 18–49 lat wymaga dodatkowego potwierdzenia zwiększonego ryzyka półpaśca.",
+        showWhen: { questionId: "age-50-plus", answer: "no" },
       },
       {
         id: "increased-zoster-risk",
         text: "Jeśli pacjent ma 18–49 lat: czy istnieje udokumentowane zwiększone ryzyko półpaśca związane z chorobą lub leczeniem?",
         purpose: "Ustal konkretne rozpoznanie, terapię i dokumentację; samo ogólne stwierdzenie „obniżona odporność” nie wystarcza.",
-        showWhen: { questionId: "age", answer: "yes" },
+        showWhen: { questionId: "age-18-49", answer: "yes" },
       },
       {
         id: "active-zoster",
@@ -164,7 +170,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       },
       {
         id: "young-adult-no-risk-data",
-        when: [{ questionId: "age", answer: "yes" }, { questionId: "increased-zoster-risk", answer: "no" }],
+        when: [{ questionId: "age-50-plus", answer: "no" }, { questionId: "age-18-49", answer: "yes" }, { questionId: "increased-zoster-risk", answer: "no" }],
         outcome: "verify_eligibility",
         explanation: "Dla osoby poniżej 50 lat nie wykazano w wywiadzie warunku zwiększonego ryzyka wymaganego przez wskazanie rejestracyjne. Zweryfikuj wiek, wskazanie i aktualne krajowe kryteria.",
         source: "EMA Shingrix EPAR — wskazanie",
@@ -280,9 +286,9 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
     questions: [
       ...commonQuestions,
       {
-        id: "age-at-first-dose",
-        text: "Ile lat miał pacjent w dniu pierwszej dawki szczepionki HPV?",
-        purpose: "Dla Gardasil 9 schemat zależy od wieku w chwili pierwszej dawki: 9–14 lat lub 15 lat i więcej. Zweryfikuj schemat z aktualnej ChPL.",
+        id: "age-under-15-at-first-dose",
+        text: "Czy pacjent miał mniej niż 15 lat w dniu pierwszej dawki Gardasil 9?",
+        purpose: "Schemat 2- lub 3-dawkowy zależy od wieku w chwili pierwszej dawki. Sprawdź dokładne daty i aktualną ChPL.",
       },
       {
         id: "dose-dates",
@@ -414,14 +420,21 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
     questions: [
       ...commonQuestions,
       {
-        id: "arexvy-age",
-        text: "Ile lat ma pacjent?",
-        purpose: "Sprawdź kryterium ≥60 lat albo wiek 18–59 lat i zwiększone ryzyko zgodnie z aktualną ChPL.",
+        id: "age-60-plus",
+        text: "Czy pacjent ma co najmniej 60 lat?",
+        purpose: "Osoby w wieku 60 lat i starsze są objęte wskazaniem rejestracyjnym.",
+      },
+      {
+        id: "age-18-59",
+        text: "Jeśli pacjent nie ma 60 lat: czy ma co najmniej 18 lat?",
+        purpose: "W wieku 18–59 lat wymagane jest zwiększone ryzyko choroby dolnych dróg oddechowych RSV.",
+        showWhen: { questionId: "age-60-plus", answer: "no" },
       },
       {
         id: "increased-risk",
         text: "Jeśli pacjent ma 18–59 lat: czy występuje udokumentowane zwiększone ryzyko ciężkiej choroby dolnych dróg oddechowych RSV?",
         purpose: "Ustal rozpoznanie i podstawę zwiększonego ryzyka; nie uznawaj samego wieku poniżej 60 lat za wystarczające wskazanie.",
+        showWhen: { questionId: "age-18-59", answer: "yes" },
       },
       {
         id: "pregnancy-arexvy",
@@ -443,7 +456,7 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
       ...commonRules,
       {
         id: "younger-without-risk",
-        when: [{ questionId: "arexvy-age", answer: "yes" }, { questionId: "increased-risk", answer: "no" }],
+        when: [{ questionId: "age-60-plus", answer: "no" }, { questionId: "age-18-59", answer: "yes" }, { questionId: "increased-risk", answer: "no" }],
         outcome: "verify_eligibility",
         explanation: "U osoby w wieku 18–59 lat nie potwierdzono warunku zwiększonego ryzyka wymaganego we wskazaniu. Zweryfikuj kryteria z aktualnej ChPL.",
         source: "Arexvy ChPL, punkt 4.1",
@@ -498,7 +511,7 @@ export function evaluateAlgorithm(
   });
 
   const unansweredRequiredQuestions = visibleQuestions
-    .filter((question) => question.required !== false && !answers[question.id])
+    .filter((question) => question.required !== false && (!answers[question.id] || answers[question.id] === "unknown"))
     .map((question) => question.id);
 
   const matchedRules = algorithm.rules.filter((rule) =>
