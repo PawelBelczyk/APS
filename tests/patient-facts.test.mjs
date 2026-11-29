@@ -166,3 +166,35 @@ test("wspólny mapper nie uznaje braku danych o chorobach za odpowiedź przeczą
   assert.equal(answers["covid-risk-group"], undefined);
   assert.equal(answers["covid-severe-immunodeficiency"], undefined);
 });
+
+
+test("zapisane odpowiedzi z rozmowy wracają do silnika po ponownym otwarciu wizyty", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const updatedPatient = {
+    ...patient,
+    qualificationAlgorithmId: "covid19-adults",
+    facts: {
+      ...patient.facts,
+      interviewAnswers: [
+        {
+          questionId: "covid-risk-group",
+          answer: "yes",
+          response: "Mam rozpoznaną chorobę przewlekłą.",
+          status: "patient_reported",
+          source: { kind: "patient_statement", description: "Odpowiedź zapisana w wywiadzie." },
+        },
+        {
+          questionId: "covid-severe-immunodeficiency",
+          answer: "unknown",
+          response: "Nie wiem, czy występuje ciężki niedobór odporności.",
+          status: "patient_reported",
+          source: { kind: "patient_statement", description: "Odpowiedź zapisana w wywiadzie." },
+        },
+      ],
+    },
+  };
+  const answers = getKnownPatientAnswers(updatedPatient);
+  assert.equal(answers["covid-risk-group"], "yes");
+  assert.equal(answers["covid-severe-immunodeficiency"], "unknown");
+});
