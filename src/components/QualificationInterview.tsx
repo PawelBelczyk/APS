@@ -371,7 +371,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       )}
 
       <details className="pneumo-dialogue-history patient-fact-capture">
-        <summary><span>Dodaj informację do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
+        <summary><span>Dodaj szczegół do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
         <div className="pneumo-history-content">
           <p>Zapisz konkretną informację, którą pacjent właśnie przekazał. Zostanie oznaczona jako deklaracja pacjenta, nie jako potwierdzona dokumentacja.</p>
           <label className="interview-fact-field">
@@ -478,15 +478,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             {currentQuestion.purpose}
           </div>
 
-          <div className="interview-answer-prompt">Co zapisujesz w karcie pacjenta?</div>
+          <div className="interview-answer-prompt">Jak zapisujesz tę odpowiedź?</div>
           <div className="algorithm-answer-options contextual-answer-options" role="group" aria-label="Zapis informacji z rozmowy">
             <button type="button" onClick={() => saveInformation(patientResponse.answer)}>
-              <strong>Zapisz informację z rozmowy</strong>
-              <small>Przenieś do wywiadu konkretną odpowiedź pacjenta podaną powyżej.</small>
+              <strong>Zapisz odpowiedź pacjenta</strong>
+              <small>Pacjent potwierdził informację. Dodaj ją do wywiadu.</small>
             </button>
             <button type="button" onClick={() => saveInformation("unknown")}>
-              <strong>Nie udało się tego ustalić</strong>
-              <small>Pozostaw informację do sprawdzenia w dokumentacji lub podczas dalszej rozmowy.</small>
+              <strong>Nie mam tej informacji</strong>
+              <small>Oznacz jako nieustaloną i wróć do niej później.</small>
             </button>
           </div>
 
