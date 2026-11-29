@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type Dispatch, type SetStateAction } from "react";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice } from "../../data/caseDecision";
 import {
   evaluateAlgorithm,
@@ -16,7 +16,7 @@ export type VisitChoice = "hold" | "consult" | "proceed" | "redirect";
 export function useVisit(
   patient: PatientCase,
   patientFactsOverrides: Record<string, PatientFacts>,
-  setPatientFactsOverrides: React.Dispatch<React.SetStateAction<Record<string, PatientFacts>>>,
+  setPatientFactsOverrides: Dispatch<SetStateAction<Record<string, PatientFacts>>>,
 ) {
   const [algorithmAnswers, setAlgorithmAnswers] = useState<Record<string, ScreeningAnswer>>(
     () => getKnownPatientAnswers(patient),
