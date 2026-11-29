@@ -68,6 +68,23 @@ export default function App() {
   function ask(id: string) {
     setAsked((current) => current.includes(id) ? current : [...current, id]);
   }
+
+  function continueConversation() {
+    const currentQuestion = patient.interviewQuestions[conversationIndex];
+    if (!currentQuestion) return;
+    ask(currentQuestion.id);
+    setConversationIndex((index) => Math.min(index + 1, patient.interviewQuestions.length - 1));
+  }
+
+  function goBackToPreviousQuestion() {
+    setConversationIndex((index) => Math.max(index - 1, 0));
+  }
+
+  function finishConversation() {
+    const currentQuestion = patient.interviewQuestions[conversationIndex];
+    if (currentQuestion) ask(currentQuestion.id);
+    setPhase("decision");
+  }
   function decide(value: Choice) {
     setChoice(value);
     const correct = value === correctChoice;
@@ -157,10 +174,10 @@ export default function App() {
           <div className="patient-dialogue patient-reply"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.interviewQuestions[conversationIndex]?.answer ?? patient.publicIntroduction}”</p></div></div>
           {patient.interviewQuestions[conversationIndex] && <div className="answer-relevance"><strong>Notatka dla farmaceuty</strong>{patient.interviewQuestions[conversationIndex].relevance}</div>}
           <div className="conversation-controls">
-            <button className="algorithm-back" disabled={conversationIndex === 0} onClick={() => ask(patient.interviewQuestions[conversationIndex - 1].id)}>← Wróć</button>
+            <button className="algorithm-back" disabled={conversationIndex === 0} onClick={goBackToPreviousQuestion}>← Wróć</button>
             {conversationIndex < patient.interviewQuestions.length - 1
               ? <button className="game-primary" onClick={continueConversation}>Zadaj kolejne pytanie →</button>
-              : <button className="game-primary" onClick={() => setPhase("decision")}>Zakończ wywiad →</button>}
+              : <button className="game-primary" onClick={finishConversation}>Zakończ wywiad →</button>}
           </div>
           <p className="conversation-hint">Nie wypełniasz formularza — prowadzisz rozmowę. Zadawaj pytania, słuchaj odpowiedzi i dopytuj, gdy coś jest niejasne.</p>
         </div>
