@@ -1622,6 +1622,9 @@ test("brak chorób przewlekłych i brak immunosupresji są rozpoznawane niezale�
   const statement = "Nie choruję przewlekle i nie przyjmuję leków immunosupresyjnych.";
   assert.equal(classifyChronicRiskStatement(statement), "no");
   assert.equal(classifyImmunosuppressionStatement(statement), "no");
+  const secondStatement = "Nie zgłaszam chorób przewlekłych ani immunosupresji.";
+  assert.equal(classifyChronicRiskStatement(secondStatement), "no");
+  assert.equal(classifyImmunosuppressionStatement(secondStatement), "no");
 });
 
 test("stan po przeszczepieniu jest odrębnym sygnałem dla pytania o immunosupresję", () => {
