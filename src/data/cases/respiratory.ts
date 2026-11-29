@@ -115,7 +115,7 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Umiarkowana lub ciężka ostra choroba, zwłaszcza z gorączką, jest typowym powodem odroczenia.", "Nie utożsamiaj łagodnego kataru bez gorączki z ciężką ostrą chorobą.", "Po poprawie stanu przeprowadź aktualną kwalifikację i sprawdź ChPL."]
     },
   {
-      id: "patient-003", name: "Zosia Kaczmarek", age: 16, requestedVaccine: "Szczepienie przeciw COVID-19",
+      id: "patient-003", qualificationAlgorithmId: "covid19-adults", name: "Zosia Kaczmarek", age: 16, requestedVaccine: "Szczepienie przeciw COVID-19",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny — wymaga weryfikacji zakresu",
       publicIntroduction: "Mam 16 lat i chciałabym zaszczepić się przeciw COVID-19.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -147,7 +147,7 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Rozróżniaj alergię na pyłki od nadwrażliwości na składnik konkretnej szczepionki.", "Ustal, czy wystąpiła anafilaksja lub reakcja na wcześniejszą dawkę.", "Nie podejmuj decyzji bez identyfikacji preparatu i sprawdzenia ChPL."]
     },
   {
-      id: "patient-006", name: "Tomasz Lis", age: 73, requestedVaccine: "Szczepienie przeciw COVID-19",
+      id: "patient-006", qualificationAlgorithmId: "covid19-adults", name: "Tomasz Lis", age: 73, requestedVaccine: "Szczepienie przeciw COVID-19",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
       publicIntroduction: "Mam 73 lata i chciałbym przyjąć aktualną dawkę szczepienia przeciw COVID-19.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
@@ -168,7 +168,7 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Nie zakładaj obowiązkowego odstępu między każdą parą szczepionek.", "Sprawdź aktualne zalecenia dotyczące jednoczesnego lub sekwencyjnego podania.", "Uwzględnij reakcje po poprzedniej dawce i stan pacjenta."]
     },
   {
-      id: "patient-008", name: "Ola Bielecka", age: 31, requestedVaccine: "Szczepienie przeciw COVID-19",
+      id: "patient-008", qualificationAlgorithmId: "covid19-adults", name: "Ola Bielecka", age: 31, requestedVaccine: "Szczepienie przeciw COVID-19",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
       publicIntroduction: "Chciałabym się dziś zaszczepić, ale od wczoraj mam kaszel i wysoką gorączkę.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: ["Kaszel i gorączka 39,0°C od wczoraj"] },
@@ -189,7 +189,7 @@ export const respiratoryPatients: PatientCase[] = [
       learningPoints: ["Nie zakładaj refundacji na podstawie samego wieku.", "Porównaj dostępne preparaty z aktualnymi zaleceniami dla grupy wieku.", "Sprawdź wskazania i przeciwwskazania konkretnej szczepionki."]
     },
   {
-      id: "patient-011", name: "Magda Bąk", age: 39, requestedVaccine: "Szczepienie przeciw COVID-19",
+      id: "patient-011", qualificationAlgorithmId: "covid19-adults", name: "Magda Bąk", age: 39, requestedVaccine: "Szczepienie przeciw COVID-19",
       questionnaireId: "general", questionnaireTitle: "Kwestionariusz ogólny",
       publicIntroduction: "Chciałabym przyjąć szczepienie przeciw COVID-19 przed sezonem infekcyjnym.",
       medicalHistory: { diseases: [], medications: [], allergies: [], previousReactions: [], currentSymptoms: [] },
