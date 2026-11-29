@@ -123,7 +123,7 @@ export const patients: PatientCase[] = [
         answer: "Nie, nie karmię piersią.",
         relevance: "Uwzględnij aktualne informacje o konkretnym preparacie i zalecenia dotyczące laktacji.",
       },
-    
+    ],
     expectedOutcome: "need_more_information",
     explanation:
       "Wywiad wstępny nie wystarcza do automatycznego rozstrzygnięcia kwalifikacji. Trzeba ustalić konkretny preparat, sprawdzić jego aktualną ChPL i zebrać wymagane informacje zgodnie z procedurą.",
