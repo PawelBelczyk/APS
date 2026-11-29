@@ -21,21 +21,58 @@ export type AlgorithmEvaluation = {
  * Priorytet: przeciwwskazanie > konsultacja > odroczenie > weryfikacja > kompletność.
  * Nie zwraca automatycznej decyzji "podaj szczepionkę".
  */
+/**
+ * Zwraca pytania widoczne w aktualnej ścieżce wywiadu.
+ * Widoczność jest liczona rekurencyjnie, więc ukryte pytanie nadrzędne
+ * nie może ujawnić kolejnego pytania na podstawie starej odpowiedzi.
+ */
+export function getVisibleAlgorithmQuestions(
+  algorithm: QualificationAlgorithm,
+  answers: Record<string, ScreeningAnswer>,
+): QualificationAlgorithm["questions"] {
+  const questionsById = new Map(algorithm.questions.map((question) => [question.id, question]));
+  const visibility = new Map<string, boolean>();
+
+  function isVisible(questionId: string, visiting = new Set<string>()): boolean {
+    const cached = visibility.get(questionId);
+    if (cached !== undefined) return cached;
+    if (visiting.has(questionId)) return false;
+
+    const question = questionsById.get(questionId);
+    if (!question) return false;
+    if (!question.showWhen) {
+      visibility.set(questionId, true);
+      return true;
+    }
+
+    const nextVisiting = new Set(visiting);
+    nextVisiting.add(questionId);
+    const parentId = question.showWhen.questionId;
+    const visible = isVisible(parentId, nextVisiting)
+      && answers[parentId] === question.showWhen.answer;
+    visibility.set(questionId, visible);
+    return visible;
+  }
+
+  return algorithm.questions.filter((question) => isVisible(question.id));
+}
+
 export function evaluateAlgorithm(
   algorithm: QualificationAlgorithm,
   answers: Record<string, ScreeningAnswer>,
 ): AlgorithmEvaluation {
-  const visibleQuestions = algorithm.questions.filter((question) => {
-    if (!question.showWhen) return true;
-    return answers[question.showWhen.questionId] === question.showWhen.answer;
-  });
+  const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
+  const visibleQuestionIds = new Set(visibleQuestions.map((question) => question.id));
 
   const unansweredRequiredQuestions = visibleQuestions
     .filter((question) => question.required !== false && (!answers[question.id] || answers[question.id] === "unknown"))
     .map((question) => question.id);
 
   const matchedRules = algorithm.rules.filter((rule) =>
-    rule.when.every((condition) => answers[condition.questionId] === condition.answer),
+    rule.when.length > 0 && rule.when.every((condition) =>
+      visibleQuestionIds.has(condition.questionId)
+      && answers[condition.questionId] === condition.answer,
+    ),
   );
 
   const priority: AlgorithmOutcome[] = [
