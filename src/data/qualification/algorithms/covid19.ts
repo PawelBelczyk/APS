@@ -8,7 +8,7 @@ import { commonQuestions, commonRules } from "../shared";
  */
 export const covid19Algorithms: QualificationAlgorithm[] = [
   {
-    id: "covid19-adults", evidenceRequirement: "documented" as const,pathway: "routine",
+    id: "covid19-adults",pathway: "routine",
       vaccineType: "mrna",
       productId: "spikevax-xfg",
     vaccine: "COVID-19 — dorośli",
@@ -20,60 +20,60 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
-        id: "covid-adult-18-plus",
+        id: "covid-adult-18-plus", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent ukończył 18 lat?",
         purpose: "Algorytm obejmuje apteczną ścieżkę dla dorosłych. W sezonie 2026/2027 osoby poniżej 18 lat są szczepione w POZ po kwalifikacji lekarskiej.",
       },
       {
-        id: "covid-current-season-dose",
+        id: "covid-current-season-dose", evidenceRequirement: "documented" as const,
         text: "Czy pacjent otrzymał już dawkę szczepionki przeciw COVID-19 w sezonie 2026/2027?",
         purpose: "Ustal datę, nazwę preparatu i dawkę w dokumentacji. Standardowy schemat dla osób od 12 lat obejmuje jedną dawkę sezonową; dodatkowe dawki u osób z ciężkim niedoborem odporności wymagają decyzji lekarza.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-severe-immunodeficiency",
+        id: "covid-severe-immunodeficiency", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent ma ciężki niedobór odporności lub jest w trakcie intensywnego leczenia immunosupresyjnego?",
         purpose: "Nie jest to automatyczne przeciwwskazanie. Lekarz indywidualnie decyduje o dodatkowej dawce; w sezonie 2026/2027 minimalny odstęp wynosi 2 miesiące od poprzedniej dawki.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-risk-group",
+        id: "covid-risk-group", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent należy do grupy zwiększonego ryzyka ciężkiego COVID-19?",
         purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-pregnancy",
+        id: "covid-pregnancy", evidenceRequirement: "documented" as const,
         text: "Czy pacjentka jest w ciąży?",
         purpose: "Ciąża jest szczególnym wskazaniem do szczepienia. Nie traktuj jej jako przeciwwskazania; zweryfikuj aktualny program, preparat i pełną kwalifikację.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-healthcare-worker",
+        id: "covid-healthcare-worker", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent pracuje w ochronie zdrowia i ma bezpośredni kontakt z pacjentami?",
         purpose: "To jedna z grup, dla których szczepienie jest szczególnie zalecane, zwłaszcza przy kontakcie z pacjentami lub pensjonariuszami opieki długoterminowej.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-long-term-care",
+        id: "covid-long-term-care", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent mieszka w placówce opieki długoterminowej albo jest jej opiekunem?",
         purpose: "Pensjonariusze placówek opieki długoterminowej i ich opiekunowie należą do grup szczególnie wskazanych do szczepienia.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-myocarditis-history",
+        id: "covid-myocarditis-history", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy po wcześniejszej dawce szczepionki przeciw COVID-19 rozpoznano zapalenie mięśnia sercowego lub osierdzia?",
         purpose: "Wymaga indywidualnej oceny lekarskiej przed kolejną dawką. Nie utożsamiaj samego bólu w miejscu wkłucia z zapaleniem mięśnia sercowego.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-recent-infection",
+        id: "covid-recent-infection", evidenceRequirement: "documented" as const,
         text: "Czy pacjent przebył COVID-19 od ostatniej dawki lub w ostatnim czasie?",
         purpose: "Zakażenie nie jest przeciwwskazaniem samo w sobie. Ustal dokładną datę zakażenia i wyzdrowienia. Komunikat MZ na sezon 2026/2027 nie ustanawia sztywnego, trzymiesięcznego odstępu dla wszystkich pacjentów — nie koduj takiej granicy bez potwierdzenia w aktualnych wytycznych.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-product-confirmed",
+        id: "covid-product-confirmed", evidenceRequirement: "documented" as const,
         text: "Czy potwierdzono preparat, sezonową wersję, serię, termin ważności i warunki przechowywania?",
         purpose: "W sezonie 2026/2027 program publiczny wykorzystuje Spikevax XFG. Przed podaniem sprawdź etykietę, dawkę, ChPL i instrukcję rozmrażania/obrotu konkretnej ampułko-strzykawki.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
