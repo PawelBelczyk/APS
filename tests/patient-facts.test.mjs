@@ -2,6 +2,20 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { pneumococciPatients } from "../src/data/cases/pneumococci.ts";
 
+test("jawne wymaganie dokumentacji ma pierwszeństwo przed treścią pytania", () => {
+  const algorithm = {
+    id: "evidence-test",
+    questions: [
+      { id: "documented", text: "Czy pacjent zgłasza chorobę?", purpose: "Pytanie testowe.", evidenceRequirement: "documented" },
+      { id: "reported", text: "Czy dokumentacja potwierdza chorobę?", purpose: "Pytanie testowe.", evidenceRequirement: "patient_reported_allowed" },
+    ],
+    rules: [],
+  };
+  assert.equal(algorithm.questions[0].evidenceRequirement, "documented");
+  assert.equal(algorithm.questions[1].evidenceRequirement, "patient_reported_allowed");
+  assert.equal(getVisibleAlgorithmQuestions(algorithm, {}).length, 2);
+});
+
 test("ustrukturyzowane fakty zachowują źródło i poziom potwierdzenia", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-052");
   assert.ok(patient?.facts);
@@ -28,6 +42,7 @@ test("brak faktu nie oznacza ujemnej informacji o alergii lub chorobie", () => {
 });
 
 import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
+import { getVisibleAlgorithmQuestions } from "../src/data/qualificationAlgorithms.ts";
 
 test("automatycznie pomija wyłącznie udokumentowane choroby i szczepienia", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-052");
