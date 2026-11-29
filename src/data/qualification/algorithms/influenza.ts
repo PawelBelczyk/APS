@@ -7,7 +7,7 @@ import { commonQuestions, commonRules } from "../shared";
  */
 export const influenzaAlgorithms: QualificationAlgorithm[] = [
   {
-    id: "influenza-adults",pathway: "routine",
+    id: "influenza-adults", evidenceRequirement: "documented" as const,pathway: "routine",
       vaccineType: "inactivated",
       productId: "influenza-seasonal-product-family",
     vaccine: "Grypa — dorośli",
