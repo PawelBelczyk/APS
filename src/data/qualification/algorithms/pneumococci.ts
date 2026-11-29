@@ -44,7 +44,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
-          id: "any-pneumo-vaccine", evidenceRequirement: "documented" as const,
+          id: "any-pneumo-vaccine", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent kiedykolwiek otrzymał szczepionkę przeciw pneumokokom — również w dzieciństwie?",
           purpose: "Poproś o dokumentację szczepień, nazwę preparatu i datę każdej dawki. Nieznana lub niekompletna historia nie może być traktowana jak brak szczepienia.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
