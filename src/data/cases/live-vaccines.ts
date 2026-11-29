@@ -24,6 +24,7 @@ export const liveVaccinesPatients: PatientCase[] = [
 
 
 const mmrDialogue: Record<string, PatientInterviewResponse> = {
+  "adult-18-plus-mmr": { answer: "yes", response: "Mam 34 lata." },
   "acute-severe-illness": { answer: "no", response: "Czuję się dobrze, nie mam gorączki ani ostrej infekcji." },
   "severe-allergy-to-product": { answer: "no", response: "Nie wystąpiła u mnie ciężka reakcja po szczepieniu ani na składniki Priorix." },
   "uncertain-allergy-history": { answer: "no", response: "Nie mam niejasnej historii anafilaksji ani ciężkiej alergii." },
