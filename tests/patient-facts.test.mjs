@@ -792,7 +792,7 @@ test("deklarowany tydzień ciąży nie wypełnia pytania wymagającego potwierdz
 
 
 test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej historii", () => {
-  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
   assert.ok(patient?.facts);
   const reportedDose = {
     vaccine: "RSV",
