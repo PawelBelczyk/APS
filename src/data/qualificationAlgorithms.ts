@@ -655,6 +655,20 @@ export const qualificationAlgorithms: QualificationAlgorithm[] = [
         source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
       },
       {
+        id: "pneumo-pcv13-short-interval-without-high-risk",
+        when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "no" }],
+        outcome: "defer_and_reassess",
+        explanation: "Nie potwierdzono czynnika wysokiego ryzyka uzasadniającego skrócenie odstępu. Po PCV13 zachowaj standardowy odstęp co najmniej 12 miesięcy przed kolejną dawką w tym schemacie.",
+        source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+      },
+      {
+        id: "pneumo-ppsv23-short-interval",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }],
+        outcome: "defer_and_reassess",
+        explanation: "Po PPSV23 nie potwierdzono wymaganego odstępu co najmniej 12 miesięcy przed rozważeniem kolejnej dawki PCV20/PCV21. Nie przenoś krótszego odstępu z innych schematów.",
+        source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+      },
+      {
         id: "pneumo-interval-too-short",
         when: [{ questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "interval-8w-pneumo", answer: "no" }],
         outcome: "defer_and_reassess",
