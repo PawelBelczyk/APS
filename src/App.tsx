@@ -47,7 +47,6 @@ export default function App() {
     : null;
   const [phase, setPhase] = useState<Phase>("welcome");
   const [asked, setAsked] = useState<string[]>([]);
-  const [activeQuestion, setActiveQuestion] = useState<string | null>(null);
   const [conversationIndex, setConversationIndex] = useState(0);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [feedback, setFeedback] = useState("");
@@ -62,12 +61,10 @@ export default function App() {
   const [ownVaccineStatementAccepted, setOwnVaccineStatementAccepted] = useState(false);
 
   const correctChoice: Choice = ownVaccineEvent ? "hold" : algorithmChoice ?? (patient.expectedOutcome === "consult" ? "consult" : patient.expectedOutcome === "out_of_scope" ? "redirect" : patient.expectedOutcome === "proceed" ? "proceed" : "hold");
-  const question = patient.interviewQuestions.find((item) => item.id === activeQuestion);
   const conversationProgress = shingrixAlgorithm ? algorithmVisibleQuestions.filter((item) => algorithmAnswers[item.id] !== undefined).length / Math.max(algorithmVisibleQuestions.length, 1) : asked.length / patient.interviewQuestions.length;
   const progress = useMemo(() => Math.round(conversationProgress * 75 + (phase === "decision" || phase === "outcome" ? 25 : 0)), [conversationProgress, phase]);
 
   function ask(id: string) {
-    setActiveQuestion(id);
     setAsked((current) => current.includes(id) ? current : [...current, id]);
   }
   function decide(value: Choice) {
@@ -102,7 +99,7 @@ export default function App() {
   }
 
   function reset() {
-    setPhase("welcome"); setAsked([]); setActiveQuestion(null); setConversationIndex(0); setChoice(null);
+    setPhase("welcome"); setAsked([]); setConversationIndex(0); setChoice(null);
     setFeedback(""); setScore(0); setMistakes(0);
     setOwnVaccineEvent(Math.random() < 0.3);
     setOwnVaccineName(""); setOwnVaccineBatch(""); setOwnVaccineExpiry(""); setOwnVaccineSignedAt("");
