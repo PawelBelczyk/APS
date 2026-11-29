@@ -214,7 +214,7 @@ test("przeciwwskazanie ma pierwszeństwo przed konsultacją", () => {
   const result = evaluateAlgorithm(algorithm, { parent: "yes", child: "yes", independent: "yes" });
   assert.equal(result.outcome, "do_not_vaccinate");
   assert.deepEqual(result.matchedRuleIds, ["child-block", "independent-review"]);
-  assert.match(result.explanation, /Block rule/);
+  assert.match(result.explanation, /Child rule/);
   assert.match(result.explanation, /Review rule/);
 });
 
