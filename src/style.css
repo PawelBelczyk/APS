@@ -331,3 +331,6 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .procedure-summary li{padding-left:3px;font-size:10px;color:#56645a}
 .procedure-summary li span{display:block;margin-top:3px;line-height:1.5;color:#7f8a81}
 .procedure-summary>p{font-size:9px;color:#9a6a18}
+
+.algorithm-result-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.algorithm-result-actions .game-primary{margin-left:auto}
