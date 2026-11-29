@@ -53,3 +53,19 @@ const commonRules: AlgorithmRule[] = [
 ];
 
 export { commonQuestions, commonRules };
+
+
+// Wspólna warstwa bezpieczeństwa dla szczepionek żywych.
+// Reguły ogólne wymagają doprecyzowania w algorytmie konkretnego produktu i jego ChPL.
+export const liveVaccineSafetyQuestions: AlgorithmQuestion[] = [
+  { id: "pregnancy", text: "Czy pacjentka jest w ciąży lub może być w ciąży?", purpose: "Ciąża może być przeciwwskazaniem do szczepionki żywej. Zastosuj reguły i ChPL konkretnego produktu." },
+  { id: "severe-immunodeficiency", text: "Czy występuje ciężki niedobór odporności albo aktualne leczenie immunosupresyjne?", purpose: "Żywe szczepionki mogą być przeciwwskazane przy określonych niedoborach odporności lub terapiach. Ustal rozpoznanie, lek, dawkę i czas terapii." },
+  { id: "blood-products", text: "Czy w ostatnim czasie podano krew, preparaty krwi lub immunoglobuliny?", purpose: "Przeciwciała biernie nabyte mogą zaburzać odpowiedź na niektóre żywe szczepionki. Ustal produkt i datę; odstęp zależy od ChPL." },
+  { id: "recent-live-vaccine", text: "Czy w ostatnim czasie podano inną szczepionkę żywą? Jaki preparat i kiedy?", purpose: "Sprawdź wymagane odstępy między szczepionkami żywymi oraz możliwość podania tego samego dnia zgodnie z ChPL." },
+];
+
+export const liveVaccineSafetyRules: AlgorithmRule[] = [
+  { id: "live-vaccine-pregnancy", when: [{ questionId: "pregnancy", answer: "yes" }], outcome: "do_not_vaccinate", explanation: "Nie podawaj żywej szczepionki w ciąży, jeżeli ciąża jest przeciwwskazaniem w ChPL danego produktu. Zweryfikuj dokumentację konkretnej szczepionki.", source: "ChPL konkretnej żywej szczepionki, punkt 4.3" },
+  { id: "live-vaccine-severe-immunodeficiency", when: [{ questionId: "severe-immunodeficiency", answer: "yes" }], outcome: "medical_review", explanation: "Wstrzymaj decyzję i ustal dokładny rodzaj niedoboru odporności lub immunosupresji. Znaczenie i zakres przeciwwskazania zależą od produktu oraz sytuacji klinicznej.", source: "ChPL konkretnej żywej szczepionki, punkty 4.3–4.4" },
+  { id: "live-vaccine-blood-products", when: [{ questionId: "blood-products", answer: "yes" }], outcome: "medical_review", explanation: "Ustal rodzaj preparatu krwi/immunoglobuliny i datę podania. Nie wyliczaj odstępu z pamięci — zastosuj aktualną tabelę z ChPL.", source: "ChPL konkretnej żywej szczepionki, punkt 4.5" },
+];
