@@ -11,8 +11,8 @@ test("jawne wymaganie dokumentacji ma pierwszeństwo przed treścią pytania", (
     ],
     rules: [],
   };
-  assert.equal(algorithm.questions[0].evidenceRequirement, "documented");
-  assert.equal(algorithm.questions[1].evidenceRequirement, "patient_reported_allowed");
+  assert.equal(requiresDocumentedEvidence(algorithm.questions[0]), true);
+  assert.equal(requiresDocumentedEvidence(algorithm.questions[1]), false);
   assert.equal(getVisibleAlgorithmQuestions(algorithm, {}).length, 2);
 });
 
@@ -43,6 +43,7 @@ test("brak faktu nie oznacza ujemnej informacji o alergii lub chorobie", () => {
 
 import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
 import { getVisibleAlgorithmQuestions } from "../src/data/qualificationAlgorithms.ts";
+import { requiresDocumentedEvidence } from "../src/data/qualification/types.ts";
 
 test("automatycznie pomija wyłącznie udokumentowane choroby i szczepienia", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-052");
