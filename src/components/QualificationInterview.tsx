@@ -114,7 +114,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination }: Props) {
+function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
   const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
