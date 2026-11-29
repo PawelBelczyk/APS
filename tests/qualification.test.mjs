@@ -411,3 +411,86 @@ test("MMR korzysta ze wspólnej warstwy bezpieczeństwa szczepionek żywych", ()
   const rules = new Set(mmr.rules.map((item) => item.id));
   for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products"]) assert.ok(rules.has(id), id);
 });
+
+
+test("algorytmy krztuśca rozdzielają produkty Tdap i mają odrębny kwestionariusz", () => {
+  const adacel = qualificationAlgorithms.find((item) => item.id === "tdap-adacel-adults");
+  const boostrix = qualificationAlgorithms.find((item) => item.id === "tdap-boostrix-adults");
+  assert.ok(adacel && boostrix);
+  assert.equal(adacel.productId, "adacel");
+  assert.equal(boostrix.productId, "boostrix");
+  assert.notEqual(adacel.productId, boostrix.productId);
+  for (const algorithm of [adacel, boostrix]) {
+    const questionIds = new Set(algorithm.questions.map((question) => question.id));
+    for (const id of [
+      "adult-18-plus-pertussis",
+      "pregnancy-pertussis",
+      "primary-series-complete-pertussis",
+      "last-dose-over-10y-pertussis",
+      "contact-infant-pertussis",
+      "healthcare-worker-pertussis",
+      "encephalopathy-after-pertussis",
+      "gbs-after-tetanus-toxoid",
+      "progressive-neuro-disease-pertussis",
+      "product-confirmed-pertussis",
+    ]) assert.ok(questionIds.has(id), algorithm.id + ": brak pytania " + id);
+  }
+});
+
+test("algorytm krztuśca kieruje ciężarne do POZ i nie utożsamia ciąży z przeciwwskazaniem", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tdap-boostrix-adults");
+  assert.ok(algorithm);
+  const rule = algorithm.rules.find((item) => item.id === "pertussis-pregnancy");
+  assert.equal(rule?.outcome, "medical_review");
+  assert.match(rule?.explanation ?? "", /POZ/);
+  assert.notEqual(rule?.outcome, "do_not_vaccinate");
+});
+
+test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepełnego cyklu", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "tdap-adacel-adults");
+  assert.ok(algorithm);
+  const answers = {
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "adult-18-plus-pertussis": "yes",
+    "pregnancy-pertussis": "no",
+    "primary-series-complete-pertussis": "yes",
+    "last-dose-over-10y-pertussis": "yes",
+    "contact-infant-pertussis": "yes",
+    "healthcare-worker-pertussis": "no",
+    "encephalopathy-after-pertussis": "no",
+    "gbs-after-tetanus-toxoid": "no",
+    "progressive-neuro-disease-pertussis": "no",
+    "bleeding-risk": "no",
+    "product-confirmed-pertussis": "yes",
+  };
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.deepEqual(result.matchedRuleIds, ["pertussis-booster-due"]);
+
+  const unknownHistory = evaluateAlgorithm(algorithm, {
+    ...answers,
+    "primary-series-complete-pertussis": "unknown",
+  });
+  assert.equal(unknownHistory.outcome, "verify_eligibility");
+  assert.deepEqual(unknownHistory.matchedRuleIds, ["pertussis-primary-unknown"]);
+});
+
+test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
+  const byId = new Map(patients.map((patient) => [patient.id, patient]));
+  const expected = {
+    "patient-040": ["tdap-adacel-adults", "proceed"],
+    "patient-041": ["tdap-boostrix-adults", "consult"],
+    "patient-042": ["tdap-boostrix-adults", "need_more_information"],
+    "patient-043": ["tdap-adacel-adults", "consult"],
+  };
+  for (const [id, [algorithmId, outcome]] of Object.entries(expected)) {
+    const patient = byId.get(id);
+    assert.ok(patient, "brak przypadku " + id);
+    assert.equal(patient.qualificationAlgorithmId, algorithmId);
+    assert.equal(patient.expectedOutcome, outcome);
+    assert.equal(patient.questionnaireId, "pertussis");
+    assert.match(patient.questionnaireTitle, /krztusiec/i);
+  }
+});
