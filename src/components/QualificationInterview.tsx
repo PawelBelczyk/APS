@@ -110,7 +110,6 @@ function getQuestionRecordEvidence(questionId: string, patient: PatientCase) {
 
 function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact, onUpdatePatientFacts }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
-  const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [vaccineProduct, setVaccineProduct] = useState("pcv13");
   const [vaccineDate, setVaccineDate] = useState("");
@@ -156,12 +155,6 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       : [];
 
     onAnswer(currentQuestion.id, answer, clearIds);
-    setAskedQuestionIds((current) => {
-      const next = new Set(current);
-      clearIds.forEach((id) => next.delete(id));
-      next.add(currentQuestion.id);
-      return [...next];
-    });
     setSelectedQuestionId(null);
   }
 
