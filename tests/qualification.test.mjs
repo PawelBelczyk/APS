@@ -510,6 +510,8 @@ test("algorytmy krztuśca rozdzielają produkty Tdap i mają odrębny kwestionar
   assert.ok(adacel.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
   assert.ok(!boostrix.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
   assert.ok(adacel.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
+  assert.ok(adacel.questions.some((question) => question.id === "adacel-latex-sensitivity"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "adacel-latex-sensitivity"));
   assert.ok(!boostrix.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
   assert.ok(!boostrix.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
   assert.ok(boostrix.questions.some((question) => question.id === "boostrix-prior-pertussis-reaction"));
@@ -570,6 +572,7 @@ test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepeł
     "encephalopathy-after-pertussis": "no",
     "gbs-after-tetanus-toxoid": "no",
     "adacel-prior-serious-reaction": "no",
+    "adacel-latex-sensitivity": "no",
     "progressive-neuro-disease-pertussis": "no",
     "bleeding-risk": "no",
     "product-confirmed-pertussis": "yes",
@@ -643,6 +646,19 @@ test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciw
   assert.equal(adacelProgressiveResult.outcome, "medical_review");
   assert.ok(adacelProgressiveResult.matchedRuleIds.includes("adacel-progressive-neurological"));
   assert.ok(!boostrix.rules.some((rule) => rule.id === "adacel-progressive-neurological"));
+
+  const adacelLatex = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelLatex["adult-18-plus-pertussis"] = "yes";
+  adacelLatex["adacel-latex-sensitivity"] = "yes";
+  const adacelLatexResult = evaluateAlgorithm(adacel, adacelLatex);
+  assert.equal(adacelLatexResult.outcome, "medical_review");
+  assert.ok(adacelLatexResult.matchedRuleIds.includes("adacel-latex-sensitivity"));
+
+  const adacelBleeding = adacel.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
+  const boostrixBleeding = boostrix.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
+  assert.match(adacelBleeding?.explanation ?? "", /głębokiego podskórnego/);
+  assert.match(boostrixBleeding?.explanation ?? "", /co najmniej 2 minuty/);
+  assert.match(boostrixBleeding?.explanation ?? "", /donaczyniowo/);
 });
 
 test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
