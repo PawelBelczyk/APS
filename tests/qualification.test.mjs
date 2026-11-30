@@ -656,7 +656,7 @@ test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciw
 
   const adacelBleeding = adacel.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
   const boostrixBleeding = boostrix.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
-  assert.match(adacelBleeding?.explanation ?? "", /głębokiego podskórnego/);
+  assert.match(adacelBleeding?.explanation ?? "", /głębokiego podania podskórnego/);
   assert.match(boostrixBleeding?.explanation ?? "", /co najmniej 2 minuty/);
   assert.match(boostrixBleeding?.explanation ?? "", /donaczyniowo/);
 });
