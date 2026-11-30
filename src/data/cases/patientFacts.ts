@@ -51,6 +51,7 @@ export type PatientConditionCode =
   | "close_contact_with_infant"
   | "obesity_class_iii"
   | "active_malignancy"
+  | "hematologic_malignancy"
   | "autoimmune_disease"
   | "depression"
   | "neurodevelopmental_disorder"
