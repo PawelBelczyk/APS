@@ -1,6 +1,9 @@
 import { qualificationAlgorithms } from "../qualificationAlgorithms";
 import { requiresDocumentedEvidence, type ScreeningAnswer } from "../qualification/types";
 const algorithmById = new Map(qualificationAlgorithms.map((algorithm) => [algorithm.id, algorithm]));
+export function getAlgorithm(algorithmId: string) {
+  return algorithmById.get(algorithmId);
+}
 export function hasQuestion(algorithmId: string, questionId: string): boolean {
   return algorithmById.get(algorithmId)?.questions.some((question) => question.id === questionId) ?? false;
 }
