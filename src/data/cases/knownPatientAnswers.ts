@@ -305,9 +305,9 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   // Oceniaj osobno fragmenty wypowiedzi. Dzięki temu „bez gorączki, ale
   // mam dreszcze” nie zostanie błędnie potraktowane ani jako brak objawów,
   // ani jako gorączka.
-  const clauses = description.split(/[,;.!?]|\\bale\\b|\\bjednak\\b/);
+  const clauses = description.split(/[,;.!?]|\bale\b|\bjednak\b/);
   const isNegatedClause = (clause: string) =>
-    /(?:\\bbez\\b|\\bbrak\\b|\\bnie\\s+(?:mam|ma|wystepuje|wystepuja|odczuwam|zglasza)\\b)/.test(clause);
+    /(?:\bbez\b|\bbrak\b|\bnie\s+(?:mam|ma|wystepuje|wystepuja|odczuwam|zglasza)\b)/.test(clause);
   const containsPositiveSignal = (signals: string[]) =>
     clauses.some((clause) =>
       !isNegatedClause(clause) && signals.some((signal) => clause.includes(normalized(signal))),
