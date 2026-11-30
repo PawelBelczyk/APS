@@ -5,10 +5,14 @@ import { questionRequiresDocumentation, setAnswer } from "./patientAnswerMapperS
 const chronicRiskConditions: PatientConditionCode[] = [
   "diabetes", "asthma", "copd", "chronic_lung_disease", "chronic_heart_disease",
   "chronic_kidney_disease", "chronic_liver_disease", "asplenia", "smoking", "alcohol_use_disorder",
-  "hematopoietic_transplant", "solid_organ_transplant",
 ];
 const highRiskPneumoConditions: PatientConditionCode[] = [
   "immunodeficiency", "severe_immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
+];
+const pneumococcalRiskConditions: PatientConditionCode[] = [
+  ...chronicRiskConditions,
+  ...highRiskPneumoConditions,
+  "hematopoietic_transplant", "solid_organ_transplant",
 ];
 const immuneConditions: PatientConditionCode[] = [
   "immunodeficiency", "severe_immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant", "solid_organ_transplant",
@@ -25,7 +29,7 @@ export function mapConditionAnswers(facts: PatientFacts, algorithmId: string): R
           && !questionRequiresDocumentation(algorithmId, questionId)),
     );
   const mappings: Array<[string, PatientConditionCode[]]> = [
-    ["risk-factor-pneumo", chronicRiskConditions],
+    ["risk-factor-pneumo", pneumococcalRiskConditions],
     ["high-risk-pneumo", highRiskPneumoConditions],
     ["transplant-pneumo", ["hematopoietic_transplant"]],
     ["chronic-risk-flu", chronicRiskConditions],
