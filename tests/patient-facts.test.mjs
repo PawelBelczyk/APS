@@ -829,3 +829,30 @@ test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej histo
   assert.equal(hpvAnswers["hpv-previous-doses"], "yes");
   assert.equal(hpvAnswers["hpv-same-product"], undefined);
 });
+
+test("deklarowana dawka pneumokokowa nie potwierdza produktu ani odstępu wymagającego dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient?.facts);
+  const reportedDosePatient = {
+    ...patient,
+    qualificationAlgorithmId: "pneumococci-adults",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "partial",
+        records: [{
+          productId: "pcv20",
+          productName: "Prevenar 20",
+          vaccine: "pneumococci",
+          date: { value: "2025-03-01", precision: "exact", description: "Data podana przez pacjenta." },
+          status: "patient_reported",
+          source: { kind: "patient_statement", description: "Pacjent pamięta szczepienie." },
+        }],
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(reportedDosePatient);
+  assert.equal(answers["any-pneumo-vaccine"], "yes");
+  assert.equal(answers["prior-pcv20-21"], "unknown");
+  assert.equal(answers["interval-12m-pneumo"], "unknown");
+});
