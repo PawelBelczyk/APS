@@ -894,3 +894,23 @@ test("nowy deklarowany wpis usuwa starszą odpowiedź, która przestała być wi
   assert.equal(cleanedFacts.interviewAnswers.length, 0);
   assert.equal(finalAnswers["prior-pcv13"], "unknown");
 });
+
+test("negacja gorączki w opisie pacjenta nie jest błędnie mapowana jako ostra choroba", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const noFever = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      currentIllness: {
+        value: "Nie mam gorączki, tylko lekki katar.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Wywiad." },
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(noFever);
+  assert.equal(answers["acute-severe-illness"], undefined);
+  assert.equal(answers["tbe-acute-illness"], undefined);
+});
