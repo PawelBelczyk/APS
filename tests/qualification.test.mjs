@@ -503,11 +503,15 @@ test("algorytmy krztuśca rozdzielają produkty Tdap i mają odrębny kwestionar
       "contact-infant-pertussis",
       "healthcare-worker-pertussis",
       "encephalopathy-after-pertussis",
-      "gbs-after-tetanus-toxoid",
       "progressive-neuro-disease-pertussis",
       "product-confirmed-pertussis",
     ]) assert.ok(questionIds.has(id), algorithm.id + ": brak pytania " + id);
   }
+  assert.ok(adacel.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
+  assert.ok(adacel.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
+  assert.ok(boostrix.questions.some((question) => question.id === "boostrix-prior-pertussis-reaction"));
 });
 
 test("algorytm krztuśca kieruje ciężarne do POZ i nie utożsamia ciąży z przeciwwskazaniem", () => {
@@ -564,6 +568,7 @@ test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepeł
     "healthcare-worker-pertussis": "no",
     "encephalopathy-after-pertussis": "no",
     "gbs-after-tetanus-toxoid": "no",
+    "adacel-prior-serious-reaction": "no",
     "progressive-neuro-disease-pertussis": "no",
     "bleeding-risk": "no",
     "product-confirmed-pertussis": "yes",
@@ -608,6 +613,27 @@ test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciw
   assert.ok(complicationResult.matchedRuleIds.includes("boostrix-prior-thrombocytopenia-neuro-complication"));
 
   assert.ok(!adacel.questions.some((question) => question.id === "boostrix-prior-thrombocytopenia-neuro-complication"));
+
+  const boostrixReaction = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  boostrixReaction["adult-18-plus-pertussis"] = "yes";
+  boostrixReaction["boostrix-prior-pertussis-reaction"] = "yes";
+  const boostrixReactionResult = evaluateAlgorithm(boostrix, boostrixReaction);
+  assert.equal(boostrixReactionResult.outcome, "medical_review");
+  assert.ok(boostrixReactionResult.matchedRuleIds.includes("boostrix-prior-pertussis-reaction"));
+
+  const adacelGbs = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelGbs["adult-18-plus-pertussis"] = "yes";
+  adacelGbs["gbs-after-tetanus-toxoid"] = "yes";
+  const adacelGbsResult = evaluateAlgorithm(adacel, adacelGbs);
+  assert.equal(adacelGbsResult.outcome, "medical_review");
+  assert.ok(adacelGbsResult.matchedRuleIds.includes("adacel-gbs-after-tetanus"));
+
+  const adacelReaction = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelReaction["adult-18-plus-pertussis"] = "yes";
+  adacelReaction["adacel-prior-serious-reaction"] = "yes";
+  const adacelReactionResult = evaluateAlgorithm(adacel, adacelReaction);
+  assert.equal(adacelReactionResult.outcome, "medical_review");
+  assert.ok(adacelReactionResult.matchedRuleIds.includes("adacel-prior-serious-reaction"));
 });
 
 test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
