@@ -1085,3 +1085,48 @@ test("ciężki niedobór odporności jest również rozpoznawany w pytaniach o i
   };
   assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], "yes");
 });
+
+
+test("formularz leku zachowuje status stosowania, ocenę immunosupresji, dawkę i źródło", async () => {
+  const { addPatientReportedFact } = await import("../src/features/patient-profile/patientProfileUpdates.ts");
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const updated = addPatientReportedFact(patient.facts, {
+    kind: "medication",
+    name: "Prednizon",
+    activeIngredient: "prednizon",
+    purpose: "Leczenie choroby zapalnej",
+    treatmentStatus: "current",
+    immunosuppressiveEffect: "unknown",
+    systemic: "yes",
+    prednisoneEquivalentDailyMg: "20",
+    durationDays: "14",
+    evidenceStatus: "patient_reported",
+  });
+  const fact = updated.medications.at(-1);
+  assert.equal(fact.value.treatmentStatus, "current");
+  assert.equal(fact.value.immunosuppressiveEffect, "unknown");
+  assert.equal(fact.value.systemic, true);
+  assert.equal(fact.value.prednisoneEquivalentDailyMg, 20);
+  assert.equal(fact.value.durationDays, 14);
+  assert.equal(fact.status, "patient_reported");
+  assert.equal(fact.source.kind, "patient_statement");
+});
+
+test("jawna ocena braku działania immunosupresyjnego ma pierwszeństwo przed samą nazwą i dawką GKS", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      medications: [{
+        value: { name: "Prednizon", activeIngredient: "prednizon", treatmentStatus: "current", immunosuppressiveEffect: "no", systemic: true, prednisoneEquivalentDailyMg: 40, durationDays: 30 },
+        status: "documented",
+        source: { kind: "medical_record", description: "Ocena schematu leczenia." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], undefined);
+});
