@@ -877,7 +877,7 @@ test("COVID automatycznie uwzględnia wiek powyżej 60 lat, ale nie wyklucza inn
 test("mapper Shingrix uwzględnia choroby przewlekłe, autoimmunologiczne i depresję jako ryzyko", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-050");
   assert.ok(patient?.facts);
-  for (const code of ["diabetes", "chronic_heart_disease", "autoimmune_disease", "depression"]) {
+  for (const code of ["diabetes", "chronic_heart_disease", "autoimmune_disease", "depression", "active_malignancy", "hiv_infection", "solid_organ_transplant"]) {
     const profile = {
       ...patient,
       age: 35,
