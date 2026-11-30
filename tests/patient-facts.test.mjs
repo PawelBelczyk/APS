@@ -92,6 +92,7 @@ test("częściowa historia z potwierdzoną dawką nie oznacza braku innych prepa
   assert.equal(answers["prior-pcv15"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv21"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
 
