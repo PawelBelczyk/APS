@@ -31,6 +31,9 @@ const chronicRiskConditions: PatientConditionCode[] = [
 const highRiskPneumoConditions: PatientConditionCode[] = [
   "immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
 ];
+const immuneConditions: PatientConditionCode[] = [
+  "immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant",
+];
 const covidRiskConditions: PatientConditionCode[] = [
   ...immuneConditions,
   ...chronicRiskConditions,
@@ -43,9 +46,6 @@ const zosterRiskConditions: PatientConditionCode[] = [
   ...chronicRiskConditions,
   "autoimmune_disease",
   "depression",
-];
-const immuneConditions: PatientConditionCode[] = [
-  "immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant",
 ];
 const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
