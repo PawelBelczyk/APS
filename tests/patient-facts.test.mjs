@@ -1130,3 +1130,71 @@ test("jawna ocena braku działania immunosupresyjnego ma pierwszeństwo przed sa
   };
   assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], undefined);
 });
+
+
+test("mapper odrzuca nieprawidłowy tydzień ciąży i zachowuje poprawny zakres", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makeProfile = (week) => ({
+    ...patient,
+    qualificationAlgorithmId: "tdap-adacel-adults",
+    facts: {
+      ...patient.facts,
+      pregnancyWeek: {
+        value: week,
+        status: "documented",
+        source: { kind: "medical_record", description: "Dane testowe." },
+      },
+      interviewAnswers: [],
+    },
+  });
+
+  const invalid = getKnownPatientAnswers(makeProfile(0));
+  assert.equal(invalid["pregnancy-pertussis"], undefined);
+  assert.equal(invalid["pregnancy-week-27-36-pertussis"], undefined);
+
+  const valid = getKnownPatientAnswers(makeProfile(30));
+  assert.equal(valid["pregnancy-pertussis"], "yes");
+  assert.equal(valid["pregnancy-week-27-36-pertussis"], "yes");
+});
+
+test("negacja kilku objawów nie tworzy fałszywego wskazania do odroczenia w KZM", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = (description) => ({
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      currentIllness: {
+        value: description,
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Wywiad testowy." },
+      },
+      interviewAnswers: [],
+    },
+  });
+
+  assert.equal(getKnownPatientAnswers(profile("Nie mam gorączki ani dreszczy."))["tbe-acute-illness"], undefined);
+  assert.equal(getKnownPatientAnswers(profile("Bez gorączki, brak dreszczy."))["tbe-acute-illness"], undefined);
+});
+
+test("mapper zachowuje dodatni objaw po negacji innego objawu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      currentIllness: {
+        value: "Nie mam gorączki, ale mam dreszcze.",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Wywiad testowy." },
+      },
+      interviewAnswers: [],
+    },
+  };
+
+  assert.equal(getKnownPatientAnswers(profile)["tbe-acute-illness"], "yes");
+});
