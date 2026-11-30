@@ -204,6 +204,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
     if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
     if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
+    document.querySelector<HTMLDetailsElement>(".interview-tools-disclosure")?.setAttribute("open", "");
+    document.querySelector<HTMLDetailsElement>(".patient-fact-capture")?.setAttribute("open", "");
     document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -281,49 +283,49 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       />
 
       <details className="interview-tools-disclosure">
-        <summary><span>Profil pacjenta i narzędzia</span><small>Dokumentacja, historia szczepień i dodatkowe informacje</small></summary>
+        <summary>
+          <span>Profil pacjenta i narzędzia</span>
+          <small>Dokumentacja, historia szczepień i dodatkowe informacje</small>
+        </summary>
         <div className="interview-tools-content">
           {patient.facts && (
             <div className="training-context-disclosure">
-          <summary>
-            <span>Profil pacjenta i dostępna dokumentacja</span>
-            <small>Rozwiń tylko wtedy, gdy potrzebujesz sprawdzić szczegóły</small>
-          </summary>
-          <div className="training-context-content">
-            <PatientContextSummary patient={patient} />
-            <PatientRecordPanel
-              patient={patient}
-              algorithm={algorithm}
-              onEditFact={beginEditFact}
-              onRemoveFact={removePatientFact}
-            />
-          </div>
+              <div className="training-context-content">
+                <PatientContextSummary patient={patient} />
+                <PatientRecordPanel
+                  patient={patient}
+                  algorithm={algorithm}
+                  onEditFact={beginEditFact}
+                  onRemoveFact={removePatientFact}
+                />
+              </div>
             </div>
           )}
 
-            <VaccinationHistory
-        algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
-        vaccineProduct={vaccineProduct} setVaccineProduct={setVaccineProduct}
-        vaccineDate={vaccineDate} setVaccineDate={setVaccineDate}
-        vaccineDatePrecision={vaccineDatePrecision} setVaccineDatePrecision={setVaccineDatePrecision}
-        vaccinationSaved={vaccinationSaved} setVaccinationSaved={setVaccinationSaved}
-        onRecordVaccination={onRecordVaccination}
-      />
+          <VaccinationHistory
+            algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
+            vaccineProduct={vaccineProduct} setVaccineProduct={setVaccineProduct}
+            vaccineDate={vaccineDate} setVaccineDate={setVaccineDate}
+            vaccineDatePrecision={vaccineDatePrecision} setVaccineDatePrecision={setVaccineDatePrecision}
+            vaccinationSaved={vaccinationSaved} setVaccinationSaved={setVaccinationSaved}
+            onRecordVaccination={onRecordVaccination}
+          />
 
-      <PatientFactEditor
-        editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
-        factSaved={factSaved} setFactSaved={setFactSaved} conditionCode={conditionCode} setConditionCode={setConditionCode}
-        allergen={allergen} setAllergen={setAllergen} allergyReaction={allergyReaction} setAllergyReaction={setAllergyReaction}
-        medicationName={medicationName} setMedicationName={setMedicationName}
-        medicationIngredient={medicationIngredient} setMedicationIngredient={setMedicationIngredient}
-        medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
-        pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
-        illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
-        conditionOptions={conditionOptions} onSave={savePatientFact}
-        onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
-      />
+          <PatientFactEditor
+            editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
+            factSaved={factSaved} setFactSaved={setFactSaved} conditionCode={conditionCode} setConditionCode={setConditionCode}
+            allergen={allergen} setAllergen={setAllergen} allergyReaction={allergyReaction} setAllergyReaction={setAllergyReaction}
+            medicationName={medicationName} setMedicationName={setMedicationName}
+            medicationIngredient={medicationIngredient} setMedicationIngredient={setMedicationIngredient}
+            medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
+            pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
+            illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
+            conditionOptions={conditionOptions} onSave={savePatientFact}
+            onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
+          />
+        </div>
+      </details>
 
-      
       <InterviewSummary
         answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
         historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} visibleQuestions={visibleQuestions}
