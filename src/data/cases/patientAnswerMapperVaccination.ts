@@ -36,7 +36,7 @@ export function mapVaccinationAnswers(
   if (relevant.length === 0) {
     if (algorithmId === "pneumococci-adults" && completeDocumentedHistory) {
       setAnswer(answers, algorithmId, "any-pneumo-vaccine", "no");
-      for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20-21", "prior-pcv10-or-other"]) {
+      for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20", "prior-pcv21", "prior-pcv10-or-other"]) {
         setAnswer(answers, algorithmId, id, "no");
       }
     }
@@ -101,7 +101,8 @@ export function mapVaccinationAnswers(
       "prior-pcv13": ["pcv13"],
       "prior-pcv15": ["pcv15"],
       "prior-ppsv23": ["ppsv23"],
-      "prior-pcv20-21": ["pcv20", "pcv21"],
+      "prior-pcv20": ["pcv20"],
+      "prior-pcv21": ["pcv21"],
       "prior-pcv10-or-other": ["pcv10", "pcv7", "other"],
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
