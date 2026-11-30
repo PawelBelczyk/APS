@@ -25,24 +25,28 @@ export function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Rec
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = getAlgorithm(algorithmId);
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
-  const eggAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
+  const eggFacts = facts.allergies.filter((fact) =>
+    allergyMatches(fact.value, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
   );
-  const neomycinAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["neomycyna", "neomycin"]),
+  const eggAllergies = eggFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
+  const neomycinFacts = facts.allergies.filter((fact) =>
+    allergyMatches(fact.value, ["neomycyna", "neomycin"]),
   );
+  const neomycinAllergies = neomycinFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
 
-  if (eggAllergies.length > 0) {
+  if (eggFacts.length > 0) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
       if (questionId === "neomycin" || questionId === "tbe-severe-egg-allergy") continue;
-      if (questionId === "egg-allergy" && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+      if (eggAllergies.length === 0) {
+        setAnswer(answers, algorithmId, questionId, "unknown");
+      } else if (questionId === "egg-allergy" && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
         setAnswer(answers, algorithmId, questionId, "unknown");
       } else {
         setAnswer(answers, algorithmId, questionId, "yes");
       }
     }
     if (algorithmId === "tick-borne-encephalitis"
-      && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+      && (eggAllergies.length === 0 || eggAllergies.some((allergy) => !allergy.reaction?.trim()))) {
       setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "unknown");
     }
   }
@@ -54,7 +58,9 @@ export function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Rec
 
   if (neomycinAllergies.some(severeReaction)) {
     setAnswer(answers, algorithmId, "neomycin", "yes");
-  } else if (neomycinAllergies.some((allergy) => !allergy.reaction?.trim())) {
+  } else if (neomycinFacts.length > 0 && (
+    neomycinAllergies.length === 0 || neomycinAllergies.some((allergy) => !allergy.reaction?.trim())
+  )) {
     setAnswer(answers, algorithmId, "neomycin", "unknown");
   }
 
