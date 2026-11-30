@@ -1269,3 +1269,58 @@ test("mieszana historia Gardasil 9 i Cervarix nie jest uznawana za kontynuację 
   };
   assert.equal(getKnownPatientAnswers(mixedPatient)["hpv-same-product"], "no");
 });
+
+
+test("mapper leków pomija leczenie przeszłe i niekompletny schemat glikokortykosteroidu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makePatient = (medications) => ({
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: { ...patient.facts, medications },
+  });
+  const med = (value, status = "documented") => ({
+    value,
+    status,
+    source: { kind: status === "documented" ? "medical_record" : "patient_statement", description: "Dane testowe." },
+  });
+
+  const pastSteroid = med({
+    name: "Prednizon",
+    activeIngredient: "prednizon",
+    treatmentStatus: "past",
+    systemic: true,
+    prednisoneEquivalentDailyMg: 40,
+    durationDays: 30,
+  });
+  assert.equal(getKnownPatientAnswers(makePatient([pastSteroid]))["immunosuppression-flu"], undefined);
+
+  const shortCourse = med({
+    name: "Prednizon",
+    activeIngredient: "prednizon",
+    treatmentStatus: "current",
+    systemic: true,
+    prednisoneEquivalentDailyMg: 20,
+    durationDays: 13,
+  });
+  assert.equal(getKnownPatientAnswers(makePatient([shortCourse]))["immunosuppression-flu"], undefined);
+
+  const lowDose = med({
+    name: "Prednizon",
+    activeIngredient: "prednizon",
+    treatmentStatus: "current",
+    systemic: true,
+    prednisoneEquivalentDailyMg: 19,
+    durationDays: 30,
+  });
+  assert.equal(getKnownPatientAnswers(makePatient([lowDose]))["immunosuppression-flu"], undefined);
+
+  const unknownRoute = med({
+    name: "Prednizon",
+    activeIngredient: "prednizon",
+    treatmentStatus: "current",
+    prednisoneEquivalentDailyMg: 40,
+    durationDays: 30,
+  });
+  assert.equal(getKnownPatientAnswers(makePatient([unknownRoute]))["immunosuppression-flu"], undefined);
+});
