@@ -1148,7 +1148,6 @@ test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jaj
     ["postpartum-flu", "flu-postpartum"],
     ["age-60-plus-flu", "flu-age-60-plus"],
     ["chronic-risk-flu", "flu-chronic-risk"],
-    ["egg-allergy-flu", "flu-egg-allergy"],
     ["flu-recent-infection", "flu-recent-infection-recovered"],
     ["recent-other-vaccine-flu", "flu-recent-other-vaccine"],
   ]) {
@@ -1158,6 +1157,12 @@ test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jaj
     assert.equal(result.outcome, "proceed_to_full_assessment", questionId);
     assert.ok(result.matchedRuleIds.includes(ruleId), questionId);
   }
+
+  const eggAllergy = base();
+  eggAllergy["egg-allergy-flu"] = "yes";
+  const eggResult = evaluateAlgorithm(algorithm, eggAllergy);
+  assert.equal(eggResult.outcome, "medical_review");
+  assert.ok(eggResult.matchedRuleIds.includes("flu-egg-allergy"));
 
   const bleeding = base();
   bleeding["bleeding-risk"] = "yes";
