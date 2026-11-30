@@ -103,3 +103,9 @@ test("pediatric PCV10 history and invalid/future dates are never auto-mapped", (
   assert.equal(assess({ ...base, doses: [{ productId: "synflorix", date: "2020-01-01" }] }).status, "specialist_review");
   assert.equal(assess({ ...base, doses: [{ productId: "prevenar-13", date: "2027-01-01" }] }).status, "insufficient_data");
 });
+
+test("invalid assessment date cannot produce vaccine options", () => {
+  const result = assess({ ...base, assessedAt: "not-a-date" });
+  assert.equal(result.status, "insufficient_data");
+  assert.deepEqual(result.candidateNextProducts, []);
+});
