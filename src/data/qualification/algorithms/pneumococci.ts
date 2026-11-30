@@ -4,6 +4,8 @@ import { adultPneumococcalProductProfiles } from "../pneumococcalProducts";
 
 /** Product catalogue exposed to the adult screening workflow; it does not select a vaccine. */
 export const pneumococcalAdultProductCatalogue = adultPneumococcalProductProfiles;
+export { evaluatePneumococcalAdultSequence } from "../pneumococcalAdultSequences";
+export type { PneumococcalSequenceInput, PneumococcalSequenceResult, PneumococcalDose } from "../pneumococcalAdultSequences";
 
 export const pneumococciAlgorithms: QualificationAlgorithm[] = [
   {
