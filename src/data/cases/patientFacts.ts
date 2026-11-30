@@ -27,6 +27,7 @@ export type PatientConditionCode =
   | "immunosuppressive_treatment"
   | "asplenia"
   | "hematopoietic_transplant"
+  | "solid_organ_transplant"
   | "cochlear_implant"
   | "csf_leak"
   | "smoking"
