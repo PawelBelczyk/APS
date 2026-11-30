@@ -30,6 +30,7 @@ const chronicRiskConditions: PatientConditionCode[] = [
 ];
 const highRiskPneumoConditions: PatientConditionCode[] = [
   "immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
+  "solid_organ_transplant",
 ];
 const immuneConditions: PatientConditionCode[] = [
   "immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant",
@@ -41,14 +42,25 @@ const covidRiskConditions: PatientConditionCode[] = [
   "active_malignancy",
   "neurodevelopmental_disorder",
 ];
+// PSO 2027, część II.B: jawna lista grup ryzyka półpaśca.
+// Nie używamy ogólnej listy chorób przewlekłych, bo zawiera także palenie
+// i zaburzenia używania alkoholu, które nie są wymienione w tej grupie PSO.
 const zosterRiskConditions: PatientConditionCode[] = [
-  ...immuneConditions,
-  ...chronicRiskConditions,
-  "autoimmune_disease",
-  "depression",
-  "active_malignancy",
+  "immunodeficiency",
+  "immunosuppressive_treatment",
+  "hematopoietic_transplant",
   "hiv_infection",
+  "hematologic_malignancy",
   "solid_organ_transplant",
+  "chronic_heart_disease",
+  "chronic_liver_disease",
+  "chronic_lung_disease",
+  "asthma",
+  "copd",
+  "chronic_kidney_disease",
+  "autoimmune_disease",
+  "diabetes",
+  "depression",
 ];
 const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
