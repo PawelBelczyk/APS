@@ -86,13 +86,20 @@ export default function App() {
           onRecordVaccination={(record) => {
             const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
             const updatedFacts = addPatientReportedVaccination(currentFacts, record);
-            const updatedPatient = { ...patient, facts: updatedFacts };
+            // Nowy wpis deklarowany przez pacjenta unieważnia tylko wcześniejsze
+            // odpowiedzi, które mapper potrafi zastąpić tym faktem. Najpierw mapujemy
+            // bez zapisanych odpowiedzi rozmowy, aby stary wpis nie wygrał z nowym.
+            const patientWithoutInterviewOverrides = {
+              ...patient,
+              facts: { ...updatedFacts, interviewAnswers: [] },
+            };
+            const mappedAnswers = getKnownPatientAnswers(patientWithoutInterviewOverrides);
+            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
+            const updatedPatient = { ...patient, facts: cleanedFacts };
             setPatientFactsOverrides((current) => ({
               ...current,
-              [patient.id]: updatedFacts,
+              [patient.id]: cleanedFacts,
             }));
-            // Zapis faktu od razu aktualizuje odpowiedzi silnika. Deklaracja pacjenta
-            // uzupełnia znany produkt, ale nie potwierdza kompletności dokumentacji.
             setAlgorithmAnswers((current) => ({
               ...current,
               ...getKnownPatientAnswers(updatedPatient),
