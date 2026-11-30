@@ -57,12 +57,6 @@ const pertussisQuestions: AlgorithmQuestion[] = [
     showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
   },
   {
-    id: "progressive-neuro-disease-pertussis", evidenceRequirement: "patient_reported_allowed" as const,
-    text: "Czy występuje postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia?",
-    purpose: "Przy niestabilnej lub postępującej chorobie neurologicznej szczepienie należy odroczyć do czasu diagnostyki, ustalenia leczenia i stabilizacji.",
-    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
-  },
-  {
     id: "product-confirmed-pertussis", evidenceRequirement: "documented" as const,
     text: "Czy potwierdzono dokładny preparat Tdap, jego serię, termin ważności i warunki przechowywania?",
     purpose: "Adacel i Boostrix są odrębnymi produktami. Sprawdź aktualną ChPL wybranego preparatu; nie traktuj Tdap i Tdap-IPV jako automatycznie zamiennych.",
@@ -154,13 +148,6 @@ const pertussisRules: AlgorithmRule[] = [
     source: "Adacel ChPL, punkt 4.3; Boostrix ChPL, punkt 4.3",
   },
   {
-    id: "pertussis-progressive-neurological",
-    when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
-    outcome: "medical_review",
-    explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia wymagają oceny i stabilizacji przed szczepieniem.",
-    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
-  },
-  {
     id: "pertussis-bleeding-risk",
     when: [{ questionId: "bleeding-risk", answer: "yes" }],
     outcome: "medical_review",
@@ -232,6 +219,13 @@ const buildAlgorithm = (
           showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
         },
         {
+          id: "progressive-neuro-disease-pertussis",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy występuje postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia?",
+          purpose: "Adacel ChPL, punkt 4.4: nie należy podawać szczepionki do czasu określenia odpowiedniego leczenia i ustabilizowania choroby.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
           id: "adacel-prior-serious-reaction",
           evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy w ciągu 48 godzin po wcześniejszej szczepionce o podobnych składnikach wystąpiło poważne lub ciężkie działanie niepożądane?",
@@ -276,6 +270,13 @@ const buildAlgorithm = (
           when: [{ questionId: "gbs-after-tetanus-toxoid", answer: "yes" }],
           outcome: "medical_review",
           explanation: "Zespół Guillaina-Barrégo w ciągu 6 tygodni po szczepionce zawierającej toksoid tężcowy wymaga dokładnego rozważenia potencjalnych korzyści i ryzyka przed podaniem Adacel lub innej szczepionki zawierającej toksoid tężcowy.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+        {
+          id: "adacel-progressive-neurological",
+          when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia: zgodnie z ChPL Adacel nie należy podawać szczepionki do czasu określenia leczenia i ustabilizowania choroby.",
           source: "Adacel ChPL, punkt 4.4.",
         },
         {
