@@ -1198,3 +1198,74 @@ test("mapper zachowuje dodatni objaw po negacji innego objawu", () => {
 
   assert.equal(getKnownPatientAnswers(profile)["tbe-acute-illness"], "yes");
 });
+
+
+test("mapper HPV nie zgaduje preparatu na podstawie ogólnej informacji o szczepieniu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makeHpvPatient = (algorithmId, records) => ({
+    ...patient,
+    qualificationAlgorithmId: algorithmId,
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records,
+      },
+    },
+  });
+  const genericHpvDose = {
+    productId: "",
+    productName: "Szczepionka przeciw HPV",
+    vaccine: "hpv",
+    date: { value: "2022-01-15", precision: "exact", description: "Dokumentacja." },
+    doseNumber: 1,
+    status: "documented",
+    source: { kind: "medical_record", description: "Dokumentacja szczepienia." },
+  };
+  const genericAnswers = getKnownPatientAnswers(makeHpvPatient("gardasil-9", [genericHpvDose]));
+  assert.equal(genericAnswers["hpv-previous-doses"], "yes");
+  assert.equal(genericAnswers["hpv-same-product"], "unknown");
+
+  const cervarixDose = {
+    ...genericHpvDose,
+    productId: "cervarix",
+    productName: "Cervarix",
+  };
+  const gardasilAnswers = getKnownPatientAnswers(makeHpvPatient("gardasil-9", [cervarixDose]));
+  assert.equal(gardasilAnswers["hpv-same-product"], "no");
+
+  const gardasilDose = {
+    ...genericHpvDose,
+    productId: "gardasil-9",
+    productName: "Gardasil 9",
+  };
+  const sameProductAnswers = getKnownPatientAnswers(makeHpvPatient("gardasil-9", [gardasilDose]));
+  assert.equal(sameProductAnswers["hpv-same-product"], "yes");
+});
+
+test("mieszana historia Gardasil 9 i Cervarix nie jest uznawana za kontynuację tego samego produktu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const baseDose = {
+    vaccine: "hpv",
+    date: { value: "2022-01-15", precision: "exact", description: "Dokumentacja." },
+    status: "documented",
+    source: { kind: "medical_record", description: "Dokumentacja szczepienia." },
+  };
+  const mixedPatient = {
+    ...patient,
+    qualificationAlgorithmId: "gardasil-9",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [
+          { ...baseDose, productId: "gardasil-9", productName: "Gardasil 9", doseNumber: 1 },
+          { ...baseDose, productId: "cervarix", productName: "Cervarix", doseNumber: 2 },
+        ],
+      },
+    },
+  };
+  assert.equal(getKnownPatientAnswers(mixedPatient)["hpv-same-product"], "no");
+});
