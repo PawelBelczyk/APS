@@ -37,13 +37,14 @@ test("market status is a dated observation and not a clinical eligibility rule",
   }
   assert.equal(
     getPneumococcalProductProfile("pneumovax-23")?.market.status,
-    "supply-constrained-retail-observed",
+    "manufacturer-supply-stopped-stock-may-remain",
   );
 });
 
 test("adult label ages are distinct from pediatric minimum ages", () => {
   assert.equal(getPneumococcalProductProfile("prevenar-20")?.labelAge.adultMinimumAgeYears, 18);
   assert.equal(getPneumococcalProductProfile("capvaxive")?.labelAge.adultMinimumAgeYears, 18);
-  assert.equal(getPneumococcalProductProfile("pneumovax-23")?.labelAge.adultMinimumAgeYears, 2);
+  assert.equal(getPneumococcalProductProfile("pneumovax-23")?.labelAge.adultMinimumAgeYears, 18);
+  assert.equal(getPneumococcalProductProfile("pneumovax-23")?.labelAge.minimumAgeDays, 730);
   assert.equal(getPneumococcalProductProfile("synflorix")?.labelAge.adultMinimumAgeYears, undefined);
 });
