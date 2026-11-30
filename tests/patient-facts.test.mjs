@@ -1349,3 +1349,24 @@ test("nieprawidłowy tydzień ciąży nie uruchamia wyjątku dla ryzyka porodu p
   assert.equal(getKnownPatientAnswers(makePatient(43))["pregnancy-preterm-exception-pertussis"], undefined);
   assert.equal(getKnownPatientAnswers(makePatient(20))["pregnancy-preterm-exception-pertussis"], "yes");
 });
+
+
+test("mapper wieku nie wykorzystuje nieznanego ani nieprawidłowego wieku pacjenta", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makePatient = (value, status = "documented") => ({
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      age: {
+        value,
+        status,
+        source: { kind: status === "documented" ? "medical_record" : "patient_statement", description: "Dane testowe." },
+      },
+    },
+  });
+  assert.equal(getKnownPatientAnswers(makePatient(150))["adult-18-plus-flu"], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient(65, "unknown"))["adult-18-plus-flu"], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient(-1))["adult-18-plus-flu"], undefined);
+});
