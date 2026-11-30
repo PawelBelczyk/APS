@@ -267,11 +267,12 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   const pregnancy = facts.pregnancyWeek;
   if (!pregnancy || pregnancy.status === "unknown") return answers;
 
+  // Tydzień ciąży musi być wiarygodną liczbą całkowitą.
+  if (!Number.isInteger(pregnancy.value) || pregnancy.value < 1 || pregnancy.value > 45) return answers;
+
   const canUseFact = (questionId: string) =>
     pregnancy.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
 
-  // Deklaracja pacjentki może uruchomić wstępny przesiew, ale nie może
-  // wypełnić pytania wymagającego potwierdzenia dokumentacją.
   for (const questionId of [
     "pregnancy", "pregnancy-flu", "covid-pregnancy", "hpv-pregnancy",
     "pregnant", "pregnancy-arexvy", "pregnancy-shingrix",
@@ -300,26 +301,31 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   if (!illness || illness.status === "unknown") return answers;
   const description = normalized(illness.value);
   if (!description.trim()) return answers;
-  // Nie interpretuj negacji jako obecności objawu (np. „bez gorączki”).
+
+  // Usuń wyłącznie jawnie zanegowane objawy. Nie usuwaj całego zdania:
+  // „nie mam gorączki, ale mam dreszcze” nadal zawiera dodatni objaw.
   const positiveDescription = description
-    .replace(/bez\s+(?:wysokiej\s+)?temperatury/g, "")
-    .replace(/bez\s+goraczki/g, "")
-    .replace(/bez\s+dreszczy/g, "")
-    .replace(/nie\s+ma\s+goraczki/g, "")
-    .replace(/nie\s+wystepuje\s+goraczka/g, "");
-  // Dla obu pytań wymagamy sygnałów, które rzeczywiście wskazują na umiarkowaną
-  // lub ostrą chorobę; sam lekki objaw nie wystarcza.
-  const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
+    .replace(/(?:bez|nie\\s+(?:mam|ma|wystepuje|wystepuja))\\s+(?:wysokiej\\s+)?(?:goraczki|goraczka|temperatury|dreszczy)(?:\\s*(?:ani|,)\\s*(?:goraczki|goraczka|temperatury|dreszczy))*/g, " ")
+    .replace(/nie\\s+wystepuje\\s+goraczka/g, " ")
+    .replace(/goraczki?\\s+brak/g, " ");
+  const canUseFact = (questionId: string) =>
+    illness.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
+
+  const severeSignals = [
+    "goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu",
+    "stan ciezki", "ciezka choroba", "ciezki przebieg",
+  ];
   const moderateOrAcuteSignals = [
     ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
     "zapalenie pluc", "ostre zapalenie", "infekcja wymagajaca leczenia",
   ];
-  if (severeSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+  if (canUseFact("acute-severe-illness")
+    && severeSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
-  // Samo wpisanie dowolnej dolegliwości (np. kataru) nie oznacza
-  // umiarkowanej/ostrej choroby wymagającej odroczenia szczepienia KZM.
-  if (moderateOrAcuteSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+  // Lekki, izolowany objaw nie oznacza automatycznie umiarkowanej/ostrej choroby.
+  if (canUseFact("tbe-acute-illness")
+    && moderateOrAcuteSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
     setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
   }
   return answers;
