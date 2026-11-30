@@ -269,7 +269,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           id: "gb-history",
           when: [{ questionId: "gb-history", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka oraz sprawdzenie aktualnego ostrzeżenia w ChPL.",
+          explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka. GBS odnotowano jako bardzo rzadkie działanie niepożądane; sam wywiad GBS nie stanowi automatycznego przeciwwskazania.",
           source: "Arexvy ChPL, punkt 4.8 — bardzo rzadkie działanie niepożądane; nie jest to przeciwwskazanie z punktu 4.3.",
         },
         {
