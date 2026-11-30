@@ -437,7 +437,7 @@ function mapVaccinationAnswers(
         record.status === "patient_reported" && productsForQuestion.includes(record.productId),
       );
       if (match) setAnswer(answers, algorithmId, questionId, "yes");
-      else if (reportedMatch) setAnswer(answers, algorithmId, questionId, "unknown");
+      else if (hasAnyKnownDose && !completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "unknown");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
     const exactPneumoDates = documented
