@@ -1740,6 +1740,10 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
   assert.equal(answers["increased-zoster-risk"], "yes");
   const result = evaluateAlgorithm(algorithm, {
     ...answers,
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "bleeding-risk": "no",
     "pregnancy-shingrix": "no",
     "active-zoster": "no",
     "past-zoster": "no",
