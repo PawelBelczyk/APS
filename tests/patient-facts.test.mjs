@@ -636,6 +636,9 @@ test("deklaracja pacjenta nie zastępuje dokumentacji, gdy cel pytania wyraźnie
     },
   };
   const answers = getKnownPatientAnswers(reportedRisk);
+  const pneumococci = qualificationAlgorithms.find((algorithm) => algorithm.id === "pneumococci-adults");
+  assert.ok(pneumococci);
+  assert.equal(requiresDocumentedEvidence(pneumococci.questions.find((question) => question.id === "risk-factor-pneumo")), true);
   assert.equal(answers["risk-factor-pneumo"], undefined);
   assert.equal(answers["high-risk-pneumo"], undefined);
 });
