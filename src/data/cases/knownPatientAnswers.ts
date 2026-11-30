@@ -433,7 +433,11 @@ function mapVaccinationAnswers(
       const match = relevant.some((record) =>
         record.status === "documented" && productsForQuestion.includes(record.productId),
       );
+      const reportedMatch = relevant.some((record) =>
+        record.status === "patient_reported" && productsForQuestion.includes(record.productId),
+      );
       if (match) setAnswer(answers, algorithmId, questionId, "yes");
+      else if (reportedMatch) setAnswer(answers, algorithmId, questionId, "unknown");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
     const exactPneumoDates = documented
@@ -446,7 +450,13 @@ function mapVaccinationAnswers(
       if (elapsedDays >= 0) {
         setAnswer(answers, algorithmId, "interval-12m-pneumo", elapsedDays >= 365 ? "yes" : "no");
         if (elapsedDays < 365) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
+      } else {
+        setAnswer(answers, algorithmId, "interval-12m-pneumo", "unknown");
       }
+    } else if (hasAnyKnownDose) {
+      // Bez kompletnej, udokumentowanej historii nie wolno wyliczać odstępu
+      // ani zachowywać wcześniejszej odpowiedzi przeczącej.
+      setAnswer(answers, algorithmId, "interval-12m-pneumo", "unknown");
     }
     return answers;
   }
