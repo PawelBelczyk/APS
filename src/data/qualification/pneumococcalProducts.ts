@@ -26,7 +26,7 @@ export type PneumococcalProductProfile = {
   valency: 10 | 13 | 15 | 20 | 21 | 23;
   vaccineType: "PCV" | "PPSV";
   labelAge: {
-    minimumAgeMonths: number;
+    minimumAgeDays: number;
     maximumAgeMonths?: number;
     adultIndication: boolean;
     note: string;
@@ -53,7 +53,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Prevenar 13",
     valency: 13,
     vaccineType: "PCV",
-    labelAge: { minimumAgeMonths: 2, adultIndication: true, note: "ChPL obejmuje niemowlęta od 6. tygodnia życia, dzieci, młodzież i dorosłych; dla dorosłych wskazanie od 18 lat. Zweryfikuj właściwy schemat dla wieku i wcześniejszych dawek." },
+    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje niemowlęta od 6. tygodnia życia, dzieci, młodzież i dorosłych; dla dorosłych wskazanie od 18 lat. Zweryfikuj właściwy schemat dla wieku i wcześniejszych dawek." },
     adultWorkflowScope: true,
     market: {
       status: "regular-retail-observed",
@@ -68,7 +68,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Vaxneuvance",
     valency: 15,
     vaccineType: "PCV",
-    labelAge: { minimumAgeMonths: 2, adultIndication: true, note: "ChPL obejmuje populację pediatryczną od 6. tygodnia życia oraz dorosłych od 18 lat. Wiek i schemat należy interpretować według aktualnej ChPL." },
+    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje populację pediatryczną od 6. tygodnia życia oraz dorosłych od 18 lat. Wiek i schemat należy interpretować według aktualnej ChPL." },
     adultWorkflowScope: true,
     market: {
       status: "central-procurement-not-regular-retail",
@@ -83,7 +83,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Prevenar 20",
     valency: 20,
     vaccineType: "PCV",
-    labelAge: { minimumAgeMonths: 2, adultIndication: true, note: "ChPL obejmuje dzieci od 6. tygodnia życia oraz dorosłych od 18 lat. ChPL dla dorosłych opisuje pojedynczą dawkę 0,5 ml; nie ustalono potrzeby rutynowego ponownego szczepienia kolejną dawką Prevenar 20." },
+    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje dzieci od 6. tygodnia życia oraz dorosłych od 18 lat. ChPL dla dorosłych opisuje pojedynczą dawkę 0,5 ml; nie ustalono potrzeby rutynowego ponownego szczepienia kolejną dawką Prevenar 20." },
     adultWorkflowScope: true,
     market: {
       status: "regular-retail-observed",
@@ -98,7 +98,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Capvaxive",
     valency: 21,
     vaccineType: "PCV",
-    labelAge: { minimumAgeMonths: 24, adultIndication: true, note: "Wskazanie dla dorosłych od 18 lat oraz określone zastosowanie u dzieci i młodzieży od 2 lat. EMA opisuje także określone zastosowanie u dzieci i młodzieży 2–17 lat po ukończeniu podstawowego schematu pediatrycznego; nie przenosić zasad PCV20." },
+    labelAge: { minimumAgeDays: 730, adultIndication: true, note: "Wskazanie dla dorosłych od 18 lat oraz określone zastosowanie u dzieci i młodzieży od 2 lat. EMA opisuje także określone zastosowanie u dzieci i młodzieży 2–17 lat po ukończeniu podstawowego schematu pediatrycznego; nie przenosić zasad PCV20." },
     adultWorkflowScope: true,
     market: {
       status: "limited-retail-observed",
@@ -113,7 +113,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Pneumovax 23",
     valency: 23,
     vaccineType: "PPSV",
-    labelAge: { minimumAgeMonths: 24, adultIndication: true, note: "ChPL obejmuje osoby od 2 lat. Szczególne zasady ponownego szczepienia i minimalnych odstępów należy sprawdzać w punkcie 4.2; nie utożsamiać ich z odstępami w krajowych schematach sekwencyjnych." },
+    labelAge: { minimumAgeDays: 730, adultIndication: true, note: "ChPL obejmuje osoby od 2 lat. Szczególne zasady ponownego szczepienia i minimalnych odstępów należy sprawdzać w punkcie 4.2; nie utożsamiać ich z odstępami w krajowych schematach sekwencyjnych." },
     adultWorkflowScope: true,
     market: {
       status: "manufacturer-supply-stopped-stock-may-remain",
@@ -128,7 +128,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Synflorix",
     valency: 10,
     vaccineType: "PCV",
-    labelAge: { minimumAgeMonths: 2, maximumAgeMonths: 60, adultIndication: false, note: "ChPL: niemowlęta od 6. tygodnia życia i dzieci do ukończenia 5 lat. Brak wskazania dla dorosłych." },
+    labelAge: { minimumAgeDays: 42, maximumAgeMonths: 60, adultIndication: false, note: "ChPL: niemowlęta od 6. tygodnia życia i dzieci do ukończenia 5 lat. Brak wskazania dla dorosłych." },
     adultWorkflowScope: false,
     market: {
       status: "pediatric-retail-observed",
