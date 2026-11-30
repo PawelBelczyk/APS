@@ -68,6 +68,15 @@
 
 Źródła: NIZP PZH — [zasady profilaktyki grypy 2026/2027](https://szczepienia.pzh.gov.pl/podstawowe-zasady-profilaktyki-grypy-za-pomocna-szczepien-w-sezonie-2026-2027/); [informacje o szczepionkach w sezonie 2026/2027](https://szczepienia.pzh.gov.pl/szczepionki/grypa/?strona=9); aktualne ChPL z katalogu NIZP PZH.
 
+### Uzupełnienie — KZM / Encepur Adults: alergia na białko jaja
+
+- Polska ChPL Encepur Adults, pkt 4.3, wymienia nadwrażliwość na składniki produktu, w tym pozostałości albuminy jaja kurzego, jako przeciwwskazanie.
+- Jednocześnie pkt 4.4 precyzuje, że u osób uznanych za uczulone na białka kurze wyłącznie na podstawie ankiety lub dodatniego testu skórnego na ogół nie stwierdza się zwiększonego ryzyka.
+- Poprzedni algorytm traktował każdą deklarację alergii jako bezwzględne przeciwwskazanie. To nadmierne uproszczenie i konflikt między samym wpisem z wywiadu a klinicznym potwierdzeniem nadwrażliwości.
+- Zmieniono ścieżkę: zgłoszona alergia → `medical_review`; klinicznie potwierdzona nadwrażliwość → `do_not_vaccinate` dla Encepur. Sam wynik testu lub historyczny wpis nie jest automatycznie utożsamiany z potwierdzoną alergią.
+- Źródło: polska ChPL Encepur Adults, pkt 2, 4.3–4.4, dostępna w Rejestrze Produktów Leczniczych: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic
+- Zastrzeżenie: granicę między wywiadem, wynikiem testu i potwierdzoną alergią musi ocenić klinicysta; ta zmiana nie jest samodzielnym protokołem diagnostyki alergologicznej.
+
 ## Zakres do dalszej weryfikacji
 
 | Moduł APS | Produkty / dokumenty do sprawdzenia | Priorytet |
