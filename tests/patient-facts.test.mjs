@@ -67,8 +67,8 @@ test("niekompletna lub mieszana historia nie generuje automatycznych odpowiedzi 
   assert.ok(patient);
   const answers = getKnownPatientAnswers(patient);
   assert.equal(answers["any-pneumo-vaccine"], undefined);
-  assert.equal(answers["prior-pcv13"], "unknown");
-  assert.equal(answers["prior-ppsv23"], "unknown");
+  assert.equal(answers["prior-pcv13"], undefined);
+  assert.equal(answers["prior-ppsv23"], undefined);
 });
 
 
@@ -124,8 +124,8 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
   assert.equal(answers["prior-pcv20-21"], "unknown");
-  assert.equal(answers["prior-ppsv23"], undefined);
-  assert.equal(answers["prior-pcv10-or-other"], undefined);
+  assert.equal(answers["prior-ppsv23"], "unknown");
+  assert.equal(answers["prior-pcv10-or-other"], "unknown");
 });
 
 
@@ -151,9 +151,9 @@ test("deklaracja wcześniejszego PCV sygnalizuje historię, ale nie potwierdza k
   };
   const answers = getKnownPatientAnswers(updatedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20-21"], undefined);
-  assert.equal(answers["prior-pcv13"], undefined);
-  assert.equal(answers["prior-ppsv23"], undefined);
+  assert.equal(answers["prior-pcv20-21"], "unknown");
+  assert.equal(answers["prior-pcv13"], "unknown");
+  assert.equal(answers["prior-ppsv23"], "unknown");
   assert.equal(answers["pneumo-documentation"], undefined);
 });
 
