@@ -433,9 +433,6 @@ function mapVaccinationAnswers(
       const match = relevant.some((record) =>
         record.status === "documented" && productsForQuestion.includes(record.productId),
       );
-      const reportedMatch = relevant.some((record) =>
-        record.status === "patient_reported" && productsForQuestion.includes(record.productId),
-      );
       if (match) setAnswer(answers, algorithmId, questionId, "yes");
       else if (hasAnyKnownDose && !completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "unknown");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
