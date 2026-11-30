@@ -622,3 +622,7 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
  .training-time{display:flex;justify-content:center;gap:7px;min-height:0;min-width:0;justify-self:start}
  .training-time span{margin:0;align-self:center}
 }
+
+/* Safety clarification: interview outcomes never authorize vaccine administration. */
+.algorithm-safety-note{margin:12px 0;padding:11px 13px;border:1px solid #f0dfb8;border-left:3px solid #c58a27;border-radius:8px;background:#fff9ed;color:#705b35;font-size:11px;line-height:1.55}
+.algorithm-safety-note strong{color:#805b1c}
