@@ -124,7 +124,8 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   const answers = getKnownPatientAnswers(mixedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
-  assert.equal(answers["prior-pcv20-21"], "unknown");
+  assert.equal(answers["prior-pcv20"], "unknown");
+  assert.equal(answers["prior-pcv21"], "unknown");
   assert.equal(answers["prior-ppsv23"], "unknown");
   assert.equal(answers["prior-pcv10-or-other"], "unknown");
 });
@@ -152,7 +153,8 @@ test("deklaracja wcześniejszego PCV sygnalizuje historię, ale nie potwierdza k
   };
   const answers = getKnownPatientAnswers(updatedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20-21"], "unknown");
+  assert.equal(answers["prior-pcv20"], "unknown");
+  assert.equal(answers["prior-pcv21"], "unknown");
   assert.equal(answers["prior-pcv13"], "unknown");
   assert.equal(answers["prior-ppsv23"], "unknown");
   assert.equal(answers["pneumo-documentation"], undefined);
@@ -857,7 +859,8 @@ test("deklarowana dawka pneumokokowa nie potwierdza produktu ani odstępu wymaga
   };
   const answers = getKnownPatientAnswers(reportedDosePatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20-21"], "unknown");
+  assert.equal(answers["prior-pcv20"], "unknown");
+  assert.equal(answers["prior-pcv21"], "unknown");
   assert.equal(answers["interval-12m-pneumo"], "unknown");
 });
 
