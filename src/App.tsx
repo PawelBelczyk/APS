@@ -2,21 +2,11 @@ import { useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import QualificationInterview from "./components/QualificationInterview";
+import TrainingHome from "./components/TrainingHome";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
 import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
 import { useVisit } from "./features/visit/useVisit";
-
-const pharmacyVaccineCatalog = [
-  "COVID-19", "Grypa", "Kleszczowe zapalenie mózgu (KZM)",
-  "Błonica i tężec (szczepionka monowalentna lub dwuskładnikowa)",
-  "Błonica, tężec i krztusiec (szczepionka skojarzona)", "HPV",
-  "Pneumokoki", "Półpasiec", "Odra, świnka i różyczka (MMR)",
-  "Poliomyelitis (polio)", "WZW A i/lub WZW B",
-  "RSV", "Ospa wietrzna", "Dur brzuszny",
-  "Błonica, tężec, krztusiec i polio (szczepionka skojarzona)",
-  "Meningokoki typu B", "Meningokoki typu ACWY", "Żółta gorączka (żółta febra)"
-];
 
 const procedure = [
   ["Sprawdź komunikaty GIF i serię preparatu", "Upewnij się, że seria nie została wstrzymana ani wycofana."],
@@ -56,21 +46,16 @@ export default function App() {
         <span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
     </header>
     {phase !== "welcome" && <div className="game-progress"><div style={{ width: progress + "%" }} /></div>}
-    {phase === "welcome" && <section className="game-card welcome-card">
-      <div className="welcome-hero-copy"><span className="game-eyebrow">SYMULACJA PRACY W PUNKCIE SZCZEPIEŃ</span><h1>Bezpieczna decyzja zaczyna się od dobrej rozmowy.</h1>
-      <p>Przećwicz wywiad z pacjentem, oceń dostępne informacje i wybierz właściwy kolejny krok. Nie każda wizyta musi zakończyć się szczepieniem.</p></div>
-      <div className="scenario-select-card"><label className="scenario-picker"><span>WYBIERZ PACJENTA DO SYMULACJI</span><select value={selectedPatientId} onChange={(event) => { const nextPatient = patients.find((item) => item.id === event.target.value) ?? patients[0]; setSelectedPatientId(nextPatient.id); selectPatient(nextPatient); }}>{patients.map((item, index) => <option key={item.id} value={item.id}>{index + 1}. {item.name} · {item.age} lat · {item.requestedVaccine}</option>)}</select><small>{patients.length} przypadków szkoleniowych · wybierz dowolny, aby rozpocząć</small></label><div className="scenario-meta"><span>01 <b>Rozmowa</b></span><span>02 <b>Ocena</b></span><span>03 <b>Decyzja</b></span></div></div>
-      <details className="vaccine-catalog">
-        <summary>Zakres szczepień w aptece — {pharmacyVaccineCatalog.length} kategorii</summary>
-        <p>Wykaz kategorii szczepień ochronnych wykonywanych w aptekach i mogących być finansowanych ze środków publicznych u osób pełnoletnich. Konkretna dostępność, finansowanie, wskazania i schemat zależą od aktualnych przepisów, preparatu oraz sytuacji pacjenta.</p>
-        <ol>{pharmacyVaccineCatalog.map((vaccine) => <li key={vaccine}>{vaccine}</li>)}</ol>
-        <a href="https://pacjent.gov.pl/aktualnosc/zaszczep-sie-w-aptece" target="_blank" rel="noreferrer">Pacjent.gov.pl — aktualny wykaz szczepień w aptekach ↗</a>
-      </details>
-      <div className="welcome-scene"><div className="scene-person"><span>🧑🏻</span><small>Pacjent</small></div><div className="scene-counter">PUNKT SZCZEPIEŃ</div><div className="scene-person pharmacist-person"><span>👩🏻‍⚕️</span><small>Farmaceuta</small></div></div>
-      <details className="pre-visit-note"><summary>O czym pamiętać przed rozpoczęciem?</summary><p>Potwierdź tożsamość i wiek pacjenta, przekaż właściwy kwestionariusz oraz informację o przetwarzaniu danych. Zgodę na samo szczepienie uzyskuje się osobno — po ocenie wskazań i przeciwwskazań.</p><a href="https://www.pacjent.gov.pl/artykul/ochrona-danych-pacjenta" target="_blank" rel="noreferrer">Informacje o ochronie danych pacjenta ↗</a></details>
-      {ownVaccineEvent && <div className="own-vaccine-event"><strong>Dodatkowa sytuacja — niezależna od kwalifikacji klinicznej:</strong> Pacjent mówi: „Mam już kupioną szczepionkę. Przyniosłem ją ze sobą — czy mogą mnie Państwo nią zaszczepić?”</div>}
-      <button className="game-primary" onClick={() => setPhase("conversation")}>Rozpocznij wizytę <span>→</span></button>
-    </section>}
+    {phase === "welcome" && <TrainingHome
+      patients={patients}
+      selectedPatientId={selectedPatientId}
+      onSelectPatient={(patientId) => {
+        const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
+        setSelectedPatientId(nextPatient.id);
+        selectPatient(nextPatient);
+      }}
+      onStart={() => setPhase("conversation")}
+    />}
     {phase !== "welcome" && <><section className="game-patient-strip">
       <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
       <div><strong>{patient.name}, {patient.age} lata</strong><span>{patient.requestedVaccine}</span></div>
