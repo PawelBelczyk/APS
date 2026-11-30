@@ -168,9 +168,9 @@ export function evaluatePneumococcalAdultSequence(
           : "Nie potwierdzono czynnika uzasadniającego skrócenie odstępu do 8 tygodni.",
       ], requiredDays);
     }
-    return result("candidate_options", true, ["pneumovax-23"], [
+    return result("candidate_options", true, hasPCV13 ? ["prevenar-20", "capvaxive", "pneumovax-23"] : ["pneumovax-23"], [
       hasPCV13
-        ? "Po PCV13 można rozważyć PPSV23 w schemacie sekwencyjnym; u dorosłych standardowy odstęp to co najmniej 12 miesięcy, z możliwością skrócenia do co najmniej 8 tygodni w określonych grupach wysokiego ryzyka."
+        ? "Po PCV13 można rozważyć PCV20, PCV21 albo PPSV23 w zależności od krajowych rekomendacji, wieku, ryzyka, dostępności i ChPL. Dla sekwencji PCV13→PPSV23 standardowy odstęp to co najmniej 12 miesięcy, z możliwością skrócenia do co najmniej 8 tygodni w określonych grupach wysokiego ryzyka."
         : "Po PCV15 można rozważyć PPSV23 jako dawkę uzupełniającą; odstęp zależy od ryzyka. Produkt jest realizowany w Polsce głównie w ramach zakupu centralnego, nie zwykłej sprzedaży aptecznej.",
       "PPSV23 ma własne przeciwwskazania, środki ostrożności i zasady ponownego szczepienia w ChPL. Dostępność produktu musi zostać sprawdzona niezależnie.",
     ], requiredDays);
