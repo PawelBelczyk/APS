@@ -84,6 +84,10 @@ export function evaluatePneumococcalAdultSequence(
     return result("not_in_scope", false, [], ["Ten moduł obejmuje dorosłych od 19 lat; dla młodszych pacjentów wymagany jest odrębny schemat pediatryczny."]);
   }
 
+  if (!Number.isFinite(Date.parse(`${input.assessedAt}T00:00:00Z`))) {
+    return result("insufficient_data", false, [], ["Data oceny jest nieprawidłowa."]);
+  }
+
   const eligible = input.ageYears >= 50 || input.hasRiskFactor;
   if (!eligible) {
     return result("not_in_scope", false, [], ["Nie spełniono kryterium rekomendacji dla dorosłych: wiek co najmniej 50 lat albo wiek 19–49 lat z czynnikiem ryzyka."]);
