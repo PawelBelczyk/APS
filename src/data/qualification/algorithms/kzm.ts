@@ -31,9 +31,9 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "tbe-encepur-recent-recovery", evidenceRequirement: "patient_reported_allowed" as const,
-          text: "Czy pacjent zakończył leczenie ostrej choroby wymagającej leczenia w ciągu ostatnich 14 dni?",
+          text: "Czy od wyleczenia ostrej choroby wymagającej leczenia upłynęło mniej niż 14 pełnych dni?",
           purpose: "ChPL Encepur Adults nakazuje nie podawać szczepionki w ostrej fazie choroby wymagającej leczenia oraz przez co najmniej 2 tygodnie po wyleczeniu. Ten dodatkowy okres dotyczy Encepur Adults; nie przenoś go automatycznie na FSME-IMMUN.",
-          showWhen: { questionId: "tbe-acute-illness", answer: "no" },
+          showWhen: { questionId: "tbe-fsme-product", answer: "no" },
         },
         {
           id: "tbe-product", evidenceRequirement: "patient_reported_allowed" as const,
