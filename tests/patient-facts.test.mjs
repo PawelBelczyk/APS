@@ -90,7 +90,7 @@ test("częściowa historia z potwierdzoną dawką nie oznacza braku innych prepa
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
   assert.equal(answers["prior-pcv15"], "unknown");
-  assert.equal(answers["prior-ppsv23"], undefined);
+  assert.equal(answers["prior-ppsv23"], "unknown");
   assert.equal(answers["prior-pcv20-21"], "unknown");
   assert.equal(answers["prior-pcv10-or-other"], "unknown");
 });
