@@ -171,7 +171,7 @@ const learningPoints = [
   "Przy nieznanym lub niepełnym szczepieniu podstawowym PZH opisuje uzupełnienie 3 dawek w schemacie 0, 1, 6–12 miesięcy; nie zakładaj, że pojedynczy booster uzupełnia cały cykl.",
   "Adacel i Boostrix są odrębnymi produktami Tdap. Sprawdź ich aktualne ChPL, wskazania, przeciwwskazania, skład i warunki przechowywania.",
   "Encefalopatia o nieznanej etiologii w ciągu 7 dni po wcześniejszej szczepionce z komponentem krztuścowym jest przeciwwskazaniem wymienionym w ChPL.",
-  "GBS po toksoidzie tężcowym, postępujące choroby neurologiczne, ciężkie reakcje po poprzedniej dawce i zaburzenia krzepnięcia wymagają indywidualnej oceny.",
+  "Adacel: GBS w ciągu 6 tygodni po toksoidzie tężcowym, postępujące choroby neurologiczne i poważne reakcje po podobnej szczepionce wymagają oceny zgodnej z pkt 4.4 ChPL. Boostrix: wymienione w jego pkt 4.4 reakcje po składniku krztuścowym wymagają indywidualnego rozważenia kolejnej dawki; nie są automatycznym przeciwwskazaniem.",
 ];
 
 const buildAlgorithm = (
