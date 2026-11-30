@@ -9,6 +9,7 @@ import {
 import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
+import { getInterviewHistoryIds } from "./interview/interviewHistory";
 import { InterviewQuestion, InterviewSummary, PatientFactEditor, VaccinationHistory } from "./interview/InterviewSections";
 
 type Props = {
@@ -145,9 +146,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ? getQuestionRecordEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
-  const savedInterviewIds = (patient.facts?.interviewAnswers ?? []).map((fact) => fact.questionId);
-  const historyIds = [...new Set([...savedInterviewIds, ...askedQuestionIds])]
-    .filter((id) => visibleQuestions.some((question) => question.id === id));
+  const historyIds = getInterviewHistoryIds(visibleQuestions, answers);
 
   function saveInformation(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
