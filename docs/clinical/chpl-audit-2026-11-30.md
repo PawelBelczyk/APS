@@ -188,3 +188,15 @@ Każda szczepionka powinna otrzymać osobny rekord obejmujący: nazwę handlową
 **Ograniczenia źródeł:** w czasie przeglądu bezpośrednie pobranie niektórych plików EMA zwracało błąd 429. W takich przypadkach użyto oficjalnego katalogu NIZP PZH do identyfikacji aktualnej ChPL, a odczyt treści pomocniczo z dostępnej kopii tekstowej; należy ponownie porównać finalne rekordy z plikiem EMA/URPL przed nadaniem statusu „zweryfikowana źródłowo”.
 
 **Status po tym etapie:** rozpoznano konkretne wymagania produktowe i istotne miejsca do poprawy. Żaden z tych algorytmów nie otrzymuje statusu „zweryfikowany klinicznie”. APS nadal pozostaje symulatorem szkoleniowym.
+
+
+### E. Dodatkowe granice wieku — rozdzielenie ChPL od zaleceń i zakresu APS
+
+W trakcie porównania wykryto dwa punkty, które wymagają jawnego rozdzielenia warstwy rejestracyjnej od rekomendacyjnej:
+
+- **Prevenar 20:** ChPL wskazuje dorosłych od ukończenia 18 lat (punkt 4.1), natomiast algorytm pneumokokowy pyta, czy pacjent ukończył 19 lat. To może wynikać z zakresu krajowych zaleceń lub przyjętej ścieżki dla dorosłych, ale nie może być opisywane jako ograniczenie wieku wynikające z ChPL. Wiek 18 lat wymaga osobnego rozstrzygnięcia w kontekście zakresu świadczenia APS i aktualnych zaleceń.
+- **Pneumovax 23:** ChPL w punkcie 4.1 wymienia wśród grup zalecanych osoby w wieku „powyżej 50 lat”. Pytanie APS „ukończył 50 lat?” obejmuje również osobę dokładnie 50-letnią. Należy sprawdzić, czy to rozszerzenie wynika z aktualnego PSO/rekomendacji krajowych; nie przypisywać progu „50+” samej ChPL bez weryfikacji dokładnego brzmienia.
+- **Abrysvo i Arexvy:** obie ChPL wskazują dorosłych od 18 lat, ale krajowe zalecenia dla populacji dorosłej mogą używać innych progów wieku i/lub czynników ryzyka. W algorytmie należy przechowywać osobno wiek rejestracyjny produktu oraz kryterium rekomendacji szczepienia.
+- **HPV:** obie ChPL obejmują osoby od 9 lat. Próg 26 lat używany w ocenie korzyści nie jest górną granicą rejestracyjną tych produktów.
+
+**Wniosek implementacyjny:** model APS powinien rozróżniać co najmniej `labelAgeEligibility` (wiek zgodny z ChPL), `recommendationEligibility` (wiek/ryzyko według PSO lub zaleceń) oraz `workflowScope` (zakres pacjentów obsługiwanych przez konkretną ścieżkę APS). Nie wolno używać jednego pytania o wiek do reprezentowania wszystkich trzech pojęć.
