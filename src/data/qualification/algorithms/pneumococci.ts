@@ -28,13 +28,13 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         {
           id: "risk-factor-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent ma 19–49 lat: czy występuje choroba lub sytuacja zwiększająca ryzyko zakażenia pneumokokowego?",
-          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
+          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, uzależnienie od alkoholu, palenie tytoniu, niedobory odporności, HIV, białaczkę, chorobę Hodgkina, szpiczaka mnogiego, nowotwór związany z leczeniem immunosupresyjnym, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
           showWhen: { questionId: "age-50-plus-pneumo", answer: "no" },
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
           text: "Czy pacjent ma niedobór odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
-          purpose: "Te sytuacje mogą wpływać na minimalny odstęp między dawkami w schematach sekwencyjnych. Ustal dokładne rozpoznanie, leczenie i dokumentację.",
+          purpose: "To dodatkowe informacje kliniczne wymagające dokładnej oceny, zwłaszcza przy zaburzeniach odporności, przeszczepieniu, implancie ślimakowym lub wycieku PMR. Nie skracaj odstępów poniżej minimum określonego w PSO i ChPL.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
@@ -170,11 +170,19 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
-          id: "pneumo-prior-pcv13-short-interval",
-          when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "yes" }, { questionId: "interval-8w-pneumo", answer: "yes" }],
+          id: "pneumo-prior-pcv13-risk-group-8w",
+          when: [
+            { questionId: "prior-pcv13", answer: "yes" },
+            { questionId: "adult-19-plus", answer: "yes" },
+            { questionId: "age-50-plus-pneumo", answer: "no" },
+            { questionId: "risk-factor-pneumo", answer: "yes" },
+            { questionId: "interval-12m-pneumo", answer: "no" },
+            { questionId: "interval-8w-pneumo", answer: "yes" },
+          ],
           outcome: "proceed_to_full_assessment",
-          explanation: "Krótszy odstęp po PCV13 można rozważyć wyłącznie w określonych grupach wysokiego ryzyka (niedobór odporności, implant ślimakowy lub wyciek PMR) i po potwierdzeniu dokładnych dat oraz konkretnego schematu.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+          explanation: "U osoby dorosłej w wieku 19–49 lat z grupy ryzyka PSO 2027 przewiduje schemat PCV13 + PPSV23 z odstępem co najmniej 8 tygodni. Osiągnięcie 8 tygodni pozwala przejść do pełnej oceny schematu; nie oznacza automatycznej decyzji o podaniu. Potwierdź dokładną datę, wskazanie i konkretny produkt.",
+          source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
+
         },
         {
           id: "pneumo-prior-ppsv23-interval-ok",
@@ -184,11 +192,15 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
-          id: "pneumo-pcv13-short-interval-without-high-risk",
-          when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "no" }],
+          id: "pneumo-pcv13-age-50-under-12m",
+          when: [
+            { questionId: "prior-pcv13", answer: "yes" },
+            { questionId: "age-50-plus-pneumo", answer: "yes" },
+            { questionId: "interval-12m-pneumo", answer: "no" },
+          ],
           outcome: "defer_and_reassess",
-          explanation: "Nie potwierdzono czynnika wysokiego ryzyka uzasadniającego skrócenie odstępu. Po PCV13 zachowaj standardowy odstęp co najmniej 12 miesięcy przed kolejną dawką w tym schemacie.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+          explanation: "W ścieżce osób w wieku 50 lat i starszych PSO 2027 wskazuje odstęp co najmniej 1 roku między PCV13 a PPSV23. Nie przenoś minimalnego odstępu 8 tygodni z odrębnej ścieżki dorosłych 19–49 lat z grup ryzyka.",
+          source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
         },
         {
           id: "pneumo-ppsv23-short-interval",
