@@ -217,8 +217,42 @@ const buildAlgorithm = (
   checkedAt: "2026-11-29",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Wstępny przesiew dorosłych do przypominającego szczepienia Tdap. W PSO 2027 zaleca się jedną dawkę przypominającą co 10 lat; przy niepełnym lub nieznanym szczepieniu podstawowym należy odtworzyć historię i zaplanować uzupełnienie cyklu. Algorytm nie obejmuje dzieci, szczepień ciężarnych w ścieżce aptecznej ani profilaktyki po zranieniu.",
-  questions: pertussisQuestions,
-  rules: pertussisRules,
+  questions: productId === "boostrix"
+    ? [
+        ...pertussisQuestions,
+        {
+          id: "boostrix-prior-thrombocytopenia-neuro-complication",
+          evidenceRequirement: "documented" as const,
+          text: "Czy po wcześniejszym szczepieniu przeciw błonicy lub tężcowi wystąpiła udokumentowana przejściowa małopłytkowość albo powikłanie neurologiczne?",
+          purpose: "ChPL Boostrix, punkt 4.3, wymienia przejściową trombocytopenię lub powikłania neurologiczne po wcześniejszych szczepieniach przeciw błonicy i/lub tężcowi jako przeciwwskazanie do Boostrix. Nie utożsamiaj tego pytania z samą małopłytkowością obecną obecnie ani z dowolnym objawem po szczepieniu — wymagane jest ustalenie zdarzenia po poprzednim szczepieniu i jego dokumentacji.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+      ]
+    : pertussisQuestions,
+  rules: productId === "boostrix"
+    ? [
+        ...pertussisRules.map((rule) => rule.id === "pertussis-encephalopathy"
+          ? {
+              ...rule,
+              explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce zawierającej antygeny krztuśca wyklucza podanie Boostrix. ChPL wskazuje jednak, że należy zrezygnować ze szczepień przeciw krztuścowi, a kontynuować cykl szczepień przeciw błonicy i tężcowi preparatem bez składnika krztuścowego. Skieruj do lekarza w celu doboru odpowiedniego preparatu Td i weryfikacji historii.",
+              source: "Boostrix ChPL, punkt 4.3.",
+            }
+          : rule),
+        {
+          id: "boostrix-prior-thrombocytopenia-neuro-complication",
+          when: [{ questionId: "boostrix-prior-thrombocytopenia-neuro-complication", answer: "yes" }],
+          outcome: "do_not_vaccinate",
+          explanation: "Po wcześniejszym szczepieniu przeciw błonicy i/lub tężcowi wystąpiła udokumentowana przejściowa małopłytkowość lub powikłanie neurologiczne. ChPL Boostrix wymienia takie zdarzenie jako przeciwwskazanie do tego produktu. Nie podawaj Boostrix; skieruj do oceny lekarskiej i ustalenia alternatywnej ścieżki szczepienia.",
+          source: "Boostrix ChPL, punkt 4.3.",
+        },
+      ]
+    : pertussisRules.map((rule) => rule.id === "pertussis-encephalopathy"
+        ? {
+            ...rule,
+            explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po poprzednim podaniu szczepionki zawierającej antygeny krztuśca jest przeciwwskazaniem do Adacel. Nie podawaj tego produktu; skieruj do oceny lekarskiej i weryfikacji możliwości dalszego szczepienia preparatem bez składnika krztuścowego.",
+            source: "Adacel ChPL, punkt 4.3.",
+          }
+        : rule),
   alwaysVerify: [
     "Wiek i zakres świadczenia: ten algorytm obejmuje osoby pełnoletnie. Dzieci i młodzież kieruj do POZ.",
     "Historia szczepień: potwierdź co najmniej 3 dawki w szczepieniu podstawowym oraz datę i rodzaj ostatniej dawki. Przy nieznanej historii nie zakładaj pełnego cyklu.",
