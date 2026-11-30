@@ -9,7 +9,9 @@ const allergyQuestions: Record<string, string[]> = {
 };
 
 function allergyMatches(allergy: PatientAllergyFact, terms: string[]): boolean {
-  const text = normalized(`${allergy.allergen} ${allergy.reaction ?? ""}`);
+  // Dopasowanie składnika opieramy wyłącznie na polu alergenu. Opis reakcji
+  // może zawierać nazwy innych substancji i nie może tworzyć nowej alergii.
+  const text = normalized(allergy.allergen);
   return terms.some((term) => text.includes(normalized(term)));
 }
 
