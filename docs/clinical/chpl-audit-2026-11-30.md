@@ -75,6 +75,15 @@
 - Dodano pytanie kontrolne o zakończenie leczenia ostrej choroby w ostatnich 14 dniach i odrębną regułę odroczenia dla Encepur Adults.
 - Źródła: Encepur Adults ChPL pkt 4.3 (https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic); FSME-IMMUN 0,5 ml ChPL pkt 4.3 (https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic).
 
+### Uzupełnienie — Adacel vs Boostrix: odrębne przeciwwskazania po wcześniejszych szczepieniach
+
+- Adacel ChPL 11/2025, pkt 4.3: encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce zawierającej antygeny krztuśca wyklucza podanie Adacel. Pkt 4.4 dodatkowo wymaga ostrożnego rozważenia przy poważnych/ciężkich reakcjach w ciągu 48 godzin oraz oceny korzyści i ryzyka przy GBS w ciągu 6 tygodni po toksoidzie tężcowym.
+- Boostrix ChPL, pkt 4.3: przy encefalopatii po szczepionce krztuścowej należy zrezygnować ze szczepień przeciw krztuścowi, ale kontynuować cykl szczepień przeciw błonicy i tężcowi preparatami bez komponenty krztuścowej.
+- Boostrix ChPL, pkt 4.3: dodatkowo przeciwwskazuje Boostrix u osób z przejściową trombocytopenią lub powikłaniami neurologicznymi po wcześniejszych szczepieniach przeciw błonicy i/lub tężcowi.
+- Wspólny algorytm został rozdzielony na poziomie produktu: wyjaśnienie encefalopatii jest teraz właściwe dla wybranego preparatu; pytanie i reguła o udokumentowanej przejściowej małopłytkowości/powikłaniu neurologicznym po D/T występują wyłącznie w ścieżce Boostrix.
+- Reguła Boostrix dotyczy zdarzenia po wcześniejszym szczepieniu, nie samej aktualnej małopłytkowości lub nieswoistych objawów. Wynik blokuje konkretny produkt, a nie samodzielnie rozstrzyga całą dalszą profilaktykę.
+- Źródła: Adacel ChPL, wersja 11/2025, pkt 4.3–4.4 (https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf); Boostrix ChPL, pkt 4.3–4.4 (https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic).
+
 ### Uzupełnienie — KZM / Encepur Adults: alergia na białko jaja
 
 - Polska ChPL Encepur Adults, pkt 4.3, wymienia nadwrażliwość na składniki produktu, w tym pozostałości albuminy jaja kurzego, jako przeciwwskazanie.
