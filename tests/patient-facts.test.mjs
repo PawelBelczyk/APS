@@ -950,3 +950,48 @@ test("niepotwierdzony wpis alergii nie znika z mapowania pytań o składniki szc
   };
   assert.equal(getKnownPatientAnswers(unknownNeomycin)["neomycin"], "unknown");
 });
+
+
+test("opis reakcji alergicznej nie może sam tworzyć dopasowania alergenu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const unrelatedAllergen = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "penicylina", reaction: "Po kontakcie z jajem wystąpiła wysypka." },
+        status: "documented",
+        source: { kind: "medical_record", description: "Dokumentacja alergologiczna." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(unrelatedAllergen)["egg-allergy-flu"], undefined);
+});
+
+test("szczepienie przeciw japońskiemu zapaleniu mózgu nie jest historią szczepienia przeciw KZM", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient?.facts);
+  const japaneseEncephalitis = {
+    ...patient,
+    qualificationAlgorithmId: "tick-borne-encephalitis",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [{
+          vaccine: "Japanese encephalitis",
+          productId: "ixiaro",
+          productName: "Ixiaro",
+          date: { value: "2024-06-01", precision: "exact", description: "Data z dokumentacji." },
+          status: "documented",
+          source: { kind: "medical_record", description: "Historia szczepień." },
+        }],
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(japaneseEncephalitis);
+  assert.equal(answers["tbe-dose-history"], "no");
+  assert.equal(answers["tbe-product"], undefined);
+});
