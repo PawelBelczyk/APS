@@ -46,6 +46,9 @@ const zosterRiskConditions: PatientConditionCode[] = [
   ...chronicRiskConditions,
   "autoimmune_disease",
   "depression",
+  "active_malignancy",
+  "hiv_infection",
+  "solid_organ_transplant",
 ];
 const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
