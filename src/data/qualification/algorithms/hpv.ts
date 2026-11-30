@@ -50,20 +50,6 @@ const hpvCommonRules = [
     source: "Gardasil 9 / Cervarix ChPL, punkt 4.4.",
   },
   {
-    id: "hpv-two-dose-schedule",
-    when: [{ questionId: "hpv-first-dose-age-under15", answer: "yes" as const }],
-    outcome: "proceed_to_full_assessment" as const,
-    explanation: "Pierwszą dawkę podano przed 15. urodzinami. U osób immunokompetentnych stosuje się zwykle schemat 2-dawkowy; potwierdź minimalny odstęp w ChPL. Jeśli odstęp między dwiema dawkami jest krótszy niż 5 miesięcy, potrzebna jest trzecia dawka.",
-    source: "Gardasil 9 / Cervarix ChPL, punkt 4.2; PSO 2027.",
-  },
-  {
-    id: "hpv-three-dose-schedule",
-    when: [{ questionId: "hpv-first-dose-age-under15", answer: "no" as const }],
-    outcome: "proceed_to_full_assessment" as const,
-    explanation: "Pierwszą dawkę podano po ukończeniu 15 lat. Zastosuj schemat 3-dawkowy właściwy dla produktu: Gardasil 9 zwykle 0, 2, 6 miesięcy; Cervarix 0, 1, 6 miesięcy. Potwierdź minimalne odstępy w aktualnej ChPL.",
-    source: "Gardasil 9 / Cervarix ChPL, punkt 4.2.",
-  },
-  {
     id: "hpv-continue-same-product",
     when: [
       { questionId: "hpv-previous-doses", answer: "yes" as const },
@@ -79,6 +65,20 @@ const hpvCommonRules = [
 const gardasilRules = [
   ...commonRules,
   ...hpvCommonRules,
+  {
+    id: "gardasil9-two-dose-schedule",
+    when: [{ questionId: "hpv-first-dose-age-under15", answer: "yes" as const }],
+    outcome: "proceed_to_full_assessment" as const,
+    explanation: "Dla Gardasil 9, gdy pierwszą dawkę podano w wieku 9–14 lat, ChPL przewiduje 2 dawki w odstępie 5–13 miesięcy. Jeżeli druga dawka została podana wcześniej niż po 5 miesiącach, należy podać trzecią dawkę. Sprawdź dokładne daty i aktualną ChPL.",
+    source: "ChPL Gardasil 9, punkt 4.2.",
+  },
+  {
+    id: "gardasil9-three-dose-schedule",
+    when: [{ questionId: "hpv-first-dose-age-under15", answer: "no" as const }],
+    outcome: "proceed_to_full_assessment" as const,
+    explanation: "Dla Gardasil 9, gdy pierwszą dawkę podano od ukończenia 15 lat, stosuje się 3 dawki: 0, 2 i 6 miesięcy. Minimalny odstęp między dawką 1 i 2 wynosi 1 miesiąc, a między dawką 2 i 3 — 3 miesiące; cały cykl należy zakończyć w ciągu roku. Zweryfikuj daty w dokumentacji.",
+    source: "ChPL Gardasil 9, punkt 4.2.",
+  },
   { id: "hpv-under-9", when: [{ questionId: "hpv-age-eligible", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Gardasil 9 jest wskazany od 9. roku życia. Dla młodszych dzieci standardowa ścieżka nie ma zastosowania; zweryfikuj aktualną ChPL.", source: "Gardasil 9 ChPL, punkt 4.1" },
   { id: "hpv-pregnancy", when: [{ questionId: "hpv-pregnancy", answer: "yes" as const }], outcome: "defer_and_reassess" as const, explanation: "Odrocz szczepienie do zakończenia ciąży. Jeśli cykl został rozpoczęty, pozostałe dawki podaj po ciąży.", source: "Gardasil 9 ChPL, punkt 4.6" },
   { id: "hpv-adult-over26", when: [{ questionId: "hpv-adult-over26", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "U osób powyżej 26 lat decyzja o szczepieniu powinna być indywidualna. Omów możliwą korzyść wobec typów HPV, z którymi pacjent nie miał kontaktu, oraz ograniczenia wynikające z wcześniejszej ekspozycji. Szczepionka nie leczy istniejącego zakażenia.", source: "ChPL Gardasil 9, punkt 4.4 i 5.1; zalecenia kliniczne" },
@@ -94,6 +94,20 @@ const gardasilRules = [
 const cervarixRules = [
   ...commonRules,
   ...hpvCommonRules,
+  {
+    id: "cervarix-two-dose-schedule",
+    when: [{ questionId: "hpv-first-dose-age-under15", answer: "yes" as const }],
+    outcome: "proceed_to_full_assessment" as const,
+    explanation: "Dla Cervarix, gdy pierwszą dawkę podano w wieku 9–14 lat, ChPL przewiduje 2 dawki w odstępie 5–13 miesięcy. Jeżeli druga dawka została podana wcześniej niż po 5 miesiącach, należy podać trzecią dawkę. Sprawdź dokładne daty i aktualną ChPL.",
+    source: "ChPL Cervarix, punkt 4.2.",
+  },
+  {
+    id: "cervarix-three-dose-schedule",
+    when: [{ questionId: "hpv-first-dose-age-under15", answer: "no" as const }],
+    outcome: "proceed_to_full_assessment" as const,
+    explanation: "Dla Cervarix, gdy pierwszą dawkę podano od ukończenia 15 lat, stosuje się 3 dawki: 0, 1 i 6 miesięcy. Nie przenoś schematu 0, 2, 6 miesięcy z Gardasil 9. Zweryfikuj daty i aktualną ChPL.",
+    source: "ChPL Cervarix, punkt 4.2.",
+  },
   { id: "hpv-under-9", when: [{ questionId: "hpv-age-eligible", answer: "no" as const }], outcome: "verify_eligibility" as const, explanation: "Cervarix jest przeznaczony do stosowania od 9. roku życia. Dla młodszych dzieci standardowa ścieżka nie ma zastosowania.", source: "Cervarix ChPL, punkt 4.1–4.2" },
   { id: "hpv-pregnancy", when: [{ questionId: "hpv-pregnancy", answer: "yes" as const }], outcome: "defer_and_reassess" as const, explanation: "Zaleca się odroczenie lub przerwanie cyklu do zakończenia ciąży. Kontynuuj szczepienie po ciąży, zgodnie z dokumentacją i ChPL.", source: "Cervarix ChPL, punkt 4.6" },
   { id: "hpv-adult-over26", when: [{ questionId: "hpv-adult-over26", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "U osób powyżej 26 lat decyzja o szczepieniu powinna być indywidualna. Omów potencjalną korzyść wobec typów HPV, z którymi pacjent nie miał kontaktu, oraz ograniczenia związane z wcześniejszą ekspozycją. Szczepionka nie leczy istniejącego zakażenia.", source: "Cervarix ChPL, punkt 4.4 i 5.1; zalecenia kliniczne" },
