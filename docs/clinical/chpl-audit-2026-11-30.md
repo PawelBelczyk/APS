@@ -58,6 +58,16 @@
 
 **Ocena APS:** pytania o encefalopatię, wcześniejsze dawki i potwierdzenie konkretnego preparatu są obecne. Do dalszej weryfikacji pozostają m.in. wszystkie różnice między Adacel / Boostrix i ich wariantami Polio, zapisy o zaburzeniach neurologicznych, trombocytopenii, wcześniejszych reakcjach oraz dawkowanie w ciąży.
 
+### Uzupełnienie implementacyjne — alergia na białko jaja w algorytmie grypy
+
+- Zalecenia NIZP PZH na sezon 2026/2027 stwierdzają, że sama alergia na białko jaja, niezależnie od stopnia nasilenia, nie jest przeciwwskazaniem do szczepienia przeciw grypie.
+- Jednocześnie katalog sezonowy wymienia różne śladowe pozostałości w konkretnych preparatach: Vaxigrip (m.in. albumina jaja, neomycyna, formaldehyd, octoxynol-9), Influvac (m.in. albumina/białka jaja, formaldehyd, CTAB, polisorbat 80 lub gentamycyna), Efluelda (skład i przeciwwskazania zgodnie z jej własną ChPL).
+- Dotychczasowy algorytm używał wspólnego identyfikatora rodziny produktów i nie zapisywał dokładnego preparatu ani charakteru reakcji. Automatyczne przejście dalej na podstawie samego faktu alergii nie zapewniało kontroli produktu i pozostałych składników.
+- Zmieniono wynik przesiewu na `medical_review` — nie na `do_not_vaccinate`. Jest to zabezpieczenie wynikające z braku identyfikacji preparatu w tym module, a nie stwierdzenie, że alergia na jajo sama w sobie wyklucza szczepienie.
+- Docelowa poprawka: przechowywać dokładny produkt sezonowy i charakter reakcji alergicznej, a następnie mapować ostrzeżenia do właściwej ChPL.
+
+Źródła: NIZP PZH — [zasady profilaktyki grypy 2026/2027](https://szczepienia.pzh.gov.pl/podstawowe-zasady-profilaktyki-grypy-za-pomocna-szczepien-w-sezonie-2026-2027/); [informacje o szczepionkach w sezonie 2026/2027](https://szczepienia.pzh.gov.pl/szczepionki/grypa/?strona=9); aktualne ChPL z katalogu NIZP PZH.
+
 ## Zakres do dalszej weryfikacji
 
 | Moduł APS | Produkty / dokumenty do sprawdzenia | Priorytet |
