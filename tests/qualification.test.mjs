@@ -325,12 +325,12 @@ test("HPV rozróżnia wiek apteczny, schemat 2- i 3-dawkowy oraz kontynuację pr
     let answers = base();
     let result = evaluateAlgorithm(algorithm, answers);
     assert.equal(result.outcome, "proceed_to_full_assessment");
-    assert.ok(result.matchedRuleIds.includes("hpv-two-dose-schedule"));
+    assert.ok(result.matchedRuleIds.includes(algorithmId === "gardasil-9" ? "gardasil9-two-dose-schedule" : "cervarix-two-dose-schedule"));
 
     answers["hpv-first-dose-age-under15"] = "no";
     result = evaluateAlgorithm(algorithm, answers);
     assert.equal(result.outcome, "proceed_to_full_assessment");
-    assert.ok(result.matchedRuleIds.includes("hpv-three-dose-schedule"));
+    assert.ok(result.matchedRuleIds.includes(algorithmId === "gardasil-9" ? "gardasil9-three-dose-schedule" : "cervarix-three-dose-schedule"));
 
     answers["hpv-previous-doses"] = "yes";
     answers["hpv-dose-records"] = "yes";
