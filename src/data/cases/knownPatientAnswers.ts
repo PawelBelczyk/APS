@@ -31,6 +31,19 @@ const chronicRiskConditions: PatientConditionCode[] = [
 const highRiskPneumoConditions: PatientConditionCode[] = [
   "immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
 ];
+const covidRiskConditions: PatientConditionCode[] = [
+  ...immuneConditions,
+  ...chronicRiskConditions,
+  "obesity_class_iii",
+  "active_malignancy",
+  "neurodevelopmental_disorder",
+];
+const zosterRiskConditions: PatientConditionCode[] = [
+  ...immuneConditions,
+  ...chronicRiskConditions,
+  "autoimmune_disease",
+  "depression",
+];
 const immuneConditions: PatientConditionCode[] = [
   "immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant",
 ];
@@ -66,6 +79,12 @@ function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string
   for (const [questionId, predicate] of thresholds) {
     setAnswer(answers, algorithmId, questionId, predicate(age) ? "yes" : "no");
   }
+  // Komunikat MZ 39/2026 wskazuje wiek >60 lat jako samodzielny czynnik
+  // zwiększonego ryzyka ciężkiego COVID-19. Nie wyprowadzamy odpowiedzi „nie”
+  // dla młodszych osób, bo mogą mieć inne czynniki ryzyka.
+  if (algorithmId === "covid19-adults" && age > 60) {
+    setAnswer(answers, algorithmId, "covid-risk-group", "yes");
+  }
   return answers;
 }
 
@@ -86,12 +105,15 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
           && !questionRequiresDocumentation(algorithmId, questionId)),
     );
   const mappings: Array<[string, PatientConditionCode[]]> = [
-    ["risk-factor-pneumo", chronicRiskConditions],
+    // Wskazanie do szczepienia u osób 19–49 lat obejmuje również
+    // udokumentowane niedobory odporności, implant ślimakowy, wyciek PMR
+    // i przeszczepienie komórek krwiotwórczych.
+    ["risk-factor-pneumo", [...chronicRiskConditions, ...highRiskPneumoConditions, "hematopoietic_transplant"]],
     ["high-risk-pneumo", highRiskPneumoConditions],
     ["transplant-pneumo", ["hematopoietic_transplant"]],
     ["chronic-risk-flu", chronicRiskConditions],
     ["immunosuppression-flu", immuneConditions],
-    ["covid-risk-group", [...immuneConditions, ...chronicRiskConditions]],
+    ["covid-risk-group", covidRiskConditions],
     ["hpv-immunosuppression", immuneConditions],
     ["immunosuppression", immuneConditions],
     ["abrysvo-increased-risk", [...immuneConditions, ...chronicRiskConditions]],
@@ -99,7 +121,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["immunocompromised", immuneConditions],
     ["immunosuppression-arexvy", immuneConditions],
     ["tbe-immunosuppression", immuneConditions],
-    ["increased-zoster-risk", immuneConditions],
+    ["increased-zoster-risk", zosterRiskConditions],
     ["immunodeficiency-review", ["immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant"]],
     ["covid-severe-immunodeficiency", ["severe_immunodeficiency"]],
     ["priorix-confirmed-severe-immunodeficiency", ["severe_immunodeficiency"]],
@@ -137,6 +159,39 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     setAnswer(answers, algorithmId, "pregnancy-preterm-exception-pertussis", "yes");
   }
   return answers;
+}
+
+/**
+ * Sprawdza odstęp w miesiącach kalendarzowych, a nie jako stałą liczbę dni.
+ * Dla dat końca miesiąca stosuje ostatni istniejący dzień miesiąca docelowego
+ * (np. 29.02.2024 + 12 miesięcy = 28.02.2025).
+ */
+export function hasElapsedCalendarMonths(
+  startDate: string,
+  months: number,
+  today = new Date(),
+): boolean {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(startDate);
+  if (!match || !Number.isInteger(months) || months < 0) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]) - 1;
+  const day = Number(match[3]);
+  const start = new Date(Date.UTC(year, month, day));
+  if (start.getUTCFullYear() !== year || start.getUTCMonth() !== month || start.getUTCDate() !== day) return false;
+
+  const firstOfTargetMonth = new Date(Date.UTC(year, month + months, 1));
+  const lastDayOfTargetMonth = new Date(Date.UTC(
+    firstOfTargetMonth.getUTCFullYear(),
+    firstOfTargetMonth.getUTCMonth() + 1,
+    0,
+  )).getUTCDate();
+  const targetDate = Date.UTC(
+    firstOfTargetMonth.getUTCFullYear(),
+    firstOfTargetMonth.getUTCMonth(),
+    Math.min(day, lastDayOfTargetMonth),
+  );
+  const todayDate = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  return todayDate >= targetDate;
 }
 
 function normalized(value: string): string {
@@ -425,7 +480,8 @@ function mapVaccinationAnswers(
       "prior-pcv13": ["pcv13"],
       "prior-pcv15": ["pcv15"],
       "prior-ppsv23": ["ppsv23"],
-      "prior-pcv20-21": ["pcv20", "pcv21"],
+      "prior-pcv20": ["pcv20"],
+      "prior-pcv21": ["pcv21"],
       "prior-pcv10-or-other": ["pcv10", "pcv7", "other"],
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
@@ -442,10 +498,15 @@ function mapVaccinationAnswers(
       .sort();
     const latestPneumoDate = exactPneumoDates.at(-1);
     if (completeDocumentedHistory && latestPneumoDate) {
-      const elapsedDays = Math.floor((Date.now() - new Date(`${latestPneumoDate}T00:00:00Z`).getTime()) / 86_400_000);
+      const today = new Date();
+      const elapsedDays = Math.floor((
+        Date.UTC(today.getFullYear(), today.getMonth(), today.getDate())
+        - new Date(`${latestPneumoDate}T00:00:00Z`).getTime()
+      ) / 86_400_000);
       if (elapsedDays >= 0) {
-        setAnswer(answers, algorithmId, "interval-12m-pneumo", elapsedDays >= 365 ? "yes" : "no");
-        if (elapsedDays < 365) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
+        const twelveMonthsElapsed = hasElapsedCalendarMonths(latestPneumoDate, 12, today);
+        setAnswer(answers, algorithmId, "interval-12m-pneumo", twelveMonthsElapsed ? "yes" : "no");
+        if (!twelveMonthsElapsed) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
       }
     }
     return answers;
