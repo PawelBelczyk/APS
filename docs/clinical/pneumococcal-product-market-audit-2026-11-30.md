@@ -18,7 +18,7 @@ The product registry is not a qualification algorithm and does not select or aut
 | Vaxneuvance | PCV15 | Paediatric use from 6 weeks and adult indication from 18 years | Yes | Central procurement / not regular retail distribution |
 | Prevenar 20 | PCV20 | Paediatric use from 6 weeks and adult indication from 18 years | Yes | Regular retail presence observed |
 | Capvaxive | PCV21 | Adult indication from 18 years; also a defined 2–17-year-old group previously completing primary paediatric vaccination | Yes | Retail listings observed, low pharmacy coverage |
-| Pneumovax 23 | PPSV23 | Indication from 2 years | Yes | Manufacturer supply stopped; limited wholesaler stock may remain |
+| Pneumovax 23 | PPSV23 | Indication from 2 years | Yes | Supply-constrained retail presence; product increasingly difficult to obtain |
 | Synflorix | PCV10 | From 6 weeks to under 5 years | No | Paediatric retail listings observed; excluded from adult APS workflow |
 
 Exact product information must be checked in the linked current SmPC, especially sections 4.1–4.6. The code stores minimum paediatric ages in days to avoid rounding the 6-week threshold to two calendar months.
@@ -28,7 +28,7 @@ Exact product information must be checked in the linked current SmPC, especially
 - The PZH vaccine/SmPC catalogue lists all six products as pneumococcal vaccines: https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/
 - The expert review dated 22.07.2026 reports PCV13, PCV20 and PCV21 available for adults in Poland; Vaxneuvance centrally procured for PSO and not normally available in retail pharmacies; Pneumovax 23 registered but increasingly difficult to obtain: https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych
 - Pharmacy aggregator listings on 30.11.2026 show regular listings for Prevenar 13 and Prevenar 20, low coverage for Capvaxive, Vaxneuvance and Pneumovax 23, and listings for paediatric Synflorix: https://www.gdziepolek.pl/kategorie/szczepionki-przeciw-pneumokokom
-- For Pneumovax 23, the aggregator reports the manufacturer's stopped supply and a 02.11.2026 notice that only limited wholesaler stock remains, reportedly expiring 12/2026: https://www.gdziepolek.pl/produkty/62574/pneumovax-23/apteki
+- For Pneumovax 23, the 22.07.2026 expert review says the registered product is increasingly difficult to obtain. This supports a supply-constrained status, not a categorical claim that the manufacturer's supply has stopped: https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych
 
 These are not equivalent evidence types. A pharmacy listing can reflect residual stock; a PZH catalogue entry or EU marketing authorisation does not prove active commercial supply; a central procurement route is not ordinary pharmacy retail availability. Availability must be rechecked at the time of use and cannot be inferred from SmPC status.
 
