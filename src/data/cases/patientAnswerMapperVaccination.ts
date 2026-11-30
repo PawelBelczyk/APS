@@ -140,10 +140,25 @@ export function mapVaccinationAnswers(
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
     const documentedRelevant = relevant.filter((record) => record.status === "documented");
-    const matchingProduct = documentedRelevant.some((record) => normalized(record.productId) === expectedProduct);
-    const otherProduct = documentedRelevant.some((record) => normalized(record.productId) !== expectedProduct);
-    if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
-    else if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
+    const knownProductIds = new Set(["gardasil-9", "cervarix"]);
+    const documentedProductIds = documentedRelevant.map((record) => normalized(record.productId));
+    const hasKnownDifferentProduct = documentedProductIds.some(
+      (productId) => knownProductIds.has(productId) && productId !== expectedProduct,
+    );
+    const allDocumentedProductsMatch = documentedRelevant.length > 0
+      && documentedProductIds.every((productId) => productId === expectedProduct);
+    const hasUnidentifiedProduct = documentedProductIds.some((productId) => !knownProductIds.has(productId));
+
+    // Sam zapis „szczepienie HPV” nie identyfikuje preparatu.
+    // Odpowiedź „nie” wymaga udokumentowania innego znanego produktu;
+    // odpowiedź „tak” wymaga, by wszystkie udokumentowane dawki miały ten sam produkt.
+    if (hasKnownDifferentProduct) {
+      setAnswer(answers, algorithmId, "hpv-same-product", "no");
+    } else if (allDocumentedProductsMatch && !hasUnidentifiedProduct) {
+      setAnswer(answers, algorithmId, "hpv-same-product", "yes");
+    } else if (documentedRelevant.length > 0) {
+      setAnswer(answers, algorithmId, "hpv-same-product", "unknown");
+    }
   }
 
   if (algorithmId === "shingrix") {
