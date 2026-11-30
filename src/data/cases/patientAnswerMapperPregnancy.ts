@@ -6,6 +6,9 @@ export function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): R
   const pregnancy = facts.pregnancyWeek;
   if (!pregnancy || pregnancy.status === "unknown") return answers;
 
+  // Nieprawidłowy tydzień ciąży nie może automatycznie potwierdzać ciąży ani okna szczepienia.
+  if (!Number.isInteger(pregnancy.value) || pregnancy.value < 1 || pregnancy.value > 42) return answers;
+
   const canUseFact = (questionId: string) =>
     pregnancy.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
 
