@@ -69,7 +69,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Vaxneuvance",
     valency: 15,
     vaccineType: "PCV",
-    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje populację pediatryczną od 6. tygodnia życia oraz dorosłych od 18 lat. Wiek i schemat należy interpretować według aktualnej ChPL." },
+    labelAge: { minimumAgeDays: 42, adultMinimumAgeYears: 18, adultIndication: true, note: "ChPL obejmuje populację pediatryczną od 6. tygodnia życia oraz dorosłych od 18 lat. Wiek i schemat należy interpretować według aktualnej ChPL." },
     adultWorkflowScope: true,
     market: {
       status: "central-procurement-not-regular-retail",
