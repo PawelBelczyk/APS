@@ -321,19 +321,19 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
       />
 
+      <InterviewQuestion
+        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
+        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
+        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
+        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
+      />
+
       <InterviewSummary
         answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
         historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} visibleQuestions={visibleQuestions}
         answers={answers} patient={patient} editInformation={editInformation}
         allAnswered={allAnswered} isEditing={isEditing} hasUnknown={hasUnknown}
         evaluation={evaluation} algorithm={algorithm} currentQuestion={currentQuestion ?? null} onContinue={onContinue}
-      />
-
-      <InterviewQuestion
-        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
-        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
-        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
-        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
       />
     </section>
   );
