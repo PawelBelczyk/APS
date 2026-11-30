@@ -151,14 +151,14 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         {
           id: "pneumo-prior-pcv20",
           when: [{ questionId: "prior-pcv20", answer: "yes" }],
-          outcome: "medical_review",
+          outcome: "verify_eligibility",
           explanation: "Udokumentowano PCV20 (Prevenar 20). ChPL Prevenar 20 opisuje pojedynczą dawkę u dorosłych i wskazuje, że nie ustalono potrzeby ponownego szczepienia. Nie wyznaczaj kolejnej dawki automatycznie; zweryfikuj pełną historię, szczególne sytuacje kliniczne i aktualne zalecenia.",
           source: "ChPL Prevenar 20, punkty 4.1–4.2; PSO 2027 — odrębne zalecenia krajowe",
         },
         {
           id: "pneumo-prior-pcv21",
           when: [{ questionId: "prior-pcv21", answer: "yes" }],
-          outcome: "medical_review",
+          outcome: "verify_eligibility",
           explanation: "Udokumentowano PCV21 (Capvaxive). Nie stosuj dawkowania ani wniosków z ChPL PCV20. Zweryfikuj aktualną ChPL Capvaxive, wiek, wskazanie, pełną historię i szczególne sytuacje kliniczne przed planowaniem kolejnej dawki.",
           source: "ChPL Capvaxive, punkty 4.1–4.2; PSO 2027 — odrębne zalecenia krajowe",
         },
