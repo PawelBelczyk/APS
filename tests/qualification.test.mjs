@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
 import { getAlgorithmDecisionChoice, getCaseDecisionChoice, isAlgorithmOutcomeCompatibleWithCase } from "../src/data/caseDecision.ts";
 import { getInterviewAnswerOptions } from "../src/data/qualification/interviewOptions.ts";
+import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
 import {
   evaluateAlgorithm,
   getDependentQuestionIds,
@@ -1657,4 +1658,94 @@ test("mapowanie grypy i COVID-19 wykorzystuje odrębne kryteria kliniczne", () =
 test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany", () => {
   assert.equal(classifyChronicRiskStatement("Nie wiem, czy mam chorobę przewlekłą."), "unknown");
   assert.equal(classifyImmunosuppressionStatement("Nie pamiętam, czy przyjmuję takie leki."), "unknown");
+});
+
+
+test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co najmniej 8 tygodni", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  Object.assign(answers, {
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "bleeding-risk": "no",
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "no",
+    "risk-factor-pneumo": "yes",
+    "high-risk-pneumo": "no",
+    "transplant-pneumo": "no",
+    "any-pneumo-vaccine": "yes",
+    "prior-pcv13": "yes",
+    "interval-12m-pneumo": "no",
+    "interval-8w-pneumo": "yes",
+    "pneumo-documentation": "yes",
+  });
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-risk-group-8w"));
+  assert.deepEqual(result.unansweredRequiredQuestions, []);
+});
+
+test("PSO 2027: w ścieżce wieku 50+ odstęp krótszy niż rok po PCV13 pozostaje odroczony", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  Object.assign(answers, {
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "bleeding-risk": "no",
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "risk-factor-pneumo": "no",
+    "high-risk-pneumo": "yes",
+    "transplant-pneumo": "no",
+    "any-pneumo-vaccine": "yes",
+    "prior-pcv13": "yes",
+    "interval-12m-pneumo": "no",
+    "interval-8w-pneumo": "yes",
+    "pneumo-documentation": "yes",
+  });
+  const result = evaluateAlgorithm(algorithm, answers);
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("pneumo-pcv13-age-50-under-12m"));
+});
+
+test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18–49 lat", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
+  assert.ok(algorithm);
+  const patient = {
+    id: "shingrix-risk-fixture",
+    age: 35,
+    qualificationAlgorithmId: "shingrix",
+    facts: {
+      age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+      conditions: [{
+        value: "hematologic_malignancy",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie hematologiczne." },
+      }],
+      allergies: [],
+      medications: [],
+      pregnancyWeek: null,
+      currentIllness: null,
+      vaccinationHistory: { completeness: "complete", records: [] },
+      interviewAnswers: [],
+    },
+  };
+  const answers = getKnownPatientAnswers(patient);
+  assert.equal(answers["age-50-plus"], "no");
+  assert.equal(answers["age-18-49"], "yes");
+  assert.equal(answers["increased-zoster-risk"], "yes");
+  const result = evaluateAlgorithm(algorithm, {
+    ...answers,
+    "pregnancy-shingrix": "no",
+    "active-zoster": "no",
+    "past-zoster": "no",
+    "immunosuppression": "no",
+    "shingrix-dose-history": "no",
+  });
+  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
 });
