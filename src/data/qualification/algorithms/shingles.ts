@@ -28,7 +28,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         {
           id: "increased-zoster-risk", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent ma 18–49 lat: czy istnieje udokumentowane zwiększone ryzyko półpaśca związane z chorobą lub leczeniem?",
-          purpose: "Ustal konkretne rozpoznanie, terapię i dokumentację; samo ogólne stwierdzenie „obniżona odporność” nie wystarcza.",
+          purpose: "Zweryfikuj konkretne grupy PSO 2027: niedobór odporności lub immunosupresja (w tym HIV, białaczka, chłoniak Hodgkina, szpiczak mnogi, przeszczepienie narządu lub HSCT), przewlekłe choroby serca, wątroby, płuc lub nerek, choroby autoimmunizacyjne, cukrzyca albo depresja. Ustal rozpoznanie, leczenie i dokumentację; samo ogólne stwierdzenie „obniżona odporność” nie wystarcza.",
           showWhen: { questionId: "age-18-49", answer: "yes" },
         },
         {
