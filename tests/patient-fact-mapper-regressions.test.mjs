@@ -11,6 +11,7 @@ function withFacts(algorithmId, overrides) {
     qualificationAlgorithmId: algorithmId,
     facts: {
       ...basePatient.facts,
+      interviewAnswers: [],
       ...overrides,
     },
   };
