@@ -68,9 +68,15 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-pcv20-21", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent otrzymał PCV20 (Prevenar 20) lub PCV21 (Capvaxive)?",
-          purpose: "W standardowym schemacie dorosłych po pojedynczej dawce PCV20 lub PCV21 nie planuje się rutynowo kolejnej dawki. Potwierdź dokładny produkt i datę; po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat.",
+          id: "prior-pcv20", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV20 (Prevenar 20)?",
+          purpose: "Po pojedynczej dawce PCV20 nie planuje się rutynowo kolejnej dawki w standardowym schemacie dorosłych. Potwierdź produkt, datę i czy nie zachodzi szczególna sytuacja kliniczna, zwłaszcza po HSCT.",
+          showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
+        },
+        {
+          id: "prior-pcv21", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV21 (Capvaxive)?",
+          purpose: "PCV21 ma odrębną charakterystykę produktu i wskazania serotypowe. Potwierdź dokładny produkt, datę i właściwe zalecenia; nie traktuj go jako automatycznie wymiennego z PCV20.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -143,11 +149,18 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
         },
         {
-          id: "pneumo-prior-pcv20-21",
-          when: [{ questionId: "prior-pcv20-21", answer: "yes" }],
+          id: "pneumo-prior-pcv20",
+          when: [{ questionId: "prior-pcv20", answer: "yes" }],
           outcome: "verify_eligibility",
-          explanation: "Pacjent otrzymał PCV20 lub PCV21. W standardowym schemacie dorosłych nie planuje się rutynowej kolejnej dawki. Potwierdź dokumentację, datę i czy nie zachodzi szczególna sytuacja kliniczna.",
-          source: "PSO 2027; aktualna ChPL wybranego produktu",
+          explanation: "Pacjent otrzymał PCV20. W standardowym schemacie dorosłych nie planuje się rutynowej kolejnej dawki. Potwierdź dokumentację, datę i czy nie zachodzi szczególna sytuacja kliniczna, zwłaszcza po HSCT.",
+          source: "Prevenar 20 ChPL, punkt 4.2; PSO 2027.",
+        },
+        {
+          id: "pneumo-prior-pcv21",
+          when: [{ questionId: "prior-pcv21", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent otrzymał PCV21. Nie zakładaj automatycznej równoważności z PCV20 ani potrzeby kolejnej dawki. Zweryfikuj dokumentację, datę, wskazanie i aktualną ChPL Capvaxive.",
+          source: "Capvaxive ChPL, punkt 4.2; PSO 2027.",
         },
         {
           id: "pneumo-prior-pcv13-interval-ok",
