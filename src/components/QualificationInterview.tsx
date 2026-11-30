@@ -273,8 +273,18 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </div>
       </div>
 
-      {patient.facts && (
-        <details className="training-context-disclosure">
+      <InterviewQuestion
+        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
+        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
+        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
+        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
+      />
+
+      <details className="interview-tools-disclosure">
+        <summary><span>Profil pacjenta i narzędzia</span><small>Dokumentacja, historia szczepień i dodatkowe informacje</small></summary>
+        <div className="interview-tools-content">
+          {patient.facts && (
+            <div className="training-context-disclosure">
           <summary>
             <span>Profil pacjenta i dostępna dokumentacja</span>
             <small>Rozwiń tylko wtedy, gdy potrzebujesz sprawdzić szczegóły</small>
@@ -288,8 +298,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
               onRemoveFact={removePatientFact}
             />
           </div>
-        </details>
-      )}
+            </div>
+          )}
 
             <VaccinationHistory
         algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
@@ -313,13 +323,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
       />
 
-      <InterviewQuestion
-        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
-        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
-        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
-        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
-      />
-
+      
       <InterviewSummary
         answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
         historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} visibleQuestions={visibleQuestions}
