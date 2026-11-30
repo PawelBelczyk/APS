@@ -54,6 +54,8 @@ export type PatientConditionCode =
   | "autoimmune_disease"
   | "depression"
   | "neurodevelopmental_disorder"
+  | "hiv_infection"
+  | "solid_organ_transplant"
   | "other";
 
 export type PatientAllergyFact = {
