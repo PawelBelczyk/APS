@@ -580,6 +580,36 @@ test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepeł
   assert.deepEqual(unknownHistory.matchedRuleIds, ["pertussis-primary-unknown"]);
 });
 
+test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciwwskazania Boostrix po szczepieniu D/T", () => {
+  const adacel = qualificationAlgorithms.find((item) => item.id === "tdap-adacel-adults");
+  const boostrix = qualificationAlgorithms.find((item) => item.id === "tdap-boostrix-adults");
+  assert.ok(adacel);
+  assert.ok(boostrix);
+
+  const adacelEncephalopathy = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelEncephalopathy["adult-18-plus-pertussis"] = "yes";
+  adacelEncephalopathy["encephalopathy-after-pertussis"] = "yes";
+  const adacelResult = evaluateAlgorithm(adacel, adacelEncephalopathy);
+  assert.equal(adacelResult.outcome, "do_not_vaccinate");
+  assert.match(adacel.rules.find((rule) => rule.id === "pertussis-encephalopathy").explanation, /przeciwwskazaniem do Adacel/);
+
+  const boostrixEncephalopathy = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  boostrixEncephalopathy["adult-18-plus-pertussis"] = "yes";
+  boostrixEncephalopathy["encephalopathy-after-pertussis"] = "yes";
+  const boostrixResult = evaluateAlgorithm(boostrix, boostrixEncephalopathy);
+  assert.equal(boostrixResult.outcome, "do_not_vaccinate");
+  assert.match(boostrix.rules.find((rule) => rule.id === "pertussis-encephalopathy").explanation, /kontynuować cykl szczepień przeciw błonicy i tężcowi/);
+
+  const priorComplication = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  priorComplication["adult-18-plus-pertussis"] = "yes";
+  priorComplication["boostrix-prior-thrombocytopenia-neuro-complication"] = "yes";
+  const complicationResult = evaluateAlgorithm(boostrix, priorComplication);
+  assert.equal(complicationResult.outcome, "do_not_vaccinate");
+  assert.ok(complicationResult.matchedRuleIds.includes("boostrix-prior-thrombocytopenia-neuro-complication"));
+
+  assert.ok(!adacel.questions.some((question) => question.id === "boostrix-prior-thrombocytopenia-neuro-complication"));
+});
+
 test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
   const byId = new Map(patients.map((patient) => [patient.id, patient]));
   const expected = {
