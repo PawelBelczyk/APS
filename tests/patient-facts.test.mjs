@@ -259,12 +259,12 @@ test("mapper rozpoznaje udokumentowane leki immunosupresyjne i przeciwkrzepliwe 
       ...patient.facts,
       medications: [
         {
-          value: { name: "Prednizon", activeIngredient: "prednizon" },
+          value: { name: "Prednizon", activeIngredient: "prednizon", treatmentStatus: "current", systemic: true, prednisoneEquivalentDailyMg: 20, durationDays: 14 },
           status: "documented",
           source: { kind: "medical_record", description: "Lista leków." },
         },
         {
-          value: { name: "Eliquis", activeIngredient: "apiksaban" },
+          value: { name: "Eliquis", activeIngredient: "apiksaban", treatmentStatus: "current" },
           status: "documented",
           source: { kind: "medical_record", description: "Lista leków." },
         },
@@ -614,7 +614,7 @@ test("deklaracja pacjenta może uzupełnić pytanie o chorobę lub lek, jeśli a
         source: { kind: "patient_statement", description: "Pacjent zgłosił cukrzycę." },
       }],
       medications: [{
-        value: { name: "Metotreksat", activeIngredient: "metotreksat" },
+        value: { name: "Metotreksat", activeIngredient: "metotreksat", treatmentStatus: "current", immunosuppressiveEffect: "yes" },
         status: "patient_reported",
         source: { kind: "patient_statement", description: "Pacjent podał przyjmowany lek." },
       }],
@@ -994,4 +994,45 @@ test("szczepienie przeciw japońskiemu zapaleniu mózgu nie jest historią szcze
   const answers = getKnownPatientAnswers(japaneseEncephalitis);
   assert.equal(answers["tbe-dose-history"], "no");
   assert.equal(answers["tbe-product"], undefined);
+});
+
+test("prednizon bez dawki, drogi i czasu leczenia nie jest automatycznie uznawany za immunosupresję", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makePatient = (value) => ({
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      medications: [{
+        value: { name: "Prednizon", activeIngredient: "prednizon", treatmentStatus: "current", ...value },
+        status: "documented",
+        source: { kind: "medical_record", description: "Lista leków." },
+      }],
+    },
+  });
+  assert.equal(getKnownPatientAnswers(makePatient({}))[ "immunosuppression-flu" ], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient({ systemic: true, prednisoneEquivalentDailyMg: 5, durationDays: 30 }))[ "immunosuppression-flu" ], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient({ systemic: true, prednisoneEquivalentDailyMg: 20, durationDays: 7 }))[ "immunosuppression-flu" ], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient({ systemic: true, prednisoneEquivalentDailyMg: 20, durationDays: 14 }))[ "immunosuppression-flu" ], "yes");
+});
+
+test("lek historyczny lub o nieznanym statusie stosowania nie tworzy aktywnego ryzyka", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const treatmentStatus of ["past", "unknown", undefined]) {
+    const profile = {
+      ...patient,
+      qualificationAlgorithmId: "influenza-adults",
+      facts: {
+        ...patient.facts,
+        medications: [{
+          value: { name: "Prednizon", activeIngredient: "prednizon", treatmentStatus, immunosuppressiveEffect: "yes" },
+          status: "documented",
+          source: { kind: "medical_record", description: "Lista leków." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], undefined);
+  }
 });
