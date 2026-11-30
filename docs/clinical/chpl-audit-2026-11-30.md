@@ -254,3 +254,15 @@ W trakcie porównania wykryto dwa punkty, które wymagają jawnego rozdzielenia 
 Źródła:
 - Adacel ChPL, wersja 11/2025, pkt 4.4: https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf
 - Boostrix ChPL, pkt 4.3–4.4, Rejestr Produktów Leczniczych: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic
+
+
+### Dalsze rozdzielenie ostrzeżeń neurologicznych — Adacel vs Boostrix
+
+- Adacel ChPL 11/2025, pkt 4.4: nie należy podawać preparatu osobom z postępującą chorobą neurologiczną, niekontrolowaną padaczką lub postępującą encefalopatią do czasu ustalenia odpowiedniego leczenia i stabilizacji.
+- W przejrzanej polskiej ChPL Boostrix, pkt 4.4, zapis o ocenie ryzyka/korzyści przy obecnie rozpoznanym lub postępującym ciężkim zaburzeniu neurologicznym dotyczy dzieci. Algorytm APS jest ścieżką dla dorosłych, dlatego nie powinien bez wyjaśnienia przenosić tego ostrzeżenia do ścieżki Boostrix dla dorosłych.
+- Pytanie i regułę o postępującej chorobie neurologicznej pozostawiono zatem wyłącznie w algorytmie Adacel. Dodano test sprawdzający brak tej reguły w Boostrix.
+- To nie oznacza, że dorosły z chorobą neurologiczną automatycznie kwalifikuje się do Boostrix; inne ostrzeżenia, przeciwwskazania, aktualny stan kliniczny i ocena osoby kwalifikującej nadal obowiązują.
+
+Źródła:
+- Adacel ChPL 11/2025, pkt 4.4: https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf
+- Boostrix ChPL, pkt 4.4: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic
