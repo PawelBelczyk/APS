@@ -914,3 +914,36 @@ test("negacja gorączki w opisie pacjenta nie jest błędnie mapowana jako ostra
   assert.equal(answers["acute-severe-illness"], undefined);
   assert.equal(answers["tbe-acute-illness"], undefined);
 });
+
+
+test("niepotwierdzony wpis alergii nie znika z mapowania pytań o składniki szczepionki", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const unknownEgg = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "białko jaja", reaction: "" },
+        status: "unknown",
+        source: { kind: "other", description: "Wpis niepotwierdzony." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(unknownEgg)["egg-allergy-flu"], "unknown");
+
+  const unknownNeomycin = {
+    ...unknownEgg,
+    qualificationAlgorithmId: "priorix-mmr",
+    facts: {
+      ...unknownEgg.facts,
+      allergies: [{
+        value: { allergen: "neomycyna", reaction: "" },
+        status: "unknown",
+        source: { kind: "other", description: "Wpis niepotwierdzony." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(unknownNeomycin)["neomycin"], "unknown");
+});
