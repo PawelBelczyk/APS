@@ -168,9 +168,15 @@ export function evaluatePneumococcalAdultSequence(
       return result("insufficient_data", true, [], [
         `Od poprzedniej dawki minęło ${elapsedDays} dni; wymagany odstęp w tym uproszczonym schemacie wynosi co najmniej ${requiredDays} dni.`,
         shortIntervalAllowed
-          ? "Skrócony odstęp jest rozważany wyłącznie w określonych grupach wysokiego ryzyka."
+          ? "Nie minął nawet skrócony minimalny odstęp 8 tygodni."
           : "Nie potwierdzono czynnika uzasadniającego skrócenie odstępu do 8 tygodni.",
       ], requiredDays);
+    }
+    if (hasPCV13 && shortIntervalAllowed && elapsedDays < STANDARD_INTERVAL_DAYS) {
+      return result("candidate_options", true, ["pneumovax-23"], [
+        "Przed upływem standardowych 12 miesięcy po PCV13 krótszy odstęp można rozważyć wyłącznie dla PPSV23 i tylko w określonych grupach wysokiego ryzyka.",
+        "Nie rozszerzaj wyjątku 8-tygodniowego na PCV20 ani PCV21. Potwierdź dokładne kryterium ryzyka, datę, aktualne zalecenia i ChPL Pneumovax 23.",
+      ], HIGH_RISK_INTERVAL_DAYS);
     }
     return result("candidate_options", true, hasPCV13 ? ["prevenar-20", "capvaxive", "pneumovax-23"] : ["pneumovax-23"], [
       hasPCV13
