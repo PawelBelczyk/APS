@@ -1324,3 +1324,28 @@ test("mapper leków pomija leczenie przeszłe i niekompletny schemat glikokortyk
   });
   assert.equal(getKnownPatientAnswers(makePatient([unknownRoute]))["immunosuppression-flu"], undefined);
 });
+
+
+test("nieprawidłowy tydzień ciąży nie uruchamia wyjątku dla ryzyka porodu przedwczesnego", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const makePatient = (week) => ({
+    ...patient,
+    qualificationAlgorithmId: "tdap-adacel-adults",
+    facts: {
+      ...patient.facts,
+      pregnancyWeek: {
+        value: week,
+        status: "documented",
+        source: { kind: "medical_record", description: "Dane testowe." },
+      },
+      conditions: [{
+        value: "pregnancy_at_risk_of_preterm_birth",
+        status: "documented",
+        source: { kind: "medical_record", description: "Dane testowe." },
+      }],
+    },
+  });
+  assert.equal(getKnownPatientAnswers(makePatient(43))["pregnancy-preterm-exception-pertussis"], undefined);
+  assert.equal(getKnownPatientAnswers(makePatient(20))["pregnancy-preterm-exception-pertussis"], "yes");
+});
