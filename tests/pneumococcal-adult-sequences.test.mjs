@@ -35,7 +35,7 @@ test("PCV13 to PPSV23 uses a 12-month standard interval", () => {
     doses: [{ productId: "prevenar-13", date: "2025-11-30" }],
   });
   assert.equal(result.status, "candidate_options");
-  assert.deepEqual(result.candidateNextProducts, ["pneumovax-23"]);
+  assert.deepEqual(result.candidateNextProducts, ["prevenar-20", "capvaxive", "pneumovax-23"]);
   assert.equal(result.minimumIntervalDays, 365);
 });
 
