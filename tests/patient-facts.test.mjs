@@ -964,3 +964,49 @@ test("historia PCV20 i PCV21 pozostaje rozdzielona w mapperze", () => {
     assert.equal(answers[expectedQuestion === "prior-pcv20" ? "prior-pcv21" : "prior-pcv20"], undefined);
   }
 });
+
+
+test("mapper pneumokoków obejmuje HIV, nowotwory układu krwiotwórczego i przeszczepienie narządu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["hiv_infection", "hematologic_malignancy", "solid_organ_transplant"]) {
+    const profile = {
+      ...patient,
+      age: 35,
+      qualificationAlgorithmId: "pneumococci-adults",
+      facts: {
+        ...patient.facts,
+        age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie potwierdzone w dokumentacji." },
+        }],
+      },
+    };
+    const answers = getKnownPatientAnswers(profile);
+    assert.equal(answers["risk-factor-pneumo"], "yes", code);
+  }
+});
+
+test("Shingrix nie mapuje palenia ani zaburzeń używania alkoholu jako samodzielnych grup ryzyka PSO 2027", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["smoking", "alcohol_use_disorder", "asplenia"]) {
+    const profile = {
+      ...patient,
+      age: 35,
+      qualificationAlgorithmId: "shingrix",
+      facts: {
+        ...patient.facts,
+        age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["increased-zoster-risk"], undefined, code);
+  }
+});
