@@ -566,3 +566,84 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
  .resource-dialog{max-height:88vh;border-radius:16px;padding:17px 14px}
  .resource-dialog-header h2{font-size:20px}
 }
+
+
+/* Pharmacist-first training experience */
+.training-home{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.training-home-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:18px;align-items:start;padding:28px 30px;background:#fff;border:1px solid #eee3d8;border-radius:16px;box-shadow:0 3px 14px #573a1f08}
+.training-home-heading h1{max-width:650px;font:800 clamp(25px,4vw,34px)/1.16 Manrope,sans-serif;letter-spacing:-1px;color:#29352f;margin:8px 0 10px}
+.training-home-heading p{max-width:660px;margin:0;color:#778279;font-size:13px;line-height:1.7}
+.training-time{display:grid;justify-items:center;align-content:center;min-width:94px;min-height:94px;padding:12px;border:1px solid #f1dfcf;border-radius:14px;background:#fff8f1;color:#a95314}
+.training-time strong{font:800 27px/1 Manrope,sans-serif;letter-spacing:-1px}
+.training-time span{font-size:10px;font-weight:700;margin-top:5px}
+.training-case-picker,.training-method{padding:22px 24px;background:#fff;border:1px solid #eee3d8;border-radius:14px;box-shadow:0 3px 14px #573a1f08}
+.training-case-picker-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.training-kicker{display:block;color:#a66a3e;font-size:9px;font-weight:800;letter-spacing:1px}
+.training-case-picker-heading h2,.training-method-heading h2{margin:5px 0 0;color:#344138;font:800 17px Manrope,sans-serif;letter-spacing:-.3px}
+.training-case-count{flex-shrink:0;padding:6px 9px;border-radius:20px;background:#f5f4f0;color:#748078;font-size:10px;font-weight:700}
+.training-select-label{display:grid;gap:7px;color:#68756b;font-size:10px;font-weight:700}
+.training-select-label select{width:100%;min-height:44px;padding:10px 12px;border:1px solid #e8e4dc;border-radius:9px;background:#fff;color:#354239;font:600 12px Manrope,sans-serif}
+.training-patient-preview{display:flex;gap:13px;align-items:flex-start;margin-top:14px;padding:15px;border:1px solid #f0e5d9;border-radius:11px;background:#fffaf5}
+.training-patient-avatar{display:grid;place-items:center;flex:0 0 42px;height:42px;border-radius:12px;background:#f9e9d9;color:#9b6036;font:800 12px Manrope}
+.training-patient-copy{min-width:0}
+.training-patient-copy h3{margin:4px 0 2px;color:#344138;font:800 14px Manrope}
+.training-vaccine-label{margin:0;color:#b85a17;font-size:10px;font-weight:700}
+.training-patient-intro{margin:9px 0 0;color:#647168;font-size:12px;line-height:1.6}
+.training-start-button{width:100%;min-height:46px;margin-top:14px;font-size:12px}
+.training-method-heading{margin-bottom:13px}
+.training-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:0;padding:0;list-style:none}
+.training-steps li{display:flex;gap:9px;align-items:flex-start;padding:12px 10px;border:1px solid #eeece6;border-radius:10px;background:#fff}
+.training-steps li>span{display:grid;place-items:center;flex:0 0 25px;height:25px;border-radius:8px;background:#fff0e3;color:#b85a17;font:800 9px Manrope}
+.training-steps li div{display:grid;gap:4px}
+.training-steps strong{color:#455247;font-size:10px}
+.training-steps small{color:#849087;font-size:9px;line-height:1.5}
+.training-home-note{margin:0;padding:0 3px;color:#929b94;font-size:9px;line-height:1.6}
+.training-context-disclosure{margin:14px 0;border:1px solid #e9e5dd;border-radius:10px;background:#fff}
+.training-context-disclosure>summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;align-items:center;padding:12px 14px;cursor:pointer;list-style:none;color:#59665d;font-size:11px;font-weight:800}
+.training-context-disclosure>summary::-webkit-details-marker{display:none}
+.training-context-disclosure>summary:after{content:"＋";margin-left:auto;color:#b85a17;font-size:16px;font-weight:500}
+.training-context-disclosure[open]>summary:after{content:"−"}
+.training-context-disclosure>summary small{flex-basis:100%;color:#929b94;font-size:9px;font-weight:500}
+.training-context-content{display:grid;gap:10px;padding:0 12px 12px}
+.training-context-content>.patient-context-summary,.training-context-content>.patient-record-panel{margin:0}
+@media(max-width:680px){
+ .training-home{gap:12px}
+ .training-home-heading{grid-template-columns:minmax(0,1fr) auto;padding:20px 16px;gap:10px}
+ .training-home-heading h1{font-size:24px}
+ .training-time{min-width:70px;min-height:70px;padding:8px}
+ .training-time strong{font-size:21px}
+ .training-time span{font-size:8px}
+ .training-case-picker,.training-method{padding:17px 14px}
+ .training-steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .training-steps li{min-height:78px}
+}
+@media(max-width:390px){
+ .training-home-heading{grid-template-columns:1fr}
+ .training-time{display:flex;justify-content:center;gap:7px;min-height:0;min-width:0;justify-self:start}
+ .training-time span{margin:0;align-self:center}
+}
+
+/* Safety clarification: interview outcomes never authorize vaccine administration. */
+.algorithm-safety-note{margin:12px 0;padding:11px 13px;border:1px solid #f0dfb8;border-left:3px solid #c58a27;border-radius:8px;background:#fff9ed;color:#705b35;font-size:11px;line-height:1.55}
+.algorithm-safety-note strong{color:#805b1c}
+
+/* Make the distinction between an initial algorithm result and permission to administer unmistakable. */
+.decision-safety-note{display:grid;gap:4px;margin:10px 0;padding:11px 12px;border:1px solid #d8e8dc;border-left:3px solid #39815a;border-radius:8px;background:#f3f8f3}
+.decision-safety-note strong{font-size:10px;color:#285f40}
+.decision-safety-note span{font-size:10px;line-height:1.55;color:#5d7162}
+.decision-safety-note-caution{border-color:#f0dfb8;border-left-color:#b77a20;background:#fff9ed}
+.decision-safety-note-caution strong{color:#805b1c}
+.decision-safety-note-caution span{color:#76684e}
+
+
+/* Keep the patient dialogue primary; supporting records stay available on demand. */
+.interview-tools-disclosure{margin:18px 0 0;border:1px solid #e8e5de;border-radius:12px;background:#fff;overflow:hidden}
+.interview-tools-disclosure>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:13px 15px;cursor:pointer;list-style:none;color:#59665d;font-size:11px;font-weight:800}
+.interview-tools-disclosure>summary::-webkit-details-marker{display:none}
+.interview-tools-disclosure>summary:after{content:"＋";margin-left:auto;color:#b85a17;font-size:16px;font-weight:500}
+.interview-tools-disclosure[open]>summary:after{content:"−"}
+.interview-tools-disclosure>summary small{flex-basis:100%;padding-right:24px;color:#929b94;font-size:9px;font-weight:500;line-height:1.5}
+.interview-tools-content{display:grid;gap:10px;padding:0 12px 12px}
+.interview-tools-content>.training-context-disclosure{margin:0;border:0;background:transparent}
+.interview-tools-content>.training-context-disclosure .training-context-content{padding:0}
+.interview-tools-disclosure :focus-visible{outline:2px solid #c5d8c5;outline-offset:2px}

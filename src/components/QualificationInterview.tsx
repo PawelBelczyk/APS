@@ -9,6 +9,7 @@ import {
 import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
+import { getInterviewHistoryIds } from "./interview/interviewHistory";
 import { InterviewQuestion, InterviewSummary, PatientFactEditor, VaccinationHistory } from "./interview/InterviewSections";
 
 type Props = {
@@ -109,7 +110,6 @@ function getQuestionRecordEvidence(questionId: string, patient: PatientCase) {
 
 function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact, onUpdatePatientFacts }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
-  const [askedQuestionIds, setAskedQuestionIds] = useState<string[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [vaccineProduct, setVaccineProduct] = useState("pcv13");
   const [vaccineDate, setVaccineDate] = useState("");
@@ -145,9 +145,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ? getQuestionRecordEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
-  const savedInterviewIds = (patient.facts?.interviewAnswers ?? []).map((fact) => fact.questionId);
-  const historyIds = [...new Set([...savedInterviewIds, ...askedQuestionIds])]
-    .filter((id) => visibleQuestions.some((question) => question.id === id));
+  const historyIds = getInterviewHistoryIds(visibleQuestions, answers);
 
   function saveInformation(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
@@ -157,12 +155,6 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       : [];
 
     onAnswer(currentQuestion.id, answer, clearIds);
-    setAskedQuestionIds((current) => {
-      const next = new Set(current);
-      clearIds.forEach((id) => next.delete(id));
-      next.add(currentQuestion.id);
-      return [...next];
-    });
     setSelectedQuestionId(null);
   }
 
@@ -212,6 +204,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
     if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
     if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
+    document.querySelector<HTMLDetailsElement>(".interview-tools-disclosure")?.setAttribute("open", "");
+    document.querySelector<HTMLDetailsElement>(".patient-fact-capture")?.setAttribute("open", "");
     document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
@@ -281,38 +275,56 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </div>
       </div>
 
-      {patient.facts && <PatientContextSummary patient={patient} />}
-
-      {patient.facts && (
-        <PatientRecordPanel
-          patient={patient}
-          algorithm={algorithm}
-          onEditFact={beginEditFact}
-          onRemoveFact={removePatientFact}
-        />
-      )}
-
-            <VaccinationHistory
-        algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
-        vaccineProduct={vaccineProduct} setVaccineProduct={setVaccineProduct}
-        vaccineDate={vaccineDate} setVaccineDate={setVaccineDate}
-        vaccineDatePrecision={vaccineDatePrecision} setVaccineDatePrecision={setVaccineDatePrecision}
-        vaccinationSaved={vaccinationSaved} setVaccinationSaved={setVaccinationSaved}
-        onRecordVaccination={onRecordVaccination}
+      <InterviewQuestion
+        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
+        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
+        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
+        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
       />
 
-      <PatientFactEditor
-        editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
-        factSaved={factSaved} setFactSaved={setFactSaved} conditionCode={conditionCode} setConditionCode={setConditionCode}
-        allergen={allergen} setAllergen={setAllergen} allergyReaction={allergyReaction} setAllergyReaction={setAllergyReaction}
-        medicationName={medicationName} setMedicationName={setMedicationName}
-        medicationIngredient={medicationIngredient} setMedicationIngredient={setMedicationIngredient}
-        medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
-        pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
-        illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
-        conditionOptions={conditionOptions} onSave={savePatientFact}
-        onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
-      />
+      <details className="interview-tools-disclosure">
+        <summary>
+          <span>Profil pacjenta i narzędzia</span>
+          <small>Dokumentacja, historia szczepień i dodatkowe informacje</small>
+        </summary>
+        <div className="interview-tools-content">
+          {patient.facts && (
+            <div className="training-context-disclosure">
+              <div className="training-context-content">
+                <PatientContextSummary patient={patient} />
+                <PatientRecordPanel
+                  patient={patient}
+                  algorithm={algorithm}
+                  onEditFact={beginEditFact}
+                  onRemoveFact={removePatientFact}
+                />
+              </div>
+            </div>
+          )}
+
+          <VaccinationHistory
+            algorithm={algorithm} currentQuestion={currentQuestion ?? null} patient={patient}
+            vaccineProduct={vaccineProduct} setVaccineProduct={setVaccineProduct}
+            vaccineDate={vaccineDate} setVaccineDate={setVaccineDate}
+            vaccineDatePrecision={vaccineDatePrecision} setVaccineDatePrecision={setVaccineDatePrecision}
+            vaccinationSaved={vaccinationSaved} setVaccinationSaved={setVaccinationSaved}
+            onRecordVaccination={onRecordVaccination}
+          />
+
+          <PatientFactEditor
+            editingFact={editingFact} factKind={factKind} setFactKind={setFactKind}
+            factSaved={factSaved} setFactSaved={setFactSaved} conditionCode={conditionCode} setConditionCode={setConditionCode}
+            allergen={allergen} setAllergen={setAllergen} allergyReaction={allergyReaction} setAllergyReaction={setAllergyReaction}
+            medicationName={medicationName} setMedicationName={setMedicationName}
+            medicationIngredient={medicationIngredient} setMedicationIngredient={setMedicationIngredient}
+            medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
+            pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
+            illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
+            conditionOptions={conditionOptions} onSave={savePatientFact}
+            onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
+          />
+        </div>
+      </details>
 
       <InterviewSummary
         answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
@@ -320,13 +332,6 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         answers={answers} patient={patient} editInformation={editInformation}
         allAnswered={allAnswered} isEditing={isEditing} hasUnknown={hasUnknown}
         evaluation={evaluation} algorithm={algorithm} currentQuestion={currentQuestion ?? null} onContinue={onContinue}
-      />
-
-      <InterviewQuestion
-        allAnswered={allAnswered} isEditing={isEditing} currentQuestion={currentQuestion ?? null}
-        patientResponse={patientResponse} patient={patient} questionEvidence={questionEvidence}
-        answeredCount={answeredCount} requiredQuestions={requiredQuestions}
-        onSaveInformation={saveInformation} onReturnToCurrent={() => setSelectedQuestionId(null)}
       />
     </section>
   );

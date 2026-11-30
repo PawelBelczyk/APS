@@ -28,13 +28,13 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         {
           id: "risk-factor-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent ma 19–49 lat: czy występuje choroba lub sytuacja zwiększająca ryzyko zakażenia pneumokokowego?",
-          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, alkoholizm, palenie tytoniu, niedobory odporności, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
+          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, uzależnienie od alkoholu, palenie tytoniu, niedobory odporności, HIV, białaczkę, chorobę Hodgkina, szpiczaka mnogiego, nowotwór związany z leczeniem immunosupresyjnym, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
           showWhen: { questionId: "age-50-plus-pneumo", answer: "no" },
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
-          purpose: "Te sytuacje mogą wpływać na minimalny odstęp między dawkami w schematach sekwencyjnych. Ustal dokładne rozpoznanie, leczenie i dokumentację.",
+          text: "Czy pacjent ma niedobór odporności, przeszczepienie narządu, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
+          purpose: "To dodatkowe informacje kliniczne wymagające dokładnej oceny, zwłaszcza przy zaburzeniach odporności, przeszczepieniu, implancie ślimakowym lub wycieku PMR. Nie skracaj odstępów poniżej minimum określonego w PSO i ChPL.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
@@ -68,9 +68,15 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-pcv20-21", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent otrzymał PCV20 (Prevenar 20) lub PCV21 (Capvaxive)?",
-          purpose: "W standardowym schemacie dorosłych po pojedynczej dawce PCV20 lub PCV21 nie planuje się rutynowo kolejnej dawki. Potwierdź dokładny produkt i datę; po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat.",
+          id: "prior-pcv20", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV20 (Prevenar 20)?",
+          purpose: "Po pojedynczej dawce PCV20 nie planuje się rutynowo kolejnej dawki w standardowym schemacie dorosłych. Potwierdź produkt, datę i czy nie zachodzi szczególna sytuacja kliniczna, zwłaszcza po HSCT.",
+          showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
+        },
+        {
+          id: "prior-pcv21", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV21 (Capvaxive)?",
+          purpose: "PCV21 ma odrębną charakterystykę produktu i wskazania serotypowe. Potwierdź dokładny produkt, datę i właściwe zalecenia; nie traktuj go jako automatycznie wymiennego z PCV20.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -143,11 +149,18 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
         },
         {
-          id: "pneumo-prior-pcv20-21",
-          when: [{ questionId: "prior-pcv20-21", answer: "yes" }],
+          id: "pneumo-prior-pcv20",
+          when: [{ questionId: "prior-pcv20", answer: "yes" }],
           outcome: "verify_eligibility",
-          explanation: "Pacjent otrzymał PCV20 lub PCV21. W standardowym schemacie dorosłych nie planuje się rutynowej kolejnej dawki. Potwierdź dokumentację, datę i czy nie zachodzi szczególna sytuacja kliniczna.",
-          source: "PSO 2027; aktualna ChPL wybranego produktu",
+          explanation: "Pacjent otrzymał PCV20. W standardowym schemacie dorosłych nie planuje się rutynowej kolejnej dawki. Potwierdź dokumentację, datę i czy nie zachodzi szczególna sytuacja kliniczna, zwłaszcza po HSCT.",
+          source: "Prevenar 20 ChPL, punkt 4.2; PSO 2027.",
+        },
+        {
+          id: "pneumo-prior-pcv21",
+          when: [{ questionId: "prior-pcv21", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Pacjent otrzymał PCV21. Nie zakładaj automatycznej równoważności z PCV20 ani potrzeby kolejnej dawki. Zweryfikuj dokumentację, datę, wskazanie i aktualną ChPL Capvaxive.",
+          source: "Capvaxive ChPL, punkt 4.2; PSO 2027.",
         },
         {
           id: "pneumo-prior-pcv13-interval-ok",
@@ -157,11 +170,19 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
-          id: "pneumo-prior-pcv13-short-interval",
-          when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "yes" }, { questionId: "interval-8w-pneumo", answer: "yes" }],
+          id: "pneumo-prior-pcv13-risk-group-8w",
+          when: [
+            { questionId: "prior-pcv13", answer: "yes" },
+            { questionId: "adult-19-plus", answer: "yes" },
+            { questionId: "age-50-plus-pneumo", answer: "no" },
+            { questionId: "risk-factor-pneumo", answer: "yes" },
+            { questionId: "interval-12m-pneumo", answer: "no" },
+            { questionId: "interval-8w-pneumo", answer: "yes" },
+          ],
           outcome: "proceed_to_full_assessment",
-          explanation: "Krótszy odstęp po PCV13 można rozważyć wyłącznie w określonych grupach wysokiego ryzyka (niedobór odporności, implant ślimakowy lub wyciek PMR) i po potwierdzeniu dokładnych dat oraz konkretnego schematu.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+          explanation: "U osoby dorosłej w wieku 19–49 lat z grupy ryzyka PSO 2027 przewiduje schemat PCV13 + PPSV23 z odstępem co najmniej 8 tygodni. Osiągnięcie 8 tygodni pozwala przejść do pełnej oceny schematu; nie oznacza automatycznej decyzji o podaniu. Potwierdź dokładną datę, wskazanie i konkretny produkt.",
+          source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
+
         },
         {
           id: "pneumo-prior-ppsv23-interval-ok",
@@ -171,11 +192,15 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
         {
-          id: "pneumo-pcv13-short-interval-without-high-risk",
-          when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "no" }],
+          id: "pneumo-pcv13-age-50-under-12m",
+          when: [
+            { questionId: "prior-pcv13", answer: "yes" },
+            { questionId: "age-50-plus-pneumo", answer: "yes" },
+            { questionId: "interval-12m-pneumo", answer: "no" },
+          ],
           outcome: "defer_and_reassess",
-          explanation: "Nie potwierdzono czynnika wysokiego ryzyka uzasadniającego skrócenie odstępu. Po PCV13 zachowaj standardowy odstęp co najmniej 12 miesięcy przed kolejną dawką w tym schemacie.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
+          explanation: "W ścieżce osób w wieku 50 lat i starszych PSO 2027 wskazuje odstęp co najmniej 1 roku między PCV13 a PPSV23. Nie przenoś minimalnego odstępu 8 tygodni z odrębnej ścieżki dorosłych 19–49 lat z grup ryzyka.",
+          source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
         },
         {
           id: "pneumo-ppsv23-short-interval",
@@ -190,13 +215,6 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           outcome: "defer_and_reassess",
           explanation: "Po PCV13 nie upłynął ani standardowy odstęp 12 miesięcy, ani minimalny odstęp 8 tygodni stosowany w wybranych grupach wysokiego ryzyka. Odrocz planowanie kolejnej dawki i zweryfikuj daty.",
           source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
-        },
-        {
-          id: "pneumo-ppsv23-interval-under-12m",
-          when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }],
-          outcome: "defer_and_reassess",
-          explanation: "Po PPSV23 nie upłynął wymagany w tym uproszczonym schemacie odstęp co najmniej 12 miesięcy. Nie przenoś krótszego odstępu z innych sekwencji szczepień.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
         },
         {
           id: "pneumo-prior-pcv15",
@@ -247,6 +265,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       ],
       sources: [
         { label: "GIS — Program Szczepień Ochronnych na 2027 rok", url: "https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2027-rok", sections: ["Część II.B — szczepienia zalecane dla dorosłych", "VII.C — skrócony kalendarz dla dorosłych"] },
+        { label: "Dziennik Urzędowy Ministra Zdrowia — PSO 2027, poz. 77 (tekst źródłowy)", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["Część II.B — pneumokoki, minimalne odstępy 8 tygodni i 1 rok", "Część VII.C — kalendarz wiekowy dorosłych"] },
         { label: "Medycyna Praktyczna — aktualne rekomendacje szczepień dorosłych (22.07.2026)", url: "https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych", sections: ["schematy według wcześniejszych szczepień", "odstępy między dawkami", "dostępność PCV-15 i PCV-21"] },
         { label: "NIZP PZH — Szczepionka przeciw pneumokokom, schemat u dorosłych", url: "https://szczepienia.pzh.gov.pl/szczepionki/pneumokoki/", sections: ["schemat szczepienia dorosłych", "refundacja"] },
         { label: "EMA — Prevenar 20, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.8", "6.6"] },

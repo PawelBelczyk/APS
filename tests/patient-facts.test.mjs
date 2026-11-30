@@ -91,7 +91,8 @@ test("częściowa historia z potwierdzoną dawką nie oznacza braku innych prepa
   assert.equal(answers["prior-pcv13"], "yes");
   assert.equal(answers["prior-pcv15"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
-  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv21"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
 
@@ -123,7 +124,8 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   const answers = getKnownPatientAnswers(mixedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
-  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv21"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
@@ -151,7 +153,7 @@ test("deklaracja wcześniejszego PCV sygnalizuje historię, ale nie potwierdza k
   };
   const answers = getKnownPatientAnswers(updatedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20-21"], undefined);
+  assert.equal(answers["prior-pcv20"], undefined);
   assert.equal(answers["prior-pcv13"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["pneumo-documentation"], undefined);
@@ -828,4 +830,183 @@ test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej histo
   const hpvAnswers = getKnownPatientAnswers(hpvPatient);
   assert.equal(hpvAnswers["hpv-previous-doses"], "yes");
   assert.equal(hpvAnswers["hpv-same-product"], undefined);
+});
+
+
+test("niedobór odporności jest mapowany jednocześnie jako czynnik wskazania do pneumokoków i czynnik wysokiego ryzyka", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const atRisk = {
+    ...patient,
+    age: 35,
+    qualificationAlgorithmId: "pneumococci-adults",
+    facts: {
+      ...patient.facts,
+      age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+      conditions: [{
+        value: "immunodeficiency",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie niedoboru odporności." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(atRisk);
+  assert.equal(answers["risk-factor-pneumo"], "yes");
+  assert.equal(answers["high-risk-pneumo"], "yes");
+});
+
+test("COVID automatycznie uwzględnia wiek powyżej 60 lat, ale nie wyklucza innych czynników u młodszych", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const older = {
+    ...patient,
+    age: 61,
+    qualificationAlgorithmId: "covid19-adults",
+    facts: { ...patient.facts, age: { value: 61, status: "documented", source: { kind: "medical_record", description: "Wiek." } } },
+  };
+  assert.equal(getKnownPatientAnswers(older)["covid-risk-group"], "yes");
+
+  const younger = {
+    ...older,
+    age: 60,
+    facts: { ...older.facts, age: { ...older.facts.age, value: 60 } },
+  };
+  assert.equal(getKnownPatientAnswers(younger)["covid-risk-group"], undefined);
+});
+
+test("mapper Shingrix uwzględnia choroby przewlekłe, autoimmunologiczne i depresję jako ryzyko", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["diabetes", "chronic_heart_disease", "autoimmune_disease", "depression", "hematologic_malignancy", "hiv_infection", "solid_organ_transplant"]) {
+    const profile = {
+      ...patient,
+      age: 35,
+      qualificationAlgorithmId: "shingrix",
+      facts: {
+        ...patient.facts,
+        age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["increased-zoster-risk"], "yes", code);
+  }
+});
+
+test("odstęp 12 miesięcy jest liczony kalendarzowo, także dla daty przestępnej i końca miesiąca", async () => {
+  const { hasElapsedCalendarMonths } = await import("../src/data/cases/knownPatientAnswers.ts");
+  assert.equal(hasElapsedCalendarMonths("2024-02-29", 12, new Date(2025, 1, 27)), false);
+  assert.equal(hasElapsedCalendarMonths("2024-02-29", 12, new Date(2025, 1, 28)), true);
+  assert.equal(hasElapsedCalendarMonths("2025-01-31", 1, new Date(2025, 1, 27)), false);
+  assert.equal(hasElapsedCalendarMonths("2025-01-31", 1, new Date(2025, 1, 28)), true);
+});
+
+test("Arexvy wymaga odrębnej oceny karmienia piersią bez oznaczania go jako przeciwwskazania", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "arexvy");
+  assert.ok(algorithm);
+  assert.ok(algorithm.questions.some((question) => question.id === "breastfeeding-arexvy"));
+  const rule = algorithm.rules.find((item) => item.id === "arexvy-breastfeeding");
+  assert.ok(rule);
+  assert.equal(rule.outcome, "medical_review");
+  assert.match(rule.source, /4\.6/);
+});
+
+
+test("COVID mapuje udokumentowaną otyłość olbrzymią i aktywny nowotwór jako czynniki ryzyka", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["obesity_class_iii", "active_malignancy"]) {
+    const profile = {
+      ...patient,
+      age: 42,
+      qualificationAlgorithmId: "covid19-adults",
+      facts: {
+        ...patient.facts,
+        age: { value: 42, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["covid-risk-group"], "yes", code);
+  }
+});
+
+test("historia PCV20 i PCV21 pozostaje rozdzielona w mapperze", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const [productId, expectedQuestion] of [["pcv20", "prior-pcv20"], ["pcv21", "prior-pcv21"]]) {
+    const profile = {
+      ...patient,
+      qualificationAlgorithmId: "pneumococci-adults",
+      facts: {
+        ...patient.facts,
+        vaccinationHistory: {
+          completeness: "partial",
+          records: [{
+            productId,
+            productName: productId.toUpperCase(),
+            vaccine: "pneumococci",
+            date: { value: "2025-01-01", precision: "exact", description: "Dokumentacja." },
+            status: "documented",
+            source: { kind: "medical_record", description: "Historia szczepień." },
+          }],
+        },
+      },
+    };
+    const answers = getKnownPatientAnswers(profile);
+    assert.equal(answers[expectedQuestion], "yes");
+    assert.equal(answers[expectedQuestion === "prior-pcv20" ? "prior-pcv21" : "prior-pcv20"], undefined);
+  }
+});
+
+
+test("mapper pneumokoków obejmuje HIV, nowotwory układu krwiotwórczego i przeszczepienie narządu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["hiv_infection", "hematologic_malignancy", "solid_organ_transplant"]) {
+    const profile = {
+      ...patient,
+      age: 35,
+      qualificationAlgorithmId: "pneumococci-adults",
+      facts: {
+        ...patient.facts,
+        age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie potwierdzone w dokumentacji." },
+        }],
+      },
+    };
+    const answers = getKnownPatientAnswers(profile);
+    assert.equal(answers["risk-factor-pneumo"], "yes", code);
+  }
+});
+
+test("Shingrix nie mapuje palenia ani zaburzeń używania alkoholu jako samodzielnych grup ryzyka PSO 2027", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["smoking", "alcohol_use_disorder", "asplenia", "active_malignancy"]) {
+    const profile = {
+      ...patient,
+      age: 35,
+      qualificationAlgorithmId: "shingrix",
+      facts: {
+        ...patient.facts,
+        age: { value: 35, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["increased-zoster-risk"], undefined, code);
+  }
 });

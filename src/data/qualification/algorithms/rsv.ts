@@ -181,6 +181,11 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           purpose: "Arexvy nie jest szczepionką do biernej ochrony niemowlęcia przez szczepienie matki. W ciąży nie stosuj go na podstawie ekstrapolacji wskazania Abrysvo.",
         },
         {
+          id: "breastfeeding-arexvy", evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy pacjentka karmi piersią?",
+          purpose: "ChPL Arexvy nie zaleca stosowania podczas karmienia piersią z powodu braku wystarczających danych. Nie przedstawiaj laktacji jako formalnego przeciwwskazania z punktu 4.3; wymaga to indywidualnej oceny i konsultacji.",
+        },
+        {
           id: "age-50-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ma ukończone 50 lat?",
           purpose: "PSO 2027 zaleca szczepienie RSV wszystkim osobom po ukończeniu 50 lat, niezależnie od dodatkowych czynników ryzyka.",
@@ -201,7 +206,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         {
           id: "gb-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent przebył zespół Guillaina-Barrégo lub wystąpiły u niego poważne objawy neurologiczne po szczepieniu?",
-          purpose: "Sprawdź aktualne ostrzeżenia ChPL i przeprowadź indywidualną ocenę ryzyka.",
+          purpose: "Zespół Guillaina-Barrégo odnotowano jako bardzo rzadkie działanie niepożądane. Nie przedstawiaj przebytego GBS jako formalnego przeciwwskazania; oceń indywidualnie korzyści i ryzyko.",
         },
         {
           id: "immunosuppression-arexvy", evidenceRequirement: "patient_reported_allowed" as const,
@@ -254,11 +259,18 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
           source: "Arexvy ChPL, punkt 4.1 i 4.6",
         },
         {
+          id: "arexvy-breastfeeding",
+          when: [{ questionId: "breastfeeding-arexvy", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "ChPL Arexvy nie zaleca stosowania podczas karmienia piersią z powodu braku wystarczających danych. Nie jest to przeciwwskazanie wymienione w punkcie 4.3; przed ewentualnym szczepieniem wymagana jest indywidualna ocena korzyści i ryzyka oraz konsultacja.",
+          source: "Arexvy ChPL, punkt 4.6.",
+        },
+        {
           id: "gb-history",
           when: [{ questionId: "gb-history", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka oraz sprawdzenie aktualnego ostrzeżenia w ChPL.",
-          source: "Arexvy ChPL, punkt 4.4 — sprawdzić aktualną wersję",
+          explanation: "Wymagana jest indywidualna ocena korzyści i ryzyka. GBS odnotowano jako bardzo rzadkie działanie niepożądane; sam wywiad GBS nie stanowi automatycznego przeciwwskazania.",
+          source: "Arexvy ChPL, punkt 4.8 — bardzo rzadkie działanie niepożądane; nie jest to przeciwwskazanie z punktu 4.3.",
         },
         {
           id: "arexvy-immunosuppression",

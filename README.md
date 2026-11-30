@@ -1,6 +1,6 @@
 # Vaccination Quest — Punkt szczepień w aptece
 
-Edukacyjna aplikacja webowa symulująca obsługę pacjenta w punkcie szczepień. Projekt łączy wiedzę farmaceutyczną z praktycznym zastosowaniem React i TypeScript.
+Edukacyjna aplikacja webowa do praktycznego treningu farmaceuty w aptecznym punkcie szczepień. Główny cel: krótkie, realistyczne ćwiczenia rozmowy, oceny informacji i podejmowania bezpiecznych decyzji — bez przeciążania użytkownika formularzami.
 
 ## Technologie
 
@@ -34,22 +34,21 @@ merytorycznej weryfikacji algorytmów na podstawie aktualnych ChPL i PSO.
 
 Panel zawiera odnośniki do materiałów GIS/GIF, Ministerstwa Zdrowia, NIZP PZH oraz kampanii edukacyjnych „Zaszczep się wiedzą” i „Zaszczep w sobie zdrowie”. Źródła mają różny status: dokumenty i komunikaty instytucji publicznych służą do weryfikacji zasad, a kampanie do edukacji i rozmowy z pacjentem. Przed użyciem informacji klinicznej należy sprawdzić aktualne przepisy, właściwą ChPL i procedury placówki.
 
-## Aktualny prototyp
+## Model edukacyjny
 
-Interfejs prowadzi przez jedną kartę i cztery kroki:
+APS jest projektowany jako trening farmaceuty, a nie symulator wypełniania długiego kwestionariusza. Docelowy pojedynczy trening ma zajmować około 10–15 minut i prowadzić przez cztery kroki: rozmowę, ocenę informacji, decyzję oraz krótkie wnioski.
 
-1. **Przyjęcie** — tożsamość, pełnoletność, cel wizyty i kwestionariusz.
-2. **Wywiad** — odpowiedzi pacjentki ujawniane podczas rozmowy.
-3. **Decyzja** — wybór dalszego postępowania z informacją zwrotną.
-4. **Podsumowanie** — uzasadnienie zatrzymania wizyty i lista dalszych czynności.
+Interfejs pokazuje w pierwszej kolejności tylko informacje potrzebne do bieżącego zadania. Profil pacjenta, historia szczepień, edycja faktów, materiały i źródła są dostępne na żądanie. Złożoność reguł klinicznych pozostaje w silniku domenowym — uproszczenie interfejsu nie może oznaczać pomijania przeciwwskazań, ostrzeżeń, brakujących danych ani wymagań konkretnej ChPL.
 
-Pierwszy scenariusz celowo kończy się przed podaniem szczepionki: nie określono konkretnego preparatu, a informacje o wcześniejszych szczepieniach wymagają doprecyzowania. Samo odhaczenie checklisty nie jest traktowane jako pozytywna kwalifikacja.
+Czas treningu jest celem edukacyjnym, a nie limitem kwalifikacji ani wykonania świadczenia. Rzeczywista wizyta wymaga wykonania wszystkich czynności, obserwacji i dokumentacji zgodnie z aktualnymi przepisami, ChPL i procedurami placówki.
 
-W podsumowaniu znajduje się referencyjny przebieg czynności po pozytywnej kwalifikacji: kontrola serii i łańcucha chłodniczego, weryfikacja preparatu, wykonanie zgodnie z ChPL, obserwacja i dokumentacja. Szczegóły zależą od aktualnych przepisów, konkretnej szczepionki i procedur placówki.
+Szczegółowe założenia UX i granice bezpieczeństwa opisano w [docs/PRODUCT-DIRECTION.md](./docs/PRODUCT-DIRECTION.md).
 
 ## Struktura
 
-- `src/App.tsx` — ekran aplikacji, etapy wizyty i interakcje.
+- `src/App.tsx` — orkiestracja etapów wizyty i interakcji.
+- `src/components/TrainingHome.tsx` — krótki panel wyboru przypadku i rozpoczęcia treningu.
+- `src/components/QualificationInterview.tsx` — rozmowa oparta na algorytmie i kontekstowe dane pacjenta.
 - `src/data/patients.ts` — typy i dane scenariuszy pacjentów.
 - `src/main.tsx` — punkt wejścia React.
 - `src/style.css` — responsywny interfejs panelu aptecznego.
@@ -57,12 +56,12 @@ W podsumowaniu znajduje się referencyjny przebieg czynności po pozytywnej kwal
 
 ## Kierunek rozwoju
 
-1. Rozbudowa bazy pacjentów i rozgałęzionych scenariuszy.
-2. Osobne moduły dla wywiadu, oceny i przebiegu procedury.
-3. Testy jednostkowe logiki scenariuszy i interakcji.
-4. Punkty edukacyjne, historia prób i poziomy trudności.
-5. Kontekstowe podpowiedzi i baza źródeł z rozróżnieniem wytycznych oficjalnych od kampanii edukacyjnych.
-6. Weryfikacja merytoryczna każdego przypadku na podstawie aktualnych przepisów, zaleceń i ChPL.
+1. Uproszczenie głównej ścieżki bez usuwania zabezpieczeń klinicznych.
+2. Rozdzielenie scenariuszy, reguł domenowych i prezentacji interfejsu.
+3. Testy scenariuszy pod kątem poprawności klinicznej, regresji i czasu wykonania.
+4. Krótkie omówienie decyzji: dlaczego była właściwa i czego farmaceuta ma się nauczyć.
+5. Kontekstowe źródła i ChPL dostępne dokładnie przy zagadnieniu, którego dotyczą.
+6. Niezależna weryfikacja merytoryczna każdego algorytmu i preparatu.
 
 ## Ważne zastrzeżenie
 
