@@ -503,11 +503,12 @@ test("algorytmy krztuśca rozdzielają produkty Tdap i mają odrębny kwestionar
       "contact-infant-pertussis",
       "healthcare-worker-pertussis",
       "encephalopathy-after-pertussis",
-      "progressive-neuro-disease-pertussis",
       "product-confirmed-pertussis",
     ]) assert.ok(questionIds.has(id), algorithm.id + ": brak pytania " + id);
   }
   assert.ok(adacel.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
+  assert.ok(adacel.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
   assert.ok(adacel.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
   assert.ok(!boostrix.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
   assert.ok(!boostrix.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
@@ -634,6 +635,14 @@ test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciw
   const adacelReactionResult = evaluateAlgorithm(adacel, adacelReaction);
   assert.equal(adacelReactionResult.outcome, "medical_review");
   assert.ok(adacelReactionResult.matchedRuleIds.includes("adacel-prior-serious-reaction"));
+
+  const adacelProgressive = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelProgressive["adult-18-plus-pertussis"] = "yes";
+  adacelProgressive["progressive-neuro-disease-pertussis"] = "yes";
+  const adacelProgressiveResult = evaluateAlgorithm(adacel, adacelProgressive);
+  assert.equal(adacelProgressiveResult.outcome, "medical_review");
+  assert.ok(adacelProgressiveResult.matchedRuleIds.includes("adacel-progressive-neurological"));
+  assert.ok(!boostrix.rules.some((rule) => rule.id === "adacel-progressive-neurological"));
 });
 
 test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
