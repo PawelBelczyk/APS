@@ -123,7 +123,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     // Wskazanie do szczepienia u osób 19–49 lat obejmuje również
     // udokumentowane niedobory odporności, implant ślimakowy, wyciek PMR
     // i przeszczepienie komórek krwiotwórczych.
-    ["risk-factor-pneumo", [...chronicRiskConditions, ...highRiskPneumoConditions, "hematopoietic_transplant"]],
+    ["risk-factor-pneumo", [...chronicRiskConditions, ...highRiskPneumoConditions, "hematopoietic_transplant", "hiv_infection", "hematologic_malignancy"]],
     ["high-risk-pneumo", highRiskPneumoConditions],
     ["transplant-pneumo", ["hematopoietic_transplant"]],
     ["chronic-risk-flu", chronicRiskConditions],
