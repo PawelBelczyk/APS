@@ -30,6 +30,12 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           purpose: "Dla FSME-IMMUN szczepienie należy przełożyć w przypadku umiarkowanej lub ostrej choroby, z gorączką lub bez. Dla Encepur sprawdź zapis ChPL dotyczący ostrej fazy choroby i okresu po wyleczeniu.",
         },
         {
+          id: "tbe-encepur-recent-recovery", evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy pacjent zakończył leczenie ostrej choroby wymagającej leczenia w ciągu ostatnich 14 dni?",
+          purpose: "ChPL Encepur Adults nakazuje nie podawać szczepionki w ostrej fazie choroby wymagającej leczenia oraz przez co najmniej 2 tygodnie po wyleczeniu. Ten dodatkowy okres dotyczy Encepur Adults; nie przenoś go automatycznie na FSME-IMMUN.",
+          showWhen: { questionId: "tbe-acute-illness", answer: "no" },
+        },
+        {
           id: "tbe-product", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy wiadomo, którym preparatem rozpoczęto lub planuje się szczepienie: FSME-IMMUN czy Encepur?",
           purpose: "Ustal dokładną nazwę i wariant preparatu. Preferuj kontynuację tym samym produktem; ewentualna zamiana wymaga indywidualnej weryfikacji, szczególnie w schemacie przyspieszonym.",
@@ -103,6 +109,17 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           outcome: "medical_review",
           explanation: "Pacjent nie ukończył 18 lat. Farmaceuta nie prowadzi kwalifikacji do szczepienia KZM w aptece u osoby niepełnoletniej; skieruj do POZ lub punktu szczepień dzieci.",
           source: "NIZP PZH — Jak i gdzie można zaszczepić się przeciw KZM?; aktualne zasady realizacji szczepień w aptece.",
+        },
+        {
+          id: "tbe-encepur-recent-recovery",
+          when: [
+            { questionId: "tbe-fsme-product", answer: "no" },
+            { questionId: "tbe-acute-illness", answer: "no" },
+            { questionId: "tbe-encepur-recent-recovery", answer: "yes" },
+          ],
+          outcome: "defer_and_reassess",
+          explanation: "Pacjent zakończył leczenie ostrej choroby wymagającej leczenia mniej niż 2 tygodnie temu. ChPL Encepur Adults wymaga odczekania co najmniej 2 tygodni po wyleczeniu. Odrocz podanie do upływu tego okresu, a następnie ponownie oceń stan pacjenta.",
+          source: "Encepur Adults ChPL, punkt 4.3.",
         },
         {
           id: "tbe-acute-illness",
