@@ -46,9 +46,11 @@ test("silnik wybiera najwyższy priorytet, ale zachowuje wszystkie równoczesne 
     "rule-verify",
     "rule-proceed",
   ]);
-  for (const phrase of ["Block finding.", "Review finding.", "Defer finding.", "Verify finding.", "Proceed finding."]) {
+  for (const phrase of ["Block finding.", "Review finding.", "Defer finding.", "Verify finding."]) {
     assert.ok(result.explanation.includes(phrase), phrase);
   }
+  assert.ok(result.matchedRuleIds.includes("rule-proceed"));
+  assert.ok(!result.explanation.includes("Proceed finding."), "Nie pokazuj komunikatu o przejściu, gdy wynik główny blokuje dalsze działanie.");
   assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
 

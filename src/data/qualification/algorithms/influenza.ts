@@ -138,9 +138,9 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
       {
         id: "flu-egg-allergy",
         when: [{ questionId: "egg-allergy-flu", answer: "yes" }],
-        outcome: "proceed_to_full_assessment",
-        explanation: "Sama alergia na białko jaja, niezależnie od stopnia nasilenia, nie jest przeciwwskazaniem do inaktywowanych szczepionek przeciw grypie. Nadal sprawdź ciężkie reakcje na konkretny preparat i jego pozostałe składniki.",
-        source: "Szczepienia.Info — zasady profilaktyki grypy 2026/2027.",
+        outcome: "medical_review",
+        explanation: "Sama alergia na białko jaja nie jest według zaleceń NIZP PZH przeciwwskazaniem do szczepienia przeciw grypie. Ten algorytm nie identyfikuje jednak konkretnego produktu, a aktualne ChPL wymieniają różne śladowe pozostałości (m.in. albuminę/białka jaja i inne składniki). Przed przejściem dalej ustal dokładny preparat, charakter reakcji po spożyciu jaja, ewentualną anafilaksję oraz ciężką reakcję po wcześniejszej szczepionce; zapewnij możliwość leczenia anafilaksji. Nie traktuj samej alergii na jajo jako automatycznego przeciwwskazania.",
+        source: "NIZP PZH — zasady profilaktyki grypy 2026/2027; aktualne ChPL Influvac, Vaxigrip i Efluelda, punkty 4.3–4.4.",
       },
       {
         id: "flu-recent-infection-recovered",

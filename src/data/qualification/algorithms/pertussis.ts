@@ -57,18 +57,6 @@ const pertussisQuestions: AlgorithmQuestion[] = [
     showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
   },
   {
-    id: "gbs-after-tetanus-toxoid", evidenceRequirement: "patient_reported_allowed" as const,
-    text: "Czy w ciągu 6 tygodni po wcześniejszej szczepionce zawierającej toksoid tężcowy rozpoznano zespół Guillaina-Barrégo?",
-    purpose: "Wymaga indywidualnej oceny korzyści i ryzyka przed kolejną dawką preparatu zawierającego toksoid tężcowy.",
-    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
-  },
-  {
-    id: "progressive-neuro-disease-pertussis", evidenceRequirement: "patient_reported_allowed" as const,
-    text: "Czy występuje postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia?",
-    purpose: "Przy niestabilnej lub postępującej chorobie neurologicznej szczepienie należy odroczyć do czasu diagnostyki, ustalenia leczenia i stabilizacji.",
-    showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
-  },
-  {
     id: "product-confirmed-pertussis", evidenceRequirement: "documented" as const,
     text: "Czy potwierdzono dokładny preparat Tdap, jego serię, termin ważności i warunki przechowywania?",
     purpose: "Adacel i Boostrix są odrębnymi produktami. Sprawdź aktualną ChPL wybranego preparatu; nie traktuj Tdap i Tdap-IPV jako automatycznie zamiennych.",
@@ -160,25 +148,11 @@ const pertussisRules: AlgorithmRule[] = [
     source: "Adacel ChPL, punkt 4.3; Boostrix ChPL, punkt 4.3",
   },
   {
-    id: "pertussis-gbs-after-tetanus",
-    when: [{ questionId: "gbs-after-tetanus-toxoid", answer: "yes" }],
-    outcome: "medical_review",
-    explanation: "GBS w ciągu 6 tygodni po szczepionce zawierającej toksoid tężcowy wymaga indywidualnej oceny korzyści i ryzyka przed kolejną dawką. Nie traktuj tego jako automatycznego przeciwwskazania bezwzględnego.",
-    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
-  },
-  {
-    id: "pertussis-progressive-neurological",
-    when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
-    outcome: "medical_review",
-    explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia wymagają oceny i stabilizacji przed szczepieniem.",
-    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
-  },
-  {
     id: "pertussis-bleeding-risk",
     when: [{ questionId: "bleeding-risk", answer: "yes" }],
     outcome: "medical_review",
-    explanation: "Tdap podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla iniekcji domięśniowej.",
-    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
+    explanation: "Tdap podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla konkretnego produktu.",
+    source: "ChPL wybranego produktu, punkt 4.4",
   },
   {
     id: "pertussis-product-not-confirmed",
@@ -197,7 +171,7 @@ const learningPoints = [
   "Przy nieznanym lub niepełnym szczepieniu podstawowym PZH opisuje uzupełnienie 3 dawek w schemacie 0, 1, 6–12 miesięcy; nie zakładaj, że pojedynczy booster uzupełnia cały cykl.",
   "Adacel i Boostrix są odrębnymi produktami Tdap. Sprawdź ich aktualne ChPL, wskazania, przeciwwskazania, skład i warunki przechowywania.",
   "Encefalopatia o nieznanej etiologii w ciągu 7 dni po wcześniejszej szczepionce z komponentem krztuścowym jest przeciwwskazaniem wymienionym w ChPL.",
-  "GBS po toksoidzie tężcowym, postępujące choroby neurologiczne, ciężkie reakcje po poprzedniej dawce i zaburzenia krzepnięcia wymagają indywidualnej oceny.",
+  "Adacel: GBS w ciągu 6 tygodni po toksoidzie tężcowym, postępujące choroby neurologiczne i poważne reakcje po podobnej szczepionce wymagają oceny zgodnej z pkt 4.4 ChPL. Boostrix: wymienione w jego pkt 4.4 reakcje po składniku krztuścowym wymagają indywidualnego rozważenia kolejnej dawki; nie są automatycznym przeciwwskazaniem.",
 ];
 
 const buildAlgorithm = (
@@ -217,8 +191,136 @@ const buildAlgorithm = (
   checkedAt: "2026-11-29",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Wstępny przesiew dorosłych do przypominającego szczepienia Tdap. W PSO 2027 zaleca się jedną dawkę przypominającą co 10 lat; przy niepełnym lub nieznanym szczepieniu podstawowym należy odtworzyć historię i zaplanować uzupełnienie cyklu. Algorytm nie obejmuje dzieci, szczepień ciężarnych w ścieżce aptecznej ani profilaktyki po zranieniu.",
-  questions: pertussisQuestions,
-  rules: pertussisRules,
+  questions: productId === "boostrix"
+    ? [
+        ...pertussisQuestions,
+        {
+          id: "boostrix-prior-pertussis-reaction",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy po wcześniejszej szczepionce zawierającej składnik krztuścowy wystąpiła gorączka ≥40°C w ciągu 48 godzin, zapaść/epizod hipotoniczno-hiporeaktywny, nieustanny płacz ≥3 godzin w ciągu 48 godzin lub drgawki w ciągu 3 dni?",
+          purpose: "ChPL Boostrix, punkt 4.4: po którymkolwiek z tych zdarzeń należy dokładnie rozważyć podanie kolejnej dawki szczepionki z komponentą krztuścową. To ostrzeżenie wymagające indywidualnej oceny korzyści i ryzyka, a nie automatyczne przeciwwskazanie.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
+          id: "boostrix-prior-thrombocytopenia-neuro-complication",
+          evidenceRequirement: "documented" as const,
+          text: "Czy po wcześniejszym szczepieniu przeciw błonicy lub tężcowi wystąpiła udokumentowana przejściowa małopłytkowość albo powikłanie neurologiczne?",
+          purpose: "ChPL Boostrix, punkt 4.3, wymienia przejściową trombocytopenię lub powikłania neurologiczne po wcześniejszych szczepieniach przeciw błonicy i/lub tężcowi jako przeciwwskazanie do Boostrix. Nie utożsamiaj tego pytania z samą małopłytkowością obecną obecnie ani z dowolnym objawem po szczepieniu — wymagane jest ustalenie zdarzenia po poprzednim szczepieniu i jego dokumentacji.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+      ]
+    : [
+        ...pertussisQuestions,
+        {
+          id: "gbs-after-tetanus-toxoid",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy w ciągu 6 tygodni po wcześniejszej szczepionce zawierającej toksoid tężcowy rozpoznano zespół Guillaina-Barrégo?",
+          purpose: "Adacel ChPL, punkt 4.4: decyzję o podaniu kolejnej szczepionki zawierającej toksoid tężcowy należy oprzeć na dokładnym rozważeniu potencjalnych korzyści i ryzyka.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
+          id: "progressive-neuro-disease-pertussis",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy występuje postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia?",
+          purpose: "Adacel ChPL, punkt 4.4: nie należy podawać szczepionki do czasu określenia odpowiedniego leczenia i ustabilizowania choroby.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
+          id: "adacel-latex-sensitivity",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy u pacjenta występuje nadwrażliwość na lateks lub naturalną gumę?",
+          purpose: "Adacel ChPL, punkt 4.4: miękka nasadka końcówki ampułko-strzykawki 1,5 ml zawiera pochodną naturalnej gumy lateksowej, która może wywołać reakcję u osób wrażliwych. Zweryfikuj konkretny rodzaj opakowania i nie traktuj samego wywiadu jako automatycznego przeciwwskazania bez oceny ekspozycji.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
+          id: "adacel-prior-serious-reaction",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy w ciągu 48 godzin po wcześniejszej szczepionce o podobnych składnikach wystąpiło poważne lub ciężkie działanie niepożądane?",
+          purpose: "Adacel ChPL, punkt 4.4: decyzję o podaniu należy w takiej sytuacji ostrożnie rozważyć. Nie jest to automatyczne przeciwwskazanie; ustal rodzaj zdarzenia, jego ciężkość i dokumentację.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+      ],
+  rules: productId === "boostrix"
+    ? [
+        ...pertussisRules.map((rule) => {
+          if (rule.id === "pertussis-encephalopathy") {
+            return {
+              ...rule,
+              explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce zawierającej antygeny krztuśca wyklucza podanie Boostrix. ChPL wskazuje jednak, że należy zrezygnować ze szczepień przeciw krztuścowi, a kontynuować cykl szczepień przeciw błonicy i tężcowi preparatem bez składnika krztuścowego. Skieruj do lekarza w celu doboru odpowiedniego preparatu Td i weryfikacji historii.",
+              source: "Boostrix ChPL, punkt 4.3.",
+            };
+          }
+          if (rule.id === "pertussis-bleeding-risk") {
+            return {
+              ...rule,
+              explanation: "Przy małopłytkowości lub zaburzeniach krzepnięcia Boostrix można podać podskórnie tylko wtedy, gdy jest to zgodne z oficjalnymi zaleceniami. Po iniekcji zastosuj zdecydowany ucisk bez rozcierania przez co najmniej 2 minuty. Nigdy nie podawaj donaczyniowo.",
+              source: "Boostrix ChPL, punkt 4.4.",
+            };
+          }
+          return rule;
+        }),
+        {
+          id: "boostrix-prior-thrombocytopenia-neuro-complication",
+          when: [{ questionId: "boostrix-prior-thrombocytopenia-neuro-complication", answer: "yes" }],
+          outcome: "do_not_vaccinate",
+          explanation: "Po wcześniejszym szczepieniu przeciw błonicy i/lub tężcowi wystąpiła udokumentowana przejściowa małopłytkowość lub powikłanie neurologiczne. ChPL Boostrix wymienia takie zdarzenie jako przeciwwskazanie do tego produktu. Nie podawaj Boostrix; skieruj do oceny lekarskiej i ustalenia alternatywnej ścieżki szczepienia.",
+          source: "Boostrix ChPL, punkt 4.3.",
+        },
+        {
+          id: "boostrix-prior-pertussis-reaction",
+          when: [{ questionId: "boostrix-prior-pertussis-reaction", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Po wcześniejszej szczepionce z komponentą krztuścową wystąpiło zdarzenie wymienione w punkcie 4.4 ChPL Boostrix (gorączka ≥40°C w ciągu 48 godzin, epizod hipotoniczno-hiporeaktywny, nieustanny płacz ≥3 godzin w ciągu 48 godzin lub drgawki w ciągu 3 dni). Przed kolejną dawką Tdap wymagana jest indywidualna ocena korzyści i ryzyka; nie traktuj tego jako automatycznego przeciwwskazania.",
+          source: "Boostrix ChPL, punkt 4.4.",
+        },
+      ]
+    : [
+        ...pertussisRules.map((rule) => {
+          if (rule.id === "pertussis-encephalopathy") {
+            return {
+              ...rule,
+              explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po poprzednim podaniu szczepionki zawierającej antygeny krztuśca jest przeciwwskazaniem do Adacel. Nie podawaj tego produktu; skieruj do oceny lekarskiej i weryfikacji możliwości dalszego szczepienia preparatem bez składnika krztuścowego.",
+              source: "Adacel ChPL, punkt 4.3.",
+            };
+          }
+          if (rule.id === "pertussis-bleeding-risk") {
+            return {
+              ...rule,
+              explanation: "Przy leczeniu przeciwzakrzepowym lub zaburzeniach krzepnięcia zachowaj ostrożność przy podaniu domięśniowym. ChPL Adacel dopuszcza rozważenie głębokiego podania podskórnego, mimo ryzyka nasilonych reakcji miejscowych. Nie podawaj dożylnie ani śródskórnie.",
+              source: "Adacel ChPL, punkt 4.4.",
+            };
+          }
+          return rule;
+        }),
+        {
+          id: "adacel-gbs-after-tetanus",
+          when: [{ questionId: "gbs-after-tetanus-toxoid", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Zespół Guillaina-Barrégo w ciągu 6 tygodni po szczepionce zawierającej toksoid tężcowy wymaga dokładnego rozważenia potencjalnych korzyści i ryzyka przed podaniem Adacel lub innej szczepionki zawierającej toksoid tężcowy.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+        {
+          id: "adacel-progressive-neurological",
+          when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia: zgodnie z ChPL Adacel nie należy podawać szczepionki do czasu określenia leczenia i ustabilizowania choroby.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+        {
+          id: "adacel-latex-sensitivity",
+          when: [{ questionId: "adacel-latex-sensitivity", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Zgłoszona nadwrażliwość na lateks wymaga sprawdzenia konkretnego opakowania Adacel. ChPL wskazuje, że miękka nasadka końcówki ampułko-strzykawki 1,5 ml zawiera pochodną naturalnej gumy lateksowej. Nie podawaj preparatu z takim elementem bez oceny ryzyka i potwierdzenia bezpiecznego rozwiązania.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+        {
+          id: "adacel-prior-serious-reaction",
+          when: [{ questionId: "adacel-prior-serious-reaction", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Poważne lub ciężkie działanie niepożądane w ciągu 48 godzin po szczepionce o podobnych składnikach wymaga ostrożnego rozważenia podania Adacel. Ustal charakter i ciężkość zdarzenia; nie traktuj go jako automatycznego przeciwwskazania.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+      ],
   alwaysVerify: [
     "Wiek i zakres świadczenia: ten algorytm obejmuje osoby pełnoletnie. Dzieci i młodzież kieruj do POZ.",
     "Historia szczepień: potwierdź co najmniej 3 dawki w szczepieniu podstawowym oraz datę i rodzaj ostatniej dawki. Przy nieznanej historii nie zakładaj pełnego cyklu.",
@@ -230,8 +332,8 @@ const buildAlgorithm = (
     "Nie przenoś automatycznie danych z Tdap na Tdap-IPV (np. Boostrix Polio) — to odrębny produkt z dodatkowym antygenem polio i odrębną ChPL.",
     "Przeciwwskazania: nadwrażliwość na składniki/pozostałości procesu produkcji oraz encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce z komponentem krztuścowym.",
     "Ostra ciężka choroba z gorączką: odrocz. Łagodna infekcja bez istotnego pogorszenia nie jest automatycznym przeciwwskazaniem.",
-    "GBS w ciągu 6 tygodni po toksoidzie tężcowym i postępujące/niestabilne choroby neurologiczne wymagają indywidualnej oceny.",
-    "Małopłytkowość, zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe: oceń ryzyko krwawienia po podaniu domięśniowym.",
+    "GBS w ciągu 6 tygodni po toksoidzie tężcowym wymaga indywidualnej oceny dla Adacel. Postępujące/niestabilne choroby neurologiczne wymagają oceny zgodnie z ChPL wybranego produktu.",
+    "Adacel: przy leczeniu przeciwzakrzepowym lub zaburzeniach krzepnięcia można rozważyć głębokie podanie podskórne; nie podawać dożylnie ani śródskórnie. Boostrix: podskórnie tylko zgodnie z oficjalnymi zaleceniami, po podaniu ucisk bez rozcierania przez co najmniej 2 minuty; nigdy donaczyniowo.",
     "Szczepionki Tdap są inaktywowane; immunosupresja może zmniejszać odpowiedź, ale nie jest automatycznym przeciwwskazaniem.",
     "Zweryfikuj zgodę, serię, termin ważności, łańcuch chłodniczy, przygotowanie, obserwację po szczepieniu i dokumentację w e-Karcie Szczepień.",
     "Ten algorytm dotyczy rutynowego szczepienia przypominającego. Zranienie, rana zabrudzona lub ryzyko tężca wymagają osobnego algorytmu poekspozycyjnego.",

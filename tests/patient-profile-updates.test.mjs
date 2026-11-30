@@ -89,3 +89,19 @@ test("aktualizacja faktu usuwa tylko zastąpione odpowiedzi rozmowy", () => {
 
   assert.deepEqual(updated.interviewAnswers?.map((item) => item.questionId), ["fever-question"]);
 });
+
+test("dodanie deklarowanego szczepienia zmienia kompletną historię w częściową", () => {
+  const initial = createScenarioPatientFacts({
+    age: 60,
+    vaccinationHistoryCompleteness: "complete",
+  });
+  const updated = addPatientReportedVaccination(initial, {
+    productId: "pcv20",
+    productName: "Prevenar 20",
+    date: "2025-03-01",
+    precision: "exact",
+  });
+
+  assert.equal(updated.vaccinationHistory.completeness, "partial");
+  assert.equal(updated.vaccinationHistory.records[0].status, "patient_reported");
+});

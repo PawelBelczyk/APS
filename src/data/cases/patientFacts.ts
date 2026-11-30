@@ -27,6 +27,7 @@ export type PatientConditionCode =
   | "immunosuppressive_treatment"
   | "asplenia"
   | "hematopoietic_transplant"
+  | "solid_organ_transplant"
   | "cochlear_implant"
   | "csf_leak"
   | "smoking"
@@ -60,6 +61,14 @@ export type PatientMedicationFact = {
   name: string;
   activeIngredient?: string;
   purpose?: string;
+  /** Current, past, or unknown treatment status; absent means unknown. */
+  treatmentStatus?: "current" | "past" | "unknown";
+  /** Explicitly assessed immunosuppressive effect for this patient and regimen. */
+  immunosuppressiveEffect?: "yes" | "no" | "unknown";
+  /** Systemic route and dose/duration are required before applying the high-dose GCS rule. */
+  systemic?: boolean;
+  prednisoneEquivalentDailyMg?: number;
+  durationDays?: number;
 };
 
 /** Zapis konkretnej odpowiedzi z rozmowy, zachowujący jej treść i pochodzenie. */

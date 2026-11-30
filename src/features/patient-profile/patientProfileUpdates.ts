@@ -9,7 +9,7 @@ import {
 export type PatientProfileInput =
   | { kind: "condition"; code: string; label: string }
   | { kind: "allergy"; allergen: string; reaction: string }
-  | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
+  | { kind: "medication"; name: string; activeIngredient: string; purpose: string; treatmentStatus?: "current" | "past" | "unknown"; immunosuppressiveEffect?: "yes" | "no" | "unknown"; systemic?: "yes" | "no" | "unknown"; prednisoneEquivalentDailyMg?: string; durationDays?: string; evidenceStatus?: "documented" | "patient_reported" }
   | { kind: "pregnancy"; week: number }
   | { kind: "illness"; description: string };
 
@@ -50,14 +50,22 @@ export function addPatientReportedFact(
           ...currentFacts.medications.filter(
             (item) => item.value.name.toLowerCase() !== input.name.toLowerCase(),
           ),
-          createPatientReportedFact(
-            {
+          {
+            value: {
               name: input.name,
               activeIngredient: input.activeIngredient || undefined,
               purpose: input.purpose || undefined,
+              treatmentStatus: input.treatmentStatus ?? "unknown",
+              immunosuppressiveEffect: input.immunosuppressiveEffect ?? "unknown",
+              systemic: !input.systemic || input.systemic === "unknown" ? undefined : input.systemic === "yes",
+              prednisoneEquivalentDailyMg: input.prednisoneEquivalentDailyMg?.trim() ? Number(input.prednisoneEquivalentDailyMg) : undefined,
+              durationDays: input.durationDays?.trim() ? Number(input.durationDays) : undefined,
             },
-            patientStatementSource,
-          ),
+            status: input.evidenceStatus ?? "patient_reported",
+            source: input.evidenceStatus === "documented"
+              ? { kind: "medical_record", description: "Informacja zweryfikowana przez farmaceutę w dokumentacji." }
+              : { kind: "patient_statement", description: patientStatementSource },
+          },
         ],
       };
     case "pregnancy":
@@ -99,8 +107,9 @@ export function addPatientReportedVaccination(
   return {
     ...currentFacts,
     vaccinationHistory: {
-      completeness: currentFacts.vaccinationHistory.completeness === "unknown"
-        ? "partial" : currentFacts.vaccinationHistory.completeness,
+      // Deklarowany wpis nie może pozostawić historii oznaczonej jako kompletna.
+      // Wymaga potwierdzenia w dokumentacji, nawet jeśli wcześniejsza historia była kompletna.
+      completeness: "partial",
       records: [...currentFacts.vaccinationHistory.records, vaccination],
     },
   };

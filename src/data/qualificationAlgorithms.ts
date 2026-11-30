@@ -97,7 +97,12 @@ export function evaluateAlgorithm(
   for (const outcome of priority) {
     const primaryMatches = matchedRules.filter((rule) => rule.outcome === outcome);
     if (primaryMatches.length > 0) {
-      const additionalMatches = matchedRules.filter((rule) => rule.outcome !== outcome);
+      // Reguły przejścia do pełnej oceny są kryteriami pozytywnymi, a nie
+      // ostrzeżeniami. Nie pokazuj ich jako dodatkowego komunikatu, gdy wynik
+      // główny nakazuje wstrzymanie, konsultację lub weryfikację.
+      const additionalMatches = matchedRules.filter(
+        (rule) => rule.outcome !== outcome && rule.outcome !== "proceed_to_full_assessment",
+      );
       const primaryExplanation = primaryMatches.map((rule) => rule.explanation).join(" ");
       const additionalExplanation = additionalMatches.length > 0
         ? " Dodatkowe ustalenia wymagające uwzględnienia: " + additionalMatches.map((rule) => rule.explanation).join(" ")

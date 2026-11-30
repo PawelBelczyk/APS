@@ -325,12 +325,12 @@ test("HPV rozróżnia wiek apteczny, schemat 2- i 3-dawkowy oraz kontynuację pr
     let answers = base();
     let result = evaluateAlgorithm(algorithm, answers);
     assert.equal(result.outcome, "proceed_to_full_assessment");
-    assert.ok(result.matchedRuleIds.includes("hpv-two-dose-schedule"));
+    assert.ok(result.matchedRuleIds.includes(algorithmId === "gardasil-9" ? "gardasil9-two-dose-schedule" : "cervarix-two-dose-schedule"));
 
     answers["hpv-first-dose-age-under15"] = "no";
     result = evaluateAlgorithm(algorithm, answers);
     assert.equal(result.outcome, "proceed_to_full_assessment");
-    assert.ok(result.matchedRuleIds.includes("hpv-three-dose-schedule"));
+    assert.ok(result.matchedRuleIds.includes(algorithmId === "gardasil-9" ? "gardasil9-three-dose-schedule" : "cervarix-three-dose-schedule"));
 
     answers["hpv-previous-doses"] = "yes";
     answers["hpv-dose-records"] = "yes";
@@ -503,11 +503,18 @@ test("algorytmy krztuśca rozdzielają produkty Tdap i mają odrębny kwestionar
       "contact-infant-pertussis",
       "healthcare-worker-pertussis",
       "encephalopathy-after-pertussis",
-      "gbs-after-tetanus-toxoid",
-      "progressive-neuro-disease-pertussis",
       "product-confirmed-pertussis",
     ]) assert.ok(questionIds.has(id), algorithm.id + ": brak pytania " + id);
   }
+  assert.ok(adacel.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
+  assert.ok(adacel.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "progressive-neuro-disease-pertussis"));
+  assert.ok(adacel.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
+  assert.ok(adacel.questions.some((question) => question.id === "adacel-latex-sensitivity"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "adacel-latex-sensitivity"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "gbs-after-tetanus-toxoid"));
+  assert.ok(!boostrix.questions.some((question) => question.id === "adacel-prior-serious-reaction"));
+  assert.ok(boostrix.questions.some((question) => question.id === "boostrix-prior-pertussis-reaction"));
 });
 
 test("algorytm krztuśca kieruje ciężarne do POZ i nie utożsamia ciąży z przeciwwskazaniem", () => {
@@ -564,6 +571,8 @@ test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepeł
     "healthcare-worker-pertussis": "no",
     "encephalopathy-after-pertussis": "no",
     "gbs-after-tetanus-toxoid": "no",
+    "adacel-prior-serious-reaction": "no",
+    "adacel-latex-sensitivity": "no",
     "progressive-neuro-disease-pertussis": "no",
     "bleeding-risk": "no",
     "product-confirmed-pertussis": "yes",
@@ -578,6 +587,78 @@ test("algorytm krztuśca rozróżnia booster co 10 lat od nieznanego lub niepeł
   });
   assert.equal(unknownHistory.outcome, "verify_eligibility");
   assert.deepEqual(unknownHistory.matchedRuleIds, ["pertussis-primary-unknown"]);
+});
+
+test("ChPL Adacel i Boostrix różnicują następstwa encefalopatii oraz przeciwwskazania Boostrix po szczepieniu D/T", () => {
+  const adacel = qualificationAlgorithms.find((item) => item.id === "tdap-adacel-adults");
+  const boostrix = qualificationAlgorithms.find((item) => item.id === "tdap-boostrix-adults");
+  assert.ok(adacel);
+  assert.ok(boostrix);
+
+  const adacelEncephalopathy = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelEncephalopathy["adult-18-plus-pertussis"] = "yes";
+  adacelEncephalopathy["encephalopathy-after-pertussis"] = "yes";
+  const adacelResult = evaluateAlgorithm(adacel, adacelEncephalopathy);
+  assert.equal(adacelResult.outcome, "do_not_vaccinate");
+  assert.match(adacel.rules.find((rule) => rule.id === "pertussis-encephalopathy").explanation, /przeciwwskazaniem do Adacel/);
+
+  const boostrixEncephalopathy = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  boostrixEncephalopathy["adult-18-plus-pertussis"] = "yes";
+  boostrixEncephalopathy["encephalopathy-after-pertussis"] = "yes";
+  const boostrixResult = evaluateAlgorithm(boostrix, boostrixEncephalopathy);
+  assert.equal(boostrixResult.outcome, "do_not_vaccinate");
+  assert.match(boostrix.rules.find((rule) => rule.id === "pertussis-encephalopathy").explanation, /kontynuować cykl szczepień przeciw błonicy i tężcowi/);
+
+  const priorComplication = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  priorComplication["adult-18-plus-pertussis"] = "yes";
+  priorComplication["boostrix-prior-thrombocytopenia-neuro-complication"] = "yes";
+  const complicationResult = evaluateAlgorithm(boostrix, priorComplication);
+  assert.equal(complicationResult.outcome, "do_not_vaccinate");
+  assert.ok(complicationResult.matchedRuleIds.includes("boostrix-prior-thrombocytopenia-neuro-complication"));
+
+  assert.ok(!adacel.questions.some((question) => question.id === "boostrix-prior-thrombocytopenia-neuro-complication"));
+
+  const boostrixReaction = Object.fromEntries(boostrix.questions.map((question) => [question.id, "no"]));
+  boostrixReaction["adult-18-plus-pertussis"] = "yes";
+  boostrixReaction["boostrix-prior-pertussis-reaction"] = "yes";
+  const boostrixReactionResult = evaluateAlgorithm(boostrix, boostrixReaction);
+  assert.equal(boostrixReactionResult.outcome, "medical_review");
+  assert.ok(boostrixReactionResult.matchedRuleIds.includes("boostrix-prior-pertussis-reaction"));
+
+  const adacelGbs = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelGbs["adult-18-plus-pertussis"] = "yes";
+  adacelGbs["gbs-after-tetanus-toxoid"] = "yes";
+  const adacelGbsResult = evaluateAlgorithm(adacel, adacelGbs);
+  assert.equal(adacelGbsResult.outcome, "medical_review");
+  assert.ok(adacelGbsResult.matchedRuleIds.includes("adacel-gbs-after-tetanus"));
+
+  const adacelReaction = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelReaction["adult-18-plus-pertussis"] = "yes";
+  adacelReaction["adacel-prior-serious-reaction"] = "yes";
+  const adacelReactionResult = evaluateAlgorithm(adacel, adacelReaction);
+  assert.equal(adacelReactionResult.outcome, "medical_review");
+  assert.ok(adacelReactionResult.matchedRuleIds.includes("adacel-prior-serious-reaction"));
+
+  const adacelProgressive = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelProgressive["adult-18-plus-pertussis"] = "yes";
+  adacelProgressive["progressive-neuro-disease-pertussis"] = "yes";
+  const adacelProgressiveResult = evaluateAlgorithm(adacel, adacelProgressive);
+  assert.equal(adacelProgressiveResult.outcome, "medical_review");
+  assert.ok(adacelProgressiveResult.matchedRuleIds.includes("adacel-progressive-neurological"));
+  assert.ok(!boostrix.rules.some((rule) => rule.id === "adacel-progressive-neurological"));
+
+  const adacelLatex = Object.fromEntries(adacel.questions.map((question) => [question.id, "no"]));
+  adacelLatex["adult-18-plus-pertussis"] = "yes";
+  adacelLatex["adacel-latex-sensitivity"] = "yes";
+  const adacelLatexResult = evaluateAlgorithm(adacel, adacelLatex);
+  assert.equal(adacelLatexResult.outcome, "medical_review");
+  assert.ok(adacelLatexResult.matchedRuleIds.includes("adacel-latex-sensitivity"));
+
+  const adacelBleeding = adacel.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
+  const boostrixBleeding = boostrix.rules.find((rule) => rule.id === "pertussis-bleeding-risk");
+  assert.match(adacelBleeding?.explanation ?? "", /głębokiego podania podskórnego/);
+  assert.match(boostrixBleeding?.explanation ?? "", /co najmniej 2 minuty/);
+  assert.match(boostrixBleeding?.explanation ?? "", /donaczyniowo/);
 });
 
 test("przypadki krztuśca są przypisane do właściwych algorytmów i kwestionariusza", () => {
@@ -860,13 +941,37 @@ test("KZM rozróżnia ścieżkę apteczną dla dorosłych i przeciwwskazania zal
   const encepur = base();
   encepur["tbe-fsme-product"] = "no";
   encepur["tbe-encepur-egg-allergy"] = "yes";
-  assert.equal(evaluateAlgorithm(algorithm, encepur).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, encepur).outcome, "medical_review");
+
+  const encepurConfirmedEggAllergy = base();
+  encepurConfirmedEggAllergy["tbe-fsme-product"] = "no";
+  encepurConfirmedEggAllergy["tbe-encepur-egg-allergy"] = "yes";
+  encepurConfirmedEggAllergy["tbe-encepur-confirmed-egg-allergy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, encepurConfirmedEggAllergy).outcome, "do_not_vaccinate");
+
+  const encepurUnconfirmedEggAllergy = base();
+  encepurUnconfirmedEggAllergy["tbe-fsme-product"] = "no";
+  encepurUnconfirmedEggAllergy["tbe-encepur-egg-allergy"] = "yes";
+  encepurUnconfirmedEggAllergy["tbe-encepur-confirmed-egg-allergy"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, encepurUnconfirmedEggAllergy).outcome, "medical_review");
 
   const mildEggAllergyFsme = base();
   mildEggAllergyFsme["tbe-fsme-product"] = "yes";
   mildEggAllergyFsme["tbe-fsme-egg-allergy"] = "yes";
   mildEggAllergyFsme["tbe-severe-egg-allergy"] = "no";
   assert.equal(evaluateAlgorithm(algorithm, mildEggAllergyFsme).outcome, "medical_review");
+
+  const encepurRecentRecovery = base();
+  encepurRecentRecovery["tbe-fsme-product"] = "no";
+  encepurRecentRecovery["tbe-acute-illness"] = "no";
+  encepurRecentRecovery["tbe-encepur-recent-recovery"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, encepurRecentRecovery).outcome, "defer_and_reassess");
+
+  const encepurRecoveredOver14Days = base();
+  encepurRecoveredOver14Days["tbe-fsme-product"] = "no";
+  encepurRecoveredOver14Days["tbe-acute-illness"] = "no";
+  encepurRecoveredOver14Days["tbe-encepur-recent-recovery"] = "no";
+  assert.notEqual(evaluateAlgorithm(algorithm, encepurRecoveredOver14Days).matchedRuleIds.includes("tbe-encepur-recent-recovery"), true);
 
   const firstDoseFsme = base();
   firstDoseFsme["tbe-fsme-product"] = "yes";
@@ -1148,7 +1253,6 @@ test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jaj
     ["postpartum-flu", "flu-postpartum"],
     ["age-60-plus-flu", "flu-age-60-plus"],
     ["chronic-risk-flu", "flu-chronic-risk"],
-    ["egg-allergy-flu", "flu-egg-allergy"],
     ["flu-recent-infection", "flu-recent-infection-recovered"],
     ["recent-other-vaccine-flu", "flu-recent-other-vaccine"],
   ]) {
@@ -1158,6 +1262,12 @@ test("grypa uwzględnia ciążę, wiek 60+, choroby przewlekłe, alergię na jaj
     assert.equal(result.outcome, "proceed_to_full_assessment", questionId);
     assert.ok(result.matchedRuleIds.includes(ruleId), questionId);
   }
+
+  const eggAllergy = base();
+  eggAllergy["egg-allergy-flu"] = "yes";
+  const eggResult = evaluateAlgorithm(algorithm, eggAllergy);
+  assert.equal(eggResult.outcome, "medical_review");
+  assert.ok(eggResult.matchedRuleIds.includes("flu-egg-allergy"));
 
   const bleeding = base();
   bleeding["bleeding-risk"] = "yes";
@@ -1657,4 +1767,37 @@ test("mapowanie grypy i COVID-19 wykorzystuje odrębne kryteria kliniczne", () =
 test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany", () => {
   assert.equal(classifyChronicRiskStatement("Nie wiem, czy mam chorobę przewlekłą."), "unknown");
   assert.equal(classifyImmunosuppressionStatement("Nie pamiętam, czy przyjmuję takie leki."), "unknown");
+});
+
+
+test("pneumokoki rozróżniają udokumentowaną historię PCV20 i PCV21", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const questionIds = new Set(algorithm.questions.map((question) => question.id));
+  const ruleIds = new Set(algorithm.rules.map((rule) => rule.id));
+  assert.ok(questionIds.has("prior-pcv20"));
+  assert.ok(questionIds.has("prior-pcv21"));
+  assert.ok(!questionIds.has("prior-pcv20-21"));
+  assert.ok(ruleIds.has("pneumo-prior-pcv20"));
+  assert.ok(ruleIds.has("pneumo-prior-pcv21"));
+  assert.equal(algorithm.productId, "pneumococcal-adult-screening");
+});
+
+test("schematy HPV są przypisane do konkretnej ChPL, a nie do wspólnej reguły", () => {
+  const gardasil = qualificationAlgorithms.find((item) => item.id === "gardasil-9");
+  const cervarix = qualificationAlgorithms.find((item) => item.id === "cervarix");
+  assert.ok(gardasil);
+  assert.ok(cervarix);
+  const gardasilTwo = gardasil.rules.find((rule) => rule.id === "gardasil9-two-dose-schedule");
+  const gardasilThree = gardasil.rules.find((rule) => rule.id === "gardasil9-three-dose-schedule");
+  const cervarixTwo = cervarix.rules.find((rule) => rule.id === "cervarix-two-dose-schedule");
+  const cervarixThree = cervarix.rules.find((rule) => rule.id === "cervarix-three-dose-schedule");
+  assert.ok(gardasilTwo);
+  assert.ok(gardasilThree);
+  assert.ok(cervarixTwo);
+  assert.ok(cervarixThree);
+  assert.match(gardasilThree.explanation, /0, 2 i 6 miesięcy/);
+  assert.match(cervarixThree.explanation, /0, 1 i 6 miesięcy/);
+  assert.equal(gardasil.rules.some((rule) => rule.id === "hpv-two-dose-schedule"), false);
+  assert.equal(cervarix.rules.some((rule) => rule.id === "hpv-two-dose-schedule"), false);
 });

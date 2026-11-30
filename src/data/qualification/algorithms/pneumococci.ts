@@ -1,13 +1,19 @@
 import type { QualificationAlgorithm } from "../types";
 import { commonQuestions, commonRules } from "../shared";
+import { adultPneumococcalProductProfiles } from "../pneumococcalProducts";
+
+/** Product catalogue exposed to the adult screening workflow; it does not select a vaccine. */
+export const pneumococcalAdultProductCatalogue = adultPneumococcalProductProfiles;
+export { evaluatePneumococcalAdultSequence } from "../pneumococcalAdultSequences";
+export type { PneumococcalSequenceInput, PneumococcalSequenceResult, PneumococcalDose } from "../pneumococcalAdultSequences";
 
 export const pneumococciAlgorithms: QualificationAlgorithm[] = [
   {
       id: "pneumococci-adults",pathway: "routine",
       vaccineType: "mixed",
-      productId: "pneumococci-adult-product-family",
-      vaccine: "Pneumokoki — dorośli",
-      product: "PCV20 / PCV21 / PCV13 / PPSV23",
+      productId: "pneumococcal-adult-screening",
+      vaccine: "Pneumokoki — wstępny wywiad dorosłych",
+      product: "Wspólny wywiad wstępny — bez automatycznego wyboru preparatu",
       version: "0.2.0",
       checkedAt: "2026-11-29",
       status: "draft_requires_pharmacist_review",
@@ -68,9 +74,15 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
-          id: "prior-pcv20-21", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent otrzymał PCV20 (Prevenar 20) lub PCV21 (Capvaxive)?",
-          purpose: "W standardowym schemacie dorosłych po pojedynczej dawce PCV20 lub PCV21 nie planuje się rutynowo kolejnej dawki. Potwierdź dokładny produkt i datę; po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat.",
+          id: "prior-pcv20", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV20 (Prevenar 20)?",
+          purpose: "Zapisz datę i potwierdź nazwę produktu. Nie przenoś zasad dawkowania PCV20 na inne szczepionki pneumokokowe; w tym wspólnym wywiadzie nie wyznaczamy kolejnej dawki.",
+          showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
+        },
+        {
+          id: "prior-pcv21", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał PCV21 (Capvaxive)?",
+          purpose: "Zapisz datę i potwierdź nazwę produktu. PCV21 ma własną ChPL; nie zakładaj, że dawkowanie i wskazania są identyczne z PCV20.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -143,11 +155,18 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
         },
         {
-          id: "pneumo-prior-pcv20-21",
-          when: [{ questionId: "prior-pcv20-21", answer: "yes" }],
+          id: "pneumo-prior-pcv20",
+          when: [{ questionId: "prior-pcv20", answer: "yes" }],
           outcome: "verify_eligibility",
-          explanation: "Pacjent otrzymał PCV20 lub PCV21. W standardowym schemacie dorosłych nie planuje się rutynowej kolejnej dawki. Potwierdź dokumentację, datę i czy nie zachodzi szczególna sytuacja kliniczna.",
-          source: "PSO 2027; aktualna ChPL wybranego produktu",
+          explanation: "Udokumentowano PCV20 (Prevenar 20). ChPL Prevenar 20 opisuje pojedynczą dawkę u dorosłych i wskazuje, że nie ustalono potrzeby ponownego szczepienia. Nie wyznaczaj kolejnej dawki automatycznie; zweryfikuj pełną historię, szczególne sytuacje kliniczne i aktualne zalecenia.",
+          source: "ChPL Prevenar 20, punkty 4.1–4.2; PSO 2027 — odrębne zalecenia krajowe",
+        },
+        {
+          id: "pneumo-prior-pcv21",
+          when: [{ questionId: "prior-pcv21", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Udokumentowano PCV21 (Capvaxive). Nie stosuj dawkowania ani wniosków z ChPL PCV20. Zweryfikuj aktualną ChPL Capvaxive, wiek, wskazanie, pełną historię i szczególne sytuacje kliniczne przed planowaniem kolejnej dawki.",
+          source: "ChPL Capvaxive, punkty 4.1–4.2; PSO 2027 — odrębne zalecenia krajowe",
         },
         {
           id: "pneumo-prior-pcv13-interval-ok",
@@ -231,6 +250,8 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         "Odstęp 12 miesięcy jest typowym punktem odniesienia; krótszy odstęp ≥8 tygodni dotyczy wybranych grup wysokiego ryzyka i musi wynikać z konkretnego schematu.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
         "Aktualna polska ChPL konkretnego preparatu: punkty 4.1–4.4, 4.5, 4.8 i 6.6; dawka, droga podania, przeciwwskazania i środki ostrożności.",
+        "Status dostępności handlowej jest oddzielony od wskazania ChPL i rekomendacji. Sprawdź datę i źródło statusu; nie zakładaj, że produkt zarejestrowany lub widoczny w katalogu jest dostępny w hurtowni.",
+        "Katalog produktów dorosłych obejmuje odrębne profile PCV13, PCV15, PCV20, PCV21 i PPSV23. Synflorix (PCV10) pozostaje w katalogu referencyjnym, ale nie ma wskazania dla dorosłych i nie należy do dorosłej ścieżki APS.",
         "Ostra choroba z gorączką może uzasadniać odroczenie; łagodne przeziębienie bez istotnego pogorszenia stanu nie jest automatycznym przeciwwskazaniem.",
         "Koadministracja z innymi szczepionkami, w tym przeciw grypie i COVID-19, zależy od ChPL konkretnego produktu.",
         "W aptece realizuj wyłącznie świadczenia mieszczące się w aktualnym zakresie uprawnień, umowy i procedur placówki.",

@@ -216,9 +216,9 @@ export const respiratoryPatients: PatientCase[] = [
       publicIntroduction: "Mam silną alergię na białko jaja kurzego. Słyszałem, że nie mogę się szczepić przeciw grypie.",
       medicalHistory: { diseases: [], medications: [], allergies: ["Białko jaja kurzego — charakter i ciężkość reakcji do ustalenia"], previousReactions: [], currentSymptoms: [] },
       interviewQuestions: makeQuestions({health:"Czuję się dobrze.", fever:"Nie, temperatura 36,5°C.", allergy:"Mam silną alergię pokarmową na białko jaja kurzego. Musimy ustalić, jakie objawy występowały.", severe:"Nie zgłaszam anafilaksji po szczepionce. Reakcje po spożyciu jaja wymagają doprecyzowania.", chronic:"Nie choruję przewlekle.", bleeding:"Nie mam zaburzeń krzepnięcia i nie przyjmuję leków przeciwkrzepliwych.", previous:"Szczepiłem się przeciw grypie w poprzednich latach bez ciężkiej reakcji.", recent:"Nie szczepiłem się ostatnio.", special:"Sprawdź skład konkretnego preparatu i aktualne zalecenia dotyczące alergii na białko jaja."}),
-      expectedOutcome: "need_more_information",
-      explanation: "Alergia na białko jaja nie jest uniwersalnym automatycznym przeciwwskazaniem do każdej szczepionki przeciw grypie. Decyzję podejmij po sprawdzeniu konkretnego produktu, ChPL i aktualnych zaleceń.",
-      learningPoints: ["Nie stosuj ogólnego zakazu bez sprawdzenia konkretnego preparatu.", "Ustal charakter i ciężkość reakcji alergicznej.", "Uwzględnij wcześniejszą tolerancję szczepionek i możliwość nadzoru."]
+      expectedOutcome: "consult",
+      explanation: "Pacjent zgłasza silną alergię, ale nie określa jeszcze charakteru reakcji ani dokładnego produktu. Wspólny algorytm nie może przypisać mu jednej ChPL; najpierw potrzebna jest konsultacja i produktowa ocena ryzyka. Sama alergia na białko jaja nie jest automatycznym zakazem szczepienia przeciw grypie.",
+      learningPoints: ["Nie stosuj ogólnego zakazu bez sprawdzenia konkretnego preparatu.", "Ustal charakter i ciężkość reakcji alergicznej, w tym objawy anafilaksji.", "Porównaj skład i przeciwwskazania z ChPL konkretnego preparatu oraz zapewnij możliwość leczenia anafilaksji."]
     },
   {
       id: "patient-014",
