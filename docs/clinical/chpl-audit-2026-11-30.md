@@ -77,3 +77,114 @@
 Każda szczepionka powinna otrzymać osobny rekord obejmujący: nazwę handlową i wariant, datę/wersję ChPL, źródło, punkt ChPL, treść istotną dla kwalifikacji, identyfikatory pytań i reguł APS, status weryfikacji oraz datę kolejnego przeglądu.
 
 **Status końcowy:** audyt rozpoczęty. Nie oznaczać żadnego algorytmu jako „zweryfikowany klinicznie” na podstawie samego przejścia testów automatycznych. APS pozostaje symulatorem szkoleniowym; nie jest integracją z P1 ani narzędziem do samodzielnego podejmowania decyzji klinicznych.
+
+
+---
+
+## Drugi etap — audyt produktowy: pneumokoki, HPV i RSV
+
+**Data przeglądu:** 2026-11-30  
+**Zakres:** porównanie zapisów algorytmów z dostępnymi ChPL poszczególnych produktów.  
+**Status:** przegląd źródłowy w toku; poniższe ustalenia nie są niezależną walidacją kliniczną.
+
+### A. Pneumokoki
+
+#### Prevenar 20 (PCV20)
+
+**Źródło:** [ChPL Prevenar 20 — Pfizer, polska wersja](https://webfiles.pfizer.com/chpl-Prevenar20)  
+**Punkty przejrzane:** 2, 4.1–4.6, w szczególności 4.1, 4.2, 4.3, 4.4 i 4.6.  
+**Ustalenia źródłowe:**
+- Punkt 4.1 obejmuje czynne uodparnianie osób dorosłych od ukończenia 18 lat przeciw chorobie inwazyjnej i zapaleniu płuc wywołanym przez pneumokoki.
+- Punkt 4.2: u dorosłych od 18 lat przewidziana jest pojedyncza dawka 0,5 ml. Nie ustalono konieczności ponownego szczepienia kolejną dawką Prevenar 20; brak danych dotyczących kolejnego szczepienia innymi szczepionkami pneumokokowymi lub dawką przypominającą.
+- Punkt 4.3: przeciwwskazanie obejmuje nadwrażliwość na substancje czynne, substancje pomocnicze lub toksoid błoniczy.
+- Punkt 4.6: brak danych klinicznych w ciąży; podanie rozważa się wyłącznie, gdy potencjalne korzyści przewyższają potencjalne ryzyko.
+- Punkt 4.5 wymaga odrębnej kontroli interakcji i jednoczesnego podawania; nie należy automatycznie zakładać możliwości współpodania z dowolną szczepionką.
+
+**Rozbieżność architektoniczna w APS:** `pneumococci-adults` ma obecnie `productId: pneumococci-adult-product-family` i opisuje łącznie PCV20 / PCV21 / PCV13 / PPSV23. To nie spełnia standardu audytu produktowego. Reguły dla PCV20 nie mogą być automatycznie przypisywane PCV21, PCV13 ani PPSV23.
+
+**Wymagana zmiana:** rozdzielić identyfikację produktu i jego źródła. Jeżeli wspólny wywiad pozostaje, wynik musi zależeć od jawnie wybranego preparatu; bez ustalonego produktu silnik ma zwracać weryfikację, a nie interpretować wspólne reguły jako właściwe dla wszystkich preparatów.
+
+#### Pneumovax 23 (PPSV23)
+
+**Źródło:** [Rejestr Produktów Leczniczych — oficjalna ChPL Pneumovax 23](https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic)  
+**Punkty przejrzane:** 4.1–4.6 i 6.1.  
+**Ustalenia źródłowe:**
+- Punkt 4.1: wskazanie do czynnego uodparniania przeciw zakażeniom pneumokokowym u dzieci od 2 lat, młodzieży i dorosłych; wymieniono konkretne grupy ryzyka i osoby powyżej 50 lat.
+- Punkt 4.2: pojedyncza dawka 0,5 ml domięśniowo lub podskórnie. Powtórne szczepienie w odstępie krótszym niż 3 lata nie jest zalecane ze względu na ryzyko działań niepożądanych; ponowne szczepienie opisano w określonych sytuacjach i grupach.
+- Punkty 4.2 i 4.4: po chemioterapii/radioterapii odpowiedź może być osłabiona; ChPL opisuje odroczenie szczepienia co najmniej 3 miesiące po zakończeniu leczenia immunosupresyjnego, z możliwością dłuższego odstępu po intensywnej/przedłużonej terapii.
+- Punkt 4.3: nadwrażliwość na substancję czynną lub składnik pomocniczy.
+- Punkt 4.4: odroczenie w przypadku znaczącej choroby przebiegającej z gorączką, innej istniejącej infekcji lub sytuacji, w której odpowiedź układowa mogłaby wiązać się z istotnym ryzykiem.
+- Punkt 4.6: w ciąży podanie wyłącznie, gdy jest konieczne i korzyść uzasadnia potencjalne ryzyko dla płodu.
+
+**Ważne rozróżnienie:** odstęp co najmniej 12 miesięcy stosowany w niektórych sekwencjach PCV/PPSV jest elementem określonych zaleceń krajowych/eksperckich, a nie uniwersalną regułą ChPL Pneumovax 23. Nie wolno mylić go z zapisem ChPL o niezalecaniu ponownej dawki PPSV23 przed upływem 3 lat.
+
+**Wymagana zmiana:** historia PPSV23 musi być rozpatrywana osobno od historii PCV. Reguła dotycząca powtórzenia PPSV23 i reguła sekwencji PPSV23 → PCV muszą mieć różne identyfikatory, źródła i testy.
+
+### B. HPV
+
+#### Cervarix
+
+**Źródło:** [Ministerstwo Zdrowia — ChPL Cervarix, oficjalny plik PDF](https://www.gov.pl/attachment/e090d3b6-df5a-4e75-8f6c-30013680f2df)  
+**Punkty przejrzane:** 4.1–4.6, w szczególności 4.1–4.4 i 4.6.  
+**Ustalenia źródłowe:**
+- Punkt 4.1: profilaktyka zmian przednowotworowych narządów płciowych i odbytu oraz raka szyjki macicy i odbytu związanych z określonymi onkogennymi typami HPV; stosowanie od ukończenia 9 lat.
+- Punkt 4.2: schemat zależy od wieku w chwili pierwszej dawki. W wieku 9–14 lat włącznie: 2 dawki w odstępie 5–13 miesięcy; jeśli druga dawka została podana przed upływem 5 miesięcy, konieczna jest trzecia. Od 15 lat: 3 dawki w schemacie 0, 1 i 6 miesięcy. Zaleca się dokończenie cyklu produktem Cervarix.
+- Punkt 4.3: nadwrażliwość na substancję czynną lub składniki pomocnicze.
+- Punkt 4.4: należy zapewnić możliwość leczenia reakcji anafilaktycznej; omdlenie może wystąpić szczególnie u młodzieży.
+- Punkt 4.6: w razie ciąży zaleca się odroczenie lub przerwanie cyklu do czasu rozwiązania ciąży.
+
+#### Gardasil 9
+
+**Źródła:** [EMA — polska ChPL Gardasil 9](https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf); [Ministerstwo Zdrowia — materiały i ChPL HPV](https://www.gov.pl/web/zdrowie/o-szczepionce).  
+**Wersja odczytana:** 08.09.2026 (oznaczenie wersji EMA w dostępnym odczycie ChPL).  
+**Punkty przejrzane:** 4.1–4.6, 6.1.  
+**Ustalenia źródłowe:**
+- Punkt 4.1: czynne uodparnianie od 9 lat przeciw chorobom związanym z typami HPV objętymi szczepionką, w tym zmianom przednowotworowym/rakom oraz kłykcinom kończystym.
+- Punkt 4.2: wiek w chwili pierwszej dawki decyduje o schemacie. W wieku 9–14 lat: 2 dawki (0, 6–12 miesięcy; druga dawka w oknie 5–13 miesięcy) albo 3 dawki (0, 2, 6 miesięcy). Od 15 lat: 3 dawki (0, 2, 6 miesięcy). Dla schematu 3-dawkowego określono minimalne odstępy. Zaleca się ukończenie cyklu Gardasil 9; nie przeprowadzono badań schematu mieszanego z innymi szczepionkami HPV.
+- Punkt 4.3: nadwrażliwość na substancje czynne/składniki pomocnicze; dodatkowo nadwrażliwość po wcześniejszym Gardasil 9 lub Gardasil/Silgard.
+- Punkt 4.4: ciężka choroba z wysoką gorączką wymaga odroczenia; łagodna infekcja lub stan podgorączkowy nie stanowią przeciwwskazania. Omdlenie — obserwacja około 15 minut. Szczepionka jest profilaktyczna, nie leczy aktywnego zakażenia ani istniejących zmian. U osób z immunosupresją odpowiedź może być niewystarczająca; przy trombocytopenii/zaburzeniach krzepnięcia zachować ostrożność.
+- Punkt 4.6: mimo danych po wprowadzeniu do obrotu nie zaleca się stosowania w ciąży; należy przełożyć termin szczepienia do zakończenia ciąży.
+
+**Rozbieżność wymagająca doprecyzowania w APS:** reguła `hpv-adult-over26` opisuje indywidualizację decyzji u osób powyżej 26 lat. Nie jest to górna granica wskazania rejestracyjnego w punktach 4.1 obu ChPL. W interfejsie i uzasadnieniu trzeba jednoznacznie oznaczyć, że to warstwa zaleceń/oceny korzyści, a nie ograniczenie wieku wynikające z ChPL.
+
+**Wymagana zmiana:** zachować odrębne algorytmy Gardasil 9 i Cervarix. Testy schematów muszą uwzględniać wiek przy pierwszej dawce, minimalne i maksymalne odstępy, dawkę podaną zbyt wcześnie oraz niepotwierdzony lub mieszany cykl.
+
+### C. RSV
+
+#### Abrysvo
+
+**Źródło:** [EMA — polska ChPL Abrysvo](https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf). Odczyt tekstu wersji oznaczonej 14.09.2026 pochodził z kopii tekstowej ChPL; link EMA pozostaje źródłem nadrzędnym.  
+**Punkty przejrzane:** 4.1–4.6.  
+**Ustalenia źródłowe:**
+- Punkt 4.1: dwa odrębne wskazania — czynne uodparnianie kobiet w ciąży w celu ochrony niemowląt od urodzenia do 6. miesiąca życia oraz czynne uodparnianie dorosłych od 18 lat.
+- Punkt 4.2: w ciąży pojedyncza dawka 0,5 ml między 24. a 36. tygodniem; u dorosłych od 18 lat pojedyncza dawka 0,5 ml. Nie ustalono, czy konieczne jest ponowne szczepienie.
+- Wskazanie w ciąży i wskazanie dla dorosłego są odrębnymi ścieżkami i nie mogą być mieszane w jednym uproszczonym warunku wieku.
+- Krajowe zalecenie preferujące węższy okres ciąży należy odróżniać od rejestracyjnego okna ChPL 24.–36. tygodnia.
+- Punkt 4.5 wymaga osobnego sprawdzenia zasad jednoczesnego podawania, w tym odstępu od Tdap.
+
+#### Arexvy
+
+**Źródło:** [NIZP PZH — ChPL Arexvy, wersja z 19.01.2026](https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/ChPL-Arexvy-19_01_2026.pdf)  
+**Punkty przejrzane:** 4.1–4.6.  
+**Ustalenia źródłowe:**
+- Punkt 4.1: czynne uodparnianie dorosłych od 18 lat przeciw chorobie dolnych dróg oddechowych wywołanej przez RSV.
+- Punkt 4.2: pojedyncza dawka 0,5 ml domięśniowo; nie ustalono konieczności kolejnej dawki.
+- Punkt 4.3: nadwrażliwość na substancje czynne lub składniki pomocnicze.
+- Punkt 4.4: odroczenie przy ostrych objawach ciężkiej choroby gorączkowej; łagodne zakażenie, np. przeziębienie, nie powinno być powodem odroczenia. Ostrożność przy małopłytkowości/zaburzeniach krzepnięcia i możliwa słabsza odpowiedź w immunosupresji.
+- Punkt 4.6: szczepionka nie jest zalecana w okresie ciąży ani karmienia piersią.
+- Punkt 4.5 wymienia możliwość jednoczesnego podania z określonymi szczepionkami (m.in. mRNA COVID-19, skoniugowana pneumokokowa, rekombinowana przeciw półpaścowi, inaktywowana przeciw grypie) i wymaga różnych miejsc wstrzyknięcia.
+
+**Wymagana zmiana:** nie przenosić wskazania ciążowego Abrysvo na Arexvy. Dla Arexvy ciąża/laktacja wymaga osobnego zatrzymania i sprawdzenia punktu 4.6. Nie przenosić też automatycznie zasad jednoczesnego podawania z punktu 4.5 Arexvy na Abrysvo.
+
+### D. Konkretne zadania dla kodu — przed zmianą reguł klinicznych
+
+1. **Pneumokoki:** zastąpić rodzinny `productId` jawnie wybranym produktem; rozdzielić PCV20, PCV21, PCV13 i PPSV23. Zachować wspólny wywiad tylko jako warstwę zbierania danych, nie jako wspólną regułę produktu.
+2. **Pneumokoki:** rozdzielić reguły sekwencji PCV/PPSV od powtórnego podania tego samego PPSV23. Dla każdej reguły zapisać osobno, czy źródłem jest ChPL, PSO czy zalecenie eksperckie.
+3. **HPV:** pozostawić algorytmy produktowe; poprawić etykiety źródła dla indywidualizacji wieku >26 lat, aby nie sugerowały ograniczenia ChPL.
+4. **HPV:** dodać testy dla wszystkich wariantów schematów Cervarix/Gardasil 9, w tym zbyt krótkiego odstępu, wieku w chwili pierwszej dawki i niepotwierdzonego/mieszanego cyklu.
+5. **RSV:** utrzymać odrębne algorytmy Abrysvo i Arexvy; jawnie testować różnicę dotyczącą ciąży, laktacji, wieku, dawki i współpodawania.
+6. **Wszystkie produkty:** przed zmianą kodu dodać testy negatywne i graniczne dla nadwrażliwości, ostrej choroby, immunosupresji, zaburzeń krzepnięcia i niekompletnej dokumentacji.
+
+**Ograniczenia źródeł:** w czasie przeglądu bezpośrednie pobranie niektórych plików EMA zwracało błąd 429. W takich przypadkach użyto oficjalnego katalogu NIZP PZH do identyfikacji aktualnej ChPL, a odczyt treści pomocniczo z dostępnej kopii tekstowej; należy ponownie porównać finalne rekordy z plikiem EMA/URPL przed nadaniem statusu „zweryfikowana źródłowo”.
+
+**Status po tym etapie:** rozpoznano konkretne wymagania produktowe i istotne miejsca do poprawy. Żaden z tych algorytmów nie otrzymuje statusu „zweryfikowany klinicznie”. APS nadal pozostaje symulatorem szkoleniowym.
