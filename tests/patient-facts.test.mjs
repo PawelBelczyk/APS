@@ -856,3 +856,41 @@ test("deklarowana dawka pneumokokowa nie potwierdza produktu ani odstępu wymaga
   assert.equal(answers["prior-pcv20-21"], "unknown");
   assert.equal(answers["interval-12m-pneumo"], "unknown");
 });
+
+test("nowy deklarowany wpis usuwa starszą odpowiedź, która przestała być wiarygodna", async () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient?.facts);
+  const updatedFacts = {
+    ...patient.facts,
+    vaccinationHistory: {
+      completeness: "partial",
+      records: [{
+        productId: "pcv20",
+        productName: "Prevenar 20",
+        vaccine: "pneumococci",
+        date: { value: null, precision: "unknown", description: "Data nieustalona." },
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent pamięta szczepienie." },
+      }],
+    },
+    interviewAnswers: [{
+      questionId: "prior-pcv13",
+      answer: "no",
+      response: "Wcześniejsza odpowiedź z rozmowy.",
+      status: "patient_reported",
+      source: { kind: "patient_statement", description: "Poprzednia rozmowa." },
+    }],
+  };
+  const withoutInterviewOverrides = {
+    ...patient,
+    qualificationAlgorithmId: "pneumococci-adults",
+    facts: { ...updatedFacts, interviewAnswers: [] },
+  };
+  const mappedAnswers = getKnownPatientAnswers(withoutInterviewOverrides);
+  assert.equal(mappedAnswers["prior-pcv13"], "unknown");
+  const { removeSupersededInterviewAnswers } = await import("../src/features/patient-profile/patientProfileUpdates.ts");
+  const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
+  const finalAnswers = getKnownPatientAnswers({ ...patient, qualificationAlgorithmId: "pneumococci-adults", facts: cleanedFacts });
+  assert.equal(cleanedFacts.interviewAnswers.length, 0);
+  assert.equal(finalAnswers["prior-pcv13"], "unknown");
+});
