@@ -16,7 +16,7 @@ export function mapVaccinationAnswers(
     "shingrix": ["shingles", "herpes-zoster", "półpasiec", "polpasiec"],
     "abrysvo": ["rsv", "abrysvo"],
     "arexvy": ["rsv", "arexvy"],
-    "tick-borne-encephalitis": ["kzm", "tick-borne-encephalitis", "encephalitis"],
+    "tick-borne-encephalitis": ["kzm", "tbe", "tick-borne-encephalitis"],
     "priorix-mmr": ["mmr", "priorix"],
     "tdap-adacel-adults": ["pertussis", "tdap", "krztusiec", "adacel"],
     "tdap-boostrix-adults": ["pertussis", "tdap", "krztusiec", "boostrix"],
