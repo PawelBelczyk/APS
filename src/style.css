@@ -634,3 +634,16 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .decision-safety-note-caution{border-color:#f0dfb8;border-left-color:#b77a20;background:#fff9ed}
 .decision-safety-note-caution strong{color:#805b1c}
 .decision-safety-note-caution span{color:#76684e}
+
+
+/* Keep the patient dialogue primary; supporting records stay available on demand. */
+.interview-tools-disclosure{margin:18px 0 0;border:1px solid #e8e5de;border-radius:12px;background:#fff;overflow:hidden}
+.interview-tools-disclosure>summary{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:13px 15px;cursor:pointer;list-style:none;color:#59665d;font-size:11px;font-weight:800}
+.interview-tools-disclosure>summary::-webkit-details-marker{display:none}
+.interview-tools-disclosure>summary:after{content:"＋";margin-left:auto;color:#b85a17;font-size:16px;font-weight:500}
+.interview-tools-disclosure[open]>summary:after{content:"−"}
+.interview-tools-disclosure>summary small{flex-basis:100%;padding-right:24px;color:#929b94;font-size:9px;font-weight:500;line-height:1.5}
+.interview-tools-content{display:grid;gap:10px;padding:0 12px 12px}
+.interview-tools-content>.training-context-disclosure{margin:0;border:0;background:transparent}
+.interview-tools-content>.training-context-disclosure .training-context-content{padding:0}
+.interview-tools-disclosure :focus-visible{outline:2px solid #c5d8c5;outline-offset:2px}
