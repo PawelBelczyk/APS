@@ -32,7 +32,7 @@ test("documented unvaccinated adult receives options, not an automatic product c
 test("PCV13 to PPSV23 uses a 12-month standard interval", () => {
   const result = assess({
     ...base,
-    doses: [{ productId: "prevenar-13", date: "2025-12-01" }],
+    doses: [{ productId: "prevenar-13", date: "2025-11-30" }],
   });
   assert.equal(result.status, "candidate_options");
   assert.deepEqual(result.candidateNextProducts, ["pneumovax-23"]);
@@ -63,7 +63,7 @@ test("PCV13 short interval requires one of the specified high-risk conditions", 
 test("PCV15 is mapped to a distinct PPSV23 completion pathway", () => {
   const result = assess({
     ...base,
-    doses: [{ productId: "vaxneuvance", date: "2025-12-01" }],
+    doses: [{ productId: "vaxneuvance", date: "2025-11-30" }],
   });
   assert.equal(result.status, "candidate_options");
   assert.deepEqual(result.candidateNextProducts, ["pneumovax-23"]);
@@ -72,7 +72,7 @@ test("PCV15 is mapped to a distinct PPSV23 completion pathway", () => {
 test("PPSV23 to PCV20/PCV21 requires at least 12 months", () => {
   const result = assess({
     ...base,
-    doses: [{ productId: "pneumovax-23", date: "2025-12-01" }],
+    doses: [{ productId: "pneumovax-23", date: "2025-11-30" }],
   });
   assert.equal(result.status, "candidate_options");
   assert.deepEqual(result.candidateNextProducts, ["prevenar-20", "capvaxive"]);
