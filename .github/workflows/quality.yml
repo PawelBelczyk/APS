@@ -2,7 +2,7 @@ name: Quality checks
 
 on:
   push:
-    branches: [main, clinical-audit-phase1-2026-11-30]
+    branches: [main, clinical-audit-phase1-2026-11-30, ux/pharmacist-training-workflow]
   pull_request:
     branches: [main, clinical-audit-phase1-2026-11-30]
 
