@@ -880,6 +880,18 @@ test("KZM rozróżnia ścieżkę apteczną dla dorosłych i przeciwwskazania zal
   mildEggAllergyFsme["tbe-severe-egg-allergy"] = "no";
   assert.equal(evaluateAlgorithm(algorithm, mildEggAllergyFsme).outcome, "medical_review");
 
+  const encepurRecentRecovery = base();
+  encepurRecentRecovery["tbe-fsme-product"] = "no";
+  encepurRecentRecovery["tbe-acute-illness"] = "no";
+  encepurRecentRecovery["tbe-encepur-recent-recovery"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, encepurRecentRecovery).outcome, "defer_and_reassess");
+
+  const encepurRecoveredOver14Days = base();
+  encepurRecoveredOver14Days["tbe-fsme-product"] = "no";
+  encepurRecoveredOver14Days["tbe-acute-illness"] = "no";
+  encepurRecoveredOver14Days["tbe-encepur-recent-recovery"] = "no";
+  assert.notEqual(evaluateAlgorithm(algorithm, encepurRecoveredOver14Days).matchedRuleIds.includes("tbe-encepur-recent-recovery"), true);
+
   const firstDoseFsme = base();
   firstDoseFsme["tbe-fsme-product"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, firstDoseFsme).outcome, "proceed_to_full_assessment");
