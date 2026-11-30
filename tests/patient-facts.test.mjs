@@ -541,7 +541,7 @@ test("czynniki społeczne i neurologiczne są mapowane tylko do pytań, które r
 
   const neurologicalPatient = {
     ...patient,
-    qualificationAlgorithmId: "tdap-boostrix-adults",
+    qualificationAlgorithmId: "tdap-adacel-adults",
     facts: {
       ...patient.facts,
       conditions: [{
