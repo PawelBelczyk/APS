@@ -21,7 +21,6 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 
 export function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const relevantFacts = facts.allergies.filter((fact) => fact.status !== "unknown");
-  const allergies = relevantFacts.map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = getAlgorithm(algorithmId);
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
