@@ -1,5 +1,9 @@
 import type { QualificationAlgorithm } from "../types";
 import { commonQuestions, commonRules } from "../shared";
+import { adultPneumococcalProductProfiles } from "../pneumococcalProducts";
+
+/** Product catalogue exposed to the adult screening workflow; it does not select a vaccine. */
+export const pneumococcalAdultProductCatalogue = adultPneumococcalProductProfiles;
 
 export const pneumococciAlgorithms: QualificationAlgorithm[] = [
   {
@@ -244,6 +248,8 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         "Odstęp 12 miesięcy jest typowym punktem odniesienia; krótszy odstęp ≥8 tygodni dotyczy wybranych grup wysokiego ryzyka i musi wynikać z konkretnego schematu.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
         "Aktualna polska ChPL konkretnego preparatu: punkty 4.1–4.4, 4.5, 4.8 i 6.6; dawka, droga podania, przeciwwskazania i środki ostrożności.",
+        "Status dostępności handlowej jest oddzielony od wskazania ChPL i rekomendacji. Sprawdź datę i źródło statusu; nie zakładaj, że produkt zarejestrowany lub widoczny w katalogu jest dostępny w hurtowni.",
+        "Katalog produktów dorosłych obejmuje odrębne profile PCV13, PCV15, PCV20, PCV21 i PPSV23. Synflorix (PCV10) pozostaje w katalogu referencyjnym, ale nie ma wskazania dla dorosłych i nie należy do dorosłej ścieżki APS.",
         "Ostra choroba z gorączką może uzasadniać odroczenie; łagodne przeziębienie bez istotnego pogorszenia stanu nie jest automatycznym przeciwwskazaniem.",
         "Koadministracja z innymi szczepionkami, w tym przeciw grypie i COVID-19, zależy od ChPL konkretnego produktu.",
         "W aptece realizuj wyłącznie świadczenia mieszczące się w aktualnym zakresie uprawnień, umowy i procedur placówki.",
