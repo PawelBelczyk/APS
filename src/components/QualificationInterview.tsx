@@ -24,7 +24,7 @@ type Props = {
   onRecordPatientFact: (fact:
     | { kind: "condition"; code: string; label: string }
     | { kind: "allergy"; allergen: string; reaction: string }
-    | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
+    | { kind: "medication"; name: string; activeIngredient: string; purpose: string; treatmentStatus: "current" | "past" | "unknown"; immunosuppressiveEffect: "yes" | "no" | "unknown"; systemic: "yes" | "no" | "unknown"; prednisoneEquivalentDailyMg: string; durationDays: string; evidenceStatus: "documented" | "patient_reported" }
     | { kind: "pregnancy"; week: number }
     | { kind: "illness"; description: string }
   ) => void;
@@ -122,6 +122,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [medicationName, setMedicationName] = useState("");
   const [medicationIngredient, setMedicationIngredient] = useState("");
   const [medicationPurpose, setMedicationPurpose] = useState("");
+  const [medicationTreatmentStatus, setMedicationTreatmentStatus] = useState<"current" | "past" | "unknown">("unknown");
+  const [medicationImmunosuppressiveEffect, setMedicationImmunosuppressiveEffect] = useState<"yes" | "no" | "unknown">("unknown");
+  const [medicationSystemic, setMedicationSystemic] = useState<"yes" | "no" | "unknown">("unknown");
+  const [medicationPrednisoneEquivalent, setMedicationPrednisoneEquivalent] = useState("");
+  const [medicationDurationDays, setMedicationDurationDays] = useState("");
+  const [medicationEvidenceStatus, setMedicationEvidenceStatus] = useState<"documented" | "patient_reported">("patient_reported");
   const [pregnancyWeek, setPregnancyWeek] = useState("28");
   const [illnessDescription, setIllnessDescription] = useState("");
   const [factSaved, setFactSaved] = useState(false);
@@ -209,7 +215,19 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     setFactSaved(false);
     if (kind === "condition") setConditionCode(facts.conditions[index]?.value ?? "other");
     if (kind === "allergy") { setAllergen(facts.allergies[index]?.value.allergen ?? ""); setAllergyReaction(facts.allergies[index]?.value.reaction ?? ""); }
-    if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
+    if (kind === "medication") {
+      const fact = facts.medications[index];
+      const value = fact?.value;
+      setMedicationName(value?.name ?? "");
+      setMedicationIngredient(value?.activeIngredient ?? "");
+      setMedicationPurpose(value?.purpose ?? "");
+      setMedicationTreatmentStatus(value?.treatmentStatus ?? "unknown");
+      setMedicationImmunosuppressiveEffect(value?.immunosuppressiveEffect ?? "unknown");
+      setMedicationSystemic(value?.systemic === true ? "yes" : value?.systemic === false ? "no" : "unknown");
+      setMedicationPrednisoneEquivalent(value?.prednisoneEquivalentDailyMg === undefined ? "" : String(value.prednisoneEquivalentDailyMg));
+      setMedicationDurationDays(value?.durationDays === undefined ? "" : String(value.durationDays));
+      setMedicationEvidenceStatus(fact?.status === "documented" ? "documented" : "patient_reported");
+    }
     if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
     if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
     document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -236,7 +254,22 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       const makeFact = <T,>(value: T) => ({ value, status: "patient_reported" as const, source });
       if (factKind === "condition") updated.conditions = updated.conditions.map((item, i) => i === editingFact.index ? makeFact(conditionCode as PatientFacts["conditions"][number]["value"]) : item);
       if (factKind === "allergy" && allergen.trim()) updated.allergies = updated.allergies.map((item, i) => i === editingFact.index ? makeFact({ allergen: allergen.trim(), reaction: allergyReaction.trim() || undefined }) : item);
-      if (factKind === "medication" && medicationName.trim()) updated.medications = updated.medications.map((item, i) => i === editingFact.index ? makeFact({ name: medicationName.trim(), activeIngredient: medicationIngredient.trim() || undefined, purpose: medicationPurpose.trim() || undefined }) : item);
+      if (factKind === "medication" && medicationName.trim()) updated.medications = updated.medications.map((item, i) => i === editingFact.index ? {
+        value: {
+          name: medicationName.trim(),
+          activeIngredient: medicationIngredient.trim() || undefined,
+          purpose: medicationPurpose.trim() || undefined,
+          treatmentStatus: medicationTreatmentStatus,
+          immunosuppressiveEffect: medicationImmunosuppressiveEffect,
+          systemic: medicationSystemic === "unknown" ? undefined : medicationSystemic === "yes",
+          prednisoneEquivalentDailyMg: medicationPrednisoneEquivalent.trim() ? Number(medicationPrednisoneEquivalent) : undefined,
+          durationDays: medicationDurationDays.trim() ? Number(medicationDurationDays) : undefined,
+        },
+        status: medicationEvidenceStatus,
+        source: medicationEvidenceStatus === "documented"
+          ? { kind: "medical_record" as const, description: "Informacja zweryfikowana przez farmaceutę w dokumentacji.", recordedAt: new Date().toISOString() }
+          : { kind: "patient_statement" as const, description: "Informacja przekazana przez pacjenta podczas rozmowy w symulacji.", recordedAt: new Date().toISOString() },
+      } : item);
       if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) updated.pregnancyWeek = makeFact(Number(pregnancyWeek));
       if (factKind === "illness" && illnessDescription.trim()) updated.currentIllness = makeFact(illnessDescription.trim());
       onUpdatePatientFacts(updated);
@@ -250,7 +283,18 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     } else if (factKind === "allergy" && allergen.trim()) {
       onRecordPatientFact({ kind: "allergy", allergen: allergen.trim(), reaction: allergyReaction.trim() });
     } else if (factKind === "medication" && medicationName.trim()) {
-      onRecordPatientFact({ kind: "medication", name: medicationName.trim(), activeIngredient: medicationIngredient.trim(), purpose: medicationPurpose.trim() });
+      onRecordPatientFact({
+        kind: "medication",
+        name: medicationName.trim(),
+        activeIngredient: medicationIngredient.trim(),
+        purpose: medicationPurpose.trim(),
+        treatmentStatus: medicationTreatmentStatus,
+        immunosuppressiveEffect: medicationImmunosuppressiveEffect,
+        systemic: medicationSystemic,
+        prednisoneEquivalentDailyMg: medicationPrednisoneEquivalent,
+        durationDays: medicationDurationDays,
+        evidenceStatus: medicationEvidenceStatus,
+      });
     } else if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) {
       onRecordPatientFact({ kind: "pregnancy", week: Number(pregnancyWeek) });
     } else if (factKind === "illness" && illnessDescription.trim()) {
@@ -308,6 +352,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         medicationName={medicationName} setMedicationName={setMedicationName}
         medicationIngredient={medicationIngredient} setMedicationIngredient={setMedicationIngredient}
         medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
+        medicationTreatmentStatus={medicationTreatmentStatus} setMedicationTreatmentStatus={setMedicationTreatmentStatus}
+        medicationImmunosuppressiveEffect={medicationImmunosuppressiveEffect} setMedicationImmunosuppressiveEffect={setMedicationImmunosuppressiveEffect}
+        medicationSystemic={medicationSystemic} setMedicationSystemic={setMedicationSystemic}
+        medicationPrednisoneEquivalent={medicationPrednisoneEquivalent} setMedicationPrednisoneEquivalent={setMedicationPrednisoneEquivalent}
+        medicationDurationDays={medicationDurationDays} setMedicationDurationDays={setMedicationDurationDays}
+        medicationEvidenceStatus={medicationEvidenceStatus} setMedicationEvidenceStatus={setMedicationEvidenceStatus}
         pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
         illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
         conditionOptions={conditionOptions} onSave={savePatientFact}
