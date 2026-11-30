@@ -217,13 +217,6 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
           source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
         },
         {
-          id: "pneumo-ppsv23-interval-under-12m",
-          when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }],
-          outcome: "defer_and_reassess",
-          explanation: "Po PPSV23 nie upłynął wymagany w tym uproszczonym schemacie odstęp co najmniej 12 miesięcy. Nie przenoś krótszego odstępu z innych sekwencji szczepień.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026",
-        },
-        {
           id: "pneumo-prior-pcv15",
           when: [{ questionId: "prior-pcv15", answer: "yes" }],
           outcome: "medical_review",
