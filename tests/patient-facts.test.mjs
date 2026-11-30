@@ -992,7 +992,7 @@ test("mapper pneumokoków obejmuje HIV, nowotwory układu krwiotwórczego i prze
 test("Shingrix nie mapuje palenia ani zaburzeń używania alkoholu jako samodzielnych grup ryzyka PSO 2027", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-050");
   assert.ok(patient?.facts);
-  for (const code of ["smoking", "alcohol_use_disorder", "asplenia"]) {
+  for (const code of ["smoking", "alcohol_use_disorder", "asplenia", "active_malignancy"]) {
     const profile = {
       ...patient,
       age: 35,
