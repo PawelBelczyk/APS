@@ -912,3 +912,54 @@ test("Arexvy wymaga odrębnej oceny karmienia piersią bez oznaczania go jako pr
   assert.equal(rule.outcome, "medical_review");
   assert.match(rule.source, /4\.6/);
 });
+
+
+test("COVID mapuje udokumentowaną otyłość olbrzymią i aktywny nowotwór jako czynniki ryzyka", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const code of ["obesity_class_iii", "active_malignancy"]) {
+    const profile = {
+      ...patient,
+      age: 42,
+      qualificationAlgorithmId: "covid19-adults",
+      facts: {
+        ...patient.facts,
+        age: { value: 42, status: "documented", source: { kind: "medical_record", description: "Wiek." } },
+        conditions: [{
+          value: code,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie." },
+        }],
+      },
+    };
+    assert.equal(getKnownPatientAnswers(profile)["covid-risk-group"], "yes", code);
+  }
+});
+
+test("historia PCV20 i PCV21 pozostaje rozdzielona w mapperze", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  for (const [productId, expectedQuestion] of [["pcv20", "prior-pcv20"], ["pcv21", "prior-pcv21"]]) {
+    const profile = {
+      ...patient,
+      qualificationAlgorithmId: "pneumococci-adults",
+      facts: {
+        ...patient.facts,
+        vaccinationHistory: {
+          completeness: "partial",
+          records: [{
+            productId,
+            productName: productId.toUpperCase(),
+            vaccine: "pneumococci",
+            date: { value: "2025-01-01", precision: "exact", description: "Dokumentacja." },
+            status: "documented",
+            source: { kind: "medical_record", description: "Historia szczepień." },
+          }],
+        },
+      },
+    };
+    const answers = getKnownPatientAnswers(profile);
+    assert.equal(answers[expectedQuestion], "yes");
+    assert.equal(answers[expectedQuestion === "prior-pcv20" ? "prior-pcv21" : "prior-pcv20"], undefined);
+  }
+});
