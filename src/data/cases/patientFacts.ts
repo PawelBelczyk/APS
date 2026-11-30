@@ -49,6 +49,11 @@ export type PatientConditionCode =
   | "postpartum"
   | "pregnancy_at_risk_of_preterm_birth"
   | "close_contact_with_infant"
+  | "obesity_class_iii"
+  | "active_malignancy"
+  | "autoimmune_disease"
+  | "depression"
+  | "neurodevelopmental_disorder"
   | "other";
 
 export type PatientAllergyFact = {
