@@ -626,3 +626,11 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 /* Safety clarification: interview outcomes never authorize vaccine administration. */
 .algorithm-safety-note{margin:12px 0;padding:11px 13px;border:1px solid #f0dfb8;border-left:3px solid #c58a27;border-radius:8px;background:#fff9ed;color:#705b35;font-size:11px;line-height:1.55}
 .algorithm-safety-note strong{color:#805b1c}
+
+/* Make the distinction between an initial algorithm result and permission to administer unmistakable. */
+.decision-safety-note{display:grid;gap:4px;margin:10px 0;padding:11px 12px;border:1px solid #d8e8dc;border-left:3px solid #39815a;border-radius:8px;background:#f3f8f3}
+.decision-safety-note strong{font-size:10px;color:#285f40}
+.decision-safety-note span{font-size:10px;line-height:1.55;color:#5d7162}
+.decision-safety-note-caution{border-color:#f0dfb8;border-left-color:#b77a20;background:#fff9ed}
+.decision-safety-note-caution strong{color:#805b1c}
+.decision-safety-note-caution span{color:#76684e}
