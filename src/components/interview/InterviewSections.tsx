@@ -250,6 +250,9 @@ export function InterviewSummary(props: InterviewSummaryProps) {
         <div className={hasUnknown || evaluation.outcome !== "proceed_to_full_assessment" ? "algorithm-result caution" : "algorithm-result"}>
           <strong>{outcomeLabels[evaluation.outcome]}</strong>
           <p>{evaluation.explanation}</p>
+          {evaluation.outcome === "proceed_to_full_assessment" && (
+            <p className="algorithm-safety-note"><strong>Ważne:</strong> to nie jest zgoda na podanie szczepionki. Przed podaniem zakończ pełną kwalifikację, zweryfikuj aktualną ChPL, przeciwwskazania, ostrzeżenia, historię szczepień i wymagane dane pacjenta.</p>
+          )}
           {evaluation.matchedRuleIds.length > 0 && <small>Uwzględnione reguły: {evaluation.matchedRuleIds.join(", ")}</small>}
           {hasUnknown && <small>Co najmniej jedna informacja nie została ustalona. Nie traktuj jej jako potwierdzenia braku danego czynnika.</small>}
           <div className="algorithm-footnote">
