@@ -302,12 +302,16 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
   const description = normalized(illness.value);
   if (!description.trim()) return answers;
 
-  // Usuń wyłącznie jawnie zanegowane objawy. Nie usuwaj całego zdania:
-  // „nie mam gorączki, ale mam dreszcze” nadal zawiera dodatni objaw.
-  const positiveDescription = description
-    .replace(/(?:bez|nie\\s+(?:mam|ma|wystepuje|wystepuja))\\s+(?:wysokiej\\s+)?(?:goraczki|goraczka|temperatury|dreszczy)(?:\\s*(?:ani|,)\\s*(?:goraczki|goraczka|temperatury|dreszczy))*/g, " ")
-    .replace(/nie\\s+wystepuje\\s+goraczka/g, " ")
-    .replace(/goraczki?\\s+brak/g, " ");
+  // Oceniaj osobno fragmenty wypowiedzi. Dzięki temu „bez gorączki, ale
+  // mam dreszcze” nie zostanie błędnie potraktowane ani jako brak objawów,
+  // ani jako gorączka.
+  const clauses = description.split(/[,;.!?]|\\bale\\b|\\bjednak\\b/);
+  const isNegatedClause = (clause: string) =>
+    /(?:\\bbez\\b|\\bbrak\\b|\\bnie\\s+(?:mam|ma|wystepuje|wystepuja|odczuwam|zglasza)\\b)/.test(clause);
+  const containsPositiveSignal = (signals: string[]) =>
+    clauses.some((clause) =>
+      !isNegatedClause(clause) && signals.some((signal) => clause.includes(normalized(signal))),
+    );
   const canUseFact = (questionId: string) =>
     illness.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
 
@@ -319,13 +323,11 @@ function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Rec
     ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
     "zapalenie pluc", "ostre zapalenie", "infekcja wymagajaca leczenia",
   ];
-  if (canUseFact("acute-severe-illness")
-    && severeSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+  if (canUseFact("acute-severe-illness") && containsPositiveSignal(severeSignals)) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
   // Lekki, izolowany objaw nie oznacza automatycznie umiarkowanej/ostrej choroby.
-  if (canUseFact("tbe-acute-illness")
-    && moderateOrAcuteSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+  if (canUseFact("tbe-acute-illness") && containsPositiveSignal(moderateOrAcuteSignals)) {
     setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
   }
   return answers;
