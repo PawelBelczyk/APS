@@ -266,3 +266,20 @@ W trakcie porównania wykryto dwa punkty, które wymagają jawnego rozdzielenia 
 Źródła:
 - Adacel ChPL 11/2025, pkt 4.4: https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf
 - Boostrix ChPL, pkt 4.4: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic
+
+
+### Adacel i Boostrix — lateks oraz podanie przy ryzyku krwawienia
+
+**Adacel**
+- ChPL 11/2025, pkt 4.4: miękkie nasadki końcówek ampułko-strzykawek 1,5 ml zawierają pochodną naturalnej gumy lateksowej, która może wywołać reakcję u osób wrażliwych.
+- Dodano pytanie o nadwrażliwość na lateks wyłącznie w ścieżce Adacel. Odpowiedź dodatnia kieruje do medical_review i sprawdzenia konkretnego opakowania; nie jest automatycznie traktowana jako przeciwwskazanie rejestracyjne.
+- Przy leczeniu przeciwzakrzepowym lub zaburzeniach krzepnięcia ChPL zaleca ostrożność przy podaniu domięśniowym; można rozważyć głębokie podanie podskórne mimo ryzyka nasilonych reakcji miejscowych. Nie podawać dożylnie ani śródskórnie.
+
+**Boostrix**
+- ChPL 4.4: przy trombocytopenii lub zaburzeniach krzepnięcia podanie podskórne może być rozważone tylko wtedy, gdy jest zgodne z oficjalnymi zaleceniami. Po podaniu należy zastosować zdecydowany ucisk bez rozcierania przez co najmniej 2 minuty.
+- Boostrix w żadnym przypadku nie powinien być podawany donaczyniowo.
+- W APS opis środka ostrożności dla ryzyka krwawienia jest teraz odrębny dla obu produktów. Sam dodatni wywiad nie wybiera automatycznie drogi podania; wymagana jest ocena zgodności z oficjalnymi zaleceniami.
+
+Źródła:
+- Adacel ChPL 11/2025, pkt 4.4: https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf
+- Boostrix ChPL, pkt 4.4: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic
