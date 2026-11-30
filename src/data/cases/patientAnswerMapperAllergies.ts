@@ -1,6 +1,6 @@
 import type { PatientFacts, PatientAllergyFact } from "./patientFacts";
 import type { ScreeningAnswer } from "../qualification/types";
-import { normalized, setAnswer } from "./patientAnswerMapperShared";
+import { getAlgorithm, normalized, setAnswer } from "./patientAnswerMapperShared";
 
 const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
@@ -23,7 +23,7 @@ export function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Rec
   const relevantFacts = facts.allergies.filter((fact) => fact.status !== "unknown");
   const allergies = relevantFacts.map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
-  const algorithm = algorithmById.get(algorithmId);
+  const algorithm = getAlgorithm(algorithmId);
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
   const eggAllergies = allergies.filter((allergy) =>
     allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
