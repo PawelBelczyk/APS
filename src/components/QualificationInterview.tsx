@@ -281,15 +281,22 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         </div>
       </div>
 
-      {patient.facts && <PatientContextSummary patient={patient} />}
-
       {patient.facts && (
-        <PatientRecordPanel
-          patient={patient}
-          algorithm={algorithm}
-          onEditFact={beginEditFact}
-          onRemoveFact={removePatientFact}
-        />
+        <details className="training-context-disclosure">
+          <summary>
+            <span>Profil pacjenta i dostępna dokumentacja</span>
+            <small>Rozwiń tylko wtedy, gdy potrzebujesz sprawdzić szczegóły</small>
+          </summary>
+          <div className="training-context-content">
+            <PatientContextSummary patient={patient} />
+            <PatientRecordPanel
+              patient={patient}
+              algorithm={algorithm}
+              onEditFact={beginEditFact}
+              onRemoveFact={removePatientFact}
+            />
+          </div>
+        </details>
       )}
 
             <VaccinationHistory
