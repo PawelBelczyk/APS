@@ -47,6 +47,12 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           showWhen: { questionId: "tbe-fsme-product", answer: "no" },
         },
         {
+          id: "tbe-encepur-confirmed-egg-allergy", evidenceRequirement: "documented" as const,
+          text: "Czy alergia na białko jaja lub albuminę jaja została potwierdzona klinicznie i dotyczy rzeczywistej nadwrażliwości, a nie wyłącznie dodatniego testu lub wpisu z ankiety?",
+          purpose: "ChPL Encepur Adults wymienia nadwrażliwość na albuminę jaja jako przeciwwskazanie w punkcie 4.3, ale punkt 4.4 doprecyzowuje, że samo podejrzenie oparte wyłącznie na ankiecie lub dodatnim teście skórnym na ogół nie oznacza zwiększonego ryzyka. Rozróżnij potwierdzoną alergię kliniczną od niezweryfikowanej etykiety alergii; w razie wątpliwości skieruj do oceny lekarskiej.",
+          showWhen: { questionId: "tbe-encepur-egg-allergy", answer: "yes" },
+        },
+        {
           id: "tbe-dose-history", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent otrzymał już co najmniej jedną dawkę szczepionki przeciw KZM?",
           purpose: "Jeśli tak, dopytaj o daty wszystkich dawek, nazwę preparatu, schemat (klasyczny/szybki) i ewentualne dawki przypominające. Nie rozpoczynaj automatycznie cyklu od początku.",
@@ -148,11 +154,18 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
           source: "FSME-IMMUN 0,5 ml ChPL, punkt 4.4.",
         },
         {
-          id: "tbe-encepur-egg-allergy",
+          id: "tbe-encepur-reported-egg-allergy",
           when: [{ questionId: "tbe-fsme-product", answer: "no" }, { questionId: "tbe-encepur-egg-allergy", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Pacjent zgłasza alergię na białko jaja/albuminę, ale sam wywiad lub dodatni test nie rozstrzyga, czy jest to klinicznie potwierdzona nadwrażliwość. Ustal rzeczywisty charakter reakcji i potwierdzenie rozpoznania. Nie podawaj Encepur w standardowej ścieżce do czasu wyjaśnienia; nie oznaczaj automatycznie pacjenta jako trwale przeciwwskazanego.",
+          source: "Encepur Adults ChPL, punkty 4.3–4.4.",
+        },
+        {
+          id: "tbe-encepur-confirmed-egg-allergy",
+          when: [{ questionId: "tbe-fsme-product", answer: "no" }, { questionId: "tbe-encepur-egg-allergy", answer: "yes" }, { questionId: "tbe-encepur-confirmed-egg-allergy", answer: "yes" }],
           outcome: "do_not_vaccinate",
-          explanation: "Encepur Adults zawiera pozostałości albuminy jaja kurzego, a alergia na białko jaja jest wymieniona w ChPL jako przeciwwskazanie. Nie podawaj tego preparatu; skieruj pacjenta do oceny lekarskiej i rozważ alternatywę zgodną z ChPL.",
-          source: "Encepur Adults ChPL, punkt 4.3.",
+          explanation: "Potwierdzono klinicznie nadwrażliwość na albuminę jaja/białko jaja. ChPL Encepur Adults wymienia nadwrażliwość na pozostałości albuminy jaja wśród przeciwwskazań. Nie podawaj Encepur; wymaga to oceny lekarskiej i ewentualnego wyboru alternatywnego preparatu zgodnego z jego ChPL.",
+          source: "Encepur Adults ChPL, punkty 4.3–4.4.",
         },
         {
           id: "tbe-neurological-history",
