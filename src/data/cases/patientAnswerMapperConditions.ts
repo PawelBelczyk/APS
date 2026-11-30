@@ -70,7 +70,9 @@ export function mapConditionAnswers(facts: PatientFacts, algorithmId: string): R
 
   const pregnancy = facts.pregnancyWeek;
   if (pregnancy && pregnancy.status !== "unknown"
+    && Number.isInteger(pregnancy.value)
     && pregnancy.value >= 20
+    && pregnancy.value <= 42
     && facts.conditions.some((fact) =>
       fact.value === "pregnancy_at_risk_of_preterm_birth"
       && fact.status !== "unknown"
