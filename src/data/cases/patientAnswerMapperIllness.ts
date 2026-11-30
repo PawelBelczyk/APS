@@ -1,35 +1,47 @@
 import type { PatientFacts } from "./patientFacts";
 import type { ScreeningAnswer } from "../qualification/types";
-import { normalized, setAnswer } from "./patientAnswerMapperShared";
+import { normalized, questionRequiresDocumentation, setAnswer } from "./patientAnswerMapperShared";
+
 export function mapCurrentIllnessAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const answers: Record<string, ScreeningAnswer> = {};
   const illness = facts.currentIllness;
   if (!illness || illness.status === "unknown") return answers;
+
   const description = normalized(illness.value);
   if (!description.trim()) return answers;
-  // Nie interpretuj negacji jako obecności objawu (np. „bez gorączki”).
-  const positiveDescription = description
-    .replace(/\b(?:bez|brak)\s+(?:wysokiej\s+)?temperatury\b/g, "")
-    .replace(/\b(?:bez|brak)\s+(?:wysokiej\s+)?goraczki\b/g, "")
-    .replace(/\b(?:nie\s+mam|nie\s+ma|nie\s+wystepuje|nie\s+zglaszam|pacjent\s+nie\s+zglasza)\s+(?:wysokiej\s+)?goraczki\b/g, "")
-    .replace(/\bgoraczki\s+nie\s+(?:mam|ma|wystepuje)\b/g, "")
-    .replace(/\bnie\s+goraczkuje\b/g, "")
-    .replace(/\bbez\s+dreszczy\b/g, "")
-    .replace(/\bnie\s+mam\s+dreszczy\b/g, "");
-  // Dla obu pytań wymagamy sygnałów, które rzeczywiście wskazują na umiarkowaną
-  // lub ostrą chorobę; sam lekki objaw nie wystarcza.
-  const severeSignals = ["goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu", "ciezki", "ciezka"];
+
+  // Oceniaj osobno fragmenty wypowiedzi. Dzięki temu „bez gorączki, ale
+  // mam dreszcze” zachowuje dodatni objaw, a „nie mam gorączki ani dreszczy”
+  // nie zostanie uznane za ostrą chorobę.
+  const clauses = description.split(/[,;.!?]|\bale\b|\bjednak\b/);
+  const isNegatedClause = (clause: string) =>
+    /(?:\bbez\b|\bbrak\b|\bnie\s+(?:mam|ma|wystepuje|wystepuja|odczuwam|zglasza|goraczkuje)\b)/.test(clause);
+  const containsPositiveSignal = (signals: string[]) =>
+    clauses.some((clause) =>
+      !isNegatedClause(clause) && signals.some((signal) => clause.includes(normalized(signal))),
+    );
+  const canUseFact = (questionId: string) =>
+    illness.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId);
+
+  // Unikamy ogólnych słów „ciężki/ciężka”, które mogą wystąpić w negacji
+  // lub opisie niezwiązanym z nasileniem aktualnej choroby.
+  const severeSignals = [
+    "goracz", "wysoka temperatura", "dreszcze", "pogorszenie stanu",
+    "stan ciezki", "ciezka choroba", "ciezki przebieg",
+  ];
   const moderateOrAcuteSignals = [
     ...severeSignals, "ostra infekcja", "umiarkowana choroba", "grypa",
     "zapalenie pluc", "ostre zapalenie", "infekcja wymagajaca leczenia",
   ];
-  if (severeSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+
+  if (canUseFact("acute-severe-illness") && containsPositiveSignal(severeSignals)) {
     setAnswer(answers, algorithmId, "acute-severe-illness", "yes");
   }
-  // Samo wpisanie dowolnej dolegliwości (np. kataru) nie oznacza
+  // Lekki, izolowany objaw (np. katar) nie oznacza automatycznie
   // umiarkowanej/ostrej choroby wymagającej odroczenia szczepienia KZM.
-  if (moderateOrAcuteSignals.some((signal) => positiveDescription.includes(normalized(signal)))) {
+  if (canUseFact("tbe-acute-illness") && containsPositiveSignal(moderateOrAcuteSignals)) {
     setAnswer(answers, algorithmId, "tbe-acute-illness", "yes");
   }
+
   return answers;
 }
