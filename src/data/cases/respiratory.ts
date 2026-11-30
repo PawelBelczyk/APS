@@ -318,6 +318,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "previous-dose": { answer: "no", response: "Nie byłem wcześniej szczepiony przeciw RSV." },
     "age-50-plus": { answer: "yes", response: "Mam 69 lat." },
     "pregnancy-arexvy": { answer: "no", response: "Nie dotyczy mnie ciąża." },
+    "breastfeeding-arexvy": { answer: "no", response: "Nie dotyczy mnie karmienie piersią." },
     "gb-history": { answer: "no", response: "Nie chorowałem na zespół Guillaina-Barrégo i nie miałem poważnych objawów neurologicznych po szczepieniu." },
     "immunosuppression-arexvy": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
   },
