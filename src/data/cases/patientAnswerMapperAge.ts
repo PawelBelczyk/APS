@@ -2,8 +2,11 @@ import type { PatientCase } from "./shared";
 import type { ScreeningAnswer } from "../qualification/types";
 import { setAnswer } from "./patientAnswerMapperShared";
 export function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string, ScreeningAnswer> {
-  const age = patient.facts?.age.value ?? patient.age;
+  const ageFact = patient.facts?.age;
+  const age = ageFact ? ageFact.status === "unknown" ? null : ageFact.value : patient.age;
   const answers: Record<string, ScreeningAnswer> = {};
+  // Nieprawidłowy lub nieznany wiek nie może automatycznie wypełniać progów wieku.
+  if (typeof age !== "number" || !Number.isInteger(age) || age < 0 || age > 120) return answers;
   const thresholds: Array<[string, (value: number) => boolean]> = [
     ["adult-19-plus", (value) => value >= 19],
     ["adult-18-plus-flu", (value) => value >= 18],
