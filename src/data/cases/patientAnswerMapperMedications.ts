@@ -20,6 +20,7 @@ export function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): 
   const hasImmunosuppressiveEffect = (fact: PatientFact<PatientMedicationFact>) => {
     const medication = fact.value;
     if (medication.immunosuppressiveEffect === "yes") return true;
+    if (medication.immunosuppressiveEffect === "no") return false;
     // High-dose systemic corticosteroid rule: >=20 mg prednisone equivalent/day
     // for >=14 consecutive days. Missing route, dose, or duration is not enough.
     const isSystemicGlucocorticoid = [
