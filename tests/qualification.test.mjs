@@ -1658,3 +1658,36 @@ test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany
   assert.equal(classifyChronicRiskStatement("Nie wiem, czy mam chorobę przewlekłą."), "unknown");
   assert.equal(classifyImmunosuppressionStatement("Nie pamiętam, czy przyjmuję takie leki."), "unknown");
 });
+
+
+test("pneumokoki rozróżniają udokumentowaną historię PCV20 i PCV21", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const questionIds = new Set(algorithm.questions.map((question) => question.id));
+  const ruleIds = new Set(algorithm.rules.map((rule) => rule.id));
+  assert.ok(questionIds.has("prior-pcv20"));
+  assert.ok(questionIds.has("prior-pcv21"));
+  assert.ok(!questionIds.has("prior-pcv20-21"));
+  assert.ok(ruleIds.has("pneumo-prior-pcv20"));
+  assert.ok(ruleIds.has("pneumo-prior-pcv21"));
+  assert.equal(algorithm.productId, "pneumococcal-adult-screening");
+});
+
+test("schematy HPV są przypisane do konkretnej ChPL, a nie do wspólnej reguły", () => {
+  const gardasil = qualificationAlgorithms.find((item) => item.id === "gardasil-9");
+  const cervarix = qualificationAlgorithms.find((item) => item.id === "cervarix");
+  assert.ok(gardasil);
+  assert.ok(cervarix);
+  const gardasilTwo = gardasil.rules.find((rule) => rule.id === "gardasil9-two-dose-schedule");
+  const gardasilThree = gardasil.rules.find((rule) => rule.id === "gardasil9-three-dose-schedule");
+  const cervarixTwo = cervarix.rules.find((rule) => rule.id === "cervarix-two-dose-schedule");
+  const cervarixThree = cervarix.rules.find((rule) => rule.id === "cervarix-three-dose-schedule");
+  assert.ok(gardasilTwo);
+  assert.ok(gardasilThree);
+  assert.ok(cervarixTwo);
+  assert.ok(cervarixThree);
+  assert.match(gardasilThree.explanation, /0, 2 i 6 miesięcy/);
+  assert.match(cervarixThree.explanation, /0, 1 i 6 miesięcy/);
+  assert.equal(gardasil.rules.some((rule) => rule.id === "hpv-two-dose-schedule"), false);
+  assert.equal(cervarix.rules.some((rule) => rule.id === "hpv-two-dose-schedule"), false);
+});
