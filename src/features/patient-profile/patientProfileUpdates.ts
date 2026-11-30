@@ -99,8 +99,9 @@ export function addPatientReportedVaccination(
   return {
     ...currentFacts,
     vaccinationHistory: {
-      completeness: currentFacts.vaccinationHistory.completeness === "unknown"
-        ? "partial" : currentFacts.vaccinationHistory.completeness,
+      // Deklarowany wpis nie może pozostawić historii oznaczonej jako kompletna.
+      // Wymaga potwierdzenia w dokumentacji, nawet jeśli wcześniejsza historia była kompletna.
+      completeness: "partial",
       records: [...currentFacts.vaccinationHistory.records, vaccination],
     },
   };
