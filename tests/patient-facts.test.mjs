@@ -1036,3 +1036,52 @@ test("lek historyczny lub o nieznanym statusie stosowania nie tworzy aktywnego r
     assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], undefined);
   }
 });
+
+test("wszystkie jawnie wymienione czynniki ryzyka pneumokoków trafiają do pytania o ryzyko", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const riskConditions = [
+    "diabetes", "asthma", "copd", "chronic_lung_disease", "chronic_heart_disease",
+    "chronic_kidney_disease", "chronic_liver_disease", "asplenia", "smoking",
+    "alcohol_use_disorder", "immunodeficiency", "severe_immunodeficiency",
+    "immunosuppressive_treatment", "hematopoietic_transplant", "solid_organ_transplant",
+    "cochlear_implant", "csf_leak",
+  ];
+  for (const value of riskConditions) {
+    const profile = {
+      ...patient,
+      qualificationAlgorithmId: "pneumococci-adults",
+      facts: {
+        ...patient.facts,
+        conditions: [{
+          value,
+          status: "documented",
+          source: { kind: "medical_record", description: "Rozpoznanie potwierdzone w dokumentacji." },
+        }],
+      },
+    };
+    assert.equal(
+      getKnownPatientAnswers(profile)["risk-factor-pneumo"],
+      "yes",
+      `Czynnik ${value} nie został przypisany do pytania risk-factor-pneumo`,
+    );
+  }
+});
+
+test("ciężki niedobór odporności jest również rozpoznawany w pytaniach o immunosupresję", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "severe_immunodeficiency",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie specjalistyczne." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], "yes");
+});
