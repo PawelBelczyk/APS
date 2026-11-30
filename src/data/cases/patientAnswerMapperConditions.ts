@@ -5,12 +5,13 @@ import { questionRequiresDocumentation, setAnswer } from "./patientAnswerMapperS
 const chronicRiskConditions: PatientConditionCode[] = [
   "diabetes", "asthma", "copd", "chronic_lung_disease", "chronic_heart_disease",
   "chronic_kidney_disease", "chronic_liver_disease", "asplenia", "smoking", "alcohol_use_disorder",
+  "hematopoietic_transplant", "solid_organ_transplant",
 ];
 const highRiskPneumoConditions: PatientConditionCode[] = [
-  "immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
+  "immunodeficiency", "severe_immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak",
 ];
 const immuneConditions: PatientConditionCode[] = [
-  "immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant",
+  "immunodeficiency", "severe_immunodeficiency", "immunosuppressive_treatment", "hematopoietic_transplant", "solid_organ_transplant",
 ];
 
 export function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
