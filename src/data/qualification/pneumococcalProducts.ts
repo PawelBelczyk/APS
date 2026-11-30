@@ -18,6 +18,7 @@ export type PneumococcalMarketStatus =
   | "limited-retail-observed"
   | "central-procurement-not-regular-retail"
   | "supply-constrained-retail-observed"
+  | "manufacturer-supply-stopped-stock-may-remain"
   | "pediatric-retail-observed";
 
 export type PneumococcalProductProfile = {
@@ -84,7 +85,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Prevenar 20",
     valency: 20,
     vaccineType: "PCV",
-    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje dzieci od 6. tygodnia życia oraz dorosłych od 18 lat. ChPL dla dorosłych opisuje pojedynczą dawkę 0,5 ml; nie ustalono potrzeby rutynowego ponownego szczepienia kolejną dawką Prevenar 20." },
+    labelAge: { minimumAgeDays: 42, adultMinimumAgeYears: 18, adultIndication: true, note: "ChPL obejmuje dzieci od 6. tygodnia życia oraz dorosłych od 18 lat. ChPL dla dorosłych opisuje pojedynczą dawkę 0,5 ml; nie ustalono potrzeby rutynowego ponownego szczepienia kolejną dawką Prevenar 20." },
     adultWorkflowScope: true,
     market: {
       status: "regular-retail-observed",
@@ -114,7 +115,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Pneumovax 23",
     valency: 23,
     vaccineType: "PPSV",
-    labelAge: { minimumAgeDays: 730, adultIndication: true, note: "ChPL obejmuje osoby od 2 lat. Szczególne zasady ponownego szczepienia i minimalnych odstępów należy sprawdzać w punkcie 4.2; nie utożsamiać ich z odstępami w krajowych schematach sekwencyjnych." },
+    labelAge: { minimumAgeDays: 730, adultMinimumAgeYears: 18, adultIndication: true, note: "ChPL obejmuje osoby od 2 lat; w dorosłej ścieżce APS uwzględniaj osoby od 18 lat. Szczególne zasady ponownego szczepienia i minimalnych odstępów należy sprawdzać w punkcie 4.2; nie utożsamiać ich z odstępami w krajowych schematach sekwencyjnych." },
     adultWorkflowScope: true,
     market: {
       status: "manufacturer-supply-stopped-stock-may-remain",
