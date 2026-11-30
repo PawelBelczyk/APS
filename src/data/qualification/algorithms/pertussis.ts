@@ -151,8 +151,8 @@ const pertussisRules: AlgorithmRule[] = [
     id: "pertussis-bleeding-risk",
     when: [{ questionId: "bleeding-risk", answer: "yes" }],
     outcome: "medical_review",
-    explanation: "Tdap podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla iniekcji domięśniowej.",
-    source: "Adacel ChPL, punkt 4.4; Boostrix ChPL, punkt 4.4",
+    explanation: "Tdap podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla konkretnego produktu.",
+    source: "ChPL wybranego produktu, punkt 4.4",
   },
   {
     id: "pertussis-product-not-confirmed",
@@ -226,6 +226,13 @@ const buildAlgorithm = (
           showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
         },
         {
+          id: "adacel-latex-sensitivity",
+          evidenceRequirement: "patient_reported_allowed" as const,
+          text: "Czy u pacjenta występuje nadwrażliwość na lateks lub naturalną gumę?",
+          purpose: "Adacel ChPL, punkt 4.4: miękka nasadka końcówki ampułko-strzykawki 1,5 ml zawiera pochodną naturalnej gumy lateksowej, która może wywołać reakcję u osób wrażliwych. Zweryfikuj konkretny rodzaj opakowania i nie traktuj samego wywiadu jako automatycznego przeciwwskazania bez oceny ekspozycji.",
+          showWhen: { questionId: "adult-18-plus-pertussis", answer: "yes" },
+        },
+        {
           id: "adacel-prior-serious-reaction",
           evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy w ciągu 48 godzin po wcześniejszej szczepionce o podobnych składnikach wystąpiło poważne lub ciężkie działanie niepożądane?",
@@ -235,13 +242,23 @@ const buildAlgorithm = (
       ],
   rules: productId === "boostrix"
     ? [
-        ...pertussisRules.map((rule) => rule.id === "pertussis-encephalopathy"
-          ? {
+        ...pertussisRules.map((rule) => {
+          if (rule.id === "pertussis-encephalopathy") {
+            return {
               ...rule,
               explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce zawierającej antygeny krztuśca wyklucza podanie Boostrix. ChPL wskazuje jednak, że należy zrezygnować ze szczepień przeciw krztuścowi, a kontynuować cykl szczepień przeciw błonicy i tężcowi preparatem bez składnika krztuścowego. Skieruj do lekarza w celu doboru odpowiedniego preparatu Td i weryfikacji historii.",
               source: "Boostrix ChPL, punkt 4.3.",
-            }
-          : rule),
+            };
+          }
+          if (rule.id === "pertussis-bleeding-risk") {
+            return {
+              ...rule,
+              explanation: "Przy małopłytkowości lub zaburzeniach krzepnięcia Boostrix można podać podskórnie tylko wtedy, gdy jest to zgodne z oficjalnymi zaleceniami. Po iniekcji zastosuj zdecydowany ucisk bez rozcierania przez co najmniej 2 minuty. Nigdy nie podawaj donaczyniowo.",
+              source: "Boostrix ChPL, punkt 4.4.",
+            };
+          }
+          return rule;
+        }),
         {
           id: "boostrix-prior-thrombocytopenia-neuro-complication",
           when: [{ questionId: "boostrix-prior-thrombocytopenia-neuro-complication", answer: "yes" }],
@@ -258,13 +275,23 @@ const buildAlgorithm = (
         },
       ]
     : [
-        ...pertussisRules.map((rule) => rule.id === "pertussis-encephalopathy"
-          ? {
+        ...pertussisRules.map((rule) => {
+          if (rule.id === "pertussis-encephalopathy") {
+            return {
               ...rule,
               explanation: "Encefalopatia o nieznanej etiologii w ciągu 7 dni po poprzednim podaniu szczepionki zawierającej antygeny krztuśca jest przeciwwskazaniem do Adacel. Nie podawaj tego produktu; skieruj do oceny lekarskiej i weryfikacji możliwości dalszego szczepienia preparatem bez składnika krztuścowego.",
               source: "Adacel ChPL, punkt 4.3.",
-            }
-          : rule),
+            };
+          }
+          if (rule.id === "pertussis-bleeding-risk") {
+            return {
+              ...rule,
+              explanation: "Przy leczeniu przeciwzakrzepowym lub zaburzeniach krzepnięcia zachowaj ostrożność przy podaniu domięśniowym. ChPL Adacel dopuszcza rozważenie głębokiego podania podskórnego, mimo ryzyka nasilonych reakcji miejscowych. Nie podawaj dożylnie ani śródskórnie.",
+              source: "Adacel ChPL, punkt 4.4.",
+            };
+          }
+          return rule;
+        }),
         {
           id: "adacel-gbs-after-tetanus",
           when: [{ questionId: "gbs-after-tetanus-toxoid", answer: "yes" }],
@@ -277,6 +304,13 @@ const buildAlgorithm = (
           when: [{ questionId: "progressive-neuro-disease-pertussis", answer: "yes" }],
           outcome: "medical_review",
           explanation: "Postępująca choroba neurologiczna, niekontrolowana padaczka lub postępująca encefalopatia: zgodnie z ChPL Adacel nie należy podawać szczepionki do czasu określenia leczenia i ustabilizowania choroby.",
+          source: "Adacel ChPL, punkt 4.4.",
+        },
+        {
+          id: "adacel-latex-sensitivity",
+          when: [{ questionId: "adacel-latex-sensitivity", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Zgłoszona nadwrażliwość na lateks wymaga sprawdzenia konkretnego opakowania Adacel. ChPL wskazuje, że miękka nasadka końcówki ampułko-strzykawki 1,5 ml zawiera pochodną naturalnej gumy lateksowej. Nie podawaj preparatu z takim elementem bez oceny ryzyka i potwierdzenia bezpiecznego rozwiązania.",
           source: "Adacel ChPL, punkt 4.4.",
         },
         {
@@ -299,7 +333,7 @@ const buildAlgorithm = (
     "Przeciwwskazania: nadwrażliwość na składniki/pozostałości procesu produkcji oraz encefalopatia o nieznanej etiologii w ciągu 7 dni po szczepionce z komponentem krztuścowym.",
     "Ostra ciężka choroba z gorączką: odrocz. Łagodna infekcja bez istotnego pogorszenia nie jest automatycznym przeciwwskazaniem.",
     "GBS w ciągu 6 tygodni po toksoidzie tężcowym wymaga indywidualnej oceny dla Adacel. Postępujące/niestabilne choroby neurologiczne wymagają oceny zgodnie z ChPL wybranego produktu.",
-    "Małopłytkowość, zaburzenia krzepnięcia lub leczenie przeciwkrzepliwe: oceń ryzyko krwawienia po podaniu domięśniowym.",
+    "Adacel: przy leczeniu przeciwzakrzepowym lub zaburzeniach krzepnięcia można rozważyć głębokie podanie podskórne; nie podawać dożylnie ani śródskórnie. Boostrix: podskórnie tylko zgodnie z oficjalnymi zaleceniami, po podaniu ucisk bez rozcierania przez co najmniej 2 minuty; nigdy donaczyniowo.",
     "Szczepionki Tdap są inaktywowane; immunosupresja może zmniejszać odpowiedź, ale nie jest automatycznym przeciwwskazaniem.",
     "Zweryfikuj zgodę, serię, termin ważności, łańcuch chłodniczy, przygotowanie, obserwację po szczepieniu i dokumentację w e-Karcie Szczepień.",
     "Ten algorytm dotyczy rutynowego szczepienia przypominającego. Zranienie, rana zabrudzona lub ryzyko tężca wymagają osobnego algorytmu poekspozycyjnego.",
