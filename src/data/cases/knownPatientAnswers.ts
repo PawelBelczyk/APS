@@ -415,7 +415,7 @@ function mapVaccinationAnswers(
   if (relevant.length === 0) {
     if (algorithmId === "pneumococci-adults" && completeDocumentedHistory) {
       setAnswer(answers, algorithmId, "any-pneumo-vaccine", "no");
-      for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20-21", "prior-pcv10-or-other"]) {
+      for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20", "prior-pcv21", "prior-pcv10-or-other"]) {
         setAnswer(answers, algorithmId, id, "no");
       }
     }
