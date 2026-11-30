@@ -20,8 +20,7 @@ export function mapConditionAnswers(facts: PatientFacts, algorithmId: string): R
       codes.includes(fact.value)
       && fact.status !== "unknown"
       && (fact.status === "documented"
-        || algorithmId !== "pneumococci-adults"
-          && fact.status === "patient_reported"
+        || fact.status === "patient_reported"
           && !questionRequiresDocumentation(algorithmId, questionId)),
     );
   const mappings: Array<[string, PatientConditionCode[]]> = [
