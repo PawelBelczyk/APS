@@ -68,6 +68,13 @@
 
 Źródła: NIZP PZH — [zasady profilaktyki grypy 2026/2027](https://szczepienia.pzh.gov.pl/podstawowe-zasady-profilaktyki-grypy-za-pomocna-szczepien-w-sezonie-2026-2027/); [informacje o szczepionkach w sezonie 2026/2027](https://szczepienia.pzh.gov.pl/szczepionki/grypa/?strona=9); aktualne ChPL z katalogu NIZP PZH.
 
+### Uzupełnienie — KZM / Encepur Adults: odroczenie po ostrej chorobie
+
+- ChPL Encepur Adults, pkt 4.3: nie podawać w ostrej fazie choroby wymagającej leczenia ani przez co najmniej 2 tygodnie po wyleczeniu.
+- ChPL FSME-IMMUN 0,5 ml, pkt 4.3: szczepienie należy przełożyć w przypadku umiarkowanej lub ostrej choroby, z gorączką lub bez; nie przenosić automatycznie 14-dniowego okresu z Encepur.
+- Dodano pytanie kontrolne o zakończenie leczenia ostrej choroby w ostatnich 14 dniach i odrębną regułę odroczenia dla Encepur Adults.
+- Źródła: Encepur Adults ChPL pkt 4.3 (https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic); FSME-IMMUN 0,5 ml ChPL pkt 4.3 (https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic).
+
 ### Uzupełnienie — KZM / Encepur Adults: alergia na białko jaja
 
 - Polska ChPL Encepur Adults, pkt 4.3, wymienia nadwrażliwość na składniki produktu, w tym pozostałości albuminy jaja kurzego, jako przeciwwskazanie.
