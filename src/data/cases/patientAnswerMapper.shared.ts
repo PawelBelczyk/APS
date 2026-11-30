@@ -12,5 +12,5 @@ export function questionRequiresDocumentation(algorithmId: string, questionId: s
   return question ? requiresDocumentedEvidence(question) : false;
 }
 export function normalized(value: string): string {
-  return value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "");
+  return value.toLocaleLowerCase("pl-PL").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
