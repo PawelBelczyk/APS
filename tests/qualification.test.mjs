@@ -860,7 +860,19 @@ test("KZM rozróżnia ścieżkę apteczną dla dorosłych i przeciwwskazania zal
   const encepur = base();
   encepur["tbe-fsme-product"] = "no";
   encepur["tbe-encepur-egg-allergy"] = "yes";
-  assert.equal(evaluateAlgorithm(algorithm, encepur).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, encepur).outcome, "medical_review");
+
+  const encepurConfirmedEggAllergy = base();
+  encepurConfirmedEggAllergy["tbe-fsme-product"] = "no";
+  encepurConfirmedEggAllergy["tbe-encepur-egg-allergy"] = "yes";
+  encepurConfirmedEggAllergy["tbe-encepur-confirmed-egg-allergy"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, encepurConfirmedEggAllergy).outcome, "do_not_vaccinate");
+
+  const encepurUnconfirmedEggAllergy = base();
+  encepurUnconfirmedEggAllergy["tbe-fsme-product"] = "no";
+  encepurUnconfirmedEggAllergy["tbe-encepur-egg-allergy"] = "yes";
+  encepurUnconfirmedEggAllergy["tbe-encepur-confirmed-egg-allergy"] = "no";
+  assert.equal(evaluateAlgorithm(algorithm, encepurUnconfirmedEggAllergy).outcome, "medical_review");
 
   const mildEggAllergyFsme = base();
   mildEggAllergyFsme["tbe-fsme-product"] = "yes";
