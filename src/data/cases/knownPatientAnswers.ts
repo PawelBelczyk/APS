@@ -1,13 +1,13 @@
 import type { PatientCase } from "./shared";
 import type { ScreeningAnswer } from "../qualification/types";
-import { mapAgeAnswers } from "./patientAnswerMapper.age";
-import { mapConditionAnswers } from "./patientAnswerMapper.conditions";
-import { mapAllergyAnswers } from "./patientAnswerMapper.allergies";
-import { mapMedicationAnswers } from "./patientAnswerMapper.medications";
-import { mapPregnancyAnswers } from "./patientAnswerMapper.pregnancy";
-import { mapCurrentIllnessAnswers } from "./patientAnswerMapper.illness";
-import { mapVaccinationAnswers } from "./patientAnswerMapper.vaccination";
-import { hasQuestion } from "./patientAnswerMapper.shared";
+import { mapAgeAnswers } from "./patientAnswerMapperAge";
+import { mapConditionAnswers } from "./patientAnswerMapperConditions";
+import { mapAllergyAnswers } from "./patientAnswerMapperAllergies";
+import { mapMedicationAnswers } from "./patientAnswerMapperMedications";
+import { mapPregnancyAnswers } from "./patientAnswerMapperPregnancy";
+import { mapCurrentIllnessAnswers } from "./patientAnswerMapperIllness";
+import { mapVaccinationAnswers } from "./patientAnswerMapperVaccination";
+import { hasQuestion } from "./patientAnswerMapperShared";
 
 /** Jawne mapowanie faktów pacjenta na pytania aktywnego algorytmu. */
 export function getKnownPatientAnswers(patient: PatientCase): Record<string, ScreeningAnswer> {
