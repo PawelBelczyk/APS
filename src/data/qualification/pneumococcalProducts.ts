@@ -17,7 +17,7 @@ export type PneumococcalMarketStatus =
   | "regular-retail-observed"
   | "limited-retail-observed"
   | "central-procurement-not-regular-retail"
-  | "manufacturer-supply-stopped-stock-may-remain"
+  | "supply-constrained-retail-observed"
   | "pediatric-retail-observed";
 
 export type PneumococcalProductProfile = {
@@ -28,6 +28,7 @@ export type PneumococcalProductProfile = {
   labelAge: {
     minimumAgeDays: number;
     maximumAgeMonths?: number;
+    adultMinimumAgeYears?: number;
     adultIndication: boolean;
     note: string;
   };
@@ -53,7 +54,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Prevenar 13",
     valency: 13,
     vaccineType: "PCV",
-    labelAge: { minimumAgeDays: 42, adultIndication: true, note: "ChPL obejmuje niemowlęta od 6. tygodnia życia, dzieci, młodzież i dorosłych; dla dorosłych wskazanie od 18 lat. Zweryfikuj właściwy schemat dla wieku i wcześniejszych dawek." },
+    labelAge: { minimumAgeDays: 42, adultMinimumAgeYears: 18, adultIndication: true, note: "ChPL obejmuje niemowlęta od 6. tygodnia życia, dzieci, młodzież i dorosłych; dla dorosłych wskazanie od 18 lat. Zweryfikuj właściwy schemat dla wieku i wcześniejszych dawek." },
     adultWorkflowScope: true,
     market: {
       status: "regular-retail-observed",
@@ -98,7 +99,7 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     brand: "Capvaxive",
     valency: 21,
     vaccineType: "PCV",
-    labelAge: { minimumAgeDays: 730, adultIndication: true, note: "Wskazanie dla dorosłych od 18 lat oraz określone zastosowanie u dzieci i młodzieży od 2 lat. EMA opisuje także określone zastosowanie u dzieci i młodzieży 2–17 lat po ukończeniu podstawowego schematu pediatrycznego; nie przenosić zasad PCV20." },
+    labelAge: { minimumAgeDays: 730, adultMinimumAgeYears: 18, adultIndication: true, note: "Wskazanie dla dorosłych od 18 lat oraz określone zastosowanie u dzieci i młodzieży od 2 lat. EMA opisuje także określone zastosowanie u dzieci i młodzieży 2–17 lat po ukończeniu podstawowego schematu pediatrycznego; nie przenosić zasad PCV20." },
     adultWorkflowScope: true,
     market: {
       status: "limited-retail-observed",
@@ -118,8 +119,8 @@ export const pneumococcalProductProfiles: readonly PneumococcalProductProfile[] 
     market: {
       status: "manufacturer-supply-stopped-stock-may-remain",
       observedAt: "2026-11-30",
-      note: "Producent poinformował o zakończeniu dostaw; pozostały ograniczone zapasy hurtowni, według komunikatu z 02.11.2026 do wyczerpania, z datą ważności wskazanych zapasów 12/2026. Nie traktować jako stabilnie dostępnego produktu.",
-      sources: ["https://www.gdziepolek.pl/produkty/62574/pneumovax-23/apteki", "https://www.gdziepolek.pl/atc/J07AL/szczepionki-przeciw-pneumokokom"],
+      note: "Produkt jest zarejestrowany, ale według aktualnego przeglądu eksperckiego coraz trudniej dostępny; nie zakładaj stałej dostępności w aptece ani hurtowni. Wymaga potwierdzenia stanu na dzień planowania.",
+      sources: ["https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych", "https://www.gdziepolek.pl/atc/J07AL/szczepionki-przeciw-pneumokokom"],
     },
     smpc: { source: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic", sectionsToReview: commonSections, reviewedAt: "2026-11-30" },
   },
