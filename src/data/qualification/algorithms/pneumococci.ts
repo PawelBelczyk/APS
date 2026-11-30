@@ -33,7 +33,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
+          text: "Czy pacjent ma niedobór odporności, przeszczepienie narządu, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
           purpose: "To dodatkowe informacje kliniczne wymagające dokładnej oceny, zwłaszcza przy zaburzeniach odporności, przeszczepieniu, implancie ślimakowym lub wycieku PMR. Nie skracaj odstępów poniżej minimum określonego w PSO i ChPL.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
