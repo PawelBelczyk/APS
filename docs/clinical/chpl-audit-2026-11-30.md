@@ -235,3 +235,22 @@ W trakcie porównania wykryto dwa punkty, które wymagają jawnego rozdzielenia 
 - **HPV:** obie ChPL obejmują osoby od 9 lat. Próg 26 lat używany w ocenie korzyści nie jest górną granicą rejestracyjną tych produktów.
 
 **Wniosek implementacyjny:** model APS powinien rozróżniać co najmniej `labelAgeEligibility` (wiek zgodny z ChPL), `recommendationEligibility` (wiek/ryzyko według PSO lub zaleceń) oraz `workflowScope` (zakres pacjentów obsługiwanych przez konkretną ścieżkę APS). Nie wolno używać jednego pytania o wiek do reprezentowania wszystkich trzech pojęć.
+
+
+### Uzupełnienie — wcześniejsze reakcje po szczepieniach Tdap: rozdzielenie ostrzeżeń produktowych
+
+**Adacel — ChPL 11/2025**
+- Punkt 4.4: poważne lub ciężkie działania niepożądane w ciągu 48 godzin po szczepionce o podobnych składnikach wymagają ostrożnego rozważenia kolejnej dawki.
+- Punkt 4.4: zespół Guillaina-Barrégo w ciągu 6 tygodni po szczepionce zawierającej toksoid tężcowy wymaga indywidualnej oceny korzyści i ryzyka przed kolejną dawką zawierającą toksoid tężcowy.
+- W APS dodano osobne pytania i reguły `medical_review` dla obu sytuacji. Nie są one automatycznymi przeciwwskazaniami.
+
+**Boostrix — ChPL, punkty 4.3–4.4**
+- Punkt 4.4: po gorączce ≥40°C w ciągu 48 godzin, epizodzie hipotoniczno-hiporeaktywnym/zapaści w ciągu 48 godzin, nieustannym płaczu ≥3 godzin w ciągu 48 godzin lub drgawkach w ciągu 3 dni po szczepionce z komponentą krztuścową należy dokładnie rozważyć kolejną dawkę zawierającą komponentę krztuścową.
+- W APS dodano osobne pytanie produktowe i regułę `medical_review`. Nie jest to automatyczne przeciwwskazanie.
+- Nie przeniesiono do Boostrix ostrzeżenia Adacel o GBS po toksoidzie tężcowym, ponieważ przejrzana polska ChPL Boostrix nie zawiera analogicznego zapisu w punkcie 4.4. To rozróżnienie wymaga ponownego potwierdzenia po każdej aktualizacji ChPL.
+
+**Granica interpretacji:** pytania o zdarzenia po poprzednim szczepieniu służą wychwyceniu sygnału do oceny, a nie samodzielnemu rozpoznaniu związku przyczynowego. Odpowiedź „tak” kieruje do oceny klinicznej; nie może być automatycznie zamieniana na przeciwwskazanie.
+
+Źródła:
+- Adacel ChPL, wersja 11/2025, pkt 4.4: https://www.sanofi.com/assets/countries/poland/docs/products/szczepionki/ADACEL_ChPL_-WS-1745-_11.2025.pdf
+- Boostrix ChPL, pkt 4.3–4.4, Rejestr Produktów Leczniczych: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic
