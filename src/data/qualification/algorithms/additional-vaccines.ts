@@ -421,22 +421,6 @@ export const typhoidVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
   },
 ];
-export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "yellow-fever-adults", vaccine: "Żółta gorączka",
-    product: "Szczepionka przeciw żółtej gorączce — produkt do potwierdzenia",
-    vaccineType: "live_attenuated",
-    summary: "Przesiew przed szczepieniem żywą szczepionką przeciw żółtej gorączce. Szczepienie wymaga oceny ryzyka podróży, przeciwwskazań do szczepionki żywej oraz zasad wydawania Międzynarodowego Świadectwa Szczepienia. Nie każda apteczna ścieżka realizacji obejmuje certyfikację.",
-    extraQuestion: "Czy pacjent podróżuje do obszaru, w którym szczepienie przeciw żółtej gorączce jest zalecane lub wymagane?",
-    extraPurpose: "Ustal dokładny plan podróży, kraje tranzytowe, wymagania wjazdowe i termin wyjazdu. Potwierdź, czy punkt realizacji ma uprawnienia do wykonania szczepienia i wydania certyfikatu.",
-    live: true,
-    sources: [
-      ...registrySources,
-      { label: "WHO — International Travel and Health", url: "https://www.who.int/health-topics/yellow-fever", sections: ["country requirements", "contraindications and precautions"] },
-    ],
-  }),
-];
-
 export const polioVaccineAlgorithms: QualificationAlgorithm[] = [
   createDraft({
     id: "polio-ipv-adults", vaccine: "Poliomyelitis (IPV)",
