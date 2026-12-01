@@ -190,3 +190,42 @@ export const polioVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
   }),
 ];
+
+export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "meningococcal-b-adults", vaccine: "Meningokoki grupy B (MenB)",
+    product: "Szczepionka MenB — produkt do potwierdzenia",
+    vaccineType: "recombinant",
+    summary: "Przesiew przed szczepieniem przeciw meningokokom grupy B. Wskazania zależą od wieku, czynników ryzyka, sytuacji epidemiologicznej i konkretnego produktu; schematy MenB nie są zamienne między preparatami.",
+    extraQuestion: "Czy pacjent należy do grupy, której zaleca się szczepienie MenB, lub ma inne wskazanie epidemiologiczne/indywidualne?",
+    extraPurpose: "Ustal asplenię, niedobory dopełniacza, leczenie inhibitorami dopełniacza, ekspozycję zawodową, ognisko epidemiczne i planowane podróże. Zweryfikuj wskazanie oraz schemat dla konkretnego preparatu.",
+    sources: registrySources,
+  }),
+];
+
+export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "meningococcal-acwy-adults", vaccine: "Meningokoki grup A, C, W, Y (MenACWY)",
+    product: "Szczepionka MenACWY — produkt do potwierdzenia",
+    vaccineType: "conjugate",
+    summary: "Przesiew przed szczepieniem skoniugowaną szczepionką MenACWY. Ustal wskazanie, wcześniejsze dawki, rodzaj preparatu i ewentualne dawki przypominające; nie utożsamiaj MenACWY z MenB.",
+    extraQuestion: "Czy pacjent ma wskazanie do szczepienia MenACWY, np. z powodu czynników ryzyka, podróży lub wymagań epidemiologicznych?",
+    extraPurpose: "Ustal asplenię, niedobory dopełniacza, leczenie inhibitorami dopełniacza, ekspozycję, podróż i wymagania wjazdowe. Potwierdź konkretny serogrupowy zakres preparatu.",
+    sources: [
+      ...registrySources,
+      { label: "WHO — Meningococcal disease", url: "https://www.who.int/news-room/fact-sheets/detail/meningitis", sections: ["meningococcal disease prevention"] },
+    ],
+  }),
+];
+
+export const tdapIpvVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "tdap-ipv-adults", vaccine: "Błonica, tężec, krztusiec i poliomyelitis (Tdap-IPV)",
+    product: "Szczepionka skojarzona Tdap-IPV — produkt do potwierdzenia",
+    vaccineType: "mixed",
+    summary: "Odrębna ścieżka dla preparatu skojarzonego Tdap-IPV. Nie utożsamiaj jej z samym Tdap, Td ani monowalentnym IPV. Wskazanie i schemat zależą od konkretnego produktu oraz wcześniejszych dawek wszystkich składników.",
+    extraQuestion: "Czy pacjent ma wskazanie do dawki przypominającej lub uzupełniającej preparatem Tdap-IPV, np. z powodu niepełnego szczepienia albo podróży?",
+    extraPurpose: "Ustal osobno historię szczepień przeciw błonicy, tężcowi, krztuścowi i polio; sprawdź daty, preparaty, dawki i cel szczepienia. Nie składaj schematu z antygenów bez weryfikacji ChPL.",
+    sources: registrySources,
+  }),
+];

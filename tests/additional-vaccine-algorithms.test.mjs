@@ -10,6 +10,9 @@ const expected = [
   "typhoid-adults",
   "yellow-fever-adults",
   "polio-ipv-adults",
+  "meningococcal-b-adults",
+  "meningococcal-acwy-adults",
+  "tdap-ipv-adults",
 ];
 
 test("phase 1 vaccine pathways are registered as review-required drafts", () => {
