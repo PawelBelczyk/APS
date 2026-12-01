@@ -30,7 +30,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestion = algorithm.questions.find((item) => item.id === `${id}-adult-18-plus`);
+    const ageQuestion = algorithm.questions.find((item) => item.id === (id === "typhoid-vivotif-adults" ? "vivotif-adult-18-plus" : `${id}-adult-18-plus`));
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
   }
@@ -52,7 +52,7 @@ test("Vivotif is registered as a separate live oral product pathway", () => {
   assert.ok(algorithm.questions.some((item) => item.id === "vivotif-antibiotics"));
   assert.ok(algorithm.questions.some((item) => item.id === "vivotif-antimalarial"));
   assert.ok(algorithm.questions.some((item) => item.id === "vivotif-sugar-intolerance"));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dni 1, 3 i 5")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dniach 1, 3 i 5")));
 });
 
 test("Vivotif screening escalates product-specific contraindications", () => {
