@@ -1,0 +1,204 @@
+import { qualificationAlgorithms } from "./qualificationAlgorithms";
+
+export type PharmacyVaccinationCoverage =
+  | "algorithm_present_needs_validation"
+  | "partial_product_coverage"
+  | "missing_algorithm";
+
+export type PharmacyVaccinationCatalogEntry = {
+  /** Official row number in the Minister of Health notice, Dz. Urz. MZ 2025 poz. 103. */
+  officialPosition: number;
+  /** Plain-language display name; not a substitute for the legal wording below. */
+  name: string;
+  /** Normalized scope from the official notice. */
+  legalScope: string;
+  fundingEffectiveDate: "2025-08-25" | "2026-02-01";
+  /** Existing routine qualification algorithm IDs. Empty means not implemented. */
+  algorithmIds: string[];
+  coverage: PharmacyVaccinationCoverage;
+  coverageNote: string;
+};
+
+/**
+ * Canonical APS scope catalogue for adult pharmacy vaccinations.
+ *
+ * Source of truth for inclusion is the Minister of Health notice of 23 Dec 2025,
+ * Dz. Urz. Min. Zdrowia 2025 poz. 103. It lists 18 legal catalogue positions.
+ * This is NOT a list of 18 individual vaccine products and does NOT imply that
+ * every product is free, available in every pharmacy, or fully implemented in APS.
+ */
+export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
+  {
+    officialPosition: 1,
+    name: "COVID-19",
+    legalScope: "COVID-19 — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["covid19-adults"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Istnieje algorytm sezonowy; każdorazowo wymaga aktualizacji do bieżącego wariantu, produktu, sezonu i krajowych zasad realizacji.",
+  },
+  {
+    officialPosition: 2,
+    name: "Grypa",
+    legalScope: "Grypa — osoby po ukończeniu 18. roku życia, schemat jednodawkowy realizowany cyklicznie w każdym sezonie jesienno-zimowym",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["influenza-adults"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Jeden algorytm obejmuje rodzinę preparatów; trzeba zachować wybór konkretnego produktu i sezonu.",
+  },
+  {
+    officialPosition: 3,
+    name: "Kleszczowe zapalenie mózgu (KZM)",
+    legalScope: "KZM — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["tick-borne-encephalitis"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Wymagany jawny wybór FSME-IMMUN albo Encepur i osobna walidacja ChPL.",
+  },
+  {
+    officialPosition: 4,
+    name: "Błonica i tężec (Td)",
+    legalScope: "Błonica, tężec — szczepionka monowalentna lub dwuskładnikowa; osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["td-adult-booster"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Obecny moduł dotyczy Td. Nie potwierdza pełnego pokrycia wszystkich postaci monowalentnych wymienionych w wykazie.",
+  },
+  {
+    officialPosition: 5,
+    name: "Błonica, tężec i krztusiec (Tdap)",
+    legalScope: "Błonica, tężec, krztusiec — szczepionka skojarzona; osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["tdap-adacel-adults", "tdap-boostrix-adults"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Istnieją osobne algorytmy Adacel i Boostrix; nie łączyć ich reguł produktowych.",
+  },
+  {
+    officialPosition: 6,
+    name: "HPV",
+    legalScope: "HPV — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["gardasil-9", "cervarix"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Algorytmy Gardasil 9 i Cervarix są odrębne; zasady programów i finansowania wymagają osobnej weryfikacji.",
+  },
+  {
+    officialPosition: 7,
+    name: "Pneumokoki",
+    legalScope: "Pneumokoki — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["pneumococci-adults"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Algorytm obejmuje różne PCV/PPSV; walidacja musi obejmować każdą sekwencję i konkretny produkt.",
+  },
+  {
+    officialPosition: 8,
+    name: "Półpasiec",
+    legalScope: "Półpasiec — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["shingrix"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Moduł Shingrix istnieje; wymaga dokończenia walidacji ChPL i scenariuszy.",
+  },
+  {
+    officialPosition: 9,
+    name: "Odra, świnka i różyczka (MMR)",
+    legalScope: "Odra, świnka, różyczka — szczepionka skojarzona; osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["priorix-mmr"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Obecny moduł Priorix; sprawdzić, czy i kiedy inne dopuszczone produkty wymagają osobnej ścieżki.",
+  },
+  {
+    officialPosition: 10,
+    name: "Poliomyelitis (IPV)",
+    legalScope: "Poliomyelitis — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["polio-ipv-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Istnieje wyłącznie szkic rutynowego IPV. Nie jest to algorytm PEP ani kompletna ścieżka produktowa.",
+  },
+  {
+    officialPosition: 11,
+    name: "WZW A i WZW B",
+    legalScope: "WZW A lub WZW B — szczepionka monowalentna lub skojarzona; osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["hepatitis-a-adults", "hepatitis-b-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Są szkielety monowalentnych ścieżek HAV i HBV. Brakuje odrębnego, zarejestrowanego algorytmu dla szczepionki skojarzonej (np. Twinrix Adult).",
+  },
+  {
+    officialPosition: 12,
+    name: "RSV",
+    legalScope: "Zakażenia RSV — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2025-08-25",
+    algorithmIds: ["abrysvo", "arexvy"],
+    coverage: "algorithm_present_needs_validation",
+    coverageNote: "Są osobne ścieżki Abrysvo i Arexvy; nie wolno przenosić wskazań ciążowych ani pozostałych reguł między produktami.",
+  },
+  {
+    officialPosition: 13,
+    name: "Ospa wietrzna",
+    legalScope: "Ospa wietrzna — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["varicella-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Obecny moduł jest generycznym szkieletem, a nie zwalidowanym algorytmem konkretnego produktu.",
+  },
+  {
+    officialPosition: 14,
+    name: "Dur brzuszny",
+    legalScope: "Dur brzuszny — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["typhoid-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Szkielet opisuje preparat iniekcyjny; osobny algorytm doustnego Vivotif nie jest zarejestrowany w silniku kwalifikacji.",
+  },
+  {
+    officialPosition: 15,
+    name: "Błonica, tężec, krztusiec i poliomyelitis (Tdap-IPV)",
+    legalScope: "Błonica, tężec, krztusiec, poliomyelitis — szczepionka skojarzona; osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["tdap-ipv-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Istnieje generyczny szkic. Wymaga konkretnego produktu i odrębnej walidacji wszystkich czterech składników.",
+  },
+  {
+    officialPosition: 16,
+    name: "Meningokoki B (MenB)",
+    legalScope: "Meningokoki typu B — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["meningococcal-b-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Istnieje generyczny szkic; wskazania i schemat muszą być przypisane do konkretnego produktu.",
+  },
+  {
+    officialPosition: 17,
+    name: "Meningokoki ACWY (MenACWY)",
+    legalScope: "Meningokoki typu ACWY — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["meningococcal-acwy-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Istnieje generyczny szkic; wskazania i schemat muszą być przypisane do konkretnego produktu.",
+  },
+  {
+    officialPosition: 18,
+    name: "Żółta gorączka",
+    legalScope: "Żółta gorączka (febra) — osoby po ukończeniu 18. roku życia",
+    fundingEffectiveDate: "2026-02-01",
+    algorithmIds: ["yellow-fever-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Istnieje generyczny szkic. Dodatkowo szczepienie i certyfikacja wymagają odpowiednio uprawnionego punktu — nie każda apteka może je realizować.",
+  },
+];
+
+/** Runtime-resolved coverage prevents the catalogue drifting silently from the algorithm registry. */
+export function getPharmacyVaccinationCatalogStatus() {
+  const registeredIds = new Set(qualificationAlgorithms.map((algorithm) => algorithm.id));
+  return pharmacyVaccinationCatalog.map((entry) => ({
+    ...entry,
+    missingAlgorithmIds: entry.algorithmIds.filter((id) => !registeredIds.has(id)),
+    registeredAlgorithmIds: entry.algorithmIds.filter((id) => registeredIds.has(id)),
+    allAlgorithmsPresent: entry.algorithmIds.length > 0 && entry.algorithmIds.every((id) => registeredIds.has(id)),
+  }));
+}
