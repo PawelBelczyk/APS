@@ -410,3 +410,12 @@ Pełny raport: [2026-12-01-cervarix.md](./2026-12-01-cervarix.md).
 **Decyzja: NIE ZATWIERDZAĆ ścieżki Cervarix w obecnej postaci.** Schematy wieku i dawek są zasadniczo odzwierciedlone, ale algorytm nie uwzględnia elastycznych okien 3-dawkowych, prezentacji fiolki wielodawkowej i limitu 6 godzin od otwarcia, szczegółowej koadministracji oraz informacji dotyczącej karmienia piersią. Trzeba też rozdzielić wskazanie rejestracyjne od ograniczeń ścieżki aptecznej i programu finansowania.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+## 19. Audyt wspólnej warstwy bezpieczeństwa kwalifikacji
+
+Pełny raport: [2026-12-01-shared-qualification-engine.md](./2026-12-01-shared-qualification-engine.md).
+
+**Decyzja: NIE ZATWIERDZAĆ wspólnej warstwy jako uniwersalnego zestawu reguł.** Najważniejsze ryzyka: automatyczne odraczanie przy każdej gorączce (bez rozróżnienia łagodnej infekcji od umiarkowanej/ciężkiej choroby), pytanie o ostatnią szczepionkę żywą bez wspólnej reguły, zbyt mało danych o immunoglobulinach i produktach krwi, niejednoznaczny przepływ alergii oraz brak potwierdzonej polityki dla odpowiedzi `unknown` i priorytetyzacji reguł.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Raport definiuje wymagany kontrakt przed refaktoryzacją. Status pozostaje `draft_requires_pharmacist_review`.
