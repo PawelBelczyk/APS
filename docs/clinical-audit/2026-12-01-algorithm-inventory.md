@@ -392,3 +392,12 @@ Pełny raport: [2026-12-01-covid19-spikevax-xfg.md](./2026-12-01-covid19-spikeva
 Pełny raport: [2026-12-01-shingrix.md](./2026-12-01-shingrix.md).
 
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Shingrix.** Wykryto krytyczną niejednoznaczność przygotowania produktu: moduł wymaga rekonstytucji dwóch składników, nie rozróżniając fiolki od dostępnej w polskiej ChPL ampułko-strzykawki (PFS). Pozostałe istotne luki: brak pytania o przebyte pierwotne zakażenie VZV, uproszczona obsługa dat i rodzaju wcześniejszych dawek oraz zbyt kategoryczne przypisanie zasady dotyczącej aktywnego półpaśca do ChPL. Kod nie został zmieniony.
+
+
+## 17. Szczegółowy audyt Tdap — Adacel i Boostrix
+
+Pełny raport: [2026-12-01-pertussis-tdap.md](./2026-12-01-pertussis-tdap.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Tdap.** Wykryto brak rozróżnienia kilku ostrzeżeń i przeciwwskazań produktowych (w tym dodatkowego przeciwwskazania Boostrix po przejściowej trombocytopenii/powikłaniach neurologicznych po szczepieniu D/T), niepełną obsługę alternatywnej drogi SC przy ryzyku krwawienia oraz brak kontroli odstępu Tdap–RSV w ciąży (PSO 2027: standardowo ≥2 tygodnie, wyjątek po decyzji lekarza). Koadministracja i schemat uzupełniania niepełnej historii wymagają rozdzielenia dla Adacel i Boostrix.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
