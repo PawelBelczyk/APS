@@ -271,13 +271,34 @@ export function buildAlgorithmPatientResponses(patient: PatientCase): Record<str
     answer: patient.age >= 18 ? "yes" : "no",
     response: patient.age >= 18 ? `Mam ${patient.age} lat, jestem osobą pełnoletnią.` : `Mam ${patient.age} lat, nie jestem osobą pełnoletnią.`,
   };
+  const severeReactionEntry = find("severe-allergy", "previous-vaccine-reaction");
+  const severeReactionText = severeReactionEntry?.answer.trim() ?? "";
+  const allergyContextText = find("allergy", "allergy-components")?.answer.trim() ?? "";
+  const previousVaccineText = find("previous-vaccine", "previous-vaccine-reaction")?.answer.trim() ?? "";
+  const reportsSevereReaction = /anafilaks|duszno|obrz[eę]k.{0,30}(twarz|gard|język)|pomoc ratunkow|adrenalin/i.test(severeReactionText);
+  const reactionCauseUnresolved = /nie wiem|nieustalon|nie mam dokumentacji|nie potrafię|nie pamiętam/i.test(
+    `${severeReactionText} ${allergyContextText} ${previousVaccineText}`,
+  );
+  const unresolvedSevereVaccineReaction = reportsSevereReaction && reactionCauseUnresolved;
   const common = {
     "acute-severe-illness": find("current-health", "fever", "current-illness", "current-health"),
-    "severe-allergy-to-product": find("severe-allergy", "previous-vaccine-reaction"),
+    "severe-allergy-to-product": severeReactionEntry,
     "uncertain-allergy-history": find("severe-allergy"),
     "bleeding-risk": find("coagulation", "bleeding-risk"),
   };
   Object.entries(common).forEach(([id, entry]) => add(id, entry));
+  if (unresolvedSevereVaccineReaction) {
+    // Objawy alarmowe po poprzednim szczepieniu bez ustalonego preparatu/składnika
+    // nie dowodzą przeciwwskazania do konkretnego produktu. Wymagają konsultacji.
+    responses["severe-allergy-to-product"] = {
+      answer: "unknown",
+      response: severeReactionText,
+    };
+    responses["uncertain-allergy-history"] = {
+      answer: "yes",
+      response: `${severeReactionText} ${allergyContextText} ${previousVaccineText}`.trim(),
+    };
+  }
   if (isFlu) {
     add("flu-current-season-dose", find("previous-vaccine", "previous-vaccine-reaction"));
     responses["age-60-plus-flu"] = { answer: patient.age >= 60 ? "yes" : "no", response: patient.age >= 60 ? `Mam ${patient.age} lat.` : `Mam ${patient.age} lat, czyli mniej niż 60.` };

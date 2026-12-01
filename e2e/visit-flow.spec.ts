@@ -39,3 +39,90 @@ test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async (
   await expect(page.locator(".training-patient-preview")).toContainText("Marek Zieliński");
   await expect(page.locator(".training-patient-preview")).toContainText("Od wczoraj mam gorączkę");
 });
+
+
+async function completeAlgorithmInterview(page) {
+  for (let step = 0; step < 35; step += 1) {
+    const saveAnswer = page.getByRole("button", { name: "Zapisz odpowiedź pacjenta" });
+    if (!(await saveAnswer.isVisible().catch(() => false))) break;
+    await saveAnswer.click();
+  }
+  const continueToDecision = page.getByRole("button", { name: /Przejdź do decyzji/ });
+  await expect(continueToDecision).toBeVisible();
+  await continueToDecision.click();
+  await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
+}
+
+async function runScenario(page, scenario) {
+  await page.goto("/");
+  await page.locator("#training-patient").selectOption(scenario.patientId);
+  await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
+  await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
+  await completeAlgorithmInterview(page);
+
+  await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(scenario.assessment);
+  await page.getByRole("button", { name: scenario.decision }).click();
+  await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
+}
+
+test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
+  const scenarios = [
+    {
+      name: "ostra choroba z gorączką — odroczenie",
+      patientId: "patient-002",
+      assessment: "Odroczyć i ponownie ocenić",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "ciężka reakcja po wcześniejszym szczepieniu — konsultacja",
+      patientId: "patient-004",
+      assessment: "Wymagana konsultacja medyczna",
+      decision: /Kieruję na konsultację/,
+    },
+    {
+      name: "zbyt krótki odstęp po PCV13 — odroczenie",
+      patientId: "patient-053",
+      assessment: "Odroczyć i ponownie ocenić",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "stan po przeszczepieniu komórek krwiotwórczych — konsultacja",
+      patientId: "patient-055",
+      assessment: "Wymagana konsultacja medyczna",
+      decision: /Kieruję na konsultację/,
+    },
+    {
+      name: "brak wystarczających danych — dodatkowa weryfikacja",
+      patientId: "patient-001",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+  ];
+
+  for (const scenario of scenarios) {
+    test(scenario.name, async ({ page }) => {
+      await runScenario(page, scenario);
+    });
+  }
+});
+
+test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżkę Priorix", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#training-patient").selectOption("patient-022");
+  await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
+
+  await page.locator(".interview-tools-disclosure > summary").click();
+  await page.locator(".patient-fact-capture > summary").click();
+  await page.getByLabel("Co chcesz zapisać?").selectOption("allergy");
+  await page.getByLabel("Na co pacjent jest uczulony?").fill("Neomycyna");
+  await page.getByLabel("Jaka była reakcja?").fill("Anafilaksja");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.getByRole("status")).toContainText("Zapisano");
+
+  await completeAlgorithmInterview(page);
+  await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
+    "Nie podawać — wyjaśnić przeciwwskazanie",
+  );
+  await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
+  await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
+});
