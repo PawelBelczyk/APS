@@ -254,7 +254,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       ],
       sources: [
         { label: "URPL — FSME-IMMUN 0,5 ml, aktualna ChPL", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic", sections: ["4.1", "4.2", "4.3", "4.4", "4.6", "4.8"] },
-        { label: "Encepur Adults — Charakterystyka Produktu Leczniczego", url: "https://leki.pl/chpl/e/encepur-adults-chpl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.8"] },
+        { label: "URPL — ChPL Encepur Adults, produkt 19267", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic", sections: ["4.1", "4.2", "4.3", "4.4", "4.8"] },
         { label: "NIZP PZH — Szczepienia.Info: schematy szczepienia przeciw KZM", url: "https://szczepienia.pzh.gov.pl/faq/kto-i-kiedy-powinien-zostac-zaszczepiony-przeciw-kleszczowemu-zapaleniu-mozgu/", sections: ["schemat podstawowy", "dawki przypominające"] },
         { label: "WSSE Kraków — Szczepienia przeciw KZM", url: "https://www.gov.pl/web/wsse-krakow/szczepienia-przeciw-kleszczowemu-zapaleniu-mozgu-kzm2", sections: ["ryzyko ekspozycji", "profilaktyka"] },
         { label: "NIZP PZH — możliwość wymiennego stosowania FSME-IMMUN i Encepur", url: "https://szczepienia.pzh.gov.pl/faq/czy-mozna-wymiennie-stosowac-szczepionki-przeciw-kleszczowemu-zapaleniu-mozgu-roznych-producentow/", sections: ["zamiana preparatów", "schemat przyspieszony"] },
