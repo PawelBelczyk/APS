@@ -34,10 +34,31 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "varicella-varivax-adults": "varivax-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus", "tdap-ipv-adacel-polio-adults": "tdap-ipv-adacel-polio-adults-adult-18-plus", "tdap-ipv-boostrix-polio-adults": "tdap-ipv-boostrix-polio-adults-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "varicella-varivax-adults": "varivax-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus", "polio-dultavax-adults": "dultavax-adult-18-plus", "tdap-ipv-adacel-polio-adults": "tdap-ipv-adacel-polio-adults-adult-18-plus", "tdap-ipv-boostrix-polio-adults": "tdap-ipv-boostrix-polio-adults-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
+  }
+});
+
+test("Dultavax has a separate Td-IPV booster pathway and five-year interval safeguard", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "polio-dultavax-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Dultavax");
+  assert.equal(algorithm.productId, "dultavax-22340");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("ostatnich 5 lat")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("10 mikrogramów fenyloalaniny")));
+  const cases = [
+    ["dultavax-dose-history", "yes", "verify_eligibility"],
+    ["dultavax-immunosuppression", "yes", "medical_review"],
+    ["dultavax-pregnancy", "yes", "medical_review"],
+    ["dultavax-component-allergy", "yes", "do_not_vaccinate"],
+    ["dultavax-neurologic-reaction", "yes", "medical_review"],
+    ["dultavax-exposure", "yes", "medical_review"],
+    ["dultavax-pku", "yes", "medical_review"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
 });
 
