@@ -246,6 +246,30 @@ export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
 
 export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   buildMeningococcalAlgorithm({
+    id: "meningococcal-acwy-menquadfi-adults",
+    product: "MenQuadfi",
+    productId: "menquadfi-epar",
+    serogroup: "ACWY",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menquadfi-epar-product-information_pl.pdf",
+    schedule: "Osoby w wieku 12 miesięcy i starsze: jedna dawka 0,5 ml domięśniowo. U osób wcześniej zaszczepionych szczepionką przeciw tym samym serogrupom można podać pojedynczą dawkę przypominającą; przy ryzyku MenA i dawce sprzed ponad roku można rozważyć booster.",
+    booster: "ChPL MenQuadfi dopuszcza pojedynczą dawkę przypominającą u osób od 12. miesiąca życia wcześniej szczepionych przeciw tym samym serogrupom; przy ryzyku serogrupy A i dawce sprzed ponad roku można rozważyć booster.",
+    ageData: "ChPL obejmuje osoby od 6. tygodnia życia; apteczna ścieżka APS dotyczy dorosłych ≥18 lat.",
+    route: "Wyłącznie domięśniowo; nie podawać podskórnie, dożylnie ani śródskórnie.",
+    special: [],
+  }),
+  buildMeningococcalAlgorithm({
+    id: "meningococcal-acwy-menveo-adults",
+    product: "Menveo",
+    productId: "menveo-epar",
+    serogroup: "ACWY",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
+    schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo; szczepienie podstawowe należy ukończyć miesiąc przed ryzykiem ekspozycji. Dawki przypominające zależą od zaleceń krajowych.",
+    booster: "ChPL pozwala na dawkę przypominającą po wcześniejszym szczepieniu Menveo, inną skoniugowaną lub nieskoniugowaną szczepionką meningokokową; konieczność i czas określają zalecenia krajowe.",
+    ageData: "Dane są ograniczone w wieku 56–65 lat; brak danych powyżej 65 lat.",
+    route: "Po rekonstytucji jedna dawka 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga rekonstytucji dwóch składników.",
+    special: [],
+  }),
+  buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-nimenrix-adults",
     product: "Nimenrix",
     productId: "nimenrix-epar",
