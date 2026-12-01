@@ -87,9 +87,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Pneumokoki",
     legalScope: "Pneumokoki — osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["pneumococci-adults"],
-    coverage: "algorithm_present_needs_validation",
-    coverageNote: "Algorytm obejmuje różne PCV/PPSV; walidacja musi obejmować każdą sekwencję i konkretny produkt.",
+    algorithmIds: ["pneumococci-adults", "pneumococci-prevenar20-adults", "pneumococci-capvaxive-adults", "pneumococci-prevenar13-adults", "pneumococci-pneumovax23-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Dodano odrębne ścieżki Prevenar 20 (PCV20), Capvaxive (PCV21), Prevenar 13 (PCV13) i Pneumovax 23 (PPSV23), z zachowaniem wspólnego silnika sekwencji. PCV15/Vaxneuvance pozostaje ujęta jako wcześniejsza dawka; dostępność produktu w aptekach wymaga potwierdzenia.",
   },
   {
     officialPosition: 8,
