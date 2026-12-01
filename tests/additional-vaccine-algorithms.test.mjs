@@ -30,7 +30,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestion = algorithm.questions.find((item) => item.id === `${id}-adult-18-plus`);
+    const ageQuestion = algorithm.questions.find((item) => item.id === (id === "twinrix-adult" ? "twinrix-adult-18-plus" : `${id}-adult-18-plus`));
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
   }
