@@ -516,3 +516,16 @@ Krytyczne wymagania: wybór produktu i dokładnej dawki/objętości; pełna hist
 Źródła: RPL ChPL Engerix B https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19604/characteristic ; EMA HBVaxPro https://www.ema.europa.eu/pl/medicines/human/EPAR/hbvaxpro ; NIZP PZH, Przewodnik po szczepieniach dorosłych, wyd. 3 (2025) https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf ; lista szczepionek PZH (aktualizacja 24.11.2026) https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/ ; Fendrix ChPL oparta na informacji EMA https://med-ulotka.pl/fendrix-269044/charakterystyka-produktu-leczniczego.
 
 **Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `draft_requires_pharmacist_review`. Twinrix (HAV/HBV) i PEP HBV wymagają odrębnych algorytmów.
+
+
+## 29. Szczegółowy audyt Twinrix Adult — szczepionka skojarzona WZW A + WZW B
+
+Pełny raport: [2026-12-01-twinrix-adult.md](./2026-12-01-twinrix-adult.md).
+
+**Decyzja: NIE ZATWIERDZAĆ — osobny algorytm Twinrix Adult nie istnieje.** W rejestrze są jedynie generyczne szkielety WZW A i WZW B. Twinrix Adult jest odrębnym produktem dla wcześniej nieuodpornionych osób od ukończenia 16 lat, narażonych na HAV i HBV; dawka wynosi 1 ml. Schemat standardowy: 0–1–6 miesięcy. Wyjątkowy schemat dla dorosłych wymagających szybkiego szczepienia: 0–7–21 dni, z zalecaną czwartą dawką w 12. miesiącu. Rozpoczęty cykl należy kontynuować tym samym preparatem.
+
+Krytyczne braki: odrębny algorytm produktu i wskazania na oba wirusy; rozdzielenie ChPL wieku ≥16 lat od polskich uprawnień do realizacji; kontrola schematów i dat; brak automatycznego przełączania na preparat monowalentny; dializa i immunosupresja (możliwa niewystarczająca odpowiedź, dodatkowe dawki/serologia, cel anty-HBs ≥10 j.m./l); przeciwwskazania, neomycyna, droga IM/wyjątkowo SC i zakaz IV/ID/gluteal; ciąża/laktacja; koadministracja i immunoglobuliny. ChPL nie zaleca Twinrix jako PEP, np. po zakłuciu igłą — konieczna odrębna pilna ścieżka PEP HBV/HAV.
+
+Źródło pierwotne: EMA, polska ChPL Twinrix Adult, aktualizacja 04.08.2026: https://www.ema.europa.eu/pl/documents/product-information/twinrix-adult-epar-product-information_pl.pdf ; strona GSK Polska: https://pl.gsk.com/pl-pl/produkty/szczepionki/twinrix-adult/.
+
+**Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: brak implementacji, wymaga odrębnego algorytmu i walidacji klinicznej.
