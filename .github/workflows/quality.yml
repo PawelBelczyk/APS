@@ -22,3 +22,9 @@ jobs:
         run: npm test
       - name: Check TypeScript and production build
         run: npm run build
+      - name: Install Playwright test runner
+        run: npm install --no-save --package-lock=false @playwright/test@1.58.2
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run end-to-end visit tests
+        run: npm run test:e2e
