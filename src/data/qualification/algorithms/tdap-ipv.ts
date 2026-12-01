@@ -43,7 +43,7 @@ function buildTdapIpvAlgorithm(config: TdapIpvProduct): QualificationAlgorithm {
       {
         id: q("dose-history"),
         evidenceRequirement: "documented",
-        text: "Czy dostępna jest dokumentacja wcześniejszych dawek błonicy, tężca, krztuśca i polio?",
+        text: "Czy pacjent otrzymał wcześniej dawki szczepionek przeciw błonicy, tężcowi, krztuścowi lub polio?",
         purpose: "Odtwórz daty, preparaty, dawki i reakcje. Przy nieznanej lub niepełnej historii ChPL dopuszcza użycie produktu w ramach cyklu, ale może być konieczne uzupełnienie dT po 1 i 6 miesiącach od pierwszej dawki.",
       },
       {
@@ -210,6 +210,7 @@ function buildTdapIpvAlgorithm(config: TdapIpvProduct): QualificationAlgorithm {
       "Produkt zawiera antygeny błonicy, tężca, krztuśca i inaktywowanego poliowirusa typów 1, 2 i 3; dawka 0,5 ml.",
       "ChPL wskazuje pojedynczą dawkę 0,5 ml jako dawkę przypominającą. Nie traktuj Tdap-IPV jako standardowego samodzielnego cyklu podstawowego.",
       config.scheduleNote,
+      config.specialNote,
       config.boosterInterval,
       "U osób z nieznaną lub niepełną historią szczepień może być konieczne uzupełnienie cyklu dT po 1 i 6 miesiącach od pierwszej dawki — sprawdź konkretną ChPL i oficjalny schemat.",
       "Encefalopatia o nieznanej etiologii w ciągu 7 dni po wcześniejszej szczepionce z komponentą krztuścową jest przeciwwskazaniem do Tdap-IPV.",
