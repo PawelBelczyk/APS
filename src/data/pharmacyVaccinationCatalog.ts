@@ -177,9 +177,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Meningokoki ACWY (MenACWY)",
     legalScope: "Meningokoki typu ACWY — osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2026-02-01",
-    algorithmIds: ["meningococcal-acwy-nimenrix-adults"],
+    algorithmIds: ["meningococcal-acwy-menquadfi-adults", "meningococcal-acwy-menveo-adults", "meningococcal-acwy-nimenrix-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktową ścieżkę Nimenrix. Brakuje jeszcze odrębnych algorytmów Menveo i MenQuadfi oraz końcowej walidacji dawek przypominających i grup ryzyka.",
+    coverageNote: "Dodano odrębne ścieżki MenQuadfi, Menveo i Nimenrix z własnymi ChPL, schematami i zasadami dawek przypominających. Pozycja pozostaje częściowa do walidacji wszystkich grup ryzyka i krajowych zaleceń boosterów.",
   },
   {
     officialPosition: 18,
