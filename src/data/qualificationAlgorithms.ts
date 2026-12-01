@@ -6,6 +6,7 @@ import { fendrixAlgorithm } from "./qualification/algorithms/fendrix";
 import { varicellaVaccineAlgorithms } from "./qualification/algorithms/varicella";
 import { varivaxVaccineAlgorithms } from "./qualification/algorithms/varivax";
 import { tetanusDiphtheriaVaccineAlgorithms } from "./qualification/algorithms/td";
+import { tetanaAlgorithm } from "./qualification/algorithms/tetana";
 import { yellowFeverVaccineAlgorithms } from "./qualification/algorithms/yellow-fever";
 import { polioVaccineAlgorithms } from "./qualification/algorithms/polio";
 import { tdapIpvVaccineAlgorithms } from "./qualification/algorithms/tdap-ipv";
