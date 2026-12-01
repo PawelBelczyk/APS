@@ -477,3 +477,16 @@ Pełny raport: [2026-12-01-typhim-vi.md](./2026-12-01-typhim-vi.md).
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu jako algorytmu Typhim Vi.** Obecna definicja jest ogólnym szkieletem z placeholderem produktu. Brakuje jawnego schematu pojedynczej dawki 0,5 ml i dawki przypominającej co 3 lata przy utrzymującym się ryzyku, kontroli terminu wyjazdu (odpowiedź ok. 1–3 tygodni), drogi SC przy trombocytopenii/zaburzeniach krzepnięcia, uwzględnienia formaldehydu i kazeiny, wpływu immunosupresji na immunogenność oraz ostrzeżenia, że preparat nie chroni przed S. Paratyphi A/B. Brakuje też produktowej listy dopuszczonej koadministracji i osobnej obsługi ciąży/laktacji.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`. Podstawowa ChPL Sanofi 12/2024 oraz dostępny na stronie RPL dokument z 10.11.2026 zostały sprawdzone.
+
+
+## 26. Szczegółowy audyt duru brzusznego — Vivotif (żywa szczepionka doustna Ty21a)
+
+Pełny raport: [2026-12-01-vivotif-oral-ty21a.md](./2026-12-01-vivotif-oral-ty21a.md).
+
+**Decyzja: NIE ZATWIERDZAĆ — osobny algorytm Vivotif nie istnieje.** W rejestrze znajduje się wyłącznie ogólny moduł `typhoid-adults` dla szczepionki iniekcyjnej, z typem `inactivated` i placeholderem produktu. Vivotif nie może być traktowany jako wariant Typhim Vi.
+
+Kluczowe wymagania: osobny algorytm typu `live_attenuated`; 3 kapsułki w dniach 1, 3 i 5; kapsułka na czczo, ≥1 h przed posiłkiem, popita wodą ≤37°C, bez rozgryzania; pełny cykl zakończony ≥1 tydzień przed podróżą, ochrona po ok. 7–10 dniach od trzeciej dawki; pełny cykl przypominający po 3 latach. Bezwzględnie odrębne reguły dla niedoboru odporności/immunosupresji, ostrej choroby żołądkowo-jelitowej, antybiotyków/sulfonamidów (co najmniej 3 dni przed i po, dłużej dla długo działających), profilaktyki malarii (co najmniej 3 dni po ostatniej kapsułce), ciąży/laktacji oraz rzadkich dziedzicznych zaburzeń metabolizmu cukrów. ChPL dopuszcza koadministrację z żółtą gorączką, doustną szczepionką cholery CVD 103-HgR i doustną szczepionką polio; brak danych dla innych żywych szczepionek.
+
+Źródła: RPL ChPL Vivotif https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/38609/characteristic oraz nowszy dokument RPL z 08.11.2026 wskazany na stronie https://www.gdziepolek.pl/produkty/99759/vivotif-kapsulki/charakterystyka-produktu. Przed implementacją pobrać i porównać pełny PDF z 08.11.2026 z kopią API.
+
+**Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `not_implemented_requires_clinical_review`.
