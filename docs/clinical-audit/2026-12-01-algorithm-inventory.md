@@ -178,3 +178,37 @@ Sprawdzone punkty:
 10. **Do poprawy:** ChPL obu produktów wymaga zapisania nazwy i numeru serii; kontrola identyfikowalności powinna być częścią checklisty wykonawczej.
 
 **Wynik walidacji KZM: częściowo zgodny; nie zatwierdzać.** Algorytm prawidłowo rozpoznaje konieczność wyboru produktu, ale nie ma jeszcze wystarczająco kompletnej logiki schematów, boosterów, okresu po ostrej chorobie, serologii/immunosupresji i różnic w drogach podania.
+
+
+## 9. Szczegółowa walidacja ChPL — Gardasil 9 (HPV)
+
+Źródło pierwotne: EMA, polska informacja o produkcie Gardasil 9 (ChPL w Aneksie I):
+https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf
+Wersja produktu na stronie EMA: aktualizacja 08.09.2026.
+
+Sprawdzone punkty:
+- **4.1:** wskazanie do czynnego uodparniania osób od 9. roku życia przeciw chorobom wywoływanym przez 9 typów HPV.
+- **4.2:** jeżeli pierwsza dawka podana w wieku 9–14 lat: schemat 2-dawkowy 0 i 6–12 miesięcy (druga dawka nie wcześniej niż 5 miesięcy po pierwszej); jeśli odstęp krótszy niż 5 miesięcy — trzecia dawka. Dopuszczalny jest również schemat 3-dawkowy 0, 2, 6 miesięcy. Jeśli pierwsza dawka w wieku ≥15 lat: schemat 3-dawkowy 0, 2, 6 miesięcy; minimalne odstępy 1 miesiąc między dawką 1 i 2 oraz 3 miesiące między dawką 2 i 3, cykl w ciągu roku.
+- **4.2:** zaleca się dokończenie cyklu Gardasil 9 tym samym produktem; nie przeprowadzono badań dla mieszanego schematu z innymi szczepionkami HPV. Brak ustalonej potrzeby dawki przypominającej.
+- **4.2:** podanie wyłącznie domięśniowe; nie podawać donaczyniowo, podskórnie ani śródskórnie.
+- **4.3:** przeciwwskazanie to nadwrażliwość na substancję czynną/składniki; osoby z nadwrażliwością po wcześniejszym Gardasil 9 lub Gardasil/Silgard nie powinny otrzymać Gardasil 9.
+- **4.4:** ciężka choroba z wysoką gorączką — odroczyć; łagodne zakażenie/stan podgorączkowy nie jest przeciwwskazaniem. Szczepionka profilaktyczna, nie leczy istniejącej infekcji HPV. Przy immunosupresji odpowiedź może być słabsza. Trombocytopenia/zaburzenia krzepnięcia wymagają ostrożności z uwagi na IM. Obserwacja po szczepieniu około 15 minut z uwagi na omdlenia.
+- **4.5:** koadministracja dopuszczona m.in. z dTap, dT-IPV, dTap-IPV; nie ma danych bezpieczeństwa/immunogenności u osób, które otrzymały immunoglobuliny lub produkty krwiopochodne w ciągu 3 miesięcy przed szczepieniem.
+- **4.6:** w ciąży odroczyć pozostałe dawki do zakończenia ciąży; karmienie piersią jest dopuszczone.
+
+### Ocena implementacji HPV
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Oddzielenie Gardasil 9 i Cervarix | Dobre | Dwa osobne algorytmy i productId; zachować rozdzielenie. |
+| Wiek pierwszej dawki i schemat 2/3 dawek | Zgodny dla Gardasil 9 | Kod rozróżnia wiek przy pierwszej dawce i podaje schemat 0–2–6 dla ≥15 lat. Dla 9–14 lat trzeba w regule/UX pokazać minimum 5 miesięcy między dawkami. |
+| Kontynuacja tym samym produktem | Zgodny | Nie zakładać wymienności Gardasil 9 i Cervarix; ChPL Gardasil 9 nie potwierdza schematu mieszanego. |
+| Ciąża | Zgodny | Odroczenie pozostałych dawek do zakończenia ciąży. |
+| Istniejące zakażenie HPV | Zgodny | Nie jest przeciwwskazaniem, ale szczepionka nie leczy istniejącej infekcji. |
+| Immunosupresja | Wymaga doprecyzowania | ChPL mówi o możliwej słabszej odpowiedzi; nie jest to automatyczne przeciwwskazanie. Nie należy przedstawiać samej immunosupresji jako zakazu. |
+| Krzepnięcie | Wymaga doprecyzowania | ChPL wskazuje ostrożność przy IM; automatyczne `medical_review` może być nadmierne bez opisu ryzyka i procedury. |
+| Omdlenia | Zgodny | Należy zachować pozycję bezpieczną i obserwację około 15 minut. |
+| Koadministracja | Niepełny | Dodać jawne dopuszczenie z dTap/dT-IPV/dTap-IPV, różne miejsca wkłucia oraz ograniczenie dotyczące niedawnych immunoglobulin/produktów krwiopochodnych. |
+| Identyfikowalność | Niepełny | Dodać zapis nazwy i numeru serii. |
+
+**Wynik Gardasil 9: częściowo zgodny.** Schematy wieku i kontynuacja tym samym produktem są zasadniczo odzwierciedlone. Do poprawy: wyświetlenie minimalnych odstępów, koadministracja, okres po produktach krwiopochodnych, nieprzesadne blokowanie immunosupresji/krzepnięcia oraz identyfikowalność. Cervarix pozostaje osobnym zadaniem walidacyjnym — nie przenosić automatycznie ustaleń Gardasil 9 na Cervarix.
