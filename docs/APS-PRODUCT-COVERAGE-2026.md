@@ -45,3 +45,10 @@ Obecność algorytmu w APS potwierdza jedynie opracowaną ścieżkę przesiewow�
 ## Zasada zamykania luk
 
 Nową ścieżkę produktową dodajemy tylko wtedy, gdy da się potwierdzić produkt i właściwą ChPL/EPAR oraz odrębne wymagania kliniczne. Jeśli produkt jest zarejestrowany, ale brak potwierdzenia polskiej dostępności, zapisujemy go jako warunkowy lub historyczny — nie jako rutynowo dostępny w aptece. Każda ścieżka pozostaje wstępnym przesiewem i wymaga walidacji klinicznej przed użyciem.
+
+## Źródła do ponownej weryfikacji
+
+- [URPL — Fluarix Tetra, ChPL, produkt 40227](https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/40227/characteristic)
+- [Medycyna Praktyczna — dostępność szczepionek pneumokokowych dla dorosłych w Polsce, 22.07.2026](https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326%2Cjak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych)
+- [EMA — Fluad, europejskie pozwolenie i produkt informacyjny](https://www.ema.europa.eu/en/medicines/human/EPAR/fluad)
+- [URPL — informacja o Rejestrze Produktów Leczniczych](https://www.gov.pl/web/urpl/rejestr-produktow-leczniczych3)
