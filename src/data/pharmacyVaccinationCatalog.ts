@@ -116,7 +116,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2025-08-25",
     algorithmIds: ["polio-ipv-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Istnieje wyłącznie szkic rutynowego IPV. Nie jest to algorytm PEP ani kompletna ścieżka produktowa.",
+    coverageNote: "Dodano produktową ścieżkę Imovax Polio dla dorosłych, z rozróżnieniem szczepienia podstawowego i dawki przypominającej po OPV. Pozycja pozostaje częściowa, ponieważ preparaty skojarzone IPV (np. Tdap-IPV) wymagają odrębnych algorytmów.",
   },
   {
     officialPosition: 11,
