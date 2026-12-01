@@ -9,7 +9,7 @@ import { influenzaAlgorithms } from "./qualification/algorithms/influenza";
 import { covid19Algorithms } from "./qualification/algorithms/covid19";
 import { pertussisAlgorithms } from "./qualification/algorithms/pertussis";
 import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanus-post-exposure";
-import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms, vivotifTyphoidAlgorithm } from "./qualification/algorithms/additional-vaccines";
+import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, twinrixAdultAlgorithm, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms, vivotifTyphoidAlgorithm, twinrixAdultAlgorithm } from "./qualification/algorithms/additional-vaccines";
 
 export * from "./qualification/types";
 export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
