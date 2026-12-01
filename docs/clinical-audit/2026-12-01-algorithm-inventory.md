@@ -140,3 +140,41 @@ Sprawdzone punkty:
 | Seria i identyfikowalność | Niekompletny | Dodać obowiązkową kontrolę nazwy, numeru serii i dokumentacji dawki. |
 
 **Wynik walidacji Priorix: częściowo zgodny; nie zatwierdzać jeszcze jako kompletny.** Najważniejsze poprawki: immunosupresja zależna od rodzaju/dawki terapii, trombocytopenia i droga podania, precyzyjny odstęp po preparatach krwi/immunoglobulinach oraz rozróżnienie ciężkiej reakcji po wcześniejszej dawce od potwierdzonej nadwrażliwości na składnik.
+
+
+## 8. Szczegółowa walidacja ChPL — KZM: FSME-IMMUN 0,5 ml vs Encepur Adults
+
+Źródła pierwotne:
+- FSME-IMMUN 0,5 ml: https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic
+- Encepur Adults: https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic
+
+### Różnice, których algorytm musi pilnować
+
+| Obszar | FSME-IMMUN 0,5 ml | Encepur Adults |
+|---|---|---|
+| Wiek z ChPL | ≥16 lat | ≥12 lat |
+| Schemat podstawowy standardowy | 0; 1–3 mies.; 5–12 mies. po dawce 2 | 0; 14 dni–3 mies.; 9–12 mies. po dawce 2 |
+| Schemat przyspieszony | dawka 2 po 14 dniach; dawka 3 po 5–12 mies. od dawki 2 | ekspresowy: 0, 7, 21 dni |
+| Booster | <60 lat: 3 lata po dawce 3, potem co 5 lat; ≥60 lat: co 3 lata | zależy od zastosowanego schematu i wieku; dla schematu ekspresowego pierwsza dawka przypominająca 12–18 mies. po cyklu, następne odstępy zależne od wieku; dla klasycznego/szybkiego pierwsza po 3 latach; dokładną tabelę trzeba kodować z ChPL |
+| Ciężka alergia na białko jaja/kurze | ciężka nadwrażliwość/anafilaksja jest przeciwwskazaniem | ChPL wymienia alergię na albuminę jaja kurzego jako przeciwwskazanie; dodatni test/ankietowe określenie „uczulony na białko kurze” bez klinicznej alergii samo w sobie nie oznacza zwiększonego ryzyka |
+| Łagodniejsza alergia na jajo | zwykle nie jest przeciwwskazaniem; wymagana gotowość do pomocy | nie należy utożsamiać samego dodatniego testu z kliniczną alergią; konieczne rozróżnienie |
+| Ostra choroba | odroczyć przy umiarkowanej lub ostrej chorobie, z gorączką lub bez | nie podawać w ostrej fazie choroby wymagającej leczenia ani przez co najmniej 2 tygodnie po wyleczeniu |
+| Krzepnięcie | preferowane IM; SC może być rozważone, ale dane ograniczone, zwłaszcza dla szczepienia podstawowego i ≥60 lat | standardowo IM; SC może być zastosowane w uzasadnionych przypadkach, np. skaza krwotoczna |
+| Immunosupresja | odpowiedź może być niewystarczająca | odpowiedź może być niewystarczająca; ChPL wspomina ocenę serologiczną i ewentualną dawkę dodatkową |
+| Ciąża/laktacja | tylko gdy ochrona jest niezbędna i po starannej ocenie ryzyka/korzyści | tylko po dokładnym rozważeniu ryzyka/korzyści; brak badań bezpieczeństwa |
+| Interakcje | koadministracja zgodnie z oficjalnymi zaleceniami, różne miejsca wkłucia | brak wymaganego odstępu od innych szczepień; przy kilku iniekcjach różne miejsca; po immunoglobulinie przeciw KZM odczekać ≥4 tygodnie |
+
+### Ocena implementacji `kzm.ts`
+
+1. **Dobrze:** moduł pyta o konkretny produkt i warunkowo rozdziela alergię na jajo dla FSME-IMMUN i Encepur.
+2. **Dobrze:** ciężka reakcja anafilaktyczna na białko jaja jest rozpoznawana odrębnie dla FSME-IMMUN; reguła dla Encepur blokuje produkt przy zgłoszonej alergii na białko jaja/albuminę.
+3. **Do poprawy — wysoki priorytet:** pytanie o ostrą chorobę jest wspólne. Brakuje jawnego warunku Encepur: co najmniej 2 tygodnie od wyleczenia choroby wymagającej leczenia.
+4. **Do poprawy — wysoki priorytet:** algorytm pyta o wcześniejsze dawki, ale nie koduje pełnej tabeli dawek podstawowych i przypominających osobno dla obu produktów. Samo `verify_eligibility` nie zapewnia treningu schematów.
+5. **Do poprawy — wysoki priorytet:** brak jawnego pola wieku ≥60 lat potrzebnego do prawidłowego wyznaczenia boosterów FSME-IMMUN.
+6. **Do poprawy:** pytanie o krwawienie kieruje ogólnie do `medical_review`; powinno pokazywać różnice IM/SC między produktami oraz ograniczenia dowodów dla FSME-IMMUN.
+7. **Do poprawy:** dla Encepur należy zebrać rodzaj/ciężkość reakcji na jajo, a nie używać pojedynczego pytania „alergia na białko jaja” jako równoznacznego z potwierdzoną alergią na albuminę.
+8. **Do poprawy:** brak szczegółowego pola dla immunoglobuliny przeciw KZM i daty jej podania; Encepur wymaga odstępu co najmniej 4 tygodni.
+9. **Do poprawy:** dla FSME-IMMUN immunoglobuliny/transfuzje nie są opisane tym samym odstępem co Encepur — nie wolno kopiować reguły 4 tygodni.
+10. **Do poprawy:** ChPL obu produktów wymaga zapisania nazwy i numeru serii; kontrola identyfikowalności powinna być częścią checklisty wykonawczej.
+
+**Wynik walidacji KZM: częściowo zgodny; nie zatwierdzać.** Algorytm prawidłowo rozpoznaje konieczność wyboru produktu, ale nie ma jeszcze wystarczająco kompletnej logiki schematów, boosterów, okresu po ostrej chorobie, serologii/immunosupresji i różnic w drogach podania.
