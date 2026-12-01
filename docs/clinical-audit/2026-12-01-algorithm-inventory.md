@@ -314,3 +314,67 @@ Weryfikacja ma przebiegać na podstawie aktualnego Rejestru Produktów Leczniczy
 - https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/
 
 **Status repozytorium:** kod nadal oznaczony jako `draft_requires_pharmacist_review`. Nie zmieniono statusów algorytmów na „zweryfikowane”. Raport jest dokumentacją postępu i listą blokad, nie klinicznym zatwierdzeniem aplikacji.
+
+
+## 14. Audyt szczegółowy — grypa, sezon 2026/2027
+
+**Zakres:** `src/data/qualification/algorithms/influenza.ts`; aktualne polskie ChPL Influvac, Vaxigrip i Efluelda na sezon 2026/2027; materiały NIZP PZH. Data: 2026-12-01.
+
+### Źródła pierwotne
+Lista NIZP PZH (aktualizacja 24.11.2026) i sezonowe ChPL:
+- Influvac 2026/2027: https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Influvac-2026-2027.pdf
+- Vaxigrip 2026/2027: https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Vaxigrip-2026-2027.pdf
+- Efluelda 2026/2027: https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Efluelda-2026-2027.pdf
+- Lista ChPL: https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/
+- PZH — alergia na białko jaja: https://szczepienia.pzh.gov.pl/szczepionki/grypa/?strona=10
+
+### Porównanie ChPL
+
+| Cecha | Influvac 2026/27 | Vaxigrip 2026/27 | Efluelda 2026/27 |
+|---|---|---|---|
+| Typ | inaktywowana, podjednostkowa, 3-walentna | inaktywowana, split, 3-walentna | inaktywowana, split, wysokodawkowa, 3-walentna |
+| Wskazanie wiekowe | od ukończenia 6 mies. | od ukończenia 6 mies. | dorośli ≥60 lat |
+| Dawka dorosłych | 0,5 ml | 0,5 ml | 0,5 ml |
+| Droga | IM lub głęboko SC | preferowana IM, możliwa SC | preferowana IM, możliwa SC |
+| Ciąża | inaktywowana szczepionka może być stosowana w każdym trymestrze | wskazanie obejmuje kobiety w ciąży; także bierna ochrona niemowląt <6 mies. | wskazanie wyłącznie dla dorosłych ≥60 lat; brak oceny klinicznej w ciąży, ograniczone dane dla wysokiej dawki |
+| GBS do 6 tyg. po wcześniejszej szczepionce przeciw grypie | w sprawdzonym punkcie ChPL nie stwierdzono odrębnego zapisu analogicznego do Vaxigrip/Efluelda | rozważyć korzyści i ryzyko | rozważyć korzyści i ryzyko |
+| Małopłytkowość / koagulopatia | ostrożność przy IM; dopuszczona głęboka SC | ostrożność przy IM; dopuszczona SC | ostrożność przy IM; dopuszczona SC |
+| Przechowywanie | 2–8°C, nie zamrażać, ochrona przed światłem | 2–8°C, nie zamrażać, ochrona przed światłem; ChPL podaje dane o czasowym odchyleniu temperatury | 2–8°C, nie zamrażać, ochrona przed światłem |
+
+Wszystkie trzy preparaty sezonowe są 3-walentne i zawierają antygeny sezonu 2026/2027, ale mają różne pozostałości procesowe i różne punkty ChPL. Nie wolno traktować ich jako jednego produktu w regułach klinicznych.
+
+### Niezgodności i luki w aktualnym algorytmie
+
+1. **Brak rzeczywistego wyboru preparatu — krytyczne.** Algorytm używa `productId: influenza-seasonal-product-family` i zbiorczej nazwy trzech produktów. Pytanie `flu-product-confirmed` pyta tylko, czy preparat i ChPL sprawdzono, ale nie zapisuje wyboru Influvac/Vaxigrip/Efluelda. Nie da się więc wiarygodnie egzekwować ograniczeń wieku, ciąży, GBS, alergenów i drogi podania.
+
+2. **Alergia na białko jaja — krytyczne.** Aktualna reguła dla każdego „tak” daje `proceed_to_full_assessment` i mówi „niezależnie od stopnia nasilenia”. PZH wskazuje, że osoby z ciężką reakcją po spożyciu jaja powinny być szczepione w warunkach ambulatoryjnych lub szpitalnych, a nie zwyczajnie kierowane do standardowej ścieżki aptecznej. Jednocześnie punkty 4.3 aktualnych ChPL wymieniają nadwrażliwość na pozostałości jaja jako przeciwwskazanie produktowe. Trzeba odróżnić wywiad alergii pokarmowej od potwierdzonej nadwrażliwości na składnik szczepionki, rozpoznać ciężkość reakcji i kierować ciężkie przypadki do właściwego miejsca/oceny. Nie blokować automatycznie każdej alergii na jajo, ale też nie przepuszczać wszystkich bez różnicowania.
+
+3. **Droga podania i zaburzenia krzepnięcia — wysoka.** Reguła `flu-bleeding-risk` kieruje wszystkie przypadki do `medical_review` i opisuje wyłącznie IM. Wszystkie trzy ChPL dopuszczają SC (Influvac — głęboko SC; Vaxigrip i Efluelda — SC jako alternatywę). Algorytm powinien pytać o konkretny produkt i uwzględniać drogę dopuszczoną przez ChPL oraz procedurę punktu, zamiast zakładać IM jako jedyną możliwość. Nadal wymagana jest indywidualna ocena ryzyka.
+
+4. **Ciąża i Efluelda — wysoka.** Ogólna reguła ciąży dopuszcza przejście do pełnej oceny, ale nie rozróżnia produktu. Efluelda jest wskazana wyłącznie u dorosłych ≥60 lat, a jej ChPL zaznacza brak klinicznej oceny w ciąży i ograniczone dane dla wysokiej dawki. Po wyborze Efluelda ciąża wymaga odrębnej weryfikacji, a nie odziedziczenia ogólnej reguły dla standardowych dawek. Vaxigrip ma osobne wskazanie w ciąży, a Influvac dopuszcza stosowanie inaktywowanej szczepionki w każdym trymestrze.
+
+5. **GBS — wysoka.** Reguła jest poprawna kierunkowo dla Vaxigrip i Efluelda, których ChPL wymagają oceny korzyści/ryzyka przy GBS do 6 tygodni po wcześniejszym szczepieniu. Nie należy bez potwierdzenia przypisywać identycznego sformułowania Influvac; trzeba rozdzielić warunki według produktu i zamknąć weryfikację całego punktu 4.4.
+
+6. **Koadministracja — średnia.** Algorytm podaje ogólną możliwość podania z innymi szczepionkami, ale ChPL różnią się opisem danych. Influvac wymaga różnych kończyn; Vaxigrip podaje konkretne dane o jednoczesnym stosowaniu z wybranymi szczepionkami i różne miejsca/strzykawki; Efluelda zaleca oddzielne kończyny i wskazuje ograniczone dane dotyczące jednoczesnego podania z określoną szczepionką COVID-19. Reguła powinna być zależna od wybranego produktu i współpodawanego preparatu.
+
+7. **Ostra choroba — średnia.** ChPL Influvac mówi o chorobie przebiegającej z gorączką lub ostrym zakażeniu; Vaxigrip i Efluelda o ostrej chorobie z gorączką. Doprecyzować regułę produktu, nie stosować jednego skrótu dla wszystkich.
+
+8. **Zakres pediatryczny — informacyjna.** Algorytm jest dla dorosłych, więc nie musi implementować pediatrycznych schematów. Powinien jednak jasno oznaczać, że dziecko jest poza zakresem modułu; obecny opis nie zastępuje pełnego schematu pediatrycznego.
+
+9. **Źródła w kodzie — wysoka.** Moduł wskazuje starszą ChPL Influvac oraz nieoficjalne strony jako źródła Vaxigrip i Efluelda. Zastąpić je oficjalnymi sezonowymi PDF z listy NIZP PZH/URPL i przechowywać datę wersji sezonowej.
+
+10. **Dawka w tym sezonie — niska/średnia.** Obecna reguła odpowiedzi „tak” bezpiecznie kieruje do weryfikacji. Doprecyzować, że rutynowe zalecenie dla dorosłych to jedna dawka na sezon, ale nie wyciągać automatycznego wniosku o kolejnym podaniu bez weryfikacji dokumentacji i szczególnego wskazania.
+
+### Decyzja audytowa
+
+**Status: NIE ZATWIERDZAĆ algorytmu grypy w obecnej postaci.** Główny problem to brak rozdzielonych ścieżek produktowych oraz zbyt szerokie reguły dla alergii na jajo, ciąży i zaburzeń krzepnięcia.
+
+### Plan poprawek
+- pozostawić wspólny przesiew dorosłego, ale dodać obowiązkowy wybór dokładnego produktu i sezonu;
+- zdefiniować osobne profile: Influvac, Vaxigrip, Efluelda;
+- uzależnić wskazania wiekowe, ciążę, GBS, alergeny, drogę podania i koadministrację od produktu;
+- rozdzielić alergię pokarmową na jajo, potwierdzoną alergię na składnik szczepionki i anafilaksję po poprzedniej dawce;
+- dla ryzyka krwawienia rozważać SC tylko wtedy, gdy dopuszcza ją ChPL wybranego produktu i procedura punktu;
+- zaktualizować źródła i dodać testy dla wszystkich trzech wariantów.
+
+**Nie wprowadzono jeszcze zmian w kodzie algorytmu grypy.** To etap audytu i specyfikacji poprawek. Status pozostaje `draft_requires_pharmacist_review`.
