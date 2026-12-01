@@ -529,3 +529,16 @@ Krytyczne braki: odrębny algorytm produktu i wskazania na oba wirusy; rozdziele
 Źródło pierwotne: EMA, polska ChPL Twinrix Adult, aktualizacja 04.08.2026: https://www.ema.europa.eu/pl/documents/product-information/twinrix-adult-epar-product-information_pl.pdf ; strona GSK Polska: https://pl.gsk.com/pl-pl/produkty/szczepionki/twinrix-adult/.
 
 **Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: brak implementacji, wymaga odrębnego algorytmu i walidacji klinicznej.
+
+
+## 30. Szczegółowy audyt PEP HBV — profilaktyka poekspozycyjna
+
+Pełny raport: [2026-12-01-hepatitis-b-post-exposure.md](./2026-12-01-hepatitis-b-post-exposure.md).
+
+**Decyzja: BRAK ALGORYTMU PEP HBV.** W `src/data/qualificationAlgorithms.ts` rejestr `postExposureQualificationAlgorithms` zawiera wyłącznie PEP tężca. Brak odrębnej ścieżki HBV, mimo że PSO 2027 (GIS, komunikat z 28.10.2026, Dz. Urz. MZ poz. 77) publikuje krajową tabelę zależną od statusu HBsAg źródła i odporności osoby eksponowanej.
+
+Kluczowe wymagania: rozpoznanie ekspozycji i dokładnego czasu; status źródła HBsAg (+/−/nieznany), badania anty-HBc total; u osoby eksponowanej HBsAg, anty-HBc total i odpowiednio anty-HBs; rozróżnienie osoby nieszczepionej, częściowo/pełnie szczepionej, udokumentowanego respondera (≥10 mIU/ml), osoby z anty-HBs <10 lub nieoznaczonym oraz potwierdzonego non-respondera po wielu cyklach; reguły HBIG 1 dawka lub 2 dawki w odstępie miesiąca; pilne przekierowanie i ocena równoległa HIV/HCV. PSO 2027 wskazuje rozpoczęcie szczepienia optymalnie w 12–24 h, maksymalnie do 7 dni; nie wolno traktować tego jako czasu bezpiecznego oczekiwania. PGE HBV 2026 rozszerza ocenę o HBsAg/anty-HBc u źródła i osoby eksponowanej oraz szczególne sytuacje immunosupresji.
+
+Źródła: PSO 2027 — https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d ; PGE HBV 2026 — https://www.pteilchz.org.pl/wp-content/uploads/2026/09/PGE-HBV-2026.pdf ; CDC occupational guidance — https://www.cdc.gov/hepatitis-b/hcp/infection-control/.
+
+**Kod niezmieniony; testów/builda nie uruchamiano.** Wdrożenie wymaga osobnego algorytmu, przeglądu rozbieżności PSO/PGE i walidacji przez specjalistę.
