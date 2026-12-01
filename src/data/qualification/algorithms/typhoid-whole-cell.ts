@@ -158,7 +158,7 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
           { questionId: q("immunosuppression"), answer: "no" },
           { questionId: q("component-allergy"), answer: "no" },
           { questionId: q("exposure"), answer: "no" },
-          ...(config.includesTetanus ? [{ questionId: q("tetanus-history"), answer: "no" }] : []),
+          ...(config.includesTetanus ? [{ questionId: q("tetanus-history"), answer: "no" as const }] : []),
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
