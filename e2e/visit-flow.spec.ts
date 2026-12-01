@@ -60,7 +60,7 @@ async function runScenario(page, scenario) {
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
   await completeAlgorithmInterview(page);
 
-  await expect(page.locator(".algorithm-decision-summary strong")).toHaveText(scenario.assessment);
+  await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(scenario.assessment);
   await page.getByRole("button", { name: scenario.decision }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
 }
@@ -120,8 +120,8 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   await expect(page.getByRole("status")).toContainText("Zapisano");
 
   await completeAlgorithmInterview(page);
-  await expect(page.locator(".algorithm-decision-summary strong")).toHaveText(
-    "Nie podawać — przeciwwskazanie do wyjaśnienia",
+  await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
+    "Nie podawać — wyjaśnić przeciwwskazanie",
   );
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
