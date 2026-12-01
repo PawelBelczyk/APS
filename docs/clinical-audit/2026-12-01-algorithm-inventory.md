@@ -542,3 +542,10 @@ Kluczowe wymagania: rozpoznanie ekspozycji i dokładnego czasu; status źródła
 Źródła: PSO 2027 — https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d ; PGE HBV 2026 — https://www.pteilchz.org.pl/wp-content/uploads/2026/09/PGE-HBV-2026.pdf ; CDC occupational guidance — https://www.cdc.gov/hepatitis-b/hcp/infection-control/.
 
 **Kod niezmieniony; testów/builda nie uruchamiano.** Wdrożenie wymaga osobnego algorytmu, przeglądu rozbieżności PSO/PGE i walidacji przez specjalistę.
+
+
+## 30. Profilaktyka poekspozycyjna WZW A (HAV) — 2026-12-01
+
+**Raport:** [2026-12-01-hepatitis-a-post-exposure.md](https://github.com/PawelBelczyk/APS/blob/main/docs/clinical-audit/2026-12-01-hepatitis-a-post-exposure.md)
+
+**Werdykt: NIE ZATWIERDZONO.** W repozytorium brak odrębnego algorytmu PEP HAV; obecny `hepatitis-a-adults` jest wyłącznie szkieletem rutynowego szczepienia. PSO 2027 wymaga odrębnej ścieżki: bliski kontakt z chorym, jedna dawka szczepionki w ciągu 14 dni, dawka uzupełniająca po ≥6 miesiącach dla długotrwałej odporności, możliwość stosowania zamiennie inaktywowanych szczepionek różnych producentów oraz rozważenie immunoglobuliny u niemowląt, osób z przewlekłą chorobą wątroby, immunosupresją lub przeciwwskazaniem do szczepienia. PSO nie określa dawki IG — nie wolno przenosić dawki CDC jako polskiego standardu bez potwierdzenia. Twinrix nie powinien być używany jako PEP HAV. Wymagane: osobny model ekspozycji i okna 14 dni, ocena odporności i czynników ryzyka, pilne skierowanie do oceny medycznej oraz testy graniczne. Kod bez zmian; testy/build nieuruchomione.
