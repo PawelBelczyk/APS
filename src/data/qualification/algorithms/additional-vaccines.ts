@@ -421,33 +421,6 @@ export const typhoidVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
   },
 ];
-export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "meningococcal-b-adults", vaccine: "Meningokoki grupy B (MenB)",
-    product: "Szczepionka MenB — produkt do potwierdzenia",
-    vaccineType: "recombinant",
-    summary: "Przesiew przed szczepieniem przeciw meningokokom grupy B. Wskazania zależą od wieku, czynników ryzyka, sytuacji epidemiologicznej i konkretnego produktu; schematy MenB nie są zamienne między preparatami.",
-    extraQuestion: "Czy pacjent należy do grupy, której zaleca się szczepienie MenB, lub ma inne wskazanie epidemiologiczne/indywidualne?",
-    extraPurpose: "Ustal asplenię, niedobory dopełniacza, leczenie inhibitorami dopełniacza, ekspozycję zawodową, ognisko epidemiczne i planowane podróże. Zweryfikuj wskazanie oraz schemat dla konkretnego preparatu.",
-    sources: registrySources,
-  }),
-];
-
-export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "meningococcal-acwy-adults", vaccine: "Meningokoki grup A, C, W, Y (MenACWY)",
-    product: "Szczepionka MenACWY — produkt do potwierdzenia",
-    vaccineType: "conjugate",
-    summary: "Przesiew przed szczepieniem skoniugowaną szczepionką MenACWY. Ustal wskazanie, wcześniejsze dawki, rodzaj preparatu i ewentualne dawki przypominające; nie utożsamiaj MenACWY z MenB.",
-    extraQuestion: "Czy pacjent ma wskazanie do szczepienia MenACWY, np. z powodu czynników ryzyka, podróży lub wymagań epidemiologicznych?",
-    extraPurpose: "Ustal asplenię, niedobory dopełniacza, leczenie inhibitorami dopełniacza, ekspozycję, podróż i wymagania wjazdowe. Potwierdź konkretny serogrupowy zakres preparatu.",
-    sources: [
-      ...registrySources,
-      { label: "WHO — Meningococcal disease", url: "https://www.who.int/news-room/fact-sheets/detail/meningitis", sections: ["meningococcal disease prevention"] },
-    ],
-  }),
-];
-
 /**
  * Vivotif (Ty21a) is intentionally separate from injectable Typhim Vi.
  * Product-specific rules are based on the Polish SmPC linked below.
