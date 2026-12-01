@@ -159,7 +159,7 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
         id: "flu-bleeding-risk",
         when: [{ questionId: "bleeding-risk", answer: "yes" }],
         outcome: "medical_review",
-        explanation: "Szczepionkę podaje się domięśniowo. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym oceń ryzyko krwawienia i zastosuj środki ostrożności właściwe dla iniekcji domięśniowej.",
+        explanation: "Standardowo podaje się domięśniowo; niektóre produkty dopuszczają także głębokie podanie podskórne. Przy małopłytkowości, zaburzeniach krzepnięcia lub leczeniu przeciwkrzepliwym sprawdź drogę podania w ChPL konkretnego preparatu i oceń ryzyko krwawienia.",
         source: "ChPL konkretnego preparatu, punkt 4.4.",
       },
       {
@@ -251,9 +251,15 @@ type InfluenzaProductConfig = {
 };
 
 function buildInfluenzaProductAlgorithm(config: InfluenzaProductConfig): QualificationAlgorithm {
-  const productQuestions = config.highDose ? [] : [];
-  const productRules = config.highDose
-    ? [
+  const productRules = [
+        {
+          id: `${config.id}-egg-allergy`,
+          when: [{ questionId: "egg-allergy-flu", answer: "yes" as const }],
+          outcome: "medical_review" as const,
+          explanation: `ChPL ${config.product} wymienia nadwrażliwość na pozostałości procesu wytwarzania (w tym białka jaja i inne składniki) jako przeciwwskazanie, natomiast zalecenia ogólne dla szczepień przeciw grypie wymagają indywidualnej interpretacji alergii na jajo. Nie rozstrzygaj automatycznie — zweryfikuj konkretną reakcję, ChPL i aktualne zalecenia.`,
+          source: `ChPL ${config.product} 2026/2027, punkt 4.3; NIZP PZH — profilaktyka grypy 2026/2027.`,
+        },
+        ...(config.highDose ? [
         {
           id: "efluelda-under-60",
           when: [{ questionId: "age-60-plus-flu", answer: "no" as const }],
@@ -268,22 +274,15 @@ function buildInfluenzaProductAlgorithm(config: InfluenzaProductConfig): Qualifi
           explanation: "Dane kliniczne dotyczące szczepionki wysokodawkowej Efluelda w ciąży są ograniczone. Preferuj standardową dawkę inaktywowanej szczepionki przeciw grypie; decyzję o Efluelda pozostaw indywidualnej ocenie klinicznej.",
           source: "ChPL Efluelda 2026/2027, punkt 4.6.",
         },
-        {
-          id: "efluelda-egg-allergy",
-          when: [{ questionId: "egg-allergy-flu", answer: "yes" as const }],
-          outcome: "medical_review" as const,
-          explanation: "ChPL Efluelda wymienia nadwrażliwość na pozostałości jaja/białka kurze jako przeciwwskazanie, podczas gdy zalecenia ogólne dla szczepień przeciw grypie nie traktują samej alergii na jajo jako bezwzględnego zakazu. Wymagana jest indywidualna ocena i sprawdzenie aktualnych zaleceń oraz ChPL.",
-          source: "ChPL Efluelda 2026/2027, punkt 4.3; NIZP PZH — profilaktyka grypy 2026/2027.",
-        },
-      ]
-    : [];
+      ] : []),
+      ];
   return {
     ...influenzaBaseAlgorithm,
     id: config.id,
     product: config.product,
     productId: config.productId,
     version: "1.0.0",
-    questions: [...influenzaBaseAlgorithm.questions, ...productQuestions],
+    questions: influenzaBaseAlgorithm.questions,
     rules: [...influenzaBaseAlgorithm.rules, ...productRules],
     alwaysVerify: [...influenzaBaseAlgorithm.alwaysVerify, ...config.notes],
     sources: [
