@@ -159,9 +159,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Błonica, tężec, krztusiec i poliomyelitis (Tdap-IPV)",
     legalScope: "Błonica, tężec, krztusiec, poliomyelitis — szczepionka skojarzona; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2026-02-01",
-    algorithmIds: ["tdap-ipv-adults"],
+    algorithmIds: ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Istnieje generyczny szkic. Wymaga konkretnego produktu i odrębnej walidacji wszystkich czterech składników.",
+    coverageNote: "Dodano odrębne ścieżki Adacel Polio i Boostrix Polio z osobnymi ChPL. Nadal nie obejmuje wszystkich preparatów DTaP-IPV wymienianych w wykazach i nie stanowi kompletnej ścieżki dla całego katalogu produktów.",
   },
   {
     officialPosition: 16,
