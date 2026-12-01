@@ -213,7 +213,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Stamaril jest żywą szczepionką 17D-204; dawka po rekonstytucji: 0,5 ml.",
       "Dorośli: jedna dawka podstawowa; podać co najmniej 10 dni przed przyjazdem do obszaru ryzyka.",
       "Certyfikat po pierwszej dawce staje się ważny po 10 dniach; zgodnie z IHR jest co do zasady ważny dożywotnio. Nie powtarzaj dawki rutynowo bez wskazania.",
-      "Szczepienie i wpis do Międzynarodowej Książeczki Szczepień wykonuje zatwierdzone przez WHO centrum szczepień przeciw żółtej gorączce; algorytm nie przyznaje uprawnień punktowi.",
+      "Szczepienie i wpis do Międzynarodowej Książeczki Szczepień wykonuje zatwierdzonego przez WHO centrum szczepień przeciw żółtej gorączce; algorytm nie przyznaje uprawnień punktowi.",
       "U osób ≥60 lat zwiększone jest ryzyko YEL-AND i YEL-AVD; szczepić tylko przy znaczącym i nieuniknionym ryzyku transmisji.",
       "Przeciwwskazania obejmują nadwrażliwość na składniki/jaja/białka kurze, ciężką reakcję po poprzedniej dawce, niedobory odporności, zaburzenia grasicy/tymektomię i umiarkowaną lub ciężką ostrą chorobę gorączkową.",
       "Ciąża i karmienie piersią: unikać, chyba że szczepienie jest bezwzględnie konieczne po ocenie ryzyka/korzyści; w razie konieczności w laktacji ChPL zaleca przerwanie karmienia przez co najmniej 2 tygodnie.",
