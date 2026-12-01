@@ -352,18 +352,6 @@ export const twinrixAdultAlgorithm: QualificationAlgorithm = {
   ],
 };
 
-export const tetanusDiphtheriaVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "td-adult-booster", vaccine: "Błonica i tężec (Td)",
-    product: "Szczepionka Td — produkt do wyboru",
-    vaccineType: "inactivated",
-    summary: "Rutynowe szczepienie przypominające przeciw błonicy i tężcowi u dorosłych. Nie zastępuje indywidualnego postępowania po zranieniu ani schematu uzupełniającego przy nieznanej historii szczepień.",
-    extraQuestion: "Czy zbliża się termin dawki przypominającej przeciw błonicy i tężcowi lub istnieje wskazanie do uzupełnienia szczepień?",
-    extraPurpose: "Ustal datę ostatniej dawki, pełność szczepienia podstawowego, rodzaj poprzedniego preparatu oraz czy sytuacja dotyczy rutynowej profilaktyki, czy ekspozycji/zranienia.",
-    sources: registrySources,
-  }),
-];
-
 export const typhoidVaccineAlgorithms: QualificationAlgorithm[] = [
   {
     id: "typhoid-adults",
