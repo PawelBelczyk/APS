@@ -42,9 +42,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Grypa",
     legalScope: "Grypa — osoby po ukończeniu 18. roku życia, schemat jednodawkowy realizowany cyklicznie w każdym sezonie jesienno-zimowym",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["influenza-adults"],
-    coverage: "algorithm_present_needs_validation",
-    coverageNote: "Jeden algorytm obejmuje rodzinę preparatów; trzeba zachować wybór konkretnego produktu i sezonu.",
+    algorithmIds: ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Dodano odrębne ścieżki sezonowe 2026/2027 dla Influvac, Vaxigrip i wysokodawkowej Efluelda (≥60 lat). Katalog wymaga aktualizacji co sezon i walidacji wszystkich dostępnych produktów oraz odpłatności.",
   },
   {
     officialPosition: 3,
