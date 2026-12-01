@@ -77,6 +77,12 @@ function buildTdapIpvAlgorithm(config: TdapIpvProduct): QualificationAlgorithm {
         purpose: "Odpowiedź immunologiczna może być obniżona. HIV samo w sobie nie jest przeciwwskazaniem; decyzja zależy od stanu klinicznego i aktualnych zaleceń.",
       },
       {
+        id: "pregnancy",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka jest w ciąży?",
+        purpose: "ChPL Adacel Polio i Boostrix Polio dopuszczają stosowanie w drugim i trzecim trymestrze zgodnie z oficjalnymi zaleceniami. Ustal ciążę i trymestr przed dalszą kwalifikacją.",
+      },
+      {
         id: q("pregnancy-trimester"),
         evidenceRequirement: "documented",
         text: "Jeśli pacjentka jest w ciąży, czy jest to drugi lub trzeci trymestr?",
