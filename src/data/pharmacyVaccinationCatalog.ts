@@ -141,9 +141,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Ospa wietrzna",
     legalScope: "Ospa wietrzna — osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2026-02-01",
-    algorithmIds: ["varicella-adults"],
+    algorithmIds: ["varicella-adults", "varicella-varivax-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktową ścieżkę Varilrix z odrębnym schematem, przeciwwskazaniami i środkami ostrożności. Brakuje jeszcze odrębnej ścieżki Varivax i końcowej walidacji; nie przenosić automatycznie ChPL między produktami.",
+    coverageNote: "Dodano odrębne ścieżki Varilrix i Varivax z osobnymi schematami i ChPL. Pozycja pozostaje częściowa do końcowej walidacji klinicznej, sprawdzenia aktualnej dostępności produktów i pełnych przypadków brzegowych.",
   },
   {
     officialPosition: 14,
