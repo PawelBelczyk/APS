@@ -309,7 +309,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     productId: "prevenar20-epar",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf",
     notes: [
-      "Prevenar 20: jedna dawka 0,5 ml domięśniowo u dorosłych. Nie przenoś schematów PPSV23 na PCV20.",
+      "Prevenar 20: 20 serotypów; jedna dawka 0,5 ml domięśniowo u dorosłych. Nie przenoś schematów PPSV23 na PCV20.",
       "Po pojedynczej dawce PCV20 rutynowa dawka PPSV23 nie jest standardowym dalszym elementem schematu; sprawdź PSO 2027 i aktualne zalecenia dla konkretnej grupy ryzyka.",
       "Przed podaniem sprawdź wcześniejsze PCV13/PCV15/PCV20/PCV21/PPSV23 i odstępy; algorytm wspólny zawiera reguły historii produktu.",
     ],
@@ -331,7 +331,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     productId: "prevenar13-epar",
     chplUrl: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13",
     notes: [
-      "Prevenar 13: jedna dawka 0,5 ml domięśniowo u dorosłych. Współczesne zalecenia mogą preferować PCV20 lub PCV21; wybór zależy od PSO, refundacji i historii szczepień.",
+      "Prevenar 13: 13 serotypów; jedna dawka 0,5 ml domięśniowo u dorosłych. Współczesne zalecenia mogą preferować PCV20 lub PCV21; wybór zależy od PSO, refundacji i historii szczepień.",
       "Po PCV13 dalszy schemat może wymagać PCV20/PCV21 lub PPSV23 po odpowiednim odstępie; stosuj algorytm historii szczepień i PSO 2027.",
     ],
   }),
@@ -341,7 +341,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     productId: "pneumovax-23-21888",
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic",
     notes: [
-      "Pneumovax 23: jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
+      "Pneumovax 23: 23 serotypy; jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
       "U wybranych pacjentów wysokiego ryzyka, zwłaszcza w podeszłym wieku, ChPL dopuszcza rozważenie ponownego szczepienia po co najmniej 3 latach; nie stosuj go automatycznie u wszystkich dorosłych.",
       "Po wcześniejszym PCV odstępy i wskazanie do PPSV23 zależą od konkretnego schematu PSO i grupy ryzyka.",
     ],
