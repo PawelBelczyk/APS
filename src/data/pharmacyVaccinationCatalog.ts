@@ -123,9 +123,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "WZW A i WZW B",
     legalScope: "WZW A lub WZW B — szczepionka monowalentna lub skojarzona; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["hepatitis-a-adults", "hepatitis-b-adults", "twinrix-adult"],
+    algorithmIds: ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "twinrix-adult"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktowe ścieżki Havrix Adult, Engerix B 20 µg i Twinrix Adult. Nadal nie jest to pełne pokrycie wszystkich dostępnych produktów ani schematów; wymagane są dalsze walidacje i rozszerzenia.",
+    coverageNote: "Dodano produktowe ścieżki Havrix Adult, Avaxim 160 U, Engerix B 20 µg i Twinrix Adult. Nadal nie jest to pełne pokrycie wszystkich dostępnych produktów ani schematów; wymagane są dalsze walidacje i rozszerzenia.",
   },
   {
     officialPosition: 12,
