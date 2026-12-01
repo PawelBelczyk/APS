@@ -577,3 +577,16 @@ Kluczowe wymagania: rozpoznanie ekspozycji i dokładnego czasu; status źródła
 **Raport:** [2026-12-01-measles-post-exposure.md](https://github.com/PawelBelczyk/APS/blob/main/docs/clinical-audit/2026-12-01-measles-post-exposure.md)
 
 **Werdykt: NIE ZATWIERDZONO — brak odrębnej ścieżki PEP.** W repozytorium istnieje `priorix-mmr`, ale jest to algorytm rutynowy dla dorosłych (`pathway: routine`), bez daty/typu ekspozycji, oceny zakaźności źródła, ścieżki immunoglobuliny i pilnego postępowania epidemiologicznego. PSO 2027, część II.F: MMR w ciągu 72 h; jedna dawka poekspozycyjna, a u dotychczas nieszczepionych druga po ≥4 tygodniach. Przy przeciwwskazaniach (dzieci <9 m.ż., ciąża, niedobór odporności) immunoglobulina jak najszybciej, maksymalnie do 6 dni od ekspozycji. **Korekta:** PSO 2027 nie ustanawia 10-dniowego okna; wcześniejsze sformułowanie o 10 dniach było błędne. NIZP PZH wymienia dowody odporności: 2 udokumentowane dawki, swoiste IgG lub laboratoryjnie potwierdzona odra. Nie kodować dawek immunoglobuliny i okresów odroczenia MMR z materiału PZH z 2022 r. jako aktualnego standardu bez walidacji. APS nie powinien samodzielnie ustalać kwarantanny/wyłączenia z pracy. Kod bez zmian; testy/build nieuruchomione.
+
+
+## 35. Błonica — profilaktyka poekspozycyjna (PEP) — 2026-12-01
+
+**Raport:** [2026-12-01-diphtheria-post-exposure.md](https://github.com/PawelBelczyk/APS/blob/main/docs/clinical-audit/2026-12-01-diphtheria-post-exposure.md)
+
+**Werdykt: NIE ZATWIERDZONO — brak odrębnego algorytmu PEP błonicy.** Rejestr PEP zawiera wyłącznie tężec. Istniejący `td-adult-booster` jest rutynowym szkieletem Td, a nie ścieżką kontaktową. PSO 2027, część I.C, ustanawia obowiązek szczepienia osób narażonych, które miały styczność z chorym na błonicę; wskazuje Td, a przy indywidualnych wskazaniach klinicznych monowalentną szczepionkę przeciw błonicy. Liczbę dawek i schemat należy ustalać według ChPL i zaleceń lekarza.
+
+Polska publikacja epidemiologiczna (Przegląd Epidemiologiczny 2025;79(2)) opisuje dla bliskich kontaktów wymazy z nosa i gardła, antybiotykową profilaktykę penicyliną benzatynową lub erytromycyną 7–10 dni oraz uzupełnienie szczepienia. CDC również zaleca antybiotykową PEP i szczepienie bliskich kontaktów niezależnie od statusu szczepienia; nie należy jednak przenosić automatycznie amerykańskich reguł do polskiego algorytmu. Antytoksyna jest leczeniem chorego, nie rutynową PEP kontaktów. Wymagane: definicja ekspozycji i bliskiego kontaktu, rozróżnienie postaci oddechowej/skórnej, objawy alarmowe i pilne skierowanie, nadzór PPIS, wymazy, udokumentowana historia szczepień oraz osobne ścieżki decyzji o antybiotyku i Td/d. Nie kodować dawkowania antybiotyków ani kwarantanny bez zatwierdzonego polskiego protokołu.
+
+**Kod niezmieniony; testów/builda nie uruchamiano.** Status: brak PEP błonicy; wymagana niezależna walidacja kliniczna.
+
+Źródła: PSO 2027 https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60 ; GIS https://www.gov.pl/web/gis/blonica--choroba-leczenie-i-zapobieganie ; WSSE Warszawa https://www.gov.pl/web/wsse-warszawa/blonica ; Przegląd Epidemiologiczny 2025 https://www.przeglepidemiol.pzh.gov.pl/pdf-208640-127435 ; CDC https://www.cdc.gov/diphtheria/hcp/clinical-guidance/index.html.
