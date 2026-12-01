@@ -501,3 +501,18 @@ Pełny raport: [2026-12-01-hepatitis-a-havrix-avaxim.md](./2026-12-01-hepatitis-
 Źródła: RPL ChPL Havrix https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/22429/characteristic ; RPL ChPL Avaxim https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/19567/characteristic ; NIZP PZH, Przewodnik po szczepieniach dorosłych, wyd. 3 (2025): https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf.
 
 **Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `draft_requires_pharmacist_review`. Twinrix (HAV/HBV) i profilaktyka poekspozycyjna HAV wymagają osobnych algorytmów.
+
+
+## 28. Szczegółowy audyt WZW B u dorosłych — Engerix B, Euvax B, HBVaxPro
+
+Pełny raport: [2026-12-01-hepatitis-b.md](./2026-12-01-hepatitis-b.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu WZW B.** Moduł w `additional-vaccines.ts` jest generowany przez `createDraft()`, ma placeholder produktu i ogólne pytanie o wskazanie/historię dawek. Nie ma wyboru preparatu, schematów zależnych od produktu, odrębnej obsługi PChN/dializ, monitorowania anty-HBs, rozpoznania aktywnego zakażenia ani ścieżki PEP/HBIG.
+
+Najważniejsze różnice: Engerix B 20 µg ma standard 0-1-6, przyspieszone 0-1-2-12 oraz w wyjątkowych sytuacjach 0-7-21-12; w niewydolności nerek ChPL opisuje 4 podwójne dawki 2×20 µg w 0-1-2-6. Euvax B 20 µg ma standard 0-1-6, a PZH opisuje dla PChN schemat 0-1-2-12. HBVaxPro 10 µg ma 0-1-6 lub 0-1-2-12, z własnymi regułami dawki dodatkowej i serologii. HBVaxPro 40 µg i Fendrix to odrębne ścieżki dla pacjentów przed dializą/dializowanych i nie mogą być automatycznie utożsamiane z dawkami standardowymi.
+
+Krytyczne wymagania: wybór produktu i dokładnej dawki/objętości; pełna historia dawek z datami i źródłem; bezpieczne rozpoznanie HBsAg dodatniego/podejrzenia aktywnego zakażenia; odróżnienie standardowego szczepienia od PEP/HBIG; test anty-HBs w grupach ryzyka (zwykle 4–6 tygodni po cyklu) i monitoring u dializowanych co 6–12 miesięcy; osobne reguły dla immunosupresji/transplantacji, chorób wątroby, alergii, ciąży/laktacji i drogi podania. Nie zakładać zamienności wszystkich preparatów ani przenosić drogi SC z Engerix/HBVaxPro na Euvax.
+
+Źródła: RPL ChPL Engerix B https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19604/characteristic ; EMA HBVaxPro https://www.ema.europa.eu/pl/medicines/human/EPAR/hbvaxpro ; NIZP PZH, Przewodnik po szczepieniach dorosłych, wyd. 3 (2025) https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf ; lista szczepionek PZH (aktualizacja 24.11.2026) https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/ ; Fendrix ChPL oparta na informacji EMA https://med-ulotka.pl/fendrix-269044/charakterystyka-produktu-leczniczego.
+
+**Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `draft_requires_pharmacist_review`. Twinrix (HAV/HBV) i PEP HBV wymagają odrębnych algorytmów.
