@@ -198,7 +198,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         explanation: `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.dose}; ${config.schedule} Przejdź do pełnej oceny, potwierdź historię, wskazanie, serologię, ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
-    ],
+    ] as QualificationAlgorithm["rules"],
     alwaysVerify: [
       `Aktualna polska ChPL ${config.product}, produkt ${config.productId}, punkty 4.1–4.6 i 6.4–6.6.`,
       `Dawka dla dorosłych: ${config.dose}.`,
