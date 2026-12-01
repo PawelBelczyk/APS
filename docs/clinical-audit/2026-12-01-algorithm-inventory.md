@@ -212,3 +212,42 @@ Sprawdzone punkty:
 | Identyfikowalność | Niepełny | Dodać zapis nazwy i numeru serii. |
 
 **Wynik Gardasil 9: częściowo zgodny.** Schematy wieku i kontynuacja tym samym produktem są zasadniczo odzwierciedlone. Do poprawy: wyświetlenie minimalnych odstępów, koadministracja, okres po produktach krwiopochodnych, nieprzesadne blokowanie immunosupresji/krzepnięcia oraz identyfikowalność. Cervarix pozostaje osobnym zadaniem walidacyjnym — nie przenosić automatycznie ustaleń Gardasil 9 na Cervarix.
+
+
+## 10. Szczegółowa walidacja ChPL — RSV: Abrysvo i Arexvy
+
+Źródła pierwotne:
+- Abrysvo: https://www.ema.europa.eu/pl/medicines/human/EPAR/abrysvo (informacja produktowa zaktualizowana 14.09.2026)
+- Arexvy: https://www.ema.europa.eu/en/medicines/human/EPAR/arexvy (informacja produktowa zaktualizowana 20.08.2026)
+- Abrysvo ChPL, pełny tekst: https://www.ema.europa.eu/en/documents/product-information/abrysvo-epar-product-information_en.pdf
+
+### Abrysvo — punkty ChPL
+
+- **4.1:** dwa odrębne wskazania: aktywne uodparnianie osób ≥18 lat oraz szczepienie ciężarnych w celu biernej ochrony niemowląt od urodzenia do 6. miesiąca życia.
+- **4.2:** ciężarna — pojedyncza dawka 0,5 ml między 24. a 36. tygodniem ciąży; dorosły ≥18 lat — pojedyncza dawka 0,5 ml; potrzeba ponownego szczepienia nie została ustalona. Także osoby z immunosupresją otrzymują pojedynczą dawkę; potrzeba drugiej dawki nie została ustalona.
+- **4.2:** wyłącznie domięśniowo w mięsień naramienny; nie mieszać z innymi szczepionkami/produktami.
+- **4.3:** przeciwwskazaniem jest nadwrażliwość na substancję czynną lub składniki.
+- **4.4:** odroczyć przy ostrej chorobie gorączkowej; łagodne przeziębienie nie wymaga odroczenia. Ostrożność przy trombocytopenii/zaburzeniach krzepnięcia z powodu IM. Skuteczność może być niższa przy immunosupresji. Wymagana identyfikowalność: nazwa i numer serii.
+- **4.5:** można podawać jednocześnie ze szczepionkami przeciw grypie sezonowej i szczepionkami mRNA przeciw COVID-19. Zalecany minimalny odstęp 2 tygodni od Tdap; odpowiedź na komponenty krztuścowe była niższa przy koadministracji, a kryterium non-inferiority nie zostało spełnione.
+- **4.6:** ciąża jest wskazaniem do stosowania w oknie 24–36 tygodni; karmienie piersią — brak pewności, czy szczepionka przenika do mleka, ale brak wykazanych niekorzystnych skutków u karmionych niemowląt.
+
+### Arexvy — istotna zmiana wskazania
+
+EMA zatwierdziła rozszerzenie wskazania Arexvy na osoby dorosłe ≥18 lat ze zwiększonym ryzykiem choroby RSV (zmiana informacji produktowej w 2026 r.). Nie wolno utrzymywać uproszczonej reguły „Arexvy tylko ≥50 lat”. Dla osób 18–49 lat wymagane jest jednak udokumentowanie zwiększonego ryzyka i zgodność z oficjalnymi zaleceniami. Arexvy nie jest preparatem do szczepienia ciężarnych w celu biernej ochrony niemowląt — tę ścieżkę ma Abrysvo.
+
+### Ocena implementacji `rsv.ts`
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Oddzielenie Abrysvo i Arexvy | Dobre | Dwa osobne algorytmy i productId; zachować rozdzielenie. |
+| Abrysvo — ciąża 24–36 tyg. | Zasadniczo zgodny | Sprawdzić granice tygodni i sposób liczenia ukończonych tygodni; nie przenosić tej ścieżki do Arexvy. |
+| Abrysvo — dorośli ≥18 | Wymaga rozdzielenia | ChPL obejmuje dorosłych ≥18 lat, ale polskie rekomendacje/finansowanie mogą zawężać grupę. Interfejs musi osobno pokazać „wskazanie rejestracyjne” i „kryteria krajowe/finansowanie”. |
+| Abrysvo — immunosupresja | Zgodny | Nie jest automatycznym przeciwwskazaniem; ChPL dopuszcza pojedynczą dawkę, ale skuteczność może być niższa. |
+| Abrysvo — Tdap | Zgodny, doprecyzować | Zachować zalecany odstęp ≥2 tygodni i ostrzeżenie o niższej odpowiedzi na komponenty krztuścowe przy jednoczesnym podaniu. |
+| Abrysvo — ponowna dawka | Zgodny | ChPL nie ustala potrzeby ponownego szczepienia; historia poprzedniej dawki wymaga weryfikacji, nie automatycznego boostera. |
+| Arexvy — wiek 18–49 | Wymaga kontroli wersji | Kod ma ścieżkę dla zwiększonego ryzyka; potwierdzić, że aktualna ChPL i krajowe rekomendacje są odzwierciedlone i źródło nie jest starsze niż rozszerzenie wskazania. |
+| Arexvy — ciąża | Zgodny kierunkowo | Nie przenosić wskazania Abrysvo dla ciężarnych na Arexvy. |
+| Oba produkty — krzepnięcie | Wymaga doprecyzowania | ChPL wymaga ostrożności przy IM; samo zaburzenie krzepnięcia nie jest automatycznym przeciwwskazaniem. |
+| Oba produkty — identyfikowalność | Niepełny | Dodać obowiązkowy zapis nazwy i numeru serii. |
+
+**Wynik RSV: częściowo zgodny.** Struktura dwóch odrębnych produktów jest prawidłowa, a kluczowa różnica wskazań jest uchwycona. Do poprawy: wyraźne rozdzielenie wskazania rejestracyjnego od polskich rekomendacji/refundacji, kontrola granic wieku/tygodnia ciąży, szczegółowe warunki koadministracji Abrysvo z Tdap i identyfikowalność. Dla Arexvy obowiązkowo utrzymywać aktualność po rozszerzeniu wskazania na osoby ≥18 lat ze zwiększonym ryzykiem.
