@@ -43,11 +43,21 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.deepEqual(byPosition.get(9).algorithmIds, ["priorix-mmr", "mmr-m-m-rvaxpro-adults"]);
   assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-hbvaxpro-40-renal-adults", "hepatitis-b-fendrix-renal-adults", "twinrix-adult"]);
   assert.deepEqual(byPosition.get(14).algorithmIds, ["typhoid-adults", "typhoid-vivotif-adults", "typhoid-ty-whole-cell-adults", "typhoid-tyt-whole-cell-adults"]);
-  assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"]);
+  assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-fluarix-tetra-adults", "influenza-efluelda-adults"]);
   assert.deepEqual(byPosition.get(4).algorithmIds, ["td-adult-booster", "tetanus-tetana-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(10).algorithmIds, ["polio-ipv-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
   assert.deepEqual(byPosition.get(16).algorithmIds, ["meningococcal-b-bexsero-adults", "meningococcal-b-trumenba-adults"]);
   assert.deepEqual(byPosition.get(13).algorithmIds, ["varicella-adults", "varicella-varivax-adults"]);
   assert.deepEqual(byPosition.get(17).algorithmIds, ["meningococcal-acwy-menquadfi-adults", "meningococcal-acwy-menveo-adults", "meningococcal-acwy-nimenrix-adults"]);
+});
+
+test("Fluarix Tetra has a distinct adult product pathway and current-season safeguards", async () => {
+  const { qualificationAlgorithms } = await import("../src/data/qualificationAlgorithms.ts");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-fluarix-tetra-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.productId, "fluarix-tetra-40227");
+  assert.ok(algorithm.sources.some((source) => source.url.includes("/40227/characteristic")));
+  assert.ok(algorithm.alwaysVerify.some((item) => /sezonu 2026\/2027/.test(item)));
+  assert.ok(algorithm.alwaysVerify.some((item) => /dostępności handlowej/.test(item)));
 });
