@@ -401,3 +401,12 @@ Pełny raport: [2026-12-01-pertussis-tdap.md](./2026-12-01-pertussis-tdap.md).
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Tdap.** Wykryto brak rozróżnienia kilku ostrzeżeń i przeciwwskazań produktowych (w tym dodatkowego przeciwwskazania Boostrix po przejściowej trombocytopenii/powikłaniach neurologicznych po szczepieniu D/T), niepełną obsługę alternatywnej drogi SC przy ryzyku krwawienia oraz brak kontroli odstępu Tdap–RSV w ciąży (PSO 2027: standardowo ≥2 tygodnie, wyjątek po decyzji lekarza). Koadministracja i schemat uzupełniania niepełnej historii wymagają rozdzielenia dla Adacel i Boostrix.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+## 18. Szczegółowy audyt HPV — Cervarix
+
+Pełny raport: [2026-12-01-cervarix.md](./2026-12-01-cervarix.md).
+
+**Decyzja: NIE ZATWIERDZAĆ ścieżki Cervarix w obecnej postaci.** Schematy wieku i dawek są zasadniczo odzwierciedlone, ale algorytm nie uwzględnia elastycznych okien 3-dawkowych, prezentacji fiolki wielodawkowej i limitu 6 godzin od otwarcia, szczegółowej koadministracji oraz informacji dotyczącej karmienia piersią. Trzeba też rozdzielić wskazanie rejestracyjne od ograniczeń ścieżki aptecznej i programu finansowania.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
