@@ -448,19 +448,6 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   }),
 ];
 
-export const tdapIpvVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "tdap-ipv-adults", vaccine: "Błonica, tężec, krztusiec i poliomyelitis (Tdap-IPV)",
-    product: "Szczepionka skojarzona Tdap-IPV — produkt do potwierdzenia",
-    vaccineType: "mixed",
-    summary: "Odrębna ścieżka dla preparatu skojarzonego Tdap-IPV. Nie utożsamiaj jej z samym Tdap, Td ani monowalentnym IPV. Wskazanie i schemat zależą od konkretnego produktu oraz wcześniejszych dawek wszystkich składników.",
-    extraQuestion: "Czy pacjent ma wskazanie do dawki przypominającej lub uzupełniającej preparatem Tdap-IPV, np. z powodu niepełnego szczepienia albo podróży?",
-    extraPurpose: "Ustal osobno historię szczepień przeciw błonicy, tężcowi, krztuścowi i polio; sprawdź daty, preparaty, dawki i cel szczepienia. Nie składaj schematu z antygenów bez weryfikacji ChPL.",
-    sources: registrySources,
-  }),
-];
-
-
 /**
  * Vivotif (Ty21a) is intentionally separate from injectable Typhim Vi.
  * Product-specific rules are based on the Polish SmPC linked below.
