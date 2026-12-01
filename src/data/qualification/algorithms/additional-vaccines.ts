@@ -123,6 +123,87 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [
   }),
 ];
 
+
+/**
+ * Twinrix Adult — combined inactivated HAV + recombinant HBsAg vaccine.
+ * Product-specific routine pathway. Not a post-exposure prophylaxis algorithm.
+ * Status intentionally remains review-required until independent clinical review.
+ */
+export const twinrixAdultAlgorithm: QualificationAlgorithm = {
+  id: "twinrix-adult",
+  pathway: "routine",
+  vaccineType: "inactivated",
+  productId: "twinrix-adult",
+  vaccine: "WZW A + WZW B",
+  product: "Twinrix Adult",
+  version: "1.0.0",
+  checkedAt: "2026-12-01",
+  status: "draft_requires_pharmacist_review",
+  indicationSummary: "Czynne uodparnianie wcześniej nieuodpornionych dorosłych przeciw WZW A i WZW B, gdy występuje narażenie na oba wirusy. Preparat skojarzony zawiera inaktywowany HAV i rekombinowany HBsAg. Nie jest przeznaczony do profilaktyki poekspozycyjnej, np. po zakłuciu igłą.",
+  questions: [
+    ...commonQuestions.filter((question) => !["previous-dose", "acute-severe-illness", "severe-allergy-to-product", "uncertain-allergy-history", "bleeding-risk"].includes(question.id)),
+    { id: "twinrix-adult-18-plus", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjent ukończył 18 lat?", purpose: "Apteczna ścieżka APS dotyczy dorosłych. ChPL Twinrix Adult obejmuje osoby od ukończenia 16 lat, ale osoby niepełnoletnie wymagają odrębnej ścieżki." },
+    { id: "twinrix-dual-indication", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjent jest narażony zarówno na WZW A, jak i WZW B i nie ma udokumentowanego uodpornienia przeciw obu zakażeniom?", purpose: "Ustal ryzyko podróżne, zawodowe, medyczne i indywidualne. Preparat skojarzony jest wskazany u wcześniej nieuodpornionych osób narażonych na oba wirusy; jeśli wskazanie dotyczy tylko jednego wirusa, rozważ właściwy preparat monowalentny." },
+    { id: "twinrix-prior-vaccine", evidenceRequirement: "documented", text: "Czy pacjent otrzymał wcześniej jakiekolwiek dawki Twinrix lub szczepionek monowalentnych przeciw WZW A albo WZW B?", purpose: "Odtwórz nazwy produktów, daty i liczbę dawek. Rozpoczęty cykl Twinrix należy dokończyć tym samym preparatem. Nie zakładaj automatycznej zamienności po wcześniejszych dawkach monowalentnych." },
+    { id: "twinrix-schedule", evidenceRequirement: "patient_reported_allowed", text: "Czy wymagany jest wyjątkowy, przyspieszony schemat przed podróżą, ponieważ nie można zastosować schematu 0, 1 i 6 miesięcy?", purpose: "Schemat przyspieszony 0, 7, 21 dni jest przeznaczony wyłącznie dla wyjątkowych sytuacji u dorosłych; po nim zaleca się czwartą dawkę po 12 miesiącach od pierwszej." },
+    { id: "twinrix-hav-hbv-serology", evidenceRequirement: "documented", text: "Czy dostępne są wyniki badań serologicznych WZW A lub WZW B albo rozpoznanie przebytego/aktywnego zakażenia?", purpose: "Jeżeli wyniki są dostępne, zweryfikuj HBsAg, anty-HBc, anty-HBs i — zależnie od sytuacji — anty-HAV IgG w kontekście klinicznym. Nie interpretuj pojedynczego wyniku bez oceny lekarskiej; szczepionka nie leczy aktywnego zakażenia." },
+    { id: "twinrix-immunocompromise", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjent ma niedobór odporności, jest leczony immunosupresyjnie lub jest dializowany?", purpose: "ChPL wskazuje, że odpowiedź może być niewystarczająca, a standardowy cykl może nie zapewnić ochronnych mian. Wymaga planu badań serologicznych i ewentualnych dodatkowych dawek zgodnie z zaleceniami specjalistycznymi." },
+    { id: "twinrix-pregnancy", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjentka jest w ciąży lub może być w ciąży?", purpose: "ChPL zaleca odłożenie szczepienia do czasu po porodzie, o ile nie ma pilnej potrzeby uodpornienia matki przeciw HBV. Wymaga indywidualnej oceny korzyści i ryzyka." },
+    { id: "twinrix-breastfeeding", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjentka karmi piersią?", purpose: "Brak danych o przenikaniu szczepionki do mleka. Decyzję podejmuje się po uwzględnieniu korzyści karmienia piersią i korzyści szczepienia dla matki." },
+    { id: "twinrix-acute-fever", evidenceRequirement: "patient_reported_allowed", text: "Czy występuje obecnie ostra, ciężka choroba przebiegająca z gorączką?", purpose: "ChPL nakazuje odroczyć podanie podczas ostrej i ciężkiej choroby z gorączką. Łagodna infekcja bez ciężkiego przebiegu nie jest automatycznie przeciwwskazaniem." },
+    { id: "twinrix-allergy-neomycin", evidenceRequirement: "documented", text: "Czy wystąpiła ciężka reakcja alergiczna na neomycynę, składniki Twinrix lub wcześniejszą szczepionkę przeciw WZW A albo WZW B?", purpose: "Nadwrażliwość na substancje czynne, substancje pomocnicze, neomycynę lub wcześniejsza nadwrażliwość po szczepionkach HAV/HBV stanowi przeciwwskazanie. Zweryfikuj dokumentację." },
+    { id: "twinrix-bleeding-risk", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjent ma małopłytkowość, zaburzenia krzepnięcia lub przyjmuje leki przeciwkrzepliwe?", purpose: "Standardowo podaje się domięśniowo. Wyjątkowo przy małopłytkowości lub zaburzeniach krzepnięcia ChPL dopuszcza podanie podskórne, ale odpowiedź immunologiczna może być mniej optymalna." },
+    { id: "twinrix-pep", evidenceRequirement: "patient_reported_allowed", text: "Czy powodem zgłoszenia jest świeża ekspozycja, np. zakłucie igłą, kontakt z krwią lub kontakt z osobą zakażoną?", purpose: "Twinrix Adult nie jest zalecany do profilaktyki poekspozycyjnej. Nie prowadź rutynowej ścieżki; pilnie skieruj do właściwego postępowania poekspozycyjnego." },
+  ],
+  rules: [
+    ...commonRules,
+    { id: "twinrix-under-18", when: [{ questionId: "twinrix-adult-18-plus", answer: "no" }], outcome: "medical_review", explanation: "Pacjent nie ukończył 18 lat. Zakończ apteczną ścieżkę dla dorosłych; ChPL obejmuje osoby od 16 lat, ale wymaga to odrębnej ścieżki.", source: "Katalog szczepień aptecznych dla dorosłych; ChPL Twinrix Adult, punkt 4.1." },
+    { id: "twinrix-no-dual-indication", when: [{ questionId: "twinrix-dual-indication", answer: "no" }], outcome: "verify_eligibility", explanation: "Nie potwierdzono wskazania do jednoczesnego uodpornienia przeciw HAV i HBV. Zweryfikuj, czy właściwsza jest szczepionka monowalentna lub czy istnieje inne wskazanie.", source: "ChPL Twinrix Adult, punkt 4.1." },
+    { id: "twinrix-prior-vaccine", when: [{ questionId: "twinrix-prior-vaccine", answer: "yes" }], outcome: "verify_eligibility", explanation: "Odtwórz pełną historię. Rozpoczęty cykl Twinrix należy dokończyć tym samym preparatem. Po wcześniejszych dawkach monowalentnych lub niepełnym/nieznanym cyklu nie dobieraj automatycznie kolejnej dawki — zweryfikuj zalecenia dla obu antygenów.", source: "ChPL Twinrix Adult, punkt 4.2." },
+    { id: "twinrix-serology", when: [{ questionId: "twinrix-hav-hbv-serology", answer: "yes" }], outcome: "verify_eligibility", explanation: "Przed decyzją zweryfikuj dokumentację i znaczenie wyników serologicznych. Podejrzenie lub rozpoznanie aktywnego WZW wymaga oceny lekarskiej; szczepionka nie leczy zakażenia.", source: "ChPL Twinrix Adult, punkty 4.1 i 4.4." },
+    { id: "twinrix-immunocompromise", when: [{ questionId: "twinrix-immunocompromise", answer: "yes" }], outcome: "medical_review", explanation: "U pacjentów dializowanych lub z zaburzoną odpornością standardowy cykl może nie zapewnić odpowiednich mian anty-HAV i anty-HBs. Wymagany jest indywidualny plan serologii i ewentualnych dodatkowych dawek.", source: "ChPL Twinrix Adult, punkty 4.2 i 4.4." },
+    { id: "twinrix-pregnancy", when: [{ questionId: "twinrix-pregnancy", answer: "yes" }], outcome: "medical_review", explanation: "ChPL zaleca odłożenie szczepienia do czasu po porodzie, chyba że występuje pilna potrzeba uodpornienia matki przeciw HBV. Wymagana indywidualna ocena korzyści i ryzyka.", source: "ChPL Twinrix Adult, punkt 4.6." },
+    { id: "twinrix-acute-fever", when: [{ questionId: "twinrix-acute-fever", answer: "yes" }], outcome: "defer_and_reassess", explanation: "Odrocz szczepienie w trakcie ostrej, ciężkiej choroby przebiegającej z gorączką. Ponownie oceń po ustąpieniu ostrej fazy.", source: "ChPL Twinrix Adult, punkt 4.3." },
+    { id: "twinrix-allergy", when: [{ questionId: "twinrix-allergy-neomycin", answer: "yes" }], outcome: "do_not_vaccinate", explanation: "Nadwrażliwość na składniki czynne/pomocnicze, neomycynę lub wcześniejsza nadwrażliwość po szczepionce HAV/HBV jest przeciwwskazaniem. Nie podawaj Twinrix Adult.", source: "ChPL Twinrix Adult, punkt 4.3." },
+    { id: "twinrix-bleeding-risk", when: [{ questionId: "twinrix-bleeding-risk", answer: "yes" }], outcome: "verify_eligibility", explanation: "Ustal rozpoznanie i leczenie. ChPL wyjątkowo dopuszcza drogę podskórną przy małopłytkowości lub zaburzeniach krzepnięcia, z zastrzeżeniem możliwości słabszej odpowiedzi immunologicznej. Wymaga oceny osoby wykonującej szczepienie.", source: "ChPL Twinrix Adult, punkty 4.2 i 4.4." },
+    { id: "twinrix-pep", when: [{ questionId: "twinrix-pep", answer: "yes" }], outcome: "medical_review", explanation: "Twinrix Adult nie jest zalecany do profilaktyki poekspozycyjnej, np. po zakłuciu igłą. Zakończ rutynowy algorytm i pilnie skieruj do właściwej ścieżki PEP.", source: "ChPL Twinrix Adult, punkt 4.4." },
+    { id: "twinrix-accelerated", when: [{ questionId: "twinrix-schedule", answer: "yes" }], outcome: "verify_eligibility", explanation: "Wyjątkowy schemat dla dorosłych: 1 ml domięśniowo w dniach 0, 7 i 21; zalecana czwarta dawka po 12 miesiącach od pierwszej. Stosuj tylko gdy wymagane jest szybkie szczepienie i nie można zastosować schematu 0, 1, 6 miesięcy.", source: "ChPL Twinrix Adult, punkt 4.2." },
+    { id: "twinrix-proceed", when: [{ questionId: "twinrix-adult-18-plus", answer: "yes" }, { questionId: "twinrix-dual-indication", answer: "yes" }, { questionId: "twinrix-prior-vaccine", answer: "no" }, { questionId: "twinrix-schedule", answer: "no" }, { questionId: "twinrix-hav-hbv-serology", answer: "no" }, { questionId: "twinrix-immunocompromise", answer: "no" }, { questionId: "twinrix-pregnancy", answer: "no" }, { questionId: "twinrix-breastfeeding", answer: "no" }, { questionId: "twinrix-acute-fever", answer: "no" }, { questionId: "twinrix-allergy-neomycin", answer: "no" }, { questionId: "twinrix-bleeding-risk", answer: "no" }, { questionId: "twinrix-pep", answer: "no" }], outcome: "proceed_to_full_assessment", explanation: "Wstępny przesiew nie wykazał opisanych przeszkód. Standardowy schemat Twinrix Adult: 1 ml domięśniowo w miesiącach 0, 1 i 6. Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie do obu antygenów, historię szczepień, aktualną ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.", source: "ChPL Twinrix Adult, punkty 4.1–4.6." },
+  ],
+  alwaysVerify: [
+    "Twinrix Adult zawiera 720 jednostek ELISA inaktywowanego HAV i 20 µg rekombinowanego HBsAg w dawce 1 ml.",
+    "Wskazanie ChPL: wcześniej nieuodpornieni dorośli i młodzież od ukończenia 16 lat narażeni na HAV i HBV. Ścieżka apteczna APS obejmuje osoby ≥18 lat.",
+    "Schemat standardowy: 1 ml domięśniowo w miesiącach 0, 1 i 6.",
+    "Schemat przyspieszony wyłącznie w wyjątkowych sytuacjach u dorosłych: 1 ml domięśniowo w dniach 0, 7 i 21; zalecana dawka czwarta po 12 miesiącach od pierwszej dawki.",
+    "Rozpoczęty cykl podstawowy Twinrix należy dokończyć tym samym preparatem.",
+    "Nie zakładaj automatycznej zamienności po dawkach monowalentnych HAV/HBV. Odtwórz produkty i schematy; rozważ serologię zgodnie z zaleceniami.",
+    "Nie ma ustalonego rutynowego obowiązku dawek przypominających u immunokompetentnych osób, które prawidłowo odpowiedziały na pełny cykl. W grupach ryzyka, np. hemodializowanych lub z zaburzeniami odporności, kontroluj anty-HBs; poziom ≥10 j.m./l jest wskazanym poziomem ochronnym.",
+    "U dializowanych lub z zaburzoną odpornością standardowy cykl może być niewystarczający; mogą być potrzebne dodatkowe dawki i badania serologiczne.",
+    "Przeciwwskazania: nadwrażliwość na substancje czynne, składniki pomocnicze, neomycynę lub wcześniejsza nadwrażliwość po szczepionkach HAV i/lub HBV.",
+    "Odroczyć podczas ostrej, ciężkiej choroby przebiegającej z gorączką.",
+    "Ciąża: zaleca się odłożenie do czasu po porodzie, chyba że istnieje pilna potrzeba uodpornienia przeciw HBV; wymagana indywidualna ocena.",
+    "Karmienie piersią: brak danych o wydzielaniu do mleka; decyzja po rozważeniu korzyści dla dziecka i matki.",
+    "Standardowa droga podania domięśniowo w mięsień naramienny. Wyjątkowo podskórnie przy małopłytkowości/zaburzeniach krzepnięcia, z możliwością słabszej odpowiedzi.",
+    "Nie podawać donaczyniowo, śródskórnie ani domięśniowo w okolicę pośladkową.",
+    "Twinrix Adult nie jest zalecany do profilaktyki poekspozycyjnej, np. po zakłuciu igłą. PEP wymaga odrębnego pilnego algorytmu.",
+    "Nie chroni przed WZW C, WZW E ani innymi przyczynami zapalenia wątroby; nie leczy aktywnego zakażenia HAV/HBV.",
+    "Przechowywanie 2–8°C, nie zamrażać, chronić przed światłem. Zapisać nazwę i numer serii produktu biologicznego.",
+    "Zapewnić możliwość natychmiastowego leczenia anafilaksji i postępowanie zapobiegające urazom w razie omdlenia.",
+  ],
+  sources: [
+    { label: "GSK Polska — ChPL Twinrix Adult, aktualizacja 04.08.2026", url: "https://pl.gsk.com/media/p5mnk1z3/twinrix-adult-druki-pl-h-0112-29_07_2026.pdf", sections: ["4.1–4.6", "5.1", "6.1–6.6"] },
+    { label: "EMA — Twinrix Adult, informacja o produkcie", url: "https://www.ema.europa.eu/pl/documents/product-information/twinrix-adult-epar-product-information_pl.pdf", sections: ["ChPL"] },
+    { label: "NIZP PZH — lista szczepionek i ChPL", url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/", sections: ["WZW A", "WZW B", "Twinrix Adult"] },
+  ],
+  learningPoints: [
+    "Twinrix Adult łączy inaktywowany HAV i rekombinowany antygen HBsAg; jest przeznaczony dla osób narażonych na oba wirusy.",
+    "Schemat standardowy 0–1–6 miesięcy różni się od wyjątkowego przyspieszonego 0–7–21 dni + dawka w 12. miesiącu.",
+    "Nie przerywaj i nie zamieniaj rozpoczętego cyklu Twinrix bez sprawdzenia ChPL i zaleceń.",
+    "U pacjentów dializowanych i z zaburzoną odpornością odpowiedź może być słabsza; potrzebna jest serologia i indywidualne dawkowanie.",
+    "Nie używaj Twinrix jako PEP po zakłuciu igłą lub innej ekspozycji.",
+  ],
+};
+
 export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
   createDraft({
     id: "varicella-adults", vaccine: "Ospa wietrzna",
