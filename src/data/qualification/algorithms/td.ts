@@ -1,0 +1,183 @@
+import type { QualificationAlgorithm } from "../types";
+import { commonQuestions, commonRules } from "../shared";
+
+/**
+ * Clodivac (reduced-antigen Td) adult screening pathway.
+ * Wound-related tetanus prophylaxis is deliberately routed out of routine APS.
+ */
+export const tetanusDiphtheriaVaccineAlgorithms: QualificationAlgorithm[] = [
+  {
+    id: "td-adult-booster",
+    pathway: "routine",
+    vaccineType: "inactivated",
+    productId: "clodivac-121",
+    vaccine: "Błonica i tężec (Td)",
+    product: "Clodivac (dT)",
+    version: "1.0.0",
+    checkedAt: "2026-12-01",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: "Produktowa ścieżka przesiewowa dla szczepionki Clodivac (zmniejszona zawartość antygenu błoniczego) u dorosłych. Nie obejmuje profilaktyki po zranieniu ani nie zastępuje indywidualnej oceny historii szczepień.",
+    questions: [
+      ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+      {
+        id: "clodivac-adult-18-plus",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent ukończył 18 lat?",
+        purpose: "Apteczna ścieżka APS dotyczy osób dorosłych; ChPL Clodivac obejmuje również osoby od 7. roku życia.",
+      },
+      {
+        id: "clodivac-indication",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent ma wskazanie do rutynowego szczepienia przeciw błonicy i tężcowi, np. dawkę przypominającą lub uzupełnienie niepełnego cyklu?",
+        purpose: "Dla dorosłych z pełnym cyklem podstawowym ChPL opisuje dawkę przypominającą co 10 lat. Ustal, czy sytuacja dotyczy rutynowej profilaktyki, a nie zranienia/ekspozycji.",
+      },
+      {
+        id: "clodivac-dose-history",
+        evidenceRequirement: "documented",
+        text: "Czy dostępna jest dokumentacja szczepienia podstawowego i ostatniej dawki przeciw błonicy/tężcowi?",
+        purpose: "Ustal wszystkie daty, preparaty, dawki i reakcje. Dla podstawowego schematu Clodivac: dwie dawki w odstępie 4 tygodni, trzecia po 6–12 miesiącach od drugiej. Dawka przypominająca u dorosłych co 10 lat.",
+      },
+      {
+        id: "clodivac-immunosuppression",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent ma niedobór odporności lub jest w trakcie leczenia immunosupresyjnego?",
+        purpose: "ChPL wskazuje na możliwą obniżoną odpowiedź; zaleca przesunięcie szczepienia do zakończenia terapii i oznaczenie przeciwciał przeciw błonicy i tężcowi po szczepieniu.",
+      },
+      {
+        id: "clodivac-pregnancy",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka jest w ciąży lub może być w ciąży?",
+        purpose: "ChPL dopuszcza stosowanie w ciąży; w pierwszym trymestrze tylko przy poważnym zagrożeniu zakażeniem, a decyzję podejmuje lekarz.",
+      },
+      {
+        id: "clodivac-exposure",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy powodem kontaktu jest zranienie, zakłucie lub inne możliwe narażenie na tężec?",
+        purpose: "Przerwij rutynową ścieżkę. Ocena rany, ryzyka tężca, historii dawek i ewentualnej immunoglobuliny wymaga odrębnego pilnego postępowania medycznego.",
+      },
+      {
+        id: "clodivac-prior-neurologic-reaction",
+        evidenceRequirement: "documented",
+        text: "Czy po wcześniejszej szczepionce zawierającej antygen tężcowy lub błoniczy wystąpiła małopłytkowość albo zaburzenie neurologiczne?",
+        purpose: "ChPL wymienia małopłytkowość lub zaburzenia neurologiczne po wcześniejszych szczepionkach T/DT/Td/D/d jako przeciwwskazania do Clodivac.",
+      },
+      {
+        id: "clodivac-chronic-exacerbation",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy występuje obecnie zaostrzenie choroby przewlekłej?",
+        purpose: "ChPL zaleca odroczenie szczepienia w okresie zaostrzenia choroby przewlekłej.",
+      },
+    ],
+    rules: [
+      ...commonRules,
+      {
+        id: "clodivac-under-18",
+        when: [{ questionId: "clodivac-adult-18-plus", answer: "no" }],
+        outcome: "medical_review",
+        explanation: "Zakończ apteczną ścieżkę dla dorosłych i skieruj do właściwej ścieżki szczepień.",
+        source: "Katalog szczepień aptecznych dla dorosłych; ChPL Clodivac 4.1.",
+      },
+      {
+        id: "clodivac-no-indication",
+        when: [{ questionId: "clodivac-indication", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "Nie potwierdzono wskazania do rutynowego szczepienia. Zweryfikuj aktualny PSO, historię szczepień i indywidualne ryzyko.",
+        source: "ChPL Clodivac 4.1–4.2; aktualny PSO.",
+      },
+      {
+        id: "clodivac-prior-history",
+        when: [{ questionId: "clodivac-dose-history", answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: "Odtwórz historię szczepień. Nie rozpoczynaj cyklu od początku bez weryfikacji dokumentacji i odstępów. U dorosłych po pełnym cyklu przypominanie jest opisane co 10 lat.",
+        source: "ChPL Clodivac 4.2.",
+      },
+      {
+        id: "clodivac-immunosuppression",
+        when: [{ questionId: "clodivac-immunosuppression", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Immunosupresja może obniżyć odpowiedź. ChPL zaleca przesunięcie szczepienia do zakończenia terapii i oznaczenie przeciwciał po szczepieniu; wymagana jest ocena lekarza.",
+        source: "ChPL Clodivac 4.4.",
+      },
+      {
+        id: "clodivac-pregnancy",
+        when: [{ questionId: "clodivac-pregnancy", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Clodivac może być stosowany w ciąży, jednak w pierwszym trymestrze wyłącznie przy poważnym zagrożeniu zakażeniem i na decyzję lekarza. Ustal tydzień ciąży i wskazanie.",
+        source: "ChPL Clodivac 4.6.",
+      },
+      {
+        id: "clodivac-exposure",
+        when: [{ questionId: "clodivac-exposure", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Zranienie lub możliwa ekspozycja na tężec nie jest rutynową dawką przypominającą. Pilnie skieruj do oceny rany, historii szczepień i ewentualnej profilaktyki czynno-biernej.",
+        source: "ChPL Clodivac 4.1–4.2; aktualny PSO i zasady profilaktyki poekspozycyjnej.",
+      },
+      {
+        id: "clodivac-neurologic-reaction",
+        when: [{ questionId: "clodivac-prior-neurologic-reaction", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Małopłytkowość lub zaburzenia neurologiczne po wcześniejszej szczepionce zawierającej odpowiednie antygeny są wymienione w ChPL jako przeciwwskazania do Clodivac. Nie podawaj w aptece; skieruj do oceny lekarskiej i rozważenia alternatywy.",
+        source: "ChPL Clodivac 4.3.",
+      },
+      {
+        id: "clodivac-chronic-exacerbation",
+        when: [{ questionId: "clodivac-chronic-exacerbation", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Odrocz szczepienie do ustąpienia zaostrzenia choroby przewlekłej i ponownie oceń pacjenta.",
+        source: "ChPL Clodivac 4.3.",
+      },
+      {
+        id: "clodivac-proceed",
+        when: [
+          { questionId: "clodivac-adult-18-plus", answer: "yes" },
+          { questionId: "clodivac-indication", answer: "yes" },
+          { questionId: "clodivac-dose-history", answer: "no" },
+          { questionId: "clodivac-immunosuppression", answer: "no" },
+          { questionId: "clodivac-pregnancy", answer: "no" },
+          { questionId: "clodivac-exposure", answer: "no" },
+          { questionId: "clodivac-prior-neurologic-reaction", answer: "no" },
+          { questionId: "clodivac-chronic-exacerbation", answer: "no" },
+          { questionId: "acute-severe-illness", answer: "no" },
+          { questionId: "severe-allergy-to-product", answer: "no" },
+          { questionId: "uncertain-allergy-history", answer: "no" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Wstępny przesiew nie wykazał opisanych przeszkód. Clodivac: dawka 0,5 ml głęboko podskórnie w mięsień naramienny; po pełnym cyklu u dorosłych dawka przypominająca co 10 lat. Przejdź do pełnej oceny farmaceutycznej i potwierdź dokumentację, aktualną ChPL oraz uprawnienia. To nie jest automatyczna zgoda na podanie.",
+        source: "ChPL Clodivac 4.1–4.6.",
+      },
+    ],
+    alwaysVerify: [
+      "Aktualna polska ChPL Clodivac, produkt 121, punkty 4.1–4.6 i 6.4–6.6.",
+      "Clodivac jest szczepionką dT ze zmniejszoną zawartością antygenu błoniczego: 0,5 ml zawiera co najmniej 40 j.m. toksoidu tężcowego i 5 j.m. toksoidu błoniczego.",
+      "Szczepienie podstawowe: 2 dawki w odstępie 4 tygodni, trzecia dawka po 6–12 miesiącach od drugiej.",
+      "U dorosłych z pełnym cyklem podstawowym dawka przypominająca co 10 lat.",
+      "Droga podania zgodnie z ChPL: 0,5 ml głęboko podskórnie w mięsień naramienny; nie podawać donaczyniowo.",
+      "Nie utożsamiaj Clodivac z preparatem monowalentnym T ani z Tdap; nie przenoś między nimi przeciwwskazań i schematów.",
+      "ChPL wymienia małopłytkowość lub zaburzenia neurologiczne po wcześniejszych szczepionkach T/DT/Td/D/d jako przeciwwskazania.",
+      "Immunosupresja może osłabić odpowiedź; ChPL zaleca odroczenie do zakończenia terapii i oznaczenie przeciwciał po szczepieniu.",
+      "Ciąża: możliwe stosowanie; w I trymestrze tylko przy poważnym zagrożeniu zakażeniem i na decyzję lekarza. Laktacja nie jest przeciwwskazaniem.",
+      "Zaostrzenie choroby przewlekłej lub ostry stan gorączkowy wymaga odroczenia.",
+      "Zranienie/ekspozycja: skieruj do osobnej pilnej oceny profilaktyki tężca; nie prowadź PEP w tym algorytmie.",
+      "Po szczepieniu ChPL wskazuje 30-minutową obserwację lekarską; zapewnij gotowość do leczenia anafilaksji i zapisz nazwę oraz numer serii.",
+      "Przechowywanie 2–8°C; nie zamrażać; chronić przed światłem.",
+      "Katalogowe pokrycie pozycji Td pozostaje częściowe: ten algorytm opisuje Clodivac, a nie wszystkie możliwe preparaty monowalentne i dwuskładnikowe.",
+    ],
+    sources: [
+      {
+        label: "URPL — ChPL Clodivac, produkt 121",
+        url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/121/characteristic",
+        sections: ["4.1–4.6", "6.4–6.6"],
+      },
+      {
+        label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
+        url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
+        sections: ["Błonica — Clodivac"],
+      },
+    ],
+    learningPoints: [
+      "Clodivac to szczepionka dT o zmniejszonej zawartości antygenu błoniczego, a nie preparat monowalentny przeciw tężcowi.",
+      "Dawka przypominająca u dorosłych po pełnym cyklu jest opisana co 10 lat.",
+      "W przypadku zranienia należy odrębnie ocenić potrzebę immunoglobuliny i szczepienia — rutynowy algorytm APS nie zastępuje PEP.",
+    ],
+  },
+];
