@@ -590,3 +590,16 @@ Polska publikacja epidemiologiczna (Przegląd Epidemiologiczny 2025;79(2)) opisu
 **Kod niezmieniony; testów/builda nie uruchamiano.** Status: brak PEP błonicy; wymagana niezależna walidacja kliniczna.
 
 Źródła: PSO 2027 https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60 ; GIS https://www.gov.pl/web/gis/blonica--choroba-leczenie-i-zapobieganie ; WSSE Warszawa https://www.gov.pl/web/wsse-warszawa/blonica ; Przegląd Epidemiologiczny 2025 https://www.przeglepidemiol.pzh.gov.pl/pdf-208640-127435 ; CDC https://www.cdc.gov/diphtheria/hcp/clinical-guidance/index.html.
+
+
+## 36. Krztusiec — profilaktyka poekspozycyjna (PEP) — 2026-12-01
+
+**Raport:** [2026-12-01-pertussis-post-exposure.md](https://github.com/PawelBelczyk/APS/blob/main/docs/clinical-audit/2026-12-01-pertussis-post-exposure.md)
+
+**Werdykt: NIE ZATWIERDZONO — brak odrębnej ścieżki PEP krztuśca.** Istniejący `pertussis.ts` jest rutynowym algorytmem przypominającego Tdap u dorosłych (`pathway: routine`), a rejestr PEP zawiera tylko tężec. PSO 2027 zaleca rutynowy booster Tdap/Tdap-IPV co 10 lat (II.B; także II.D dla personelu medycznego), ale nie wymienia w tabeli II.F krztuśca jako osobnej szczepionkowej PEP. **Nie wolno utożsamiać boostera Tdap z chemioprofilaktyką po kontakcie.**
+
+Polskie źródła kliniczne zalecają antybiotykową chemioprofilaktykę domownikom i innym bliskim kontaktom niezależnie od wcześniejszego szczepienia. Definicja bliskiego kontaktu obejmuje kontakt twarzą w twarz <1 m, kontakt z wydzieliną/śliną lub ≥1 h w bliskiej odległości. CDC (02.12.2025) priorytetyzuje kontakty domowe w ciągu 21 dni od początku kaszlu przypadku indeksowego, osoby wysokiego ryzyka (zwłaszcza niemowlęta <12 m.ż.) i osoby kontaktujące się z grupami wysokiego ryzyka, w tym ciężarnymi w III trymestrze i placówkami noworodkowymi. Szczepienie nie wyklucza PEP; objawowy pacjent wymaga diagnostyki i leczenia, a nie ścieżki bezobjawowego kontaktu. Nie kodować automatycznego wyboru ani dawkowania antybiotyku na podstawie starszych źródeł/wytycznych zagranicznych; potrzebny zatwierdzony polski protokół, decyzja lekarza/PPIS i osobny algorytm `post_exposure`.
+
+**Kod niezmieniony; testów/builda nie uruchamiano.** Wymagana niezależna walidacja kliniczna.
+
+Źródła: PSO 2027 https://www.gov.pl/attachment/455dc60f-6f4e-4fe7-9b3d-4c67f4e5501c ; CDC https://www.cdc.gov/pertussis/php/postexposure-prophylaxis/ ; Medycyna Praktyczna https://www.mp.pl/szczepienia/artykuly/podrecznik/99502,krztusiec-koklusz ; Kucharska 2020 https://ppm.edu.pl/info/article/UMWffa2b5fd9f964ffda4737569b395b2fc/.
