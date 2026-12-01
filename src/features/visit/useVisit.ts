@@ -9,6 +9,7 @@ import {
 import { getKnownPatientAnswers } from "../../data/cases/knownPatientAnswers";
 import type { PatientFacts } from "../../data/cases/patientFacts";
 import type { PatientCase } from "../../data/cases/shared";
+import { createVisitSessionResetState } from "./visitSession";
 
 export type VisitPhase = "welcome" | "conversation" | "decision" | "outcome";
 export type VisitChoice = "hold" | "consult" | "proceed" | "redirect";
@@ -110,17 +111,22 @@ export function useVisit(
     setPhase("outcome");
   }
 
+  function resetSessionState() {
+    const nextSession = createVisitSessionResetState(Math.random() < 0.3);
+    setPhase(nextSession.phase);
+    setAsked(nextSession.asked);
+    setConversationIndex(nextSession.conversationIndex);
+    setChoice(nextSession.choice);
+    setFeedback(nextSession.feedback);
+    setScore(nextSession.score);
+    setMistakes(nextSession.mistakes);
+    setDecisionPointAwarded(nextSession.decisionPointAwarded);
+    setDecisionMistakeRecorded(nextSession.decisionMistakeRecorded);
+    setOwnVaccineEvent(nextSession.ownVaccineEvent);
+  }
+
   function reset() {
-    setPhase("welcome");
-    setAsked([]);
-    setConversationIndex(0);
-    setChoice(null);
-    setFeedback("");
-    setScore(0);
-    setMistakes(0);
-    setDecisionPointAwarded(false);
-    setDecisionMistakeRecorded(false);
-    setOwnVaccineEvent(Math.random() < 0.3);
+    resetSessionState();
     setAlgorithmAnswers(getKnownPatientAnswers({
       ...patient,
       facts: patientFactsOverrides[patient.id] ?? patient.facts,
@@ -132,13 +138,7 @@ export function useVisit(
       ...nextPatient,
       facts: patientFactsOverrides[nextPatient.id] ?? nextPatient.facts,
     }));
-    setPhase("welcome");
-    setAsked([]);
-    setConversationIndex(0);
-    setChoice(null);
-    setFeedback("");
-    setDecisionPointAwarded(false);
-    setDecisionMistakeRecorded(false);
+    resetSessionState();
   }
 
   function updatePatientFacts(updatedFacts: PatientFacts, nextAnswers: Record<string, ScreeningAnswer>) {
