@@ -459,3 +459,12 @@ Pełny raport: [2026-12-01-varicella-varilrix.md](./2026-12-01-varicella-varilri
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu ospy wietrznej.** Moduł jest generycznym szkieletem z placeholderem produktu, bez reguł ChPL Varilrix. Nie zbiera danych do odstępu po immunoglobulinach/transfuzji (minimum 3 miesiące), nie egzekwuje dwudawkowego schematu dla dorosłych (standardowo ≥6 tygodni; nigdy <4 tygodni), nie ma odrębnej obsługi laktacji, PEP do 72 godzin, koadministracji, pacjentów wysokiego ryzyka, kontaktów z osobami podatnymi ani ostrzeżeń o salicylanach i próbie tuberkulinowej. Brak danych o odporności jest mylony z podatnością.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+## 24. Szczegółowy audyt żółtej gorączki — Stamaril
+
+Pełny raport: [2026-12-01-yellow-fever-stamaril.md](./2026-12-01-yellow-fever-stamaril.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu.** Obecna definicja jest ogólnym szkieletem z placeholderem produktu. Brakuje m.in. oceny ryzyka podróży i kraju tranzytowego, przeciwwskazań specyficznych dla Stamaril (choroby/wycięcie grasicy, HIV, alergia na jaja/białka kurze, immunosupresja), odrębnej ścieżki dla osób ≥60 lat, ciąży i laktacji, oceny ryzyka YEL-AND/YEL-AVD oraz kontroli autoryzacji ośrodka WHO i Międzynarodowego Certyfikatu Szczepień. Dawka podstawowa to 0,5 ml; szczepienie powinno nastąpić ≥10 dni przed wjazdem do obszaru ryzyka; certyfikat IHR jest dożywotni.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
