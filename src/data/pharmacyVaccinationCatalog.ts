@@ -123,9 +123,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "WZW A i WZW B",
     legalScope: "WZW A lub WZW B — szczepionka monowalentna lub skojarzona; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["hepatitis-a-adults", "hepatitis-b-adults"],
+    algorithmIds: ["hepatitis-a-adults", "hepatitis-b-adults", "twinrix-adult"],
     coverage: "partial_product_coverage",
-    coverageNote: "Są szkielety monowalentnych ścieżek HAV i HBV. Brakuje odrębnego, zarejestrowanego algorytmu dla szczepionki skojarzonej (np. Twinrix Adult).",
+    coverageNote: "Dodano odrębną ścieżkę Twinrix Adult; algorytmy monowalentne HAV i HBV nadal są szkieletami i wymagają uzupełnienia oraz walidacji produktowej.",
   },
   {
     officialPosition: 12,
@@ -152,7 +152,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2026-02-01",
     algorithmIds: ["typhoid-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Szkielet opisuje preparat iniekcyjny; osobny algorytm doustnego Vivotif nie jest zarejestrowany w silniku kwalifikacji.",
+    coverageNote: "Zarejestrowano osobne ścieżki iniekcyjnego Typhim Vi i doustnego Vivotif; obie pozostają wersjami roboczymi wymagającymi niezależnej walidacji.",
   },
   {
     officialPosition: 15,
