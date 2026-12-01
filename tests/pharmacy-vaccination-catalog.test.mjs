@@ -38,5 +38,8 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.equal(byPosition.get(14).coverage, "partial_product_coverage");
   assert.match(byPosition.get(14).coverageNote, /Typhim Vi.*Vivotif|iniekcyjnego Typhim Vi i doustnego Vivotif/i);
   assert.equal(byPosition.get(18).coverage, "partial_product_coverage");
-  assert.match(byPosition.get(18).coverageNote, /uprawnionego punktu/i);
+  assert.match(byPosition.get(18).coverageNote, /zatwierdzonego przez WHO|uprawnień/i);
+  assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
+  assert.deepEqual(byPosition.get(16).algorithmIds, ["meningococcal-b-bexsero-adults", "meningococcal-b-trumenba-adults"]);
+  assert.deepEqual(byPosition.get(17).algorithmIds, ["meningococcal-acwy-nimenrix-adults"]);
 });
