@@ -338,11 +338,11 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
   buildPneumococcalProductAlgorithm({
     id: "pneumococci-pneumovax23-adults",
     product: "Pneumovax 23 (PPSV23)",
-    productId: "pneumovax-23-163",
-    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/163/characteristic",
+    productId: "pneumovax-23-21888",
+    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic",
     notes: [
       "Pneumovax 23: jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
-      "U wybranych pacjentów wysokiego ryzyka może być potrzebna dawka przypominająca po co najmniej 5 latach; nie stosuj jej automatycznie u wszystkich dorosłych.",
+      "U wybranych pacjentów wysokiego ryzyka, zwłaszcza w podeszłym wieku, ChPL dopuszcza rozważenie ponownego szczepienia po co najmniej 3 latach; nie stosuj go automatycznie u wszystkich dorosłych.",
       "Po wcześniejszym PCV odstępy i wskazanie do PPSV23 zależą od konkretnego schematu PSO i grupy ryzyka.",
     ],
   }),
