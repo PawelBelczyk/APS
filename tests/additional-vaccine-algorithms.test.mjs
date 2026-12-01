@@ -10,8 +10,9 @@ const expected = [
   "typhoid-adults",
   "yellow-fever-adults",
   "polio-ipv-adults",
-  "meningococcal-b-adults",
-  "meningococcal-acwy-adults",
+  "meningococcal-b-bexsero-adults",
+  "meningococcal-b-trumenba-adults",
+  "meningococcal-acwy-nimenrix-adults",
   "tdap-ipv-adacel-polio-adults",
   "tdap-ipv-boostrix-polio-adults",
   "twinrix-adult",
@@ -80,6 +81,43 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
+});
+
+test("Bexsero and Trumenba have distinct MenB schedules and product-specific risks", () => {
+  const bexsero = qualificationAlgorithms.find((item) => item.id === "meningococcal-b-bexsero-adults");
+  const trumenba = qualificationAlgorithms.find((item) => item.id === "meningococcal-b-trumenba-adults");
+  assert.ok(bexsero);
+  assert.ok(trumenba);
+  assert.equal(bexsero.product, "Bexsero");
+  assert.equal(trumenba.product, "Trumenba");
+  assert.ok(bexsero.alwaysVerify.some((item) => item.includes("minimalny odstęp") || item.includes("1 miesiąc")));
+  assert.ok(trumenba.alwaysVerify.some((item) => item.includes("0 i 6 miesięcy")));
+  assert.ok(trumenba.alwaysVerify.some((item) => item.includes("co najmniej 4 miesiące")));
+  for (const algorithm of [bexsero, trumenba]) {
+    const cases = [
+      [algorithm.id + "-component-allergy", "yes", "do_not_vaccinate"],
+      [algorithm.id + "-complement-risk", "yes", "medical_review"],
+      [algorithm.id + "-immunosuppression", "yes", "medical_review"],
+      [algorithm.id + "-pregnancy", "yes", "medical_review"],
+      [algorithm.id + "-exposure", "yes", "medical_review"],
+      [algorithm.id + "-dose-history", "yes", "verify_eligibility"],
+      [algorithm.id + "-persistent-risk", "yes", "verify_eligibility"],
+    ];
+    for (const [questionId, answer, expectedOutcome] of cases) {
+      assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, algorithm.product + " " + questionId);
+    }
+  }
+});
+
+test("Nimenrix has a separate adult MenACWY pathway and one-dose primary schedule", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-nimenrix-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Nimenrix");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jedna dawka 0,5 ml")));
+  assert.ok(algorithm.questions.some((item) => item.id.endsWith("-dose-history")));
+  assert.equal(evaluateAlgorithm(algorithm, { "meningococcal-acwy-nimenrix-adults-dose-history": "yes" }).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(algorithm, { "meningococcal-acwy-nimenrix-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, { "meningococcal-acwy-nimenrix-adults-exposure": "yes" }).outcome, "medical_review");
 });
 
 test("Adacel Polio and Boostrix Polio have separate adult product pathways", () => {
