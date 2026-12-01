@@ -490,3 +490,14 @@ Kluczowe wymagania: osobny algorytm typu `live_attenuated`; 3 kapsułki w dniach
 Źródła: RPL ChPL Vivotif https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/38609/characteristic oraz nowszy dokument RPL z 08.11.2026 wskazany na stronie https://www.gdziepolek.pl/produkty/99759/vivotif-kapsulki/charakterystyka-produktu. Przed implementacją pobrać i porównać pełny PDF z 08.11.2026 z kopią API.
 
 **Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `not_implemented_requires_clinical_review`.
+
+
+## 27. Szczegółowy audyt WZW A u dorosłych — Havrix Adult i Avaxim 160 U
+
+Pełny raport: [2026-12-01-hepatitis-a-havrix-avaxim.md](./2026-12-01-hepatitis-a-havrix-avaxim.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu.** Obecna definicja jest generycznym szkieletem z placeholderem produktu. Havrix Adult i Avaxim 160 U różnią się objętością (1 ml vs 0,5 ml), dawką antygenu, a przede wszystkim maksymalnym oknem dawki uzupełniającej: Havrix do 5 lat, Avaxim do 36 miesięcy. Różnią się również szczegółami drogi podania, koadministracji, przeciwwskazań i informacji o ciąży/laktacji. Havrix wymaga dwóch dawek u osób z obniżoną odpornością. Wymagane są osobne reguły produktowe, data ekspozycji, dokładna historia dawek, alergie na składniki (m.in. neomycyna/formaldehyd), immunosupresja, choroby wątroby, ciąża/laktacja, immunoglobuliny i rozdzielenie profilaktyki podróżnej od PEP.
+
+Źródła: RPL ChPL Havrix https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/22429/characteristic ; RPL ChPL Avaxim https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/19567/characteristic ; NIZP PZH, Przewodnik po szczepieniach dorosłych, wyd. 3 (2025): https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf.
+
+**Nie zmieniono kodu, nie uruchamiano testów/builda.** Status: `draft_requires_pharmacist_review`. Twinrix (HAV/HBV) i profilaktyka poekspozycyjna HAV wymagają osobnych algorytmów.
