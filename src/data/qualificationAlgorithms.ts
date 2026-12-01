@@ -20,9 +20,10 @@ import { covid19Algorithms } from "./qualification/algorithms/covid19";
 import { pertussisAlgorithms } from "./qualification/algorithms/pertussis";
 import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanus-post-exposure";
 import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, twinrixAdultAlgorithm } from "./qualification/algorithms/additional-vaccines";
+import { hepatitisBVariantAlgorithms } from "./qualification/algorithms/hepatitis-b-variants";
 
 export * from "./qualification/types";
-export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, mmrVaxproAlgorithm, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, avaxim160Algorithm, fendrixAlgorithm, twinrixAdultAlgorithm, varicellaVaccineAlgorithms, varivaxVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
+export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, mmrVaxproAlgorithm, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, hepatitisBVariantAlgorithms, avaxim160Algorithm, fendrixAlgorithm, twinrixAdultAlgorithm, varicellaVaccineAlgorithms, varivaxVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
 
 // Profilaktyka poekspozycyjna ma osobny przebieg; moduły dodajemy po opracowaniu i weryfikacji protokołu.
 export const postExposureQualificationAlgorithms: QualificationAlgorithm[] = [tetanusPostExposureAlgorithms].flat();
