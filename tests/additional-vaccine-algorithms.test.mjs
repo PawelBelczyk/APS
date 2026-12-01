@@ -30,10 +30,32 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
+  }
+});
+
+test("Clodivac adult Td pathway uses its own product schedule and restrictions", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "td-adult-booster");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Clodivac (dT)");
+  assert.equal(algorithm.productId, "clodivac-121");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4 tygodni")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesiącach")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co 10 lat")));
+  assert.ok(algorithm.questions.some((item) => item.id === "clodivac-exposure"));
+  const cases = [
+    ["clodivac-pregnancy", "yes", "medical_review"],
+    ["clodivac-immunosuppression", "yes", "medical_review"],
+    ["clodivac-exposure", "yes", "medical_review"],
+    ["clodivac-prior-neurologic-reaction", "yes", "medical_review"],
+    ["clodivac-chronic-exacerbation", "yes", "defer_and_reassess"],
+    ["clodivac-dose-history", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
 });
 
