@@ -143,7 +143,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2026-02-01",
     algorithmIds: ["varicella-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Obecny moduł jest generycznym szkieletem, a nie zwalidowanym algorytmem konkretnego produktu.",
+    coverageNote: "Dodano produktową ścieżkę Varilrix z odrębnym schematem, przeciwwskazaniami i środkami ostrożności. Brakuje jeszcze odrębnej ścieżki Varivax i końcowej walidacji; nie przenosić automatycznie ChPL między produktami.",
   },
   {
     officialPosition: 14,
