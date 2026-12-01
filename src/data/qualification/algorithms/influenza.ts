@@ -5,8 +5,7 @@ import { commonQuestions, commonRules } from "../shared";
  * Przesiew dla dorosłych w aptecznym punkcie szczepień.
  * Nie zastępuje pełnej kwalifikacji, aktualnej ChPL ani procedur punktu.
  */
-export const influenzaAlgorithms: QualificationAlgorithm[] = [
-  {
+const influenzaBaseAlgorithm: QualificationAlgorithm = {
     id: "influenza-adults",pathway: "routine",
       vaccineType: "inactivated",
       productId: "influenza-seasonal-product-family",
@@ -240,5 +239,100 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
       "U osób ≥60 lat preferuje się preparat wysokodawkowy, jeśli jest dostępny i odpowiedni.",
       "Wstępny przesiew nie jest ostateczną kwalifikacją ani zgodą na podanie.",
     ],
-  },
+  };
+
+type InfluenzaProductConfig = {
+  id: string;
+  product: string;
+  productId: string;
+  chplUrl: string;
+  notes: string[];
+  highDose?: boolean;
+};
+
+function buildInfluenzaProductAlgorithm(config: InfluenzaProductConfig): QualificationAlgorithm {
+  const productQuestions = config.highDose ? [] : [];
+  const productRules = config.highDose
+    ? [
+        {
+          id: "efluelda-under-60",
+          when: [{ questionId: "age-60-plus-flu", answer: "no" as const }],
+          outcome: "verify_eligibility" as const,
+          explanation: "Efluelda 2026/2027 jest wskazana wyłącznie dla osób dorosłych w wieku 60 lat i starszych. Dla młodszych dorosłych wybierz standardową dawkę odpowiednią do wieku.",
+          source: "ChPL Efluelda 2026/2027, punkty 4.1–4.2.",
+        },
+        {
+          id: "efluelda-pregnancy",
+          when: [{ questionId: "pregnancy-flu", answer: "yes" as const }],
+          outcome: "medical_review" as const,
+          explanation: "Dane kliniczne dotyczące szczepionki wysokodawkowej Efluelda w ciąży są ograniczone. Preferuj standardową dawkę inaktywowanej szczepionki przeciw grypie; decyzję o Efluelda pozostaw indywidualnej ocenie klinicznej.",
+          source: "ChPL Efluelda 2026/2027, punkt 4.6.",
+        },
+        {
+          id: "efluelda-egg-allergy",
+          when: [{ questionId: "egg-allergy-flu", answer: "yes" as const }],
+          outcome: "medical_review" as const,
+          explanation: "ChPL Efluelda wymienia nadwrażliwość na pozostałości jaja/białka kurze jako przeciwwskazanie, podczas gdy zalecenia ogólne dla szczepień przeciw grypie nie traktują samej alergii na jajo jako bezwzględnego zakazu. Wymagana jest indywidualna ocena i sprawdzenie aktualnych zaleceń oraz ChPL.",
+          source: "ChPL Efluelda 2026/2027, punkt 4.3; NIZP PZH — profilaktyka grypy 2026/2027.",
+        },
+      ]
+    : [];
+  return {
+    ...influenzaBaseAlgorithm,
+    id: config.id,
+    product: config.product,
+    productId: config.productId,
+    version: "1.0.0",
+    questions: [...influenzaBaseAlgorithm.questions, ...productQuestions],
+    rules: [...influenzaBaseAlgorithm.rules, ...productRules],
+    alwaysVerify: [...influenzaBaseAlgorithm.alwaysVerify, ...config.notes],
+    sources: [
+      ...influenzaBaseAlgorithm.sources,
+      {
+        label: "NIZP PZH — sezonowa ChPL 2026/2027",
+        url: config.chplUrl,
+        sections: ["4.1–4.6", "6.4–6.6"],
+      },
+    ],
+  };
+}
+
+export const influenzaAlgorithms: QualificationAlgorithm[] = [
+  influenzaBaseAlgorithm,
+  buildInfluenzaProductAlgorithm({
+    id: "influenza-influvac-adults",
+    product: "Influvac 2026/2027",
+    productId: "influvac-2026-2027",
+    chplUrl: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Influvac-2026-2027.pdf",
+    notes: [
+      "Influvac 2026/2027: 15 µg HA każdego szczepu w dawce 0,5 ml; dorośli otrzymują jedną dawkę 0,5 ml.",
+      "Podanie domięśniowo lub głęboko podskórnie; preferowane miejsce IM u dorosłych to mięsień naramienny.",
+      "ChPL 2026/2027 wymienia możliwe pozostałości jaj, formaldehydu, bromku cetylotrimetyloamoniowego, polisorbatu 80 i gentamycyny — sprawdź alergie na konkretne składniki.",
+    ],
+  }),
+  buildInfluenzaProductAlgorithm({
+    id: "influenza-vaxigrip-adults",
+    product: "Vaxigrip 2026/2027",
+    productId: "vaxigrip-2026-2027",
+    chplUrl: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Vaxigrip-2026-2027.pdf",
+    notes: [
+      "Vaxigrip 2026/2027: 15 µg HA każdego szczepu w dawce 0,5 ml; dorośli otrzymują jedną dawkę 0,5 ml.",
+      "Podanie domięśniowo lub podskórnie; preferowane miejsce IM u dorosłych to mięsień naramienny.",
+      "ChPL 2026/2027 wymienia możliwe pozostałości jaj, neomycyny, formaldehydu i octoxynolu-9 — sprawdź alergie na konkretne składniki.",
+      "ChPL Vaxigrip dopuszcza stosowanie w ciąży; standardowa dawka może być podana w każdym trymestrze zgodnie z zaleceniami.",
+    ],
+  }),
+  buildInfluenzaProductAlgorithm({
+    id: "influenza-efluelda-adults",
+    product: "Efluelda 2026/2027",
+    productId: "efluelda-2026-2027",
+    chplUrl: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Efluelda-2026-2027.pdf",
+    highDose: true,
+    notes: [
+      "Efluelda 2026/2027: 60 µg HA każdego z trzech szczepów w dawce 0,5 ml; wskazana wyłącznie dla osób dorosłych ≥60 lat.",
+      "Jedna dawka 0,5 ml; preferowane podanie domięśniowe, dopuszczone także podskórne.",
+      "ChPL Efluelda 2026/2027 wymienia nadwrażliwość na pozostałości jaja/białka kurze lub formaldehyd jako przeciwwskazanie; przy zgłoszonej alergii wymagana indywidualna ocena.",
+      "Dane dotyczące stosowania wysokodawkowej Efluelda w ciąży są ograniczone; nie przenoś zaleceń standardowej dawki na Efluelda.",
+    ],
+  }),
 ];
