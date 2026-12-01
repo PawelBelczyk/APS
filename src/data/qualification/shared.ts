@@ -39,15 +39,15 @@ const commonRules: AlgorithmRule[] = [
   {
     id: "known-severe-product-hypersensitivity",
     when: [{ questionId: "severe-allergy-to-product", answer: "yes" }],
-    outcome: "do_not_vaccinate",
-    explanation: "Nie podawaj kolejnej dawki bez rozstrzygnięcia. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem.",
-    source: "ChPL konkretnego produktu, punkt 4.3",
+    outcome: "medical_review",
+    explanation: "Nie podawaj tego preparatu w aptece. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem do jego podania (ChPL, punkt 4.3). Skieruj pacjenta do lekarza POZ z dokumentacją reakcji. Lekarz ocenia możliwość dalszego szczepienia, w tym dobór innego preparatu i odpowiednie warunki podania; konsultacja nie znosi automatycznie przeciwwskazania do preparatu, który wywołał reakcję.",
+    source: "ChPL konkretnego produktu, punkty 4.3–4.4; dalsze postępowanie wymaga oceny lekarskiej",
   },
   {
     id: "unclear-severe-allergy",
     when: [{ questionId: "uncertain-allergy-history", answer: "yes" }],
     outcome: "medical_review",
-    explanation: "Wyjaśnij rodzaj reakcji, podejrzany alergen i związek czasowy. Nie podejmuj decyzji na podstawie samego określenia „alergia”.",
+    explanation: "Wyjaśnij rodzaj reakcji, podejrzany alergen i związek czasowy. Nie podejmuj decyzji na podstawie samego określenia „alergia”. Wstrzymaj podanie w aptece i skieruj pacjenta do lekarza POZ z dostępną dokumentacją.",
     source: "ChPL konkretnego produktu, punkty 4.3–4.4",
   },
 ];
