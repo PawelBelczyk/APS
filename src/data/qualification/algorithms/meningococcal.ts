@@ -1,0 +1,260 @@
+import type { QualificationAlgorithm } from "../types";
+import { commonQuestions, commonRules } from "../shared";
+
+type MeningococcalProduct = {
+  id: string;
+  product: string;
+  productId: string;
+  serogroup: "B" | "ACWY";
+  chplUrl: string;
+  schedule: string;
+  booster: string;
+  ageData: string;
+  route: string;
+  special: string[];
+};
+
+function buildMeningococcalAlgorithm(config: MeningococcalProduct): QualificationAlgorithm {
+  const p = config.id;
+  const q = (suffix: string) => `${p}-${suffix}`;
+  return {
+    id: p,
+    pathway: "routine",
+    vaccineType: "inactivated",
+    productId: config.productId,
+    vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : "Meningokoki ACWY",
+    product: config.product,
+    version: "1.0.0",
+    checkedAt: "2026-12-01",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
+    questions: [
+      ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+      {
+        id: q("adult-18-plus"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent ukończył 18 lat?",
+        purpose: "Apteczna ścieżka APS dotyczy osób dorosłych; ChPL produktu może obejmować młodsze grupy.",
+      },
+      {
+        id: q("indication"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
+        purpose: "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
+      },
+      {
+        id: q("dose-history"),
+        evidenceRequirement: "documented",
+        text: `Czy pacjent otrzymał wcześniej szczepionkę przeciw meningokokom ${config.serogroup}?`,
+        purpose: `Odtwórz produkt, serogrupę, daty i liczbę dawek. ${config.schedule} Nie zakładaj wymienności różnych preparatów.`,
+      },
+      {
+        id: q("persistent-risk"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy czynnik ryzyka utrzymuje się nadal, np. asplenia, niedobór dopełniacza, leczenie inhibitorem dopełniacza, praca laboratoryjna lub stała ekspozycja?",
+        purpose: `Utrzymujące się ryzyko może wymagać dawek przypominających. ${config.booster}`,
+      },
+      {
+        id: q("complement-risk"),
+        evidenceRequirement: "documented",
+        text: "Czy występuje asplenia, niedobór składników dopełniacza (np. C3/C5) lub leczenie inhibitorem końcowego etapu dopełniacza (np. ekulizumab, rawulizumab)?",
+        purpose: "To szczególnie wysokie ryzyko inwazyjnej choroby meningokokowej. Szczepienie nie usuwa całego ryzyka; wymagane są specjalistyczne zalecenia, profilaktyka i edukacja.",
+      },
+      {
+        id: q("immunosuppression"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent ma niedobór odporności lub otrzymuje leczenie immunosupresyjne?",
+        purpose: "Odpowiedź immunologiczna może być osłabiona. Ustal przyczynę, leczenie i termin; nie traktuj immunosupresji automatycznie jako przeciwwskazania do szczepionek inaktywowanych.",
+      },
+      {
+        id: q("pregnancy"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka jest w ciąży lub karmi piersią?",
+        purpose: "Dane w ciąży i laktacji są ograniczone lub wymagają indywidualnej oceny korzyści i ryzyka; szczególnie przy wyraźnym ryzyku ekspozycji decyzję należy ocenić klinicznie.",
+      },
+      {
+        id: q("component-allergy"),
+        evidenceRequirement: "documented",
+        text: `Czy wystąpiła ciężka nadwrażliwość na składniki ${config.product} lub po wcześniejszej dawce tego produktu?`,
+        purpose: "Potwierdzona nadwrażliwość na substancję czynną lub składniki jest przeciwwskazaniem. Ustal dokładny składnik i opis reakcji.",
+      },
+      {
+        id: q("bleeding-risk"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy występuje małopłytkowość, zaburzenie krzepnięcia lub leczenie przeciwzakrzepowe?",
+        purpose: "Produkt jest podawany domięśniowo. Oceń ryzyko krwawienia i możliwość bezpiecznego podania zgodnie z ChPL.",
+      },
+      {
+        id: q("exposure"),
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjent miał bliski kontakt z osobą z potwierdzoną inwazyjną chorobą meningokokową?",
+        purpose: "Bliski kontakt może wymagać pilnej chemioprofilaktyki antybiotykowej i oceny zdrowia publicznego. Sama szczepionka nie zastępuje PEP.",
+      },
+    ],
+    rules: [
+      ...commonRules,
+      {
+        id: q("under-18"),
+        when: [{ questionId: q("adult-18-plus"), answer: "no" }],
+        outcome: "medical_review",
+        explanation: "Zakończ apteczną ścieżkę dla dorosłych i skieruj do właściwej ścieżki szczepień.",
+        source: `Katalog szczepień aptecznych dla dorosłych; ChPL ${config.product} 4.1.`,
+      },
+      {
+        id: q("no-indication"),
+        when: [{ questionId: q("indication"), answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "Nie potwierdzono wskazania. Zweryfikuj czynniki ryzyka, zalecenia krajowe i cel szczepienia.",
+        source: `ChPL ${config.product} 4.1; oficjalne zalecenia dotyczące szczepień meningokokowych.`,
+      },
+      {
+        id: q("dose-history"),
+        when: [{ questionId: q("dose-history"), answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: `Zweryfikuj produkt, serogrupę, daty i liczbę dawek. ${config.schedule} Nie zmieniaj preparatu w trakcie cyklu bez sprawdzenia ChPL i oficjalnych zaleceń.`,
+        source: `ChPL ${config.product} 4.2.`,
+      },
+      {
+        id: q("persistent-risk"),
+        when: [{ questionId: q("persistent-risk"), answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: `Utrzymujące się ryzyko może wymagać dawki przypominającej. ${config.booster} Ustal datę ostatniej dawki i aktualne zalecenia specjalistyczne.`,
+        source: `ChPL ${config.product} 4.2 i 4.4.`,
+      },
+      {
+        id: q("complement-risk"),
+        when: [{ questionId: q("complement-risk"), answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Pacjent należy do grupy bardzo wysokiego ryzyka. Szczepienie nie zapewnia pełnej ochrony przy niedoborze dopełniacza lub leczeniu inhibitorem dopełniacza. Wymagana jest indywidualna opieka specjalistyczna i ocena potrzeby dodatkowej profilaktyki.",
+        source: `ChPL ${config.product} 4.4–4.5; oficjalne zalecenia dla grup wysokiego ryzyka.`,
+      },
+      {
+        id: q("immunosuppression"),
+        when: [{ questionId: q("immunosuppression"), answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Odpowiedź na szczepienie może być osłabiona. Ustal rodzaj niedoboru odporności/leczenia i optymalny termin; nie utożsamiaj automatycznie z przeciwwskazaniem.",
+        source: `ChPL ${config.product} 4.4.`,
+      },
+      {
+        id: q("pregnancy"),
+        when: [{ questionId: q("pregnancy"), answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "W ciąży lub podczas karmienia piersią decyzja wymaga indywidualnego bilansu korzyści i ryzyka, szczególnie przy wyraźnym ryzyku zakażenia.",
+        source: `ChPL ${config.product} 4.6.`,
+      },
+      {
+        id: q("component-allergy"),
+        when: [{ questionId: q("component-allergy"), answer: "yes" }],
+        outcome: "do_not_vaccinate",
+        explanation: `Potwierdzona ciężka nadwrażliwość na składnik ${config.product} lub reakcja po wcześniejszej dawce jest przeciwwskazaniem. Nie podawaj produktu.`,
+        source: `ChPL ${config.product} 4.3.`,
+      },
+      {
+        id: q("bleeding-risk"),
+        when: [{ questionId: q("bleeding-risk"), answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: "Przed podaniem domięśniowym zweryfikuj małopłytkowość, zaburzenia krzepnięcia i leczenie przeciwzakrzepowe. Ustal bezpieczną drogę i technikę zgodnie z ChPL.",
+        source: `ChPL ${config.product} 4.2–4.4.`,
+      },
+      {
+        id: q("exposure"),
+        when: [{ questionId: q("exposure"), answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Bliski kontakt z przypadkiem inwazyjnej choroby meningokokowej wymaga pilnej oceny potrzeby chemioprofilaktyki antybiotykowej i nadzoru. Nie opóźniaj profilaktyki w oczekiwaniu na szczepienie.",
+        source: "Aktualne zalecenia zdrowia publicznego dotyczące kontaktów z inwazyjną chorobą meningokokową.",
+      },
+      {
+        id: q("proceed"),
+        when: [
+          { questionId: q("adult-18-plus"), answer: "yes" },
+          { questionId: q("indication"), answer: "yes" },
+          { questionId: q("dose-history"), answer: "no" },
+          { questionId: q("persistent-risk"), answer: "no" },
+          { questionId: q("complement-risk"), answer: "no" },
+          { questionId: q("immunosuppression"), answer: "no" },
+          { questionId: q("pregnancy"), answer: "no" },
+          { questionId: q("component-allergy"), answer: "no" },
+          { questionId: q("bleeding-risk"), answer: "no" },
+          { questionId: q("exposure"), answer: "no" },
+          { questionId: "acute-severe-illness", answer: "no" },
+          { questionId: "severe-allergy-to-product", answer: "no" },
+          { questionId: "uncertain-allergy-history", answer: "no" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.schedule} Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, ChPL i aktualne zalecenia. To nie jest automatyczna zgoda na podanie.`,
+        source: `ChPL ${config.product} 4.1–4.6.`,
+      },
+    ],
+    alwaysVerify: [
+      `Aktualna ChPL ${config.product}; produkt ${config.productId}; punkty 4.1–4.6 i 6.4–6.6.`,
+      `Szczepionka jest skierowana przeciw serogrupie ${config.serogroup}; nie chroni przed wszystkimi serogrupami meningokoków.`,
+      config.schedule,
+      config.booster,
+      config.ageData,
+      config.route,
+      "Przy niedoborze dopełniacza, asplenii lub leczeniu inhibitorem dopełniacza szczepienie nie usuwa całego ryzyka inwazyjnej choroby meningokokowej.",
+      "Nie mieszaj różnych szczepionek MenB w jednym cyklu i nie zakładaj wymienności preparatów bez wyraźnych danych w ChPL.",
+      "W razie bliskiego kontaktu z przypadkiem inwazyjnej choroby meningokokowej pilnie oceń potrzebę chemioprofilaktyki — szczepienie nie zastępuje antybiotyku.",
+      "Przechowywanie, przygotowanie, droga podania i zapis numeru serii zgodnie z ChPL.",
+    ],
+    sources: [
+      {
+        label: `EMA — ChPL ${config.product}`,
+        url: config.chplUrl,
+        sections: ["4.1–4.6", "6.4–6.6"],
+      },
+      {
+        label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
+        url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
+        sections: ["Meningokoki — MenB / MenACWY"],
+      },
+    ],
+    learningPoints: [
+      `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
+      "Wysokie ryzyko związane z niedoborem dopełniacza lub inhibitorem dopełniacza wymaga specjalistycznego planu ochrony.",
+      "Szczepienie po bliskim kontakcie nie zastępuje pilnej chemioprofilaktyki antybiotykowej.",
+    ],
+  };
+}
+
+export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
+  buildMeningococcalAlgorithm({
+    id: "meningococcal-b-bexsero-adults",
+    product: "Bexsero",
+    productId: "bexsero-epar",
+    serogroup: "B",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/bexsero-epar-product-information_pl.pdf",
+    schedule: "Dla młodzieży od 11 lat i dorosłych: 2 dawki po 0,5 ml; minimalny odstęp między dawkami wynosi 1 miesiąc.",
+    booster: "U osób z ciągłym ryzykiem ekspozycji należy rozważyć dawkę uzupełniającą zgodnie z oficjalnymi zaleceniami; ChPL nie określa rutynowego schematu kolejnych dawek przypominających.",
+    ageData: "ChPL wskazuje brak dostępnych danych dla dorosłych w wieku powyżej 50 lat.",
+    route: "Wyłącznie głębokie podanie domięśniowe; nie podawać dożylnie, podskórnie ani śródskórnie.",
+    special: [],
+  }),
+  buildMeningococcalAlgorithm({
+    id: "meningococcal-b-trumenba-adults",
+    product: "Trumenba",
+    productId: "trumenba-epar",
+    serogroup: "B",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/trumenba-epar-product-information_pl.pdf",
+    schedule: "Od 10. roku życia: schemat 2-dawkowy 0 i 6 miesięcy albo 3-dawkowy — druga dawka po co najmniej 1 miesiącu, trzecia co najmniej 4 miesiące po drugiej.",
+    booster: "U osób z ciągłym ryzykiem inwazyjnej choroby meningokokowej należy rozważyć dawkę przypominającą po każdym z dopuszczonych schematów.",
+    ageData: "Dane są ograniczone dla osób w wieku 40–65 lat; brak danych powyżej 65 lat.",
+    route: "Wyłącznie domięśniowo w mięsień naramienny; nie podawać dożylnie, podskórnie ani śródskórnie.",
+    special: [],
+  }),
+];
+
+export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
+  buildMeningococcalAlgorithm({
+    id: "meningococcal-acwy-nimenrix-adults",
+    product: "Nimenrix",
+    productId: "nimenrix-epar",
+    serogroup: "ACWY",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/nimenrix-epar-product-information_pl.pdf",
+    schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo. Dodatkowe dawki i dawki przypominające zależą od wcześniejszych szczepień, serogrup i utrzymującego się ryzyka; nie ustalaj ich automatycznie.",
+    booster: "U dorosłych ChPL wymaga indywidualnej oceny po wcześniejszych szczepieniach meningokokowych; dodatkowa dawka może być potrzebna przy określonych grupach ryzyka i historii szczepień.",
+    ageData: "ChPL obejmuje osoby od 6 tygodni; apteczna ścieżka APS ograniczona do dorosłych ≥18 lat.",
+    route: "Wyłącznie domięśniowo; nie podawać dożylnie, podskórnie ani śródskórnie. Produkt wymaga rekonstytucji zgodnie z ChPL.",
+    special: [],
+  }),
+];
