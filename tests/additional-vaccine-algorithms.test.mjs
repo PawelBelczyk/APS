@@ -12,6 +12,8 @@ const expected = [
   "polio-ipv-adults",
   "meningococcal-b-bexsero-adults",
   "meningococcal-b-trumenba-adults",
+  "meningococcal-acwy-menquadfi-adults",
+  "meningococcal-acwy-menveo-adults",
   "meningococcal-acwy-nimenrix-adults",
   "tdap-ipv-adacel-polio-adults",
   "tdap-ipv-boostrix-polio-adults",
@@ -106,6 +108,23 @@ test("Bexsero and Trumenba have distinct MenB schedules and product-specific ris
     for (const [questionId, answer, expectedOutcome] of cases) {
       assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, algorithm.product + " " + questionId);
     }
+  }
+});
+
+test("MenQuadfi and Menveo have separate MenACWY product schedules", () => {
+  const menquadfi = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menquadfi-adults");
+  const menveo = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
+  assert.ok(menquadfi);
+  assert.ok(menveo);
+  assert.equal(menquadfi.product, "MenQuadfi");
+  assert.equal(menveo.product, "Menveo");
+  assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("pojedynczą dawkę przypominającą")));
+  assert.ok(menveo.alwaysVerify.some((item) => item.includes("miesiąc przed ryzykiem ekspozycji")));
+  assert.ok(menveo.alwaysVerify.some((item) => item.includes("56–65 lat")));
+  for (const algorithm of [menquadfi, menveo]) {
+    assert.equal(evaluateAlgorithm(algorithm, { [algorithm.id + "-dose-history"]: "yes" }).outcome, "verify_eligibility");
+    assert.equal(evaluateAlgorithm(algorithm, { [algorithm.id + "-component-allergy"]: "yes" }).outcome, "do_not_vaccinate");
+    assert.equal(evaluateAlgorithm(algorithm, { [algorithm.id + "-complement-risk"]: "yes" }).outcome, "medical_review");
   }
 });
 
