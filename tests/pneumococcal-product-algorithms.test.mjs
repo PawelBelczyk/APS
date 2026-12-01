@@ -7,7 +7,7 @@ test("Adult pneumococcal vaccines have separate product pathways", () => {
     ["pneumococci-prevenar20-adults", "Prevenar 20 (PCV20)", "prevenar20-epar", "20 serotypów"],
     ["pneumococci-capvaxive-adults", "Capvaxive (PCV21)", "capvaxive-epar", "21 serotypów"],
     ["pneumococci-prevenar13-adults", "Prevenar 13 (PCV13)", "prevenar13-epar", "13"],
-    ["pneumococci-pneumovax23-adults", "Pneumovax 23 (PPSV23)", "pneumovax-23-163", "23"],
+    ["pneumococci-pneumovax23-adults", "Pneumovax 23 (PPSV23)", "pneumovax-23-21888", "23"],
   ];
   for (const [id, product, productId, marker] of cases) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
