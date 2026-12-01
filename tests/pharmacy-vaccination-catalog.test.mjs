@@ -1,0 +1,39 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { getPharmacyVaccinationCatalogStatus, pharmacyVaccinationCatalog } from "../src/data/pharmacyVaccinationCatalog.ts";
+
+test("pharmacy vaccination catalogue mirrors all 18 official legal positions", () => {
+  assert.equal(pharmacyVaccinationCatalog.length, 18);
+  assert.deepEqual(
+    pharmacyVaccinationCatalog.map((entry) => entry.officialPosition),
+    Array.from({ length: 18 }, (_, index) => index + 1),
+  );
+  assert.equal(new Set(pharmacyVaccinationCatalog.map((entry) => entry.officialPosition)).size, 18);
+});
+
+test("every catalogue entry declares adult scope and the correct funding start date", () => {
+  for (const entry of pharmacyVaccinationCatalog) {
+    assert.match(entry.legalScope, /osoby po ukończeniu 18\. roku życia/i, entry.name);
+    assert.ok(["2025-08-25", "2026-02-01"].includes(entry.fundingEffectiveDate), entry.name);
+    assert.ok(entry.algorithmIds.length > 0, entry.name);
+    assert.ok(entry.coverageNote.length > 20, entry.name);
+  }
+  assert.ok(pharmacyVaccinationCatalog.filter((entry) => entry.fundingEffectiveDate === "2025-08-25").length === 12);
+  assert.ok(pharmacyVaccinationCatalog.filter((entry) => entry.fundingEffectiveDate === "2026-02-01").length === 6);
+});
+
+test("catalogue algorithm links resolve against the live qualification registry", () => {
+  const status = getPharmacyVaccinationCatalogStatus();
+  for (const entry of status) {
+    assert.deepEqual(entry.missingAlgorithmIds, [], `unresolved algorithm links for ${entry.name}`);
+  }
+});
+
+test("catalogue preserves partial product coverage warnings", () => {
+  const status = getPharmacyVaccinationCatalogStatus();
+  const byPosition = new Map(status.map((entry) => [entry.officialPosition, entry]));
+  assert.equal(byPosition.get(11).coverage, "partial_product_coverage");
+  assert.match(byPosition.get(11).coverageNote, /Twinrix/i);
+  assert.equal(byPosition.get(18).coverage, "partial_product_coverage");
+  assert.match(byPosition.get(18).coverageNote, /uprawnionego punktu/i);
+});
