@@ -177,13 +177,19 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Varilrix 4.4.",
       },
       {
+        id: "varilrix-bleeding-risk",
+        when: [{ questionId: "bleeding-risk", answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: "Przy małopłytkowości lub zaburzeniach krzepnięcia ChPL wskazuje drogę podskórną. Zweryfikuj rozpoznanie, leczenie i właściwą drogę podania; nie stosuj automatycznie standardowej drogi domięśniowej.",
+        source: "ChPL Varilrix 4.2 i 4.4.",
+      },
+      {
         id: "varilrix-proceed",
         when: [
           { questionId: "varilrix-adult-18-plus", answer: "yes" },
           { questionId: "varilrix-indication", answer: "yes" },
           { questionId: "varilrix-prior-doses", answer: "no" },
           { questionId: "varilrix-neomycin-allergy", answer: "no" },
-          { questionId: "varilrix-immunosuppression-detail", answer: "no" },
           { questionId: "pregnancy", answer: "no" },
           { questionId: "varilrix-pregnancy-plans", answer: "no" },
           { questionId: "varilrix-breastfeeding", answer: "no" },
@@ -192,6 +198,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "varilrix-salicylates", answer: "no" },
           { questionId: "varilrix-high-risk-contact", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
+          { questionId: "bleeding-risk", answer: "no" },
           { questionId: "blood-products", answer: "no" },
           { questionId: "recent-live-vaccine", answer: "no" },
           { questionId: "acute-severe-illness", answer: "no" },
