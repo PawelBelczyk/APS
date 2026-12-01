@@ -439,3 +439,13 @@ Pełny raport: [2026-12-01-tbe.md](./2026-12-01-tbe.md).
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu KZM.** Podstawowe schematy są w większości odwzorowane, ale wykryto brak kontroli odstępu ≥2 tygodni po wyleczeniu ostrej choroby dla Encepur Adults, brak pytania o immunoglobulinę przeciw KZM (odstęp ≥4 tygodni przed rozpoczęciem szczepienia Encepur), brak wywiadu powikłań po wcześniejszej dawce, brak kontroli lateksu w określonych prezentacjach Encepur oraz brak pytania o chorobę autoimmunologiczną istotną dla FSME-IMMUN. Wymaga doprecyzowania historia dawek, zamiana produktów i produktowe reguły drogi SC.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+
+## 22. Szczegółowy audyt Priorix (MMR) — szczepionka żywa
+
+Pełny raport: [2026-12-01-live-vaccines-priorix.md](./2026-12-01-live-vaccines-priorix.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Priorix.** Wspólne pytanie o preparaty krwiopochodne/immunoglobuliny nie zbiera danych do zastosowania odstępu zależnego od produktu i dawki (ChPL Priorix: 3 do 11 miesięcy). Pytania o immunosupresję nie pokrywają pełnego zakresu przeciwwskazań z pkt 4.3. Reguła odstępu po innych żywych szczepionkach używa nieprecyzyjnego „zwykle 4 tygodnie” zamiast co najmniej jednego miesiąca. Do dopracowania pozostają: wywiad trombocytopenii po MMR, alergia na białko jaja, koadministracja zgodna z listą ChPL, laktacja i historia dawek.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
