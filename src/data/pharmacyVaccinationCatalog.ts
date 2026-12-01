@@ -188,7 +188,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2026-02-01",
     algorithmIds: ["yellow-fever-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Istnieje generyczny szkic. Dodatkowo szczepienie i certyfikacja wymagają odpowiednio uprawnionego punktu — nie każda apteka może je realizować.",
+    coverageNote: "Dodano produktową ścieżkę Stamaril. Szczepienie i Międzynarodowe Świadectwo Szczepienia wymagają centrum zatwierdzonego przez WHO; sama obecność w katalogu aptecznym nie nadaje aptece takich uprawnień. Nadal potrzebna niezależna walidacja kliniczna i prawna.",
   },
 ];
 
