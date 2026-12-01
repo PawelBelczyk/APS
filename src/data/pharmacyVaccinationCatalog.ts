@@ -150,9 +150,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Dur brzuszny",
     legalScope: "Dur brzuszny — osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2026-02-01",
-    algorithmIds: ["typhoid-adults", "typhoid-vivotif-adults"],
+    algorithmIds: ["typhoid-adults", "typhoid-vivotif-adults", "typhoid-ty-whole-cell-adults", "typhoid-tyt-whole-cell-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Powiązano osobne ścieżki iniekcyjnego Typhim Vi i doustnego Vivotif. To odrębne produkty o różnych drogach podania i schematach; oba algorytmy wymagają niezależnej walidacji, a katalog produktów nie jest jeszcze kompletny.",
+    coverageNote: "Powiązano Typhim Vi, Vivotif oraz pełnokomórkowe Ty i TyT. Produkty mają różne drogi podania, schematy i ograniczenia wiekowe (Ty/TyT przeciwwskazane powyżej 60 lat); nadal wymagana jest weryfikacja dostępności rynkowej i końcowa walidacja.",
   },
   {
     officialPosition: 15,
