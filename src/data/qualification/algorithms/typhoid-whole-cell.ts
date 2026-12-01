@@ -8,6 +8,7 @@ type WholeCellTyphoidProduct = {
   chplUrl: string;
   shelfLife: string;
   special: string;
+  includesTetanus: boolean;
 };
 
 function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAlgorithm {
@@ -68,12 +69,12 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
         text: `Czy wystąpiła nadwrażliwość na składniki ${config.product} lub po wcześniejszej dawce?`,
         purpose: "Potwierdzona nadwrażliwość na substancję czynną lub składniki produktu jest przeciwwskazaniem.",
       },
-      {
+      ...(config.includesTetanus ? [{
         id: q("tetanus-history"),
-        evidenceRequirement: "documented",
-        text: "Jeśli chodzi o TyT, czy pacjent ma udokumentowane wcześniejsze szczepienie przeciw tężcowi?",
+        evidenceRequirement: "documented" as const,
+        text: "Czy pacjent ma udokumentowane wcześniejsze szczepienie przeciw tężcowi?",
         purpose: config.special,
-      },
+      }] : []),
       {
         id: q("exposure"),
         evidenceRequirement: "patient_reported_allowed",
@@ -132,13 +133,13 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
         explanation: `Potwierdzona nadwrażliwość na składnik ${config.product} jest przeciwwskazaniem. Nie podawaj produktu.`,
         source: `ChPL ${config.product} 4.3.`,
       },
-      {
+      ...(config.includesTetanus ? [{
         id: q("tetanus-history"),
-        when: [{ questionId: q("tetanus-history"), answer: "no" }],
-        outcome: "verify_eligibility",
-        explanation: "TyT zawiera toksoid tężcowy, ale nie traktuj go automatycznie jako kompletnego schematu szczepienia przeciw tężcowi. Odtwórz historię i sprawdź PSO.",
+        when: [{ questionId: q("tetanus-history"), answer: "yes" }],
+        outcome: "verify_eligibility" as const,
+        explanation: "TyT zawiera toksoid tężcowy. Zweryfikuj daty i kompletność wcześniejszego cyklu Td; nie traktuj produktu automatycznie jako dawki przypominającej bez sprawdzenia PSO.",
         source: "ChPL TyT 4.1–4.2; aktualny PSO.",
-      },
+      }] : []),
       {
         id: q("exposure"),
         when: [{ questionId: q("exposure"), answer: "yes" }],
@@ -157,6 +158,7 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
           { questionId: q("immunosuppression"), answer: "no" },
           { questionId: q("component-allergy"), answer: "no" },
           { questionId: q("exposure"), answer: "no" },
+          ...(config.includesTetanus ? [{ questionId: q("tetanus-history"), answer: "no" }] : []),
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
@@ -205,6 +207,7 @@ export const typhoidWholeCellAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/6507/characteristic",
     shelfLife: "maksymalnie 10 dni w lodówce (2–8°C).",
     special: "Nie dotyczy — produkt nie zawiera toksoidu tężcowego.",
+    includesTetanus: false,
   }),
   buildWholeCellTyphoid({
     id: "typhoid-tyt-whole-cell-adults",
@@ -213,5 +216,6 @@ export const typhoidWholeCellAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19177/characteristic",
     shelfLife: "maksymalnie 10 dni w lodówce (2–8°C).",
     special: "TyT zawiera toksoid tężcowy; zalecana osobom bez wykonanego szczepienia przeciw tężcowi, ale nie należy automatycznie uznawać jej za kompletny cykl Td.",
+    includesTetanus: true,
   }),
 ];
