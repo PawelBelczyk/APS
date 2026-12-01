@@ -352,19 +352,6 @@ export const twinrixAdultAlgorithm: QualificationAlgorithm = {
   ],
 };
 
-export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "varicella-adults", vaccine: "Ospa wietrzna",
-    product: "Szczepionka przeciw ospie wietrznej — produkt do wyboru",
-    vaccineType: "live_attenuated",
-    summary: "Przesiew przed szczepieniem żywą szczepionką przeciw ospie wietrznej. Kluczowe jest ustalenie dowodów odporności, ciąży, immunosupresji i historii preparatów krwi.",
-    extraQuestion: "Czy pacjent nie chorował na ospę wietrzną i nie ma udokumentowanego szczepienia ani innego wiarygodnego dowodu odporności?",
-    extraPurpose: "Ustal przebycie choroby, liczbę i daty dawek, dokumentację odporności oraz ewentualny kontakt z osobą chorą. Nie zakładaj podatności wyłącznie na podstawie braku pamięci.",
-    live: true,
-    sources: registrySources,
-  }),
-];
-
 export const tetanusDiphtheriaVaccineAlgorithms: QualificationAlgorithm[] = [
   createDraft({
     id: "td-adult-booster", vaccine: "Błonica i tężec (Td)",
