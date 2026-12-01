@@ -307,6 +307,7 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
       "Influvac 2026/2027: 15 µg HA każdego szczepu w dawce 0,5 ml; dorośli otrzymują jedną dawkę 0,5 ml.",
       "Podanie domięśniowo lub głęboko podskórnie; preferowane miejsce IM u dorosłych to mięsień naramienny.",
       "ChPL 2026/2027 wymienia możliwe pozostałości jaj, formaldehydu, bromku cetylotrimetyloamoniowego, polisorbatu 80 i gentamycyny — sprawdź alergie na konkretne składniki.",
+      "Influvac może być stosowany w ciąży, jeżeli jest to klinicznie uzasadnione; uwzględnij ograniczone dane i aktualne zalecenia.",
     ],
   }),
   buildInfluenzaProductAlgorithm({
