@@ -10,6 +10,7 @@ const expected = [
   "typhoid-adults",
   "yellow-fever-adults",
   "polio-ipv-adults",
+  "polio-dultavax-adults",
   "meningococcal-b-bexsero-adults",
   "meningococcal-b-trumenba-adults",
   "meningococcal-acwy-menquadfi-adults",
