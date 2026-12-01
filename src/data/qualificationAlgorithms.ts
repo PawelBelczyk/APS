@@ -9,10 +9,10 @@ import { influenzaAlgorithms } from "./qualification/algorithms/influenza";
 import { covid19Algorithms } from "./qualification/algorithms/covid19";
 import { pertussisAlgorithms } from "./qualification/algorithms/pertussis";
 import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanus-post-exposure";
-import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms } from "./qualification/algorithms/additional-vaccines";
+import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms } from "./qualification/algorithms/additional-vaccines";
 
 export * from "./qualification/types";
-export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms].flat();
+export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms].flat();
 
 // Profilaktyka poekspozycyjna ma osobny przebieg; moduły dodajemy po opracowaniu i weryfikacji protokołu.
 export const postExposureQualificationAlgorithms: QualificationAlgorithm[] = [tetanusPostExposureAlgorithms].flat();

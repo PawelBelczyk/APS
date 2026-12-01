@@ -147,3 +147,46 @@ export const tetanusDiphtheriaVaccineAlgorithms: QualificationAlgorithm[] = [
     sources: registrySources,
   }),
 ];
+
+export const typhoidVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "typhoid-adults", vaccine: "Dur brzuszny",
+    product: "Szczepionka przeciw durowi brzusznemu — produkt i postać do potwierdzenia",
+    vaccineType: "inactivated",
+    summary: "Przesiew przed szczepieniem przeciw durowi brzusznemu, przede wszystkim w kontekście podróży. Ten moduł obejmuje wyłącznie ścieżkę preparatu iniekcyjnego; doustna szczepionka żywa wymaga osobnego algorytmu i nie może być traktowana zamiennie.",
+    extraQuestion: "Czy pacjent planuje podróż lub ma inne wskazanie do profilaktyki duru brzusznego?",
+    extraPurpose: "Ustal kraj, region, termin wyjazdu, charakter podróży i czas pozostały do ekspozycji. Skieruj do poradni medycyny podróży, jeśli zakres profilaktyki wykracza poza ten moduł.",
+    sources: registrySources,
+  }),
+];
+
+export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "yellow-fever-adults", vaccine: "Żółta gorączka",
+    product: "Szczepionka przeciw żółtej gorączce — produkt do potwierdzenia",
+    vaccineType: "live_attenuated",
+    summary: "Przesiew przed szczepieniem żywą szczepionką przeciw żółtej gorączce. Szczepienie wymaga oceny ryzyka podróży, przeciwwskazań do szczepionki żywej oraz zasad wydawania Międzynarodowego Świadectwa Szczepienia. Nie każda apteczna ścieżka realizacji obejmuje certyfikację.",
+    extraQuestion: "Czy pacjent podróżuje do obszaru, w którym szczepienie przeciw żółtej gorączce jest zalecane lub wymagane?",
+    extraPurpose: "Ustal dokładny plan podróży, kraje tranzytowe, wymagania wjazdowe i termin wyjazdu. Potwierdź, czy punkt realizacji ma uprawnienia do wykonania szczepienia i wydania certyfikatu.",
+    live: true,
+    sources: [
+      ...registrySources,
+      { label: "WHO — International Travel and Health", url: "https://www.who.int/health-topics/yellow-fever", sections: ["country requirements", "contraindications and precautions"] },
+    ],
+  }),
+];
+
+export const polioVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "polio-ipv-adults", vaccine: "Poliomyelitis (IPV)",
+    product: "Inaktywowana szczepionka przeciw poliomyelitis — produkt do potwierdzenia",
+    vaccineType: "inactivated",
+    summary: "Przesiew przed szczepieniem IPV u dorosłych, w szczególności przed podróżą lub przy niepełnej dokumentacji szczepień. Nie łącz tej ścieżki z Tdap-IPV — produkt skojarzony ma odrębne wskazania i ChPL.",
+    extraQuestion: "Czy pacjent ma wskazanie do dawki przypominającej IPV, np. z powodu podróży, ekspozycji lub niepełnego szczepienia?",
+    extraPurpose: "Ustal historię szczepienia podstawowego, ostatnią dawkę, cel i termin podróży oraz aktualne zalecenia dla kraju docelowego.",
+    sources: [
+      ...registrySources,
+      { label: "WHO — Poliomyelitis", url: "https://www.who.int/health-topics/poliomyelitis", sections: ["travel vaccination recommendations"] },
+    ],
+  }),
+];
