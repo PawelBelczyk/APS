@@ -13,6 +13,7 @@ const expected = [
   "meningococcal-b-adults",
   "meningococcal-acwy-adults",
   "tdap-ipv-adults",
+  "twinrix-adult",
 ];
 
 test("phase 1 vaccine pathways are registered as review-required drafts", () => {
@@ -108,4 +109,36 @@ test("Vivotif keeps its own adult-only pharmacy screening gate", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-vivotif-adults");
   const result = evaluateAlgorithm(algorithm, { "vivotif-adult-18-plus": "no" });
   assert.equal(result.outcome, "medical_review");
+});
+
+
+test("Twinrix Adult is registered with product-specific schedules and scope", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "twinrix-adult");
+  assert.ok(algorithm);
+  assert.equal(algorithm.productId, "twinrix-adult");
+  assert.equal(algorithm.vaccineType, "inactivated");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("12 miesiąc")));
+  assert.ok(algorithm.questions.some((item) => item.id === "twinrix-pep"));
+  assert.ok(algorithm.questions.some((item) => item.id === "twinrix-allergy-neomycin"));
+});
+
+test("Twinrix Adult screening routes product-specific risks safely", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "twinrix-adult");
+  const cases = [
+    ["twinrix-allergy-neomycin", "yes", "do_not_vaccinate"],
+    ["twinrix-acute-fever", "yes", "defer_and_reassess"],
+    ["twinrix-pregnancy", "yes", "medical_review"],
+    ["twinrix-immunocompromise", "yes", "medical_review"],
+    ["twinrix-pep", "yes", "medical_review"],
+    ["twinrix-prior-vaccine", "yes", "verify_eligibility"],
+    ["twinrix-hav-hbv-serology", "yes", "verify_eligibility"],
+    ["twinrix-bleeding-risk", "yes", "verify_eligibility"],
+    ["twinrix-schedule", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
+    assert.equal(result.outcome, expectedOutcome, questionId);
+  }
 });
