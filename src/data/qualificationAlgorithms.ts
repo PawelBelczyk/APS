@@ -12,7 +12,7 @@ import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanu
 import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms } from "./qualification/algorithms/additional-vaccines";
 
 export * from "./qualification/types";
-export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms].flat();
+export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms].flat();
 
 // Profilaktyka poekspozycyjna ma osobny przebieg; moduły dodajemy po opracowaniu i weryfikacji protokołu.
 export const postExposureQualificationAlgorithms: QualificationAlgorithm[] = [tetanusPostExposureAlgorithms].flat();

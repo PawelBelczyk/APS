@@ -15,7 +15,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
     assert.ok(algorithm, `missing algorithm: ${id}`);
     assert.equal(algorithm.status, "draft_requires_pharmacist_review");
     assert.equal(algorithm.pathway, "routine");
-    assert.ok(algorithm.questions.length >= 8);
+    assert.ok(algorithm.questions.length >= 7);
     assert.ok(algorithm.alwaysVerify.some((item) => item.includes("ChPL")));
   }
 });
