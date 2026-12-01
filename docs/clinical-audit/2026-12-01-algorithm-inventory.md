@@ -419,3 +419,13 @@ Pełny raport: [2026-12-01-shared-qualification-engine.md](./2026-12-01-shared-q
 **Decyzja: NIE ZATWIERDZAĆ wspólnej warstwy jako uniwersalnego zestawu reguł.** Najważniejsze ryzyka: automatyczne odraczanie przy każdej gorączce (bez rozróżnienia łagodnej infekcji od umiarkowanej/ciężkiej choroby), pytanie o ostatnią szczepionkę żywą bez wspólnej reguły, zbyt mało danych o immunoglobulinach i produktach krwi, niejednoznaczny przepływ alergii oraz brak potwierdzonej polityki dla odpowiedzi `unknown` i priorytetyzacji reguł.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Raport definiuje wymagany kontrakt przed refaktoryzacją. Status pozostaje `draft_requires_pharmacist_review`.
+
+
+
+## 20. Szczegółowy audyt pneumokoków — dorośli
+
+Pełny raport: [2026-12-01-pneumococci.md](./2026-12-01-pneumococci.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu pneumokokowego.** Podstawowe wskazania i odstępy PSO 2027 są w większości odwzorowane, ale algorytm nie zbiera osobnych dat i kolejności każdej dawki, nie obsługuje wystarczająco historii PCV13 + PPSV23 (w tym potencjalnych odstępów ≥5 lat), nie wymusza wyboru produktu przed regułami bezpieczeństwa i nie rozdziela drogi podania przy ryzyku krwawienia: Prevenar 20 pozwala rozważyć SC po ocenie ryzyka, Capvaxive jest wyłącznie IM. Brakuje też jawnej kontroli kolejności PCV20/PCV21 przed PPSV23 oraz szczegółowego kontraktu dla pacjentów po HSCT.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
