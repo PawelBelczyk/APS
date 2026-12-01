@@ -429,3 +429,13 @@ Pełny raport: [2026-12-01-pneumococci.md](./2026-12-01-pneumococci.md).
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu pneumokokowego.** Podstawowe wskazania i odstępy PSO 2027 są w większości odwzorowane, ale algorytm nie zbiera osobnych dat i kolejności każdej dawki, nie obsługuje wystarczająco historii PCV13 + PPSV23 (w tym potencjalnych odstępów ≥5 lat), nie wymusza wyboru produktu przed regułami bezpieczeństwa i nie rozdziela drogi podania przy ryzyku krwawienia: Prevenar 20 pozwala rozważyć SC po ocenie ryzyka, Capvaxive jest wyłącznie IM. Brakuje też jawnej kontroli kolejności PCV20/PCV21 przed PPSV23 oraz szczegółowego kontraktu dla pacjentów po HSCT.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+
+## 21. Szczegółowy audyt KZM — FSME-IMMUN i Encepur Adults
+
+Pełny raport: [2026-12-01-tbe.md](./2026-12-01-tbe.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu KZM.** Podstawowe schematy są w większości odwzorowane, ale wykryto brak kontroli odstępu ≥2 tygodni po wyleczeniu ostrej choroby dla Encepur Adults, brak pytania o immunoglobulinę przeciw KZM (odstęp ≥4 tygodni przed rozpoczęciem szczepienia Encepur), brak wywiadu powikłań po wcześniejszej dawce, brak kontroli lateksu w określonych prezentacjach Encepur oraz brak pytania o chorobę autoimmunologiczną istotną dla FSME-IMMUN. Wymaga doprecyzowania historia dawek, zamiana produktów i produktowe reguły drogi SC.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
