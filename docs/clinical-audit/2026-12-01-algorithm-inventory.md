@@ -251,3 +251,30 @@ EMA zatwierdziła rozszerzenie wskazania Arexvy na osoby dorosłe ≥18 lat ze z
 | Oba produkty — identyfikowalność | Niepełny | Dodać obowiązkowy zapis nazwy i numeru serii. |
 
 **Wynik RSV: częściowo zgodny.** Struktura dwóch odrębnych produktów jest prawidłowa, a kluczowa różnica wskazań jest uchwycona. Do poprawy: wyraźne rozdzielenie wskazania rejestracyjnego od polskich rekomendacji/refundacji, kontrola granic wieku/tygodnia ciąży, szczegółowe warunki koadministracji Abrysvo z Tdap i identyfikowalność. Dla Arexvy obowiązkowo utrzymywać aktualność po rozszerzeniu wskazania na osoby ≥18 lat ze zwiększonym ryzykiem.
+
+
+## 11. Wstępna walidacja ChPL — pneumokoki (PCV20 / PCV21)
+
+Źródła pierwotne:
+- Prevenar 20 (PCV20): https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-20
+- Capvaxive (PCV21): https://www.ema.europa.eu/pl/medicines/human/EPAR/capvaxive
+- PSO 2027: https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60
+
+### Potwierdzone dla Capvaxive
+- EMA podaje wskazanie do aktywnego uodparniania przeciw inwazyjnej chorobie pneumokokowej i zapaleniu płuc u osób dorosłych ≥18 lat.
+- Produkt jest 21-walentną szczepionką skoniugowaną; nie jest tym samym produktem co PCV20.
+- Zalecana dawka w dokumentacji EMA: pojedyncze wstrzyknięcie domięśniowe.
+- Dokumentacja produktowa Capvaxive została zaktualizowana 19.10.2026.
+- Wskazanie rejestracyjne ≥18 lat trzeba odróżniać od polskich rekomendacji i kryteriów realizacji/finansowania, które mogą wskazywać węższe grupy.
+
+### Ocena implementacji `pneumococci.ts`
+1. **Dobrze:** pytania o PCV13, PCV15, PCV20, PCV21 i PPSV23 są rozdzielone; algorytm nie traktuje PCV20 i PCV21 jako tego samego preparatu.
+2. **Dobrze:** nieznana lub mieszana historia szczepień nie jest automatycznie uznawana za brak wcześniejszych dawek.
+3. **Do poprawy — krytyczne:** algorytm używa wspólnego product family, a nie wyboru konkretnego preparatu przed oceną schematu. Należy wymagać wyboru planowanego produktu (PCV20 vs PCV21 vs PPSV23) przed podaniem konkretnej rekomendacji.
+4. **Do poprawy — krytyczne:** algorytm łączy wskazanie rejestracyjne z krajowym kryterium wieku/ryzyka. UI musi osobno pokazać: wskazanie ChPL, rekomendację PSO/ekspercką, uprawnienie do szczepienia w aptece oraz finansowanie.
+5. **Do poprawy — wysoki priorytet:** PCV13/PCV15/PCV20/PCV21/PPSV23 i ich sekwencje wymagają odrębnych tabel odstępów. Nie wolno wyprowadzać odstępu z samego faktu „otrzymał PCV”.
+6. **Do poprawy:** po PCV20/PCV21 nie planować automatycznej kolejnej dawki; sprawdzić szczególne sytuacje, w tym HSCT i immunosupresję, zgodnie z aktualnymi zaleceniami.
+7. **Do poprawy:** trzeba rozdzielić schematy dla osób dotychczas nieszczepionych, po PCV13, po PCV15, po PPSV23, po PCV20, po PCV21 oraz po kombinacji PCV+PPSV.
+8. **Do poprawy:** zweryfikować osobno wskazania, przeciwwskazania, drogę podania, koadministrację i identyfikowalność PCV20 i PCV21 z aktualnymi pełnymi polskimi ChPL.
+
+**Wynik pneumokoki: częściowo zgodny na poziomie rozróżnienia produktów i historii, niezatwierdzony na poziomie kompletności schematów.** Pełna walidacja wymaga weryfikacji pełnych, aktualnych ChPL PCV20, PCV21, PCV13, PCV15 i PPSV23 oraz odrębnego zestawu testów dla każdej sekwencji.
