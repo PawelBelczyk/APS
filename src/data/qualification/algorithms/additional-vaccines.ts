@@ -421,21 +421,6 @@ export const typhoidVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
   },
 ];
-export const polioVaccineAlgorithms: QualificationAlgorithm[] = [
-  createDraft({
-    id: "polio-ipv-adults", vaccine: "Poliomyelitis (IPV)",
-    product: "Inaktywowana szczepionka przeciw poliomyelitis — produkt do potwierdzenia",
-    vaccineType: "inactivated",
-    summary: "Przesiew przed szczepieniem IPV u dorosłych, w szczególności przed podróżą lub przy niepełnej dokumentacji szczepień. Nie łącz tej ścieżki z Tdap-IPV — produkt skojarzony ma odrębne wskazania i ChPL.",
-    extraQuestion: "Czy pacjent ma wskazanie do dawki przypominającej IPV, np. z powodu podróży, ekspozycji lub niepełnego szczepienia?",
-    extraPurpose: "Ustal historię szczepienia podstawowego, ostatnią dawkę, cel i termin podróży oraz aktualne zalecenia dla kraju docelowego.",
-    sources: [
-      ...registrySources,
-      { label: "WHO — Poliomyelitis", url: "https://www.who.int/health-topics/poliomyelitis", sections: ["travel vaccination recommendations"] },
-    ],
-  }),
-];
-
 export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
   createDraft({
     id: "meningococcal-b-adults", vaccine: "Meningokoki grupy B (MenB)",
