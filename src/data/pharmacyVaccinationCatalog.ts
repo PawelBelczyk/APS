@@ -62,7 +62,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2025-08-25",
     algorithmIds: ["td-adult-booster"],
     coverage: "partial_product_coverage",
-    coverageNote: "Obecny moduł dotyczy Td. Nie potwierdza pełnego pokrycia wszystkich postaci monowalentnych wymienionych w wykazie.",
+    coverageNote: "Dodano produktową ścieżkę Clodivac (dT, zmniejszona zawartość antygenu błoniczego). Nadal nie pokrywa ona wszystkich postaci monowalentnych ani wszystkich możliwych preparatów dwuskładnikowych; pozycja pozostaje częściowa.",
   },
   {
     officialPosition: 5,
