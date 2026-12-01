@@ -449,3 +449,13 @@ Pełny raport: [2026-12-01-live-vaccines-priorix.md](./2026-12-01-live-vaccines-
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Priorix.** Wspólne pytanie o preparaty krwiopochodne/immunoglobuliny nie zbiera danych do zastosowania odstępu zależnego od produktu i dawki (ChPL Priorix: 3 do 11 miesięcy). Pytania o immunosupresję nie pokrywają pełnego zakresu przeciwwskazań z pkt 4.3. Reguła odstępu po innych żywych szczepionkach używa nieprecyzyjnego „zwykle 4 tygodnie” zamiast co najmniej jednego miesiąca. Do dopracowania pozostają: wywiad trombocytopenii po MMR, alergia na białko jaja, koadministracja zgodna z listą ChPL, laktacja i historia dawek.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+
+## 23. Szczegółowy audyt ospy wietrznej — Varilrix
+
+Pełny raport: [2026-12-01-varicella-varilrix.md](./2026-12-01-varicella-varilrix.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu ospy wietrznej.** Moduł jest generycznym szkieletem z placeholderem produktu, bez reguł ChPL Varilrix. Nie zbiera danych do odstępu po immunoglobulinach/transfuzji (minimum 3 miesiące), nie egzekwuje dwudawkowego schematu dla dorosłych (standardowo ≥6 tygodni; nigdy <4 tygodni), nie ma odrębnej obsługi laktacji, PEP do 72 godzin, koadministracji, pacjentów wysokiego ryzyka, kontaktów z osobami podatnymi ani ostrzeżeń o salicylanach i próbie tuberkulinowej. Brak danych o odporności jest mylony z podatnością.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
