@@ -46,4 +46,5 @@ test("HBVaxPro 40 is a separate dialysis and predialysis product pathway", () =>
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("anti-HBs jest poniżej 10")));
   assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "yes" }).outcome, "medical_review");
   assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy": "yes" }).outcome, "medical_review");
 });
