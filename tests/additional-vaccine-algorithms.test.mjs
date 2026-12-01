@@ -10,6 +10,7 @@ const expected = [
   "mmr-m-m-rvaxpro-adults",
   "hepatitis-b-euvax-b-20-adults",
   "hepatitis-b-hbvaxpro-10-adults",
+  "hepatitis-b-hbvaxpro-40-renal-adults",
   "typhoid-ty-whole-cell-adults",
   "typhoid-tyt-whole-cell-adults",
   "td-adult-booster",
