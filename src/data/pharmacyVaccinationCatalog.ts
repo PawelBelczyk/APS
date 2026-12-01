@@ -60,9 +60,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Błonica i tężec (Td)",
     legalScope: "Błonica, tężec — szczepionka monowalentna lub dwuskładnikowa; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["td-adult-booster"],
+    algorithmIds: ["td-adult-booster", "polio-dultavax-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktową ścieżkę Clodivac (dT, zmniejszona zawartość antygenu błoniczego). Nadal nie pokrywa ona wszystkich postaci monowalentnych ani wszystkich możliwych preparatów dwuskładnikowych; pozycja pozostaje częściowa.",
+    coverageNote: "Dodano produktowe ścieżki Clodivac (dT) i Dultavax (Td-IPV). Dultavax jest powiązany także z pozycją IPV; nadal brakuje pełnego pokrycia wszystkich preparatów monowalentnych i wariantów Td.",
   },
   {
     officialPosition: 5,
@@ -114,9 +114,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Poliomyelitis (IPV)",
     legalScope: "Poliomyelitis — osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["polio-ipv-adults"],
+    algorithmIds: ["polio-ipv-adults", "polio-dultavax-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktową ścieżkę Imovax Polio dla dorosłych, z rozróżnieniem szczepienia podstawowego i dawki przypominającej po OPV. Pozycja pozostaje częściowa, ponieważ preparaty skojarzone IPV (np. Tdap-IPV) wymagają odrębnych algorytmów.",
+    coverageNote: "Dodano odrębne ścieżki Imovax Polio i Dultavax (Td-IPV). Pozostałe preparaty skojarzone IPV, w szczególności Tdap-IPV, mają własne algorytmy; pozycja pozostaje częściowa do walidacji wszystkich wariantów.",
   },
   {
     officialPosition: 11,
