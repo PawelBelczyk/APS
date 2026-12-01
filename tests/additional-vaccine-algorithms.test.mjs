@@ -30,10 +30,32 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
+  }
+});
+
+test("Stamaril adult pathway enforces yellow-fever centre, certificate timing and product risks", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "yellow-fever-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Stamaril");
+  assert.equal(algorithm.productId, "stamaril-6380");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej 10 dni")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dożywotnio")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("zatwierdzonego przez WHO")));
+  const cases = [
+    ["stamaril-authorized-centre", "no", "medical_review"],
+    ["stamaril-short-window", "yes", "verify_eligibility"],
+    ["stamaril-age-60", "yes", "medical_review"],
+    ["stamaril-thymus", "yes", "do_not_vaccinate"],
+    ["stamaril-egg-allergy", "yes", "do_not_vaccinate"],
+    ["stamaril-bleeding-risk", "yes", "verify_eligibility"],
+    ["stamaril-prior-dose", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
 });
 
