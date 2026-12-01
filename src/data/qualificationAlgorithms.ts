@@ -5,6 +5,7 @@ import { fendrixAlgorithm } from "./qualification/algorithms/fendrix";
 import { varicellaVaccineAlgorithms } from "./qualification/algorithms/varicella";
 import { tetanusDiphtheriaVaccineAlgorithms } from "./qualification/algorithms/td";
 import { yellowFeverVaccineAlgorithms } from "./qualification/algorithms/yellow-fever";
+import { polioVaccineAlgorithms } from "./qualification/algorithms/polio";
 import { liveVaccinesAlgorithms } from "./qualification/algorithms/live-vaccines";
 import { hpvAlgorithms } from "./qualification/algorithms/hpv";
 import { rsvAlgorithms } from "./qualification/algorithms/rsv";
@@ -14,7 +15,7 @@ import { influenzaAlgorithms } from "./qualification/algorithms/influenza";
 import { covid19Algorithms } from "./qualification/algorithms/covid19";
 import { pertussisAlgorithms } from "./qualification/algorithms/pertussis";
 import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanus-post-exposure";
-import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, typhoidVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms, vivotifTyphoidAlgorithm, twinrixAdultAlgorithm } from "./qualification/algorithms/additional-vaccines";
+import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, typhoidVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms, vivotifTyphoidAlgorithm, twinrixAdultAlgorithm } from "./qualification/algorithms/additional-vaccines";
 
 export * from "./qualification/types";
 export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, avaxim160Algorithm, fendrixAlgorithm, twinrixAdultAlgorithm, varicellaVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
