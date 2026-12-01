@@ -231,6 +231,7 @@ export const kzmAlgorithms: QualificationAlgorithm[] = [
       alwaysVerify: [
         "Apteczna ścieżka KZM dotyczy osób od 18 lat. Dla niepełnoletnich potrzebna jest kwalifikacja lekarska i odrębny preparat pediatryczny.",
         "Wybierz dokładny produkt: FSME-IMMUN 0,5 ml albo Encepur Adults. Schematy i przeciwwskazania różnią się między produktami.",
+        "Identyfikacja produktu: FSME-IMMUN 0,5 ml — URPL 16072; Encepur Adults 0,5 ml — URPL 19267. Nie używaj ogólnego identyfikatora rodziny produktu do zamawiania lub zapisu dawki.",
         "FSME-IMMUN: dawka 2 po 1–3 miesiącach (przyspieszona po 14 dniach), dawka 3 po 5–12 miesiącach od dawki 2; pierwsza dawka przypominająca po 3 latach, następnie co 5 lat u osób <60 lat; u osób ≥60 lat dawki przypominające co 3 lata.",
         "Encepur Adults: schemat klasyczny 0, 14 dni–3 miesiące, następnie 9–12 miesięcy po dawce 2; schemat szybki 0, 7 i 21 dni. Dawka przypominająca: po 3 latach w schemacie klasycznym albo po 12–18 miesiącach w szybkim; kolejne odstępy zależą od wieku (<50 lat: 5 lat; >49 lat: 3 lata).",
         "Nie mieszaj schematów FSME-IMMUN i Encepur. Preferuj ten sam produkt w całym cyklu; wyjątkowa zamiana wymaga sprawdzenia zaleceń i dokumentacji.",
