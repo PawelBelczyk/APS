@@ -378,3 +378,10 @@ Wszystkie trzy preparaty sezonowe są 3-walentne i zawierają antygeny sezonu 20
 - zaktualizować źródła i dodać testy dla wszystkich trzech wariantów.
 
 **Nie wprowadzono jeszcze zmian w kodzie algorytmu grypy.** To etap audytu i specyfikacji poprawek. Status pozostaje `draft_requires_pharmacist_review`.
+
+
+## 15. Szczegółowy audyt COVID-19 — Spikevax XFG 2026/2027
+
+Pełny raport: [2026-12-01-covid19-spikevax-xfg.md](./2026-12-01-covid19-spikevax-xfg.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu COVID-19.** Najważniejsze luki: brak zbierania daty ostatniej dawki i kontroli 3-miesięcznego odstępu z ChPL; brak rozdzielenia schematu ChPL od programu MZ (w tym dodatkowej dawki dla osób ≥65 lat); brak wywiadu CLS; niedostatecznie konkretna kontrola postaci PFS i terminu ważności po rozmrożeniu. Nie zmieniono kodu — zapisano audyt i wymagania poprawek.
