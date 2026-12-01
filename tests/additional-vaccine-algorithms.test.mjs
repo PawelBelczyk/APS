@@ -44,6 +44,35 @@ test("varicella pathway includes live-vaccine safety screening", () => {
   }
 });
 
+test("Varilrix adult pathway uses product-specific label details", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Varilrix");
+  assert.equal(algorithm.productId, "varilrix-9225");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej 6 tygodniach")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("331 mikrogramów fenyloalaniny")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-exposure"));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-neomycin-allergy"));
+});
+
+test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk safely", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
+  const cases = [
+    ["pregnancy", "yes", "do_not_vaccinate"],
+    ["severe-immunodeficiency", "yes", "medical_review"],
+    ["varilrix-immunosuppression-detail", "yes", "medical_review"],
+    ["varilrix-exposure", "yes", "medical_review"],
+    ["varilrix-neomycin-allergy", "yes", "do_not_vaccinate"],
+    ["bleeding-risk", "yes", "verify_eligibility"],
+    ["varilrix-prior-doses", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer, "severe-immunodeficiency": questionId === "varilrix-immunosuppression-detail" ? "yes" : "no" });
+    assert.equal(result.outcome, expectedOutcome, questionId);
+  }
+});
+
 
 test("Vivotif is registered as a separate live oral product pathway", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-vivotif-adults");
