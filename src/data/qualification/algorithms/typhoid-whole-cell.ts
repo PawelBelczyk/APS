@@ -167,7 +167,7 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
         explanation: `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: 0,5 ml głęboko podskórnie; schemat 0, 1 i 12 miesięcy, dawki przypominające co 3–5 lat. Przejdź do pełnej oceny farmaceutycznej, potwierdź wiek, wskazanie, historię, ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
-    ],
+    ] as QualificationAlgorithm["rules"],
     alwaysVerify: [
       `Aktualna polska ChPL ${config.product}, produkt ${config.productId}, punkty 4.1–4.6 i 6.4–6.6.`,
       "Pełnokomórkowa, inaktywowana szczepionka przeciw durowi brzusznemu; 0,5 ml głęboko podskórnie.",
