@@ -172,7 +172,7 @@ function buildWholeCellTyphoid(config: WholeCellTyphoidProduct): QualificationAl
       `Aktualna polska ChPL ${config.product}, produkt ${config.productId}, punkty 4.1–4.6 i 6.4–6.6.`,
       "Pełnokomórkowa, inaktywowana szczepionka przeciw durowi brzusznemu; 0,5 ml głęboko podskórnie.",
       "Schemat podstawowy: 3 dawki w miesiącach 0, 1 i 12; dawki przypominające co 3–5 lat.",
-      "Przeciwwskazania: wiek >60 lat, ciąża, laktacja, nadwrażliwość, ostry stan gorączkowy i zaostrzenie choroby przewlekłej.",
+      "Przeciwwskazania: wiek powyżej 60 lat, ciąża, laktacja, nadwrażliwość, ostry stan gorączkowy i zaostrzenie choroby przewlekłej.",
       "Immunosupresja może osłabić odpowiedź; ChPL zaleca odroczenie do zakończenia terapii i oznaczenie przeciwciał.",
       "Produkt jest wielodawkową fiolką 20-dawkową. Po pierwszym otwarciu przechowywanie i termin zużycia: " + config.shelfLife,
       "Po szczepieniu obserwacja 30 minut zgodnie z ChPL; zapewnij gotowość do leczenia anafilaksji.",
