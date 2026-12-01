@@ -155,6 +155,7 @@ export const hepatitisAVaccineAlgorithms: QualificationAlgorithm[] = [{
     ], outcome: "proceed_to_full_assessment", explanation: "Wstępny przesiew nie wykazał opisanych przeszkód. ChPL: 1 ml domięśniowo jako dawka pierwotna; dawka uzupełniająca zalecana po 6–12 miesiącach, możliwa do 5 lat. Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, aktualną ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.", source: "ChPL Havrix, punkty 4.1–4.6." },
   ],
   alwaysVerify: [
+    "Przed kwalifikacją sprawdź aktualną polską ChPL Havrix, zwłaszcza punkty 4.1–4.6.",
     "Havrix Adult: 1 ml zawiera 1440 jednostek ELISA inaktywowanego HAV; produkt przeznaczony od 16. roku życia.",
     "Schemat pierwotny: jedna dawka 1 ml domięśniowo; optymalnie co najmniej 2, najlepiej 4 tygodnie przed spodziewaną ekspozycją.",
     "Dawka uzupełniająca dla długotrwałej ochrony: 6–12 miesięcy po dawce pierwotnej; może być podana do 5 lat po pierwszej dawce.",
@@ -241,6 +242,7 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
     ], outcome: "proceed_to_full_assessment", explanation: "Wstępny przesiew nie wykazał opisanych przeszkód. Dla Engerix B 20 µg standardowy schemat dorosłych to 1 ml domięśniowo w miesiącach 0, 1 i 6. Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, aktualną ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.", source: "ChPL Engerix B, punkty 4.1–4.6." },
   ],
   alwaysVerify: [
+    "Przed kwalifikacją sprawdź aktualną polską ChPL Engerix B 20 µg, zwłaszcza punkty 4.1–4.6.",
     "Engerix B 20 µg: 1 ml zawiera 20 µg rekombinowanego HBsAg; produkt przeznaczony od 16. roku życia.",
     "Standardowy schemat dorosłych: 1 ml domięśniowo w miesiącach 0, 1 i 6.",
     "Schemat przyspieszony: 0, 1, 2 miesiące; zalecana czwarta dawka po 12 miesiącach od pierwszej.",
