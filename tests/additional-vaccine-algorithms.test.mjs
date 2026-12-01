@@ -72,3 +72,34 @@ test("Vivotif screening escalates product-specific contraindications", () => {
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
 });
+
+
+test("Typhim Vi is a product-specific injectable polysaccharide pathway", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.productId, "typhim-vi-22441");
+  assert.equal(algorithm.vaccineType, "inactivated");
+  assert.ok(algorithm.questions.some((item) => item.id === "typhim-bleeding-risk"));
+  assert.ok(algorithm.questions.some((item) => item.id === "typhim-immunosuppression"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co 3 lata")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podskórnie")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Paratyphi")));
+});
+
+test("Typhim Vi screening applies product-specific safety outcomes", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-adults");
+  const cases = [
+    ["typhim-component-allergy", "yes", "do_not_vaccinate"],
+    ["typhim-acute-fever", "yes", "defer_and_reassess"],
+    ["typhim-pregnancy", "yes", "medical_review"],
+    ["typhim-immunosuppression", "yes", "medical_review"],
+    ["typhim-travel-date", "yes", "verify_eligibility"],
+    ["typhim-bleeding-risk", "yes", "verify_eligibility"],
+    ["typhim-exposure-not-routine", "no", "medical_review"],
+    ["typhim-prior-dose", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
+    assert.equal(result.outcome, expectedOutcome, questionId);
+  }
+});
