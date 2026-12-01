@@ -385,3 +385,10 @@ Wszystkie trzy preparaty sezonowe są 3-walentne i zawierają antygeny sezonu 20
 Pełny raport: [2026-12-01-covid19-spikevax-xfg.md](./2026-12-01-covid19-spikevax-xfg.md).
 
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu COVID-19.** Najważniejsze luki: brak zbierania daty ostatniej dawki i kontroli 3-miesięcznego odstępu z ChPL; brak rozdzielenia schematu ChPL od programu MZ (w tym dodatkowej dawki dla osób ≥65 lat); brak wywiadu CLS; niedostatecznie konkretna kontrola postaci PFS i terminu ważności po rozmrożeniu. Nie zmieniono kodu — zapisano audyt i wymagania poprawek.
+
+
+## 16. Szczegółowy audyt Shingrix — półpasiec
+
+Pełny raport: [2026-12-01-shingrix.md](./2026-12-01-shingrix.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu Shingrix.** Wykryto krytyczną niejednoznaczność przygotowania produktu: moduł wymaga rekonstytucji dwóch składników, nie rozróżniając fiolki od dostępnej w polskiej ChPL ampułko-strzykawki (PFS). Pozostałe istotne luki: brak pytania o przebyte pierwotne zakażenie VZV, uproszczona obsługa dat i rodzaju wcześniejszych dawek oraz zbyt kategoryczne przypisanie zasady dotyczącej aktywnego półpaśca do ChPL. Kod nie został zmieniony.
