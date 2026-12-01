@@ -36,6 +36,6 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
 test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async ({ page }) => {
   await page.goto("/");
   await page.locator("#training-patient").selectOption("patient-002");
-  await expect(page.locator(".training-patient-preview")).toContainText("patient-002".replace("patient-", ""));
-  await expect(page.locator(".training-patient-preview")).toContainText("Szczepienie przeciw grypie");
+  await expect(page.locator(".training-patient-preview")).toContainText("Marek Zieliński");
+  await expect(page.locator(".training-patient-preview")).toContainText("Od wczoraj mam gorączkę");
 });
