@@ -30,7 +30,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
@@ -137,6 +137,67 @@ test("Twinrix Adult screening routes product-specific risks safely", () => {
     ["twinrix-hav-hbv-serology", "yes", "verify_eligibility"],
     ["twinrix-bleeding-risk", "yes", "verify_eligibility"],
     ["twinrix-schedule", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
+    assert.equal(result.outcome, expectedOutcome, questionId);
+  }
+});
+
+
+test("Havrix Adult is a product-specific hepatitis A pathway", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Havrix Adult");
+  assert.equal(algorithm.productId, "havrix-adult-22429");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1440 jednostek ELISA")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("do 5 lat")));
+  assert.ok(algorithm.questions.some((item) => item.id === "havrix-exposure"));
+  assert.ok(algorithm.questions.some((item) => item.id === "havrix-component-allergy"));
+});
+
+test("Havrix Adult screening applies HAV-specific escalation rules", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-adults");
+  const cases = [
+    ["havrix-component-allergy", "yes", "do_not_vaccinate"],
+    ["havrix-immunocompromise", "yes", "medical_review"],
+    ["havrix-pregnancy", "yes", "medical_review"],
+    ["havrix-breastfeeding", "yes", "medical_review"],
+    ["havrix-exposure", "yes", "medical_review"],
+    ["havrix-prior-doses", "yes", "verify_eligibility"],
+    ["havrix-serology", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
+    assert.equal(result.outcome, expectedOutcome, questionId);
+  }
+});
+
+test("Engerix B adult pathway includes standard, accelerated and dialysis schedules", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Engerix B 20 µg");
+  assert.equal(algorithm.productId, "engerix-b-20-19604");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 miesiące")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podwójne dawki")));
+  assert.ok(algorithm.questions.some((item) => item.id === "engerix-exposure"));
+});
+
+test("Engerix B adult screening escalates special populations and contraindications", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-adults");
+  const cases = [
+    ["engerix-component-allergy", "yes", "do_not_vaccinate"],
+    ["engerix-renal-dialysis", "yes", "medical_review"],
+    ["engerix-immunocompromise", "yes", "medical_review"],
+    ["engerix-chronic-liver", "yes", "medical_review"],
+    ["engerix-pregnancy", "yes", "medical_review"],
+    ["engerix-exposure", "yes", "medical_review"],
+    ["engerix-serology", "yes", "medical_review"],
+    ["engerix-dose-history", "yes", "verify_eligibility"],
+    ["engerix-schedule", "yes", "verify_eligibility"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
