@@ -30,7 +30,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
@@ -90,7 +90,7 @@ test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk sa
     ["varilrix-prior-doses", "yes", "verify_eligibility"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
-    const result = evaluateAlgorithm(algorithm, { [questionId]: answer, "severe-immunodeficiency": questionId === "varilrix-immunosuppression-detail" ? "yes" : "no" });
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer, "severe-immunodeficiency": (questionId === "severe-immunodeficiency" || questionId === "varilrix-immunosuppression-detail") ? "yes" : "no" });
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
 });
