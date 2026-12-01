@@ -34,6 +34,9 @@ test("catalogue preserves partial product coverage warnings", () => {
   const byPosition = new Map(status.map((entry) => [entry.officialPosition, entry]));
   assert.equal(byPosition.get(11).coverage, "partial_product_coverage");
   assert.match(byPosition.get(11).coverageNote, /Twinrix/i);
+  assert.deepEqual(byPosition.get(14).algorithmIds, ["typhoid-adults", "typhoid-vivotif-adults"]);
+  assert.equal(byPosition.get(14).coverage, "partial_product_coverage");
+  assert.match(byPosition.get(14).coverageNote, /Typhim Vi.*Vivotif|iniekcyjnego Typhim Vi i doustnego Vivotif/i);
   assert.equal(byPosition.get(18).coverage, "partial_product_coverage");
   assert.match(byPosition.get(18).coverageNote, /uprawnionego punktu/i);
 });
