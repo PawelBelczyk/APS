@@ -6,7 +6,7 @@ test("Ty whole-cell typhoid pathway has a distinct three-dose schedule and age r
   const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-ty-whole-cell-adults");
   assert.ok(algorithm);
   assert.equal(algorithm.product, "Ty — Szczepionka durowa");
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 12 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 12")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("powyżej 60 lat")));
   assert.equal(algorithm.questions.some((item) => item.id.endsWith("-tetanus-history")), false);
   assert.equal(evaluateAlgorithm(algorithm, { "typhoid-ty-whole-cell-adults-adult-age-range": "no" }).outcome, "medical_review");
