@@ -11,6 +11,7 @@ type HepatitisBProduct = {
   pregnancy: string;
   chplUrl: string;
   notes: string[];
+  latexRisk?: boolean;
 };
 
 function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorithm {
@@ -83,6 +84,12 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         text: `Czy wystąpiła nadwrażliwość na składniki ${config.product} lub po wcześniejszej dawce szczepionki przeciw WZW B?`,
         purpose: "Potwierdzona nadwrażliwość na substancję czynną lub składniki produktu jest przeciwwskazaniem.",
       },
+      ...(config.latexRisk ? [{
+        id: q("latex-allergy"),
+        evidenceRequirement: "patient_reported_allowed" as const,
+        text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
+        purpose: "Element zamknięcia fiolki HBVaxPro 40 może zawierać lateks i wywoływać reakcje alergiczne.",
+      }] : []),
       {
         id: q("bleeding-risk"),
         evidenceRequirement: "patient_reported_allowed",
@@ -155,6 +162,13 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         explanation: `Potwierdzona nadwrażliwość na składnik ${config.product} jest przeciwwskazaniem. Nie podawaj produktu.`,
         source: `ChPL ${config.product} 4.3.`,
       },
+      ...(config.latexRisk ? [{
+        id: q("latex-allergy"),
+        when: [{ questionId: q("latex-allergy"), answer: "yes" }],
+        outcome: "medical_review" as const,
+        explanation: "HBVaxPro 40 może zawierać lateks w elemencie zamknięcia fiolki. Zweryfikuj konkretną prezentację opakowania i charakter reakcji przed podaniem.",
+        source: "ChPL HBVaxPro 40 4.4 i informacje o opakowaniu.",
+      }] : []),
       {
         id: q("bleeding-risk"),
         when: [{ questionId: q("bleeding-risk"), answer: "yes" }],
@@ -175,6 +189,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
           { questionId: q("exposure"), answer: "no" },
           { questionId: q("component-allergy"), answer: "no" },
           { questionId: q("bleeding-risk"), answer: "no" },
+          ...(config.latexRisk ? [{ questionId: q("latex-allergy"), answer: "no" }] : []),
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
@@ -251,6 +266,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     id: "hepatitis-b-hbvaxpro-40-renal-adults",
     product: "HBVaxPro 40 µg/ml",
     productId: "hbvaxpro-eu-1-01-183-015",
+    latexRisk: true,
     dose: "40 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy; produkt wskazany dla dorosłych pacjentów przed dializą i dializowanych",
     accelerated: "Dla pacjentów przed dializą i dializowanych ChPL opisuje schemat 0, 1 i 6 miesięcy. Nie przenoś schematów standardowego HBVaxPro 10 µg.",
