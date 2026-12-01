@@ -108,3 +108,35 @@ Algorytm może uzyskać status „zweryfikowany” dopiero po zapisaniu:
 - daty i osoby dokonującej niezależnej weryfikacji klinicznej.
 
 Do tego czasu wszystkie algorytmy pozostają wersjami szkoleniowymi wymagającymi przeglądu farmaceuty. Nie używać do podejmowania decyzji klinicznych u pacjentów.
+
+
+## 7. Szczegółowa walidacja ChPL — Priorix (MMR)
+
+Źródło pierwotne: polska ChPL w Rejestrze Produktów Leczniczych, karta Priorix:
+https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/22425/characteristic
+
+Sprawdzone punkty:
+- **4.1 — wskazanie:** czynne uodparnianie przeciw odrze, śwince i różyczce od ukończenia 9. miesiąca życia, także młodzieży i dorosłych. Moduł aplikacji ograniczony do dorosłych jest ograniczeniem zakresu APS, a nie ograniczeniem wskazania rejestracyjnego.
+- **4.2 — dawkowanie i droga:** dla osób ≥12 miesięcy pojedyncza dawka 0,5 ml, druga zgodnie z oficjalnymi zaleceniami. Możliwe podanie podskórne lub domięśniowe; przy trombocytopenii/zaburzeniach krzepnięcia ChPL wskazuje drogę podskórną. Moduł nie powinien sprowadzać każdego ryzyka krwawienia do ogólnego skierowania lekarskiego bez uwzględnienia drogi podania i możliwości realizacji w punkcie.
+- **4.3 — przeciwwskazania:** nadwrażliwość na substancje czynne/składniki/neomycynę; bieżąca lub niedawna terapia immunosupresyjna; ciężki humoralny lub komórkowy niedobór odporności; ciąża. Kontaktowe zapalenie skóry po neomycynie wyraźnie nie jest przeciwwskazaniem.
+- **4.4 — ostrzeżenia:** po natychmiastowych reakcjach po spożyciu jaj (anafilaktycznych/anafilaktoidalnych lub innych natychmiastowych, np. uogólniona pokrzywka, obrzęk, duszność, hipotensja/wstrząs) wymagana jest szczególna ostrożność i dostęp do leczenia reakcji nadwrażliwości; to nie jest zapisane jako automatyczne przeciwwskazanie. Wymagana identyfikowalność: nazwa i numer serii.
+- **4.5 — interakcje:** jednoczesne podanie jest dopuszczone z określonymi szczepionkami; w razie niejednoczesnego podania różnych żywych szczepionek atenuowanych należy zachować co najmniej miesiąc. Po immunoglobulinie/transfuzji krwi wymagany odstęp zależny od produktu/dawki, od 3 do 11 miesięcy.
+- **4.6 — ciąża/laktacja:** nie szczepić w ciąży; unikać zajścia w ciążę przez 1 miesiąc po szczepieniu.
+- **6.6 — przygotowanie:** wymaga rekonstytucji zgodnie z ChPL; instrukcja przygotowania musi być dostępna w procedurze wykonawczej.
+
+### Ocena implementacji Priorix
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Wiek i zakres modułu | Zgodny z zakresem treningowym | Moduł jest dla dorosłych; nie wolno sugerować, że sama ChPL ogranicza wskazanie do dorosłych. |
+| Ciąża | Zgodny | Reguła `do_not_vaccinate` odpowiada pkt 4.3; odroczenie starań o ciążę przez 1 miesiąc zgodne z 4.6. |
+| Ciężki niedobór odporności | Częściowo zgodny | Reguła blokująca jest zasadna, ale trzeba rozróżnić ciężki niedobór od wybranych niedoborów, w których ChPL dopuszcza rozważenie szczepienia po ocenie korzyści/ryzyka. |
+| Immunosupresja | Wymaga doprecyzowania | Pytanie/reguła musi odróżniać bieżącą/niedawną terapię i wysokie dawki od miejscowych/niskich dawek kortykosteroidów, które ChPL wymienia jako niebędące przeciwwskazaniem. |
+| Neomycyna | Zgodny z zastrzeżeniem | Reguła poprawnie odróżnia nadwrażliwość od kontaktowego zapalenia skóry. |
+| Alergia na białko jaja | Zgodny, zachować ostrożność | `medical_review` jest konserwatywne; nie zmieniać na automatyczne przeciwwskazanie. |
+| Krwawienie/trombocytopenia | Wymaga poprawy ścieżki | ChPL wskazuje podanie podskórne; wynik nie powinien automatycznie kończyć się konsultacją, jeśli punkt może zapewnić właściwą drogę i pozostałe warunki. |
+| Inne szczepionki żywe | Zgodny, ale niekompletny | Reguła wymaga sprawdzenia; trzeba wyświetlić konkretny odstęp ≥1 miesiąca, gdy nie podano jednocześnie. |
+| Immunoglobuliny/transfuzja | Niekompletny | Wspólne pytanie zatrzymuje ścieżkę, ale nie zapisuje rodzaju preparatu, dawki i daty, potrzebnych do wyznaczenia odstępu 3–11 miesięcy. |
+| Seria i identyfikowalność | Niekompletny | Dodać obowiązkową kontrolę nazwy, numeru serii i dokumentacji dawki. |
+
+**Wynik walidacji Priorix: częściowo zgodny; nie zatwierdzać jeszcze jako kompletny.** Najważniejsze poprawki: immunosupresja zależna od rodzaju/dawki terapii, trombocytopenia i droga podania, precyzyjny odstęp po preparatach krwi/immunoglobulinach oraz rozróżnienie ciężkiej reakcji po wcześniejszej dawce od potwierdzonej nadwrażliwości na składnik.
