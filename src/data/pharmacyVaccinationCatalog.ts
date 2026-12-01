@@ -60,9 +60,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Błonica i tężec (Td)",
     legalScope: "Błonica, tężec — szczepionka monowalentna lub dwuskładnikowa; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["td-adult-booster", "polio-dultavax-adults"],
+    algorithmIds: ["td-adult-booster", "tetanus-tetana-adults", "polio-dultavax-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano produktowe ścieżki Clodivac (dT) i Dultavax (Td-IPV). Dultavax jest powiązany także z pozycją IPV; nadal brakuje pełnego pokrycia wszystkich preparatów monowalentnych i wariantów Td.",
+    coverageNote: "Dodano produktowe ścieżki Clodivac (dT), monowalentnej Tetana (T) i Dultavax (Td-IPV). Dultavax jest powiązany także z pozycją IPV; nadal wymagana walidacja wszystkich preparatów i schematów.",
   },
   {
     officialPosition: 5,
