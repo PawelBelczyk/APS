@@ -125,7 +125,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2025-08-25",
     algorithmIds: ["hepatitis-a-adults", "hepatitis-b-adults", "twinrix-adult"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano odrębną ścieżkę Twinrix Adult; algorytmy monowalentne HAV i HBV nadal są szkieletami i wymagają uzupełnienia oraz walidacji produktowej.",
+    coverageNote: "Dodano produktowe ścieżki Havrix Adult, Engerix B 20 µg i Twinrix Adult. Nadal nie jest to pełne pokrycie wszystkich dostępnych produktów ani schematów; wymagane są dalsze walidacje i rozszerzenia.",
   },
   {
     officialPosition: 12,
