@@ -468,3 +468,12 @@ Pełny raport: [2026-12-01-yellow-fever-stamaril.md](./2026-12-01-yellow-fever-s
 **Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu.** Obecna definicja jest ogólnym szkieletem z placeholderem produktu. Brakuje m.in. oceny ryzyka podróży i kraju tranzytowego, przeciwwskazań specyficznych dla Stamaril (choroby/wycięcie grasicy, HIV, alergia na jaja/białka kurze, immunosupresja), odrębnej ścieżki dla osób ≥60 lat, ciąży i laktacji, oceny ryzyka YEL-AND/YEL-AVD oraz kontroli autoryzacji ośrodka WHO i Międzynarodowego Certyfikatu Szczepień. Dawka podstawowa to 0,5 ml; szczepienie powinno nastąpić ≥10 dni przed wjazdem do obszaru ryzyka; certyfikat IHR jest dożywotni.
 
 **Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`.
+
+
+## 25. Szczegółowy audyt duru brzusznego — Typhim Vi (szczepionka iniekcyjna)
+
+Pełny raport: [2026-12-01-typhim-vi.md](./2026-12-01-typhim-vi.md).
+
+**Decyzja: NIE ZATWIERDZAĆ obecnego algorytmu jako algorytmu Typhim Vi.** Obecna definicja jest ogólnym szkieletem z placeholderem produktu. Brakuje jawnego schematu pojedynczej dawki 0,5 ml i dawki przypominającej co 3 lata przy utrzymującym się ryzyku, kontroli terminu wyjazdu (odpowiedź ok. 1–3 tygodni), drogi SC przy trombocytopenii/zaburzeniach krzepnięcia, uwzględnienia formaldehydu i kazeiny, wpływu immunosupresji na immunogenność oraz ostrzeżenia, że preparat nie chroni przed S. Paratyphi A/B. Brakuje też produktowej listy dopuszczonej koadministracji i osobnej obsługi ciąży/laktacji.
+
+**Nie zmieniono kodu i nie uruchamiano testów/builda.** Status pozostaje `draft_requires_pharmacist_review`. Podstawowa ChPL Sanofi 12/2024 oraz dostępny na stronie RPL dokument z 10.11.2026 zostały sprawdzone.
