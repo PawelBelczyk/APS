@@ -41,5 +41,6 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.match(byPosition.get(18).coverageNote, /zatwierdzonego przez WHO|uprawnień/i);
   assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
   assert.deepEqual(byPosition.get(16).algorithmIds, ["meningococcal-b-bexsero-adults", "meningococcal-b-trumenba-adults"]);
-  assert.deepEqual(byPosition.get(17).algorithmIds, ["meningococcal-acwy-nimenrix-adults"]);
+  assert.deepEqual(byPosition.get(13).algorithmIds, ["varicella-adults", "varicella-varivax-adults"]);
+  assert.deepEqual(byPosition.get(17).algorithmIds, ["meningococcal-acwy-menquadfi-adults", "meningococcal-acwy-menveo-adults", "meningococcal-acwy-nimenrix-adults"]);
 });
