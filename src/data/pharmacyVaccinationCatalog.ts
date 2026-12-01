@@ -105,9 +105,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Odra, świnka i różyczka (MMR)",
     legalScope: "Odra, świnka, różyczka — szczepionka skojarzona; osoby po ukończeniu 18. roku życia",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["priorix-mmr"],
-    coverage: "algorithm_present_needs_validation",
-    coverageNote: "Obecny moduł Priorix; sprawdzić, czy i kiedy inne dopuszczone produkty wymagają osobnej ścieżki.",
+    algorithmIds: ["priorix-mmr", "mmr-m-m-rvaxpro-adults"],
+    coverage: "partial_product_coverage",
+    coverageNote: "Dodano odrębną ścieżkę M-M-RVAXPRO obok Priorix. Produkty mają własne ChPL i różnice w składzie pomocniczym; pozycja wymaga końcowej walidacji obu ścieżek.",
   },
   {
     officialPosition: 10,
