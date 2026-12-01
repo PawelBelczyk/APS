@@ -603,3 +603,18 @@ Polskie źródła kliniczne zalecają antybiotykową chemioprofilaktykę domowni
 **Kod niezmieniony; testów/builda nie uruchamiano.** Wymagana niezależna walidacja kliniczna.
 
 Źródła: PSO 2027 https://www.gov.pl/attachment/455dc60f-6f4e-4fe7-9b3d-4c67f4e5501c ; CDC https://www.cdc.gov/pertussis/php/postexposure-prophylaxis/ ; Medycyna Praktyczna https://www.mp.pl/szczepienia/artykuly/podrecznik/99502,krztusiec-koklusz ; Kucharska 2020 https://ppm.edu.pl/info/article/UMWffa2b5fd9f964ffda4737569b395b2fc/.
+
+
+## 37. Poliomyelitis — postępowanie po kontakcie / zarządzanie ekspozycją — 2026-12-01
+
+**Raport:** [2026-12-01-polio-post-exposure.md](https://github.com/PawelBelczyk/APS/blob/main/docs/clinical-audit/2026-12-01-polio-post-exposure.md)
+
+**Werdykt: NIE ZATWIERDZONO — brak odrębnej ścieżki zarządzania kontaktem z polio.** `polio-ipv-adults` jest generycznym szkieletem rutynowego IPV (`pathway: routine`), a `tdap-ipv-adults` jest osobnym szkieletem szczepionki skojarzonej. Rejestr PEP zawiera tylko tężec.
+
+GIS opisuje transmisję fekalno-oralną i przez wydzieliny gardłowe; nagły wiotki, często asymetryczny niedowład jest objawem alarmowym wymagającym pilnej pomocy szpitalnej. Nie istnieje swoiste leczenie przeciwwirusowe. W Polsce stosuje się IPV; GIS zaleca uzupełnienie cyklu 3 dawkami u niezaszczepionych/nie w pełni zaszczepionych dorosłych, a dawki przypominające co 10 lat rozważa się w grupach podwyższonego ryzyka, w tym u osób mających bliski kontakt z zakażonym. NIZP PZH wskazuje, że lekarz podejmuje decyzję o dodatkowej dawce u pracowników ochrony zdrowia po kontakcie z przypadkiem/podejrzeniem.
+
+Nie znaleziono w polskich źródłach uniwersalnego schematu „IPV w X godzin po ekspozycji”. Nie należy tworzyć takiego automatu ani proponować antybiotyku/immunoglobuliny jako PEP. Kontakt z potwierdzonym/podejrzanym przypadkiem wymaga pilnego kontaktu z lekarzem i PPIS, ustalenia ekspozycji, historii szczepień, diagnostyki i ewentualnych działań ogniskowych. Decyzje o izolacji, kwarantannie i szczepieniu kontaktów należą do służb zdrowia publicznego. IPV i OPV nie są zamienne pod względem odporności jelitowej/transmisji.
+
+**Kod niezmieniony; testów/builda nie uruchamiano.** Wymagana niezależna walidacja kliniczna.
+
+Źródła: GIS https://www.gov.pl/web/gis/poliomyelitis ; NIZP PZH https://szczepienia.pzh.gov.pl/faq/jak-realizowac-szczepienia-przeciw-poliomyelitis-osob-doroslych/?wersja=dla-lekarzy ; PSO 2027 https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60 ; ECDC https://www.ecdc.europa.eu/en/poliomyelitis/facts ; CDC https://www.cdc.gov/polio/hcp/reporting-suspected-cases/.
