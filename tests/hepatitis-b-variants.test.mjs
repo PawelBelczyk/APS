@@ -1,0 +1,37 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { qualificationAlgorithms, evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
+
+test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedule product-specific", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-euvax-b-20-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Euvax B 20 µg");
+  assert.equal(algorithm.productId, "euvax-b-20-3071");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("20 µg w 1 ml")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
+  const cases = [
+    ["hepatitis-b-euvax-b-20-adults-dose-history", "yes", "verify_eligibility"],
+    ["hepatitis-b-euvax-b-20-adults-serology", "yes", "verify_eligibility"],
+    ["hepatitis-b-euvax-b-20-adults-renal-dialysis", "yes", "medical_review"],
+    ["hepatitis-b-euvax-b-20-adults-immunosuppression", "yes", "medical_review"],
+    ["hepatitis-b-euvax-b-20-adults-exposure", "yes", "medical_review"],
+    ["hepatitis-b-euvax-b-20-adults-component-allergy", "yes", "do_not_vaccinate"],
+    ["hepatitis-b-euvax-b-20-adults-pregnancy", "yes", "medical_review"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
+  }
+});
+
+test("HBVaxPro 10 microgram adult pathway has its own dose and 0-1-2-12 schedule", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-hbvaxpro-10-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "HBVaxPro 10 µg/ml");
+  assert.equal(algorithm.productId, "hbvaxpro-eu-1-01-183-028");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("10 µg w 1 ml")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-dose-history": "yes" }).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-exposure": "yes" }).outcome, "medical_review");
+});
