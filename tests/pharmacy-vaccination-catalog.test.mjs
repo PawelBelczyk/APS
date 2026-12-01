@@ -40,6 +40,7 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.equal(byPosition.get(18).coverage, "partial_product_coverage");
   assert.match(byPosition.get(18).coverageNote, /zatwierdzonego przez WHO|uprawnień/i);
   assert.deepEqual(byPosition.get(9).algorithmIds, ["priorix-mmr", "mmr-m-m-rvaxpro-adults"]);
+  assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-fendrix-renal-adults", "twinrix-adult"]);
   assert.deepEqual(byPosition.get(4).algorithmIds, ["td-adult-booster", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(10).algorithmIds, ["polio-ipv-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
