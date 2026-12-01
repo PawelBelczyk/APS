@@ -32,7 +32,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus", "tdap-ipv-adacel-polio-adults": "tdap-ipv-adacel-polio-adults-adult-18-plus", "tdap-ipv-boostrix-polio-adults": "tdap-ipv-boostrix-polio-adults-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "varicella-varivax-adults": "varivax-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus", "tdap-ipv-adacel-polio-adults": "tdap-ipv-adacel-polio-adults-adult-18-plus", "tdap-ipv-boostrix-polio-adults": "tdap-ipv-boostrix-polio-adults-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
@@ -174,6 +174,30 @@ test("varicella pathway includes live-vaccine safety screening", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
   for (const id of ["pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine"]) {
     assert.ok(algorithm.questions.some((question) => question.id === id), `missing live-vaccine question: ${id}`);
+  }
+});
+
+test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-varivax-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "Varivax");
+  assert.equal(algorithm.productId, "varivax-42067");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4–8 tygodni")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("5 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
+  const cases = [
+    ["pregnancy", "yes", "do_not_vaccinate"],
+    ["varivax-immunosuppression-detail", "yes", "medical_review"],
+    ["varivax-active-tb", "yes", "do_not_vaccinate"],
+    ["varivax-neomycin-allergy", "yes", "do_not_vaccinate"],
+    ["varivax-blood-products", "yes", "defer_and_reassess"],
+    ["varivax-salicylates", "yes", "verify_eligibility"],
+    ["varivax-exposure", "yes", "medical_review"],
+    ["varivax-prior-doses", "yes", "verify_eligibility"],
+  ];
+  for (const [questionId, answer, expectedOutcome] of cases) {
+    const result = evaluateAlgorithm(algorithm, { [questionId]: answer, "severe-immunodeficiency": questionId === "varivax-immunosuppression-detail" ? "yes" : "no" });
+    assert.equal(result.outcome, expectedOutcome, questionId);
   }
 });
 
