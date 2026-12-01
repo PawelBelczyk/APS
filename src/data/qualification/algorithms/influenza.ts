@@ -323,6 +323,19 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
     ],
   }),
   buildInfluenzaProductAlgorithm({
+    id: "influenza-fluarix-tetra-adults",
+    product: "Fluarix Tetra — produkt sezonowy, aktualna wersja do potwierdzenia",
+    productId: "fluarix-tetra-40227",
+    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/40227/characteristic",
+    notes: [
+      "Fluarix Tetra jest czterowalentną inaktywowaną szczepionką typu split virion; ChPL URPL obejmuje dorosłych i dzieci od ukończenia 6. miesiąca życia.",
+      "U dorosłych schemat ChPL: jedna dawka 0,5 ml domięśniowo. Nie przenoś pediatrycznego schematu dwóch dawek na dorosłych.",
+      "Rejestracja produktu i istnienie ChPL nie potwierdzają dostępności handlowej ani dostępności w konkretnej aptece. Przed użyciem potwierdź, że opakowanie jest dopuszczone do obrotu i odpowiada bieżącemu sezonowi 2026/2027.",
+      "Nie używaj archiwalnej wersji składu szczepów z sezonu 2025/2026 do opisu ani kwalifikacji preparatu sezonu 2026/2027. Odczytaj skład z opakowania i aktualnej dokumentacji produktu.",
+      "Sprawdź w ChPL pozostałości procesu wytwarzania, w tym białka jaja kurzego, formaldehyd i gentamycynę, oraz indywidualnie oceń zgłoszoną nadwrażliwość.",
+    ],
+  }),
+  buildInfluenzaProductAlgorithm({
     id: "influenza-efluelda-adults",
     product: "Efluelda 2026/2027",
     productId: "efluelda-2026-2027",
