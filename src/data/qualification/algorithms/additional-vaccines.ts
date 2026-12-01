@@ -1,0 +1,149 @@
+import type { QualificationAlgorithm, VaccineType } from "../types";
+import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSafetyRules } from "../shared";
+
+type DraftDefinition = {
+  id: string;
+  vaccine: string;
+  product: string;
+  vaccineType: VaccineType;
+  summary: string;
+  extraQuestion: string;
+  extraPurpose: string;
+  live?: boolean;
+  sources: Array<{ label: string; url: string; sections: string[] }>;
+};
+
+function createDraft(definition: DraftDefinition): QualificationAlgorithm {
+  const ageId = `${definition.id}-adult-18-plus`;
+  const doseId = `${definition.id}-dose-history`;
+  const questions = [
+    ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+    {
+      id: ageId,
+      evidenceRequirement: "patient_reported_allowed" as const,
+      text: "Czy pacjent ukończył 18 lat?",
+      purpose: "Moduł przesiewowy przeznaczony do treningu ścieżki dla dorosłych. Zakres wieku i uprawnienia do realizacji szczepienia trzeba potwierdzić według aktualnych przepisów i ChPL.",
+    },
+    {
+      id: `${definition.id}-indication`,
+      evidenceRequirement: "patient_reported_allowed" as const,
+      text: definition.extraQuestion,
+      purpose: definition.extraPurpose,
+    },
+    {
+      id: doseId,
+      evidenceRequirement: "documented" as const,
+      text: "Czy dostępna jest dokumentacja wcześniejszych dawek tej szczepionki lub szczepień przeciw tej chorobie?",
+      purpose: "Ustal nazwę preparatu, daty, liczbę dawek, schemat i odstępy. Brak dokumentacji nie oznacza braku wcześniejszych szczepień.",
+    },
+    ...(definition.live ? liveVaccineSafetyQuestions : []),
+  ];
+  return {
+    id: definition.id,
+    pathway: "routine",
+    vaccineType: definition.vaccineType,
+    productId: `product-to-be-confirmed-${definition.id}`,
+    vaccine: definition.vaccine,
+    product: definition.product,
+    version: "0.1.0",
+    checkedAt: "2026-12-01",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: definition.summary,
+    questions,
+    rules: [
+      ...commonRules,
+      ...(definition.live ? liveVaccineSafetyRules : []),
+      {
+        id: `${definition.id}-under-18`,
+        when: [{ questionId: ageId, answer: "no" }],
+        outcome: "medical_review",
+        explanation: "Pacjent nie ukończył 18 lat. Nie stosuj tego treningowego algorytmu dla dorosłych; zweryfikuj właściwą ścieżkę pediatryczną i miejsce realizacji.",
+        source: "Aktualne przepisy dotyczące szczepień w aptece; PSO właściwy dla danego roku.",
+      },
+      {
+        id: `${definition.id}-dose-history`,
+        when: [{ questionId: doseId, answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: "Przed ustaleniem kolejnej dawki odtwórz pełną historię szczepień i zweryfikuj schemat właściwy dla konkretnego produktu. Nie rozpoczynaj cyklu od początku bez sprawdzenia zaleceń.",
+        source: "Aktualna ChPL wybranego produktu, punkt 4.2; aktualne zalecenia krajowe.",
+      },
+      {
+        id: `${definition.id}-indication-review`,
+        when: [{ questionId: `${definition.id}-indication`, answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Odpowiedź wskazuje na możliwe wskazanie do szczepienia. Potwierdź dokładne wskazanie, grupę wieku, produkt, schemat i uprawnienia; to nie jest automatyczna zgoda na podanie.",
+        source: "Aktualna ChPL wybranego produktu, punkt 4.1; aktualne zalecenia krajowe.",
+      },
+    ],
+    alwaysVerify: [
+      "Wybierz konkretny produkt i sprawdź jego aktualną polską ChPL, zwłaszcza punkty 4.1–4.6.",
+      "Potwierdź wiek, wskazanie, uprawnienia farmaceuty i miejsce realizacji świadczenia.",
+      "Zweryfikuj dokumentację wcześniejszych dawek, odstępy i schemat uzupełniający.",
+      "Nie utożsamiaj braku danych z odpowiedzią przeczącą.",
+      "Sprawdź możliwość jednoczesnego podania innych szczepionek i wymagane odstępy.",
+      "W razie niejasnej historii alergii, ciężkiej reakcji lub immunosupresji zatrzymaj automatyczną ścieżkę i skieruj do oceny.",
+      ...(definition.live ? [
+        "To szczepionka żywa: osobno zweryfikuj ciążę, niedobory odporności, immunosupresję, preparaty krwi i odstępy od innych szczepionek żywych.",
+      ] : []),
+    ],
+    sources: definition.sources,
+    learningPoints: [
+      "To wersja robocza do treningu, a nie narzędzie do podejmowania rzeczywistych decyzji klinicznych.",
+      "Nie przenoś schematów ani przeciwwskazań pomiędzy różnymi produktami tej samej grupy.",
+    ],
+  };
+}
+
+const registrySources = [
+  { label: "URPL — Rejestr Produktów Leczniczych (wyszukaj aktualną ChPL konkretnego preparatu)", url: "https://rejestry.ezdrowie.gov.pl/rpl/search/public", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"] },
+  { label: "NIZP PZH — Szczepienia.Info", url: "https://szczepienia.pzh.gov.pl/", sections: ["zalecenia i schematy szczepień"] },
+];
+
+export const hepatitisAVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "hepatitis-a-adults", vaccine: "Wirusowe zapalenie wątroby typu A (WZW A)",
+    product: "Szczepionka przeciw WZW A — produkt do wyboru",
+    vaccineType: "inactivated",
+    summary: "Przesiew przed szczepieniem przeciw WZW A u dorosłych. Wskazanie, liczba dawek, odstęp i możliwość zastosowania preparatu skojarzonego muszą być ustalone dla konkretnego produktu.",
+    extraQuestion: "Czy występuje wskazanie do szczepienia przeciw WZW A, np. podróż, ekspozycja lub zwiększone ryzyko zakażenia?",
+    extraPurpose: "Ustal rodzaj i termin ekspozycji, cel podróży oraz czynniki ryzyka. W razie kontaktu z osobą zakażoną pilnie zweryfikuj zasady profilaktyki poekspozycyjnej.",
+    sources: registrySources,
+  }),
+];
+
+export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "hepatitis-b-adults", vaccine: "Wirusowe zapalenie wątroby typu B (WZW B)",
+    product: "Szczepionka przeciw WZW B — produkt do wyboru",
+    vaccineType: "recombinant",
+    summary: "Przesiew przed szczepieniem przeciw WZW B. Uwzględnij status HBsAg/anty-HBc/anty-HBs, ryzyko ekspozycji, wcześniejsze dawki i szczególne grupy pacjentów; nie interpretuj wyników serologii bez właściwego kontekstu klinicznego.",
+    extraQuestion: "Czy pacjent ma wskazanie do szczepienia przeciw WZW B lub nie ma udokumentowanego pełnego cyklu?",
+    extraPurpose: "Ustal wcześniejsze szczepienia, ryzyko zawodowe/seksualne/medyczne, ewentualne wyniki badań i potrzebę pilnej profilaktyki poekspozycyjnej.",
+    sources: registrySources,
+  }),
+];
+
+export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "varicella-adults", vaccine: "Ospa wietrzna",
+    product: "Szczepionka przeciw ospie wietrznej — produkt do wyboru",
+    vaccineType: "live_attenuated",
+    summary: "Przesiew przed szczepieniem żywą szczepionką przeciw ospie wietrznej. Kluczowe jest ustalenie dowodów odporności, ciąży, immunosupresji i historii preparatów krwi.",
+    extraQuestion: "Czy pacjent nie chorował na ospę wietrzną i nie ma udokumentowanego szczepienia ani innego wiarygodnego dowodu odporności?",
+    extraPurpose: "Ustal przebycie choroby, liczbę i daty dawek, dokumentację odporności oraz ewentualny kontakt z osobą chorą. Nie zakładaj podatności wyłącznie na podstawie braku pamięci.",
+    live: true,
+    sources: registrySources,
+  }),
+];
+
+export const tetanusDiphtheriaVaccineAlgorithms: QualificationAlgorithm[] = [
+  createDraft({
+    id: "td-adult-booster", vaccine: "Błonica i tężec (Td)",
+    product: "Szczepionka Td — produkt do wyboru",
+    vaccineType: "inactivated",
+    summary: "Rutynowe szczepienie przypominające przeciw błonicy i tężcowi u dorosłych. Nie zastępuje indywidualnego postępowania po zranieniu ani schematu uzupełniającego przy nieznanej historii szczepień.",
+    extraQuestion: "Czy zbliża się termin dawki przypominającej przeciw błonicy i tężcowi lub istnieje wskazanie do uzupełnienia szczepień?",
+    extraPurpose: "Ustal datę ostatniej dawki, pełność szczepienia podstawowego, rodzaj poprzedniego preparatu oraz czy sytuacja dotyczy rutynowej profilaktyki, czy ekspozycji/zranienia.",
+    sources: registrySources,
+  }),
+];
