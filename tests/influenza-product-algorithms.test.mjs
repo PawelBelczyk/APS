@@ -27,7 +27,7 @@ test("Efluelda is restricted to adults 60+ and routes pregnancy/allergy for revi
 test("standard-dose Influvac and Vaxigrip retain pregnancy use and product-specific allergy review", () => {
   for (const id of ["influenza-influvac-adults", "influenza-vaxigrip-adults"]) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    assert.equal(evaluateAlgorithm(algorithm, { "pregnancy-flu": "yes" }).outcome, "proceed_to_full_assessment");
-    assert.equal(evaluateAlgorithm(algorithm, { "egg-allergy-flu": "yes" }).outcome, "medical_review");
+    assert.equal(evaluateAlgorithm(algorithm, { "adult-18-plus-flu": "yes", "pregnancy-flu": "yes" }).outcome, "proceed_to_full_assessment");
+    assert.equal(evaluateAlgorithm(algorithm, { "adult-18-plus-flu": "yes", "egg-allergy-flu": "yes" }).outcome, "medical_review");
   }
 });
