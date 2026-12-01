@@ -1,0 +1,316 @@
+# APS — audyt algorytmów kwalifikacji
+Data audytu: 2026-12-01
+Zakres: gałąź `main` repozytorium `PawelBelczyk/APS`
+Status: audyt kodu i kompletności źródeł; NIE jest to zatwierdzenie kliniczne ani dopuszczenie do użycia w opiece nad pacjentem.
+
+## 1. Inwentaryzacja
+
+Rejestr `src/data/qualificationAlgorithms.ts` składa się z:
+- 21 algorytmów rutynowych / modułów szczepień (w tym 10 modułów wygenerowanych przez wspólną funkcję szablonową);
+- 1 odrębnego algorytmu profilaktyki poekspozycyjnej tężca (PEP), który nie jest rutynową ścieżką apteczną.
+
+Moduły:
+1. Półpasiec — Shingrix (`shingles.ts`).
+2. MMR — Priorix (`live-vaccines.ts`).
+3. HPV — Gardasil 9 i Cervarix (`hpv.ts`).
+4. RSV — Abrysvo i Arexvy (`rsv.ts`).
+5. Pneumokoki — wspólny algorytm historii PCV/PPSV (PCV13/15/20/21, PPSV23) (`pneumococci.ts`).
+6. KZM — FSME-IMMUN i Encepur (`kzm.ts`).
+7. Grypa — rodzina preparatów sezonowych, m.in. Influvac/Vaxigrip/Efluelda (`influenza.ts`).
+8. COVID-19 — Spikevax XFG 2026/2027 (`covid19.ts`).
+9. Krztusiec / Tdap — produkt zależny od wyboru (`pertussis.ts`).
+10. WZW A (`additional-vaccines.ts`).
+11. WZW B (`additional-vaccines.ts`).
+12. Ospa wietrzna (`additional-vaccines.ts`).
+13. Td — dawka przypominająca (`additional-vaccines.ts`).
+14. Dur brzuszny — moduł deklaruje wyłącznie preparat iniekcyjny (`additional-vaccines.ts`).
+15. Żółta gorączka (`additional-vaccines.ts`).
+16. Polio IPV (`additional-vaccines.ts`).
+17. Meningokoki B (`additional-vaccines.ts`).
+18. Meningokoki ACWY (`additional-vaccines.ts`).
+19. Tdap-IPV (`additional-vaccines.ts`).
+20. Tężec PEP po zranieniu — odrębna ścieżka medyczna (`tetanus-post-exposure.ts`).
+
+Uwaga: licznik 21 modułów rutynowych wynika z rejestru (Shingrix 1, MMR 1, HPV 2, RSV 2, pneumokoki 1, KZM 1, grypa 1, COVID 1, krztusiec 1, dodatkowe 10). PEP jest liczony osobno.
+
+## 2. Ustalenia krytyczne
+
+### KRYTYCZNE — silnik wspólny
+- `commonRules` są dołączane do większości algorytmów. Wspólna reguła `known-severe-product-hypersensitivity` ustawia `do_not_vaccinate` przy odpowiedzi „tak”. To jest poprawne tylko dla potwierdzonego przeciwwskazania odnoszącego się do konkretnego produktu/składnika; nie może utożsamiać każdej ciężkiej reakcji po poprzednim szczepieniu z udowodnioną alergią na składnik.
+- Wspólny model pytania `severe-allergy-to-product` nie rozdziela: anafilaksji po konkretnej dawce, reakcji niealergicznej, reakcji o nieustalonej etiologii oraz potwierdzonej nadwrażliwości na składnik. Wymaga rozdzielenia na „nie podawać podejrzanego produktu do czasu wyjaśnienia” i „potwierdzone przeciwwskazanie z ChPL”.
+- Wynik `proceed_to_full_assessment` nie oznacza zgody na podanie. Komentarz w evaluatorze to zaznacza; interfejs i testy muszą zachować tę granicę.
+- Reguły o ostrej chorobie, krwawieniu i alergii są wspólne, ale ich zastosowanie musi uwzględniać drogę podania i konkretną ChPL. Nie wolno automatycznie kopiować tej samej konsekwencji dla wszystkich produktów.
+- Walidacja strukturalna i testy jednostkowe nie potwierdzają poprawności medycznej treści.
+
+### KRYTYCZNE — 10 modułów dodatkowych
+Wszystkie 10 algorytmów z `additional-vaccines.ts` powstaje przez `createDraft()`. Mają ogólne pytanie o wskazanie i historię dawek, ale nie mają reguł produktowo-specyficznych ani identyfikatora konkretnego produktu. `productId` ma wartość `product-to-be-confirmed-...`, a źródła wskazują jedynie ogólny rejestr URPL i portal Szczepienia.Info.
+Dotyczy: WZW A, WZW B, ospa wietrzna, Td, dur brzuszny, żółta gorączka, IPV, MenB, MenACWY, Tdap-IPV.
+Wniosek: są to szkielety demonstracyjne, nie kompletne algorytmy kwalifikacji. Nie można ich zweryfikować według ChPL do czasu wskazania konkretnego produktu i zbudowania osobnych reguł.
+
+### WYSOKIE — rodziny produktów mieszane w jednym algorytmie
+- Grypa: Influvac, Vaxigrip i Efluelda nie mogą dzielić bezwarunkowo jednej tabeli wieku, wskazań, dawkowania, składu i przeciwwskazań.
+- KZM: FSME-IMMUN i Encepur mają różne charakterystyki produktu, schematy, grupy wieku i skład. Wspólna ścieżka wymaga jawnego wyboru produktu przed oceną dawek/alergii.
+- Pneumokoki: algorytm obejmuje kilka różnych produktów i sekwencji. Każda kombinacja wcześniejszych PCV/PPSV i odstępów musi być walidowana osobno, z odróżnieniem rejestracji, zaleceń krajowych i kryteriów realizacji.
+- HPV: Gardasil 9 i Cervarix muszą mieć oddzielne schematy, wiek, wskazania i zasady kontynuacji. Nie wolno zamieniać produktów w rozpoczętym cyklu bez podstawy w ChPL/wytycznych.
+- RSV: Abrysvo i Arexvy mają różne wskazania (w tym odrębne zastosowanie w ciąży dla Abrysvo). Nie wolno współdzielić reguł ciążowych ani schematów.
+- Krztusiec: konkretny produkt musi być wybierany i sprawdzany przed kwalifikacją; różne preparaty Tdap/Tdap-IPV/Td nie są zamienne.
+
+### WYSOKIE — brak pełnej ścieżki danych
+- Pytania o historię dawek wymagają danych: nazwa produktu, data, numer dawki, udokumentowanie źródła i kompletność historii. Odpowiedź „tak” bez tych danych powinna zatrzymać automatyczne przejście.
+- Odpowiedź „nie wiem” musi pozostać odrębna od „nie”; sprawdzić to w każdym pytaniu i w mapowaniu profilu pacjenta.
+- Pytania warunkowe muszą być testowane przy zmianie odpowiedzi nadrzędnej, aby stare odpowiedzi w ukrytych pytaniach nie wpływały na wynik.
+- Dla szczepionek żywych osobno walidować ciążę, niedobory odporności, leki immunosupresyjne, preparaty krwi/immunoglobuliny i odstępy od innych szczepionek żywych.
+- PEP tężca jest ścieżką urazową i wymaga pilnej oceny lekarskiej; nie może być prezentowana jako rutynowa usługa apteczna ani jako samodzielna decyzja farmaceuty.
+
+## 3. Wstępne kontrole względem oficjalnych ChPL
+
+Poniższe dokumenty odnaleziono w oficjalnych źródłach. To początek walidacji źródłowej; nie oznacza jeszcze sprawdzenia wszystkich punktów ChPL i wszystkich reguł algorytmu.
+
+| Produkt | Oficjalne źródło | Wstępna uwaga |
+|---|---|---|
+| Priorix | https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/22425/characteristic | ChPL obejmuje m.in. przeciwwskazania: ciąża, ciężki niedobór odporności, określone leczenie immunosupresyjne i nadwrażliwość na neomycynę/składnik. Wspólna reguła „ciężka alergia” wymaga rozróżnienia alergii na neomycynę od kontaktowego zapalenia skóry. |
+| FSME-IMMUN 0,5 ml | https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic | Wskazanie od 16 lat; schemat 3 dawek, pierwsze dwie standardowo w odstępie 1–3 miesięcy, z możliwością schematu przyspieszonego. |
+| Encepur Adults | https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic | Wskazanie od 12 lat i odrębne schematy klasyczny/przyspieszony; nie można stosować bezwarunkowo schematu FSME-IMMUN. |
+| Boostrix | https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/21134/characteristic | Wskazanie booster od 4 lat; ChPL zawiera szczególne przeciwwskazanie po encefalopatii w ciągu 7 dni po szczepionce z komponentem krztuścowym oraz odrębne informacje o ciąży. |
+| Boostrix Polio | https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/18230/characteristic | Produkt skojarzony ma własne wskazania i dawkowanie; nie należy traktować go jak samego Tdap lub IPV. |
+| Gardasil 9 | https://www.ema.europa.eu/pl/medicines/human/EPAR/gardasil-9 | Oficjalna informacja produktowa EMA zaktualizowana 08.09.2026; osobno sprawdzić punkty 4.1–4.6 i schematy dla wieku. |
+| Capvaxive | https://www.ema.europa.eu/pl/medicines/human/EPAR/capvaxive | EMA potwierdza wskazanie od 18 lat; trzeba uwzględnić zaktualizowaną informację produktową 19.10.2026. |
+| Prevenar 20 | https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-20 | Oficjalna dokumentacja EMA; należy sprawdzić aktualną wersję ChPL i nie przenosić schematów na PCV21/PPSV23. |
+| Abrysvo | https://www.ema.europa.eu/pl/medicines/human/EPAR/abrysvo | Informacja produktowa EMA zaktualizowana 14.09.2026; oddzielić immunizację matki w ciąży od wskazania dla dorosłych. |
+| Arexvy | https://www.ema.europa.eu/en/medicines/human/EPAR/arexvy | Informacja produktowa EMA zaktualizowana 20.08.2026; wskazania nie mogą być kopiowane z Abrysvo. |
+| Spikevax | https://www.ema.europa.eu/en/medicines/human/EPAR/spikevax | Spikevax XFG jest aktualną wersją wariantową; każdorazowo trzeba zweryfikować sezon, wiek, dawkę i aktualne krajowe zasady. |
+
+## 4. Źródła, których nie uznajemy za wystarczające do walidacji ChPL
+- Ogólny rejestr URPL bez wskazania konkretnego produktu i dokumentu.
+- Portal edukacyjny, materiały eksperckie lub PSO jako substytut ChPL.
+- ChPL produktu o podobnej nazwie, innej dawce lub innej populacji.
+- Nieaktualna wersja sezonowa szczepionki przeciw grypie/COVID-19.
+- Informacja o rejestracji jako dowód, że szczepienie może być wykonane w aptece.
+
+## 5. Kolejność dalszej walidacji
+
+1. Silnik wspólny i rozdzielenie reakcji po szczepieniu od potwierdzonego przeciwwskazania.
+2. Produkty o wysokim ryzyku błędnego przeniesienia reguł: MMR/Priorix, KZM (FSME-IMMUN vs Encepur), HPV, RSV.
+3. Pneumokoki — osobne tabele sekwencji i odstępów dla PCV/PPSV.
+4. Grypa i COVID-19 — sezonowa wersja konkretnego preparatu.
+5. Krztusiec/Tdap/Tdap-IPV/Td.
+6. Dziesięć modułów szablonowych — wybór konkretnych produktów i przebudowa w pełne algorytmy.
+7. PEP tężca — osobna walidacja ścieżki urazowej, z wyraźnym przekazaniem do lekarza.
+
+## 6. Reguła akceptacji
+
+Algorytm może uzyskać status „zweryfikowany” dopiero po zapisaniu:
+- konkretnego produktu i postaci/dawki;
+- wersji i daty ChPL;
+- sprawdzonych punktów 4.1, 4.2, 4.3, 4.4, 4.5, 4.6 oraz 6.4/6.6, gdy mają zastosowanie;
+- mapowania każdej reguły do konkretnego punktu ChPL lub odrębnego źródła zaleceń;
+- testów pozytywnych, negatywnych, granicznych i nieznanych danych;
+- daty i osoby dokonującej niezależnej weryfikacji klinicznej.
+
+Do tego czasu wszystkie algorytmy pozostają wersjami szkoleniowymi wymagającymi przeglądu farmaceuty. Nie używać do podejmowania decyzji klinicznych u pacjentów.
+
+
+## 7. Szczegółowa walidacja ChPL — Priorix (MMR)
+
+Źródło pierwotne: polska ChPL w Rejestrze Produktów Leczniczych, karta Priorix:
+https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/22425/characteristic
+
+Sprawdzone punkty:
+- **4.1 — wskazanie:** czynne uodparnianie przeciw odrze, śwince i różyczce od ukończenia 9. miesiąca życia, także młodzieży i dorosłych. Moduł aplikacji ograniczony do dorosłych jest ograniczeniem zakresu APS, a nie ograniczeniem wskazania rejestracyjnego.
+- **4.2 — dawkowanie i droga:** dla osób ≥12 miesięcy pojedyncza dawka 0,5 ml, druga zgodnie z oficjalnymi zaleceniami. Możliwe podanie podskórne lub domięśniowe; przy trombocytopenii/zaburzeniach krzepnięcia ChPL wskazuje drogę podskórną. Moduł nie powinien sprowadzać każdego ryzyka krwawienia do ogólnego skierowania lekarskiego bez uwzględnienia drogi podania i możliwości realizacji w punkcie.
+- **4.3 — przeciwwskazania:** nadwrażliwość na substancje czynne/składniki/neomycynę; bieżąca lub niedawna terapia immunosupresyjna; ciężki humoralny lub komórkowy niedobór odporności; ciąża. Kontaktowe zapalenie skóry po neomycynie wyraźnie nie jest przeciwwskazaniem.
+- **4.4 — ostrzeżenia:** po natychmiastowych reakcjach po spożyciu jaj (anafilaktycznych/anafilaktoidalnych lub innych natychmiastowych, np. uogólniona pokrzywka, obrzęk, duszność, hipotensja/wstrząs) wymagana jest szczególna ostrożność i dostęp do leczenia reakcji nadwrażliwości; to nie jest zapisane jako automatyczne przeciwwskazanie. Wymagana identyfikowalność: nazwa i numer serii.
+- **4.5 — interakcje:** jednoczesne podanie jest dopuszczone z określonymi szczepionkami; w razie niejednoczesnego podania różnych żywych szczepionek atenuowanych należy zachować co najmniej miesiąc. Po immunoglobulinie/transfuzji krwi wymagany odstęp zależny od produktu/dawki, od 3 do 11 miesięcy.
+- **4.6 — ciąża/laktacja:** nie szczepić w ciąży; unikać zajścia w ciążę przez 1 miesiąc po szczepieniu.
+- **6.6 — przygotowanie:** wymaga rekonstytucji zgodnie z ChPL; instrukcja przygotowania musi być dostępna w procedurze wykonawczej.
+
+### Ocena implementacji Priorix
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Wiek i zakres modułu | Zgodny z zakresem treningowym | Moduł jest dla dorosłych; nie wolno sugerować, że sama ChPL ogranicza wskazanie do dorosłych. |
+| Ciąża | Zgodny | Reguła `do_not_vaccinate` odpowiada pkt 4.3; odroczenie starań o ciążę przez 1 miesiąc zgodne z 4.6. |
+| Ciężki niedobór odporności | Częściowo zgodny | Reguła blokująca jest zasadna, ale trzeba rozróżnić ciężki niedobór od wybranych niedoborów, w których ChPL dopuszcza rozważenie szczepienia po ocenie korzyści/ryzyka. |
+| Immunosupresja | Wymaga doprecyzowania | Pytanie/reguła musi odróżniać bieżącą/niedawną terapię i wysokie dawki od miejscowych/niskich dawek kortykosteroidów, które ChPL wymienia jako niebędące przeciwwskazaniem. |
+| Neomycyna | Zgodny z zastrzeżeniem | Reguła poprawnie odróżnia nadwrażliwość od kontaktowego zapalenia skóry. |
+| Alergia na białko jaja | Zgodny, zachować ostrożność | `medical_review` jest konserwatywne; nie zmieniać na automatyczne przeciwwskazanie. |
+| Krwawienie/trombocytopenia | Wymaga poprawy ścieżki | ChPL wskazuje podanie podskórne; wynik nie powinien automatycznie kończyć się konsultacją, jeśli punkt może zapewnić właściwą drogę i pozostałe warunki. |
+| Inne szczepionki żywe | Zgodny, ale niekompletny | Reguła wymaga sprawdzenia; trzeba wyświetlić konkretny odstęp ≥1 miesiąca, gdy nie podano jednocześnie. |
+| Immunoglobuliny/transfuzja | Niekompletny | Wspólne pytanie zatrzymuje ścieżkę, ale nie zapisuje rodzaju preparatu, dawki i daty, potrzebnych do wyznaczenia odstępu 3–11 miesięcy. |
+| Seria i identyfikowalność | Niekompletny | Dodać obowiązkową kontrolę nazwy, numeru serii i dokumentacji dawki. |
+
+**Wynik walidacji Priorix: częściowo zgodny; nie zatwierdzać jeszcze jako kompletny.** Najważniejsze poprawki: immunosupresja zależna od rodzaju/dawki terapii, trombocytopenia i droga podania, precyzyjny odstęp po preparatach krwi/immunoglobulinach oraz rozróżnienie ciężkiej reakcji po wcześniejszej dawce od potwierdzonej nadwrażliwości na składnik.
+
+
+## 8. Szczegółowa walidacja ChPL — KZM: FSME-IMMUN 0,5 ml vs Encepur Adults
+
+Źródła pierwotne:
+- FSME-IMMUN 0,5 ml: https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/16072/characteristic
+- Encepur Adults: https://rejestry.ezdrowie.gov.pl/api/rpl/medicinal-products/19267/characteristic
+
+### Różnice, których algorytm musi pilnować
+
+| Obszar | FSME-IMMUN 0,5 ml | Encepur Adults |
+|---|---|---|
+| Wiek z ChPL | ≥16 lat | ≥12 lat |
+| Schemat podstawowy standardowy | 0; 1–3 mies.; 5–12 mies. po dawce 2 | 0; 14 dni–3 mies.; 9–12 mies. po dawce 2 |
+| Schemat przyspieszony | dawka 2 po 14 dniach; dawka 3 po 5–12 mies. od dawki 2 | ekspresowy: 0, 7, 21 dni |
+| Booster | <60 lat: 3 lata po dawce 3, potem co 5 lat; ≥60 lat: co 3 lata | zależy od zastosowanego schematu i wieku; dla schematu ekspresowego pierwsza dawka przypominająca 12–18 mies. po cyklu, następne odstępy zależne od wieku; dla klasycznego/szybkiego pierwsza po 3 latach; dokładną tabelę trzeba kodować z ChPL |
+| Ciężka alergia na białko jaja/kurze | ciężka nadwrażliwość/anafilaksja jest przeciwwskazaniem | ChPL wymienia alergię na albuminę jaja kurzego jako przeciwwskazanie; dodatni test/ankietowe określenie „uczulony na białko kurze” bez klinicznej alergii samo w sobie nie oznacza zwiększonego ryzyka |
+| Łagodniejsza alergia na jajo | zwykle nie jest przeciwwskazaniem; wymagana gotowość do pomocy | nie należy utożsamiać samego dodatniego testu z kliniczną alergią; konieczne rozróżnienie |
+| Ostra choroba | odroczyć przy umiarkowanej lub ostrej chorobie, z gorączką lub bez | nie podawać w ostrej fazie choroby wymagającej leczenia ani przez co najmniej 2 tygodnie po wyleczeniu |
+| Krzepnięcie | preferowane IM; SC może być rozważone, ale dane ograniczone, zwłaszcza dla szczepienia podstawowego i ≥60 lat | standardowo IM; SC może być zastosowane w uzasadnionych przypadkach, np. skaza krwotoczna |
+| Immunosupresja | odpowiedź może być niewystarczająca | odpowiedź może być niewystarczająca; ChPL wspomina ocenę serologiczną i ewentualną dawkę dodatkową |
+| Ciąża/laktacja | tylko gdy ochrona jest niezbędna i po starannej ocenie ryzyka/korzyści | tylko po dokładnym rozważeniu ryzyka/korzyści; brak badań bezpieczeństwa |
+| Interakcje | koadministracja zgodnie z oficjalnymi zaleceniami, różne miejsca wkłucia | brak wymaganego odstępu od innych szczepień; przy kilku iniekcjach różne miejsca; po immunoglobulinie przeciw KZM odczekać ≥4 tygodnie |
+
+### Ocena implementacji `kzm.ts`
+
+1. **Dobrze:** moduł pyta o konkretny produkt i warunkowo rozdziela alergię na jajo dla FSME-IMMUN i Encepur.
+2. **Dobrze:** ciężka reakcja anafilaktyczna na białko jaja jest rozpoznawana odrębnie dla FSME-IMMUN; reguła dla Encepur blokuje produkt przy zgłoszonej alergii na białko jaja/albuminę.
+3. **Do poprawy — wysoki priorytet:** pytanie o ostrą chorobę jest wspólne. Brakuje jawnego warunku Encepur: co najmniej 2 tygodnie od wyleczenia choroby wymagającej leczenia.
+4. **Do poprawy — wysoki priorytet:** algorytm pyta o wcześniejsze dawki, ale nie koduje pełnej tabeli dawek podstawowych i przypominających osobno dla obu produktów. Samo `verify_eligibility` nie zapewnia treningu schematów.
+5. **Do poprawy — wysoki priorytet:** brak jawnego pola wieku ≥60 lat potrzebnego do prawidłowego wyznaczenia boosterów FSME-IMMUN.
+6. **Do poprawy:** pytanie o krwawienie kieruje ogólnie do `medical_review`; powinno pokazywać różnice IM/SC między produktami oraz ograniczenia dowodów dla FSME-IMMUN.
+7. **Do poprawy:** dla Encepur należy zebrać rodzaj/ciężkość reakcji na jajo, a nie używać pojedynczego pytania „alergia na białko jaja” jako równoznacznego z potwierdzoną alergią na albuminę.
+8. **Do poprawy:** brak szczegółowego pola dla immunoglobuliny przeciw KZM i daty jej podania; Encepur wymaga odstępu co najmniej 4 tygodni.
+9. **Do poprawy:** dla FSME-IMMUN immunoglobuliny/transfuzje nie są opisane tym samym odstępem co Encepur — nie wolno kopiować reguły 4 tygodni.
+10. **Do poprawy:** ChPL obu produktów wymaga zapisania nazwy i numeru serii; kontrola identyfikowalności powinna być częścią checklisty wykonawczej.
+
+**Wynik walidacji KZM: częściowo zgodny; nie zatwierdzać.** Algorytm prawidłowo rozpoznaje konieczność wyboru produktu, ale nie ma jeszcze wystarczająco kompletnej logiki schematów, boosterów, okresu po ostrej chorobie, serologii/immunosupresji i różnic w drogach podania.
+
+
+## 9. Szczegółowa walidacja ChPL — Gardasil 9 (HPV)
+
+Źródło pierwotne: EMA, polska informacja o produkcie Gardasil 9 (ChPL w Aneksie I):
+https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf
+Wersja produktu na stronie EMA: aktualizacja 08.09.2026.
+
+Sprawdzone punkty:
+- **4.1:** wskazanie do czynnego uodparniania osób od 9. roku życia przeciw chorobom wywoływanym przez 9 typów HPV.
+- **4.2:** jeżeli pierwsza dawka podana w wieku 9–14 lat: schemat 2-dawkowy 0 i 6–12 miesięcy (druga dawka nie wcześniej niż 5 miesięcy po pierwszej); jeśli odstęp krótszy niż 5 miesięcy — trzecia dawka. Dopuszczalny jest również schemat 3-dawkowy 0, 2, 6 miesięcy. Jeśli pierwsza dawka w wieku ≥15 lat: schemat 3-dawkowy 0, 2, 6 miesięcy; minimalne odstępy 1 miesiąc między dawką 1 i 2 oraz 3 miesiące między dawką 2 i 3, cykl w ciągu roku.
+- **4.2:** zaleca się dokończenie cyklu Gardasil 9 tym samym produktem; nie przeprowadzono badań dla mieszanego schematu z innymi szczepionkami HPV. Brak ustalonej potrzeby dawki przypominającej.
+- **4.2:** podanie wyłącznie domięśniowe; nie podawać donaczyniowo, podskórnie ani śródskórnie.
+- **4.3:** przeciwwskazanie to nadwrażliwość na substancję czynną/składniki; osoby z nadwrażliwością po wcześniejszym Gardasil 9 lub Gardasil/Silgard nie powinny otrzymać Gardasil 9.
+- **4.4:** ciężka choroba z wysoką gorączką — odroczyć; łagodne zakażenie/stan podgorączkowy nie jest przeciwwskazaniem. Szczepionka profilaktyczna, nie leczy istniejącej infekcji HPV. Przy immunosupresji odpowiedź może być słabsza. Trombocytopenia/zaburzenia krzepnięcia wymagają ostrożności z uwagi na IM. Obserwacja po szczepieniu około 15 minut z uwagi na omdlenia.
+- **4.5:** koadministracja dopuszczona m.in. z dTap, dT-IPV, dTap-IPV; nie ma danych bezpieczeństwa/immunogenności u osób, które otrzymały immunoglobuliny lub produkty krwiopochodne w ciągu 3 miesięcy przed szczepieniem.
+- **4.6:** w ciąży odroczyć pozostałe dawki do zakończenia ciąży; karmienie piersią jest dopuszczone.
+
+### Ocena implementacji HPV
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Oddzielenie Gardasil 9 i Cervarix | Dobre | Dwa osobne algorytmy i productId; zachować rozdzielenie. |
+| Wiek pierwszej dawki i schemat 2/3 dawek | Zgodny dla Gardasil 9 | Kod rozróżnia wiek przy pierwszej dawce i podaje schemat 0–2–6 dla ≥15 lat. Dla 9–14 lat trzeba w regule/UX pokazać minimum 5 miesięcy między dawkami. |
+| Kontynuacja tym samym produktem | Zgodny | Nie zakładać wymienności Gardasil 9 i Cervarix; ChPL Gardasil 9 nie potwierdza schematu mieszanego. |
+| Ciąża | Zgodny | Odroczenie pozostałych dawek do zakończenia ciąży. |
+| Istniejące zakażenie HPV | Zgodny | Nie jest przeciwwskazaniem, ale szczepionka nie leczy istniejącej infekcji. |
+| Immunosupresja | Wymaga doprecyzowania | ChPL mówi o możliwej słabszej odpowiedzi; nie jest to automatyczne przeciwwskazanie. Nie należy przedstawiać samej immunosupresji jako zakazu. |
+| Krzepnięcie | Wymaga doprecyzowania | ChPL wskazuje ostrożność przy IM; automatyczne `medical_review` może być nadmierne bez opisu ryzyka i procedury. |
+| Omdlenia | Zgodny | Należy zachować pozycję bezpieczną i obserwację około 15 minut. |
+| Koadministracja | Niepełny | Dodać jawne dopuszczenie z dTap/dT-IPV/dTap-IPV, różne miejsca wkłucia oraz ograniczenie dotyczące niedawnych immunoglobulin/produktów krwiopochodnych. |
+| Identyfikowalność | Niepełny | Dodać zapis nazwy i numeru serii. |
+
+**Wynik Gardasil 9: częściowo zgodny.** Schematy wieku i kontynuacja tym samym produktem są zasadniczo odzwierciedlone. Do poprawy: wyświetlenie minimalnych odstępów, koadministracja, okres po produktach krwiopochodnych, nieprzesadne blokowanie immunosupresji/krzepnięcia oraz identyfikowalność. Cervarix pozostaje osobnym zadaniem walidacyjnym — nie przenosić automatycznie ustaleń Gardasil 9 na Cervarix.
+
+
+## 10. Szczegółowa walidacja ChPL — RSV: Abrysvo i Arexvy
+
+Źródła pierwotne:
+- Abrysvo: https://www.ema.europa.eu/pl/medicines/human/EPAR/abrysvo (informacja produktowa zaktualizowana 14.09.2026)
+- Arexvy: https://www.ema.europa.eu/en/medicines/human/EPAR/arexvy (informacja produktowa zaktualizowana 20.08.2026)
+- Abrysvo ChPL, pełny tekst: https://www.ema.europa.eu/en/documents/product-information/abrysvo-epar-product-information_en.pdf
+
+### Abrysvo — punkty ChPL
+
+- **4.1:** dwa odrębne wskazania: aktywne uodparnianie osób ≥18 lat oraz szczepienie ciężarnych w celu biernej ochrony niemowląt od urodzenia do 6. miesiąca życia.
+- **4.2:** ciężarna — pojedyncza dawka 0,5 ml między 24. a 36. tygodniem ciąży; dorosły ≥18 lat — pojedyncza dawka 0,5 ml; potrzeba ponownego szczepienia nie została ustalona. Także osoby z immunosupresją otrzymują pojedynczą dawkę; potrzeba drugiej dawki nie została ustalona.
+- **4.2:** wyłącznie domięśniowo w mięsień naramienny; nie mieszać z innymi szczepionkami/produktami.
+- **4.3:** przeciwwskazaniem jest nadwrażliwość na substancję czynną lub składniki.
+- **4.4:** odroczyć przy ostrej chorobie gorączkowej; łagodne przeziębienie nie wymaga odroczenia. Ostrożność przy trombocytopenii/zaburzeniach krzepnięcia z powodu IM. Skuteczność może być niższa przy immunosupresji. Wymagana identyfikowalność: nazwa i numer serii.
+- **4.5:** można podawać jednocześnie ze szczepionkami przeciw grypie sezonowej i szczepionkami mRNA przeciw COVID-19. Zalecany minimalny odstęp 2 tygodni od Tdap; odpowiedź na komponenty krztuścowe była niższa przy koadministracji, a kryterium non-inferiority nie zostało spełnione.
+- **4.6:** ciąża jest wskazaniem do stosowania w oknie 24–36 tygodni; karmienie piersią — brak pewności, czy szczepionka przenika do mleka, ale brak wykazanych niekorzystnych skutków u karmionych niemowląt.
+
+### Arexvy — istotna zmiana wskazania
+
+EMA zatwierdziła rozszerzenie wskazania Arexvy na osoby dorosłe ≥18 lat ze zwiększonym ryzykiem choroby RSV (zmiana informacji produktowej w 2026 r.). Nie wolno utrzymywać uproszczonej reguły „Arexvy tylko ≥50 lat”. Dla osób 18–49 lat wymagane jest jednak udokumentowanie zwiększonego ryzyka i zgodność z oficjalnymi zaleceniami. Arexvy nie jest preparatem do szczepienia ciężarnych w celu biernej ochrony niemowląt — tę ścieżkę ma Abrysvo.
+
+### Ocena implementacji `rsv.ts`
+
+| Obszar | Wynik | Uzasadnienie / działanie |
+|---|---|---|
+| Oddzielenie Abrysvo i Arexvy | Dobre | Dwa osobne algorytmy i productId; zachować rozdzielenie. |
+| Abrysvo — ciąża 24–36 tyg. | Zasadniczo zgodny | Sprawdzić granice tygodni i sposób liczenia ukończonych tygodni; nie przenosić tej ścieżki do Arexvy. |
+| Abrysvo — dorośli ≥18 | Wymaga rozdzielenia | ChPL obejmuje dorosłych ≥18 lat, ale polskie rekomendacje/finansowanie mogą zawężać grupę. Interfejs musi osobno pokazać „wskazanie rejestracyjne” i „kryteria krajowe/finansowanie”. |
+| Abrysvo — immunosupresja | Zgodny | Nie jest automatycznym przeciwwskazaniem; ChPL dopuszcza pojedynczą dawkę, ale skuteczność może być niższa. |
+| Abrysvo — Tdap | Zgodny, doprecyzować | Zachować zalecany odstęp ≥2 tygodni i ostrzeżenie o niższej odpowiedzi na komponenty krztuścowe przy jednoczesnym podaniu. |
+| Abrysvo — ponowna dawka | Zgodny | ChPL nie ustala potrzeby ponownego szczepienia; historia poprzedniej dawki wymaga weryfikacji, nie automatycznego boostera. |
+| Arexvy — wiek 18–49 | Wymaga kontroli wersji | Kod ma ścieżkę dla zwiększonego ryzyka; potwierdzić, że aktualna ChPL i krajowe rekomendacje są odzwierciedlone i źródło nie jest starsze niż rozszerzenie wskazania. |
+| Arexvy — ciąża | Zgodny kierunkowo | Nie przenosić wskazania Abrysvo dla ciężarnych na Arexvy. |
+| Oba produkty — krzepnięcie | Wymaga doprecyzowania | ChPL wymaga ostrożności przy IM; samo zaburzenie krzepnięcia nie jest automatycznym przeciwwskazaniem. |
+| Oba produkty — identyfikowalność | Niepełny | Dodać obowiązkowy zapis nazwy i numeru serii. |
+
+**Wynik RSV: częściowo zgodny.** Struktura dwóch odrębnych produktów jest prawidłowa, a kluczowa różnica wskazań jest uchwycona. Do poprawy: wyraźne rozdzielenie wskazania rejestracyjnego od polskich rekomendacji/refundacji, kontrola granic wieku/tygodnia ciąży, szczegółowe warunki koadministracji Abrysvo z Tdap i identyfikowalność. Dla Arexvy obowiązkowo utrzymywać aktualność po rozszerzeniu wskazania na osoby ≥18 lat ze zwiększonym ryzykiem.
+
+
+## 11. Wstępna walidacja ChPL — pneumokoki (PCV20 / PCV21)
+
+Źródła pierwotne:
+- Prevenar 20 (PCV20): https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-20
+- Capvaxive (PCV21): https://www.ema.europa.eu/pl/medicines/human/EPAR/capvaxive
+- PSO 2027: https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60
+
+### Potwierdzone dla Capvaxive
+- EMA podaje wskazanie do aktywnego uodparniania przeciw inwazyjnej chorobie pneumokokowej i zapaleniu płuc u osób dorosłych ≥18 lat.
+- Produkt jest 21-walentną szczepionką skoniugowaną; nie jest tym samym produktem co PCV20.
+- Zalecana dawka w dokumentacji EMA: pojedyncze wstrzyknięcie domięśniowe.
+- Dokumentacja produktowa Capvaxive została zaktualizowana 19.10.2026.
+- Wskazanie rejestracyjne ≥18 lat trzeba odróżniać od polskich rekomendacji i kryteriów realizacji/finansowania, które mogą wskazywać węższe grupy.
+
+### Ocena implementacji `pneumococci.ts`
+1. **Dobrze:** pytania o PCV13, PCV15, PCV20, PCV21 i PPSV23 są rozdzielone; algorytm nie traktuje PCV20 i PCV21 jako tego samego preparatu.
+2. **Dobrze:** nieznana lub mieszana historia szczepień nie jest automatycznie uznawana za brak wcześniejszych dawek.
+3. **Do poprawy — krytyczne:** algorytm używa wspólnego product family, a nie wyboru konkretnego preparatu przed oceną schematu. Należy wymagać wyboru planowanego produktu (PCV20 vs PCV21 vs PPSV23) przed podaniem konkretnej rekomendacji.
+4. **Do poprawy — krytyczne:** algorytm łączy wskazanie rejestracyjne z krajowym kryterium wieku/ryzyka. UI musi osobno pokazać: wskazanie ChPL, rekomendację PSO/ekspercką, uprawnienie do szczepienia w aptece oraz finansowanie.
+5. **Do poprawy — wysoki priorytet:** PCV13/PCV15/PCV20/PCV21/PPSV23 i ich sekwencje wymagają odrębnych tabel odstępów. Nie wolno wyprowadzać odstępu z samego faktu „otrzymał PCV”.
+6. **Do poprawy:** po PCV20/PCV21 nie planować automatycznej kolejnej dawki; sprawdzić szczególne sytuacje, w tym HSCT i immunosupresję, zgodnie z aktualnymi zaleceniami.
+7. **Do poprawy:** trzeba rozdzielić schematy dla osób dotychczas nieszczepionych, po PCV13, po PCV15, po PPSV23, po PCV20, po PCV21 oraz po kombinacji PCV+PPSV.
+8. **Do poprawy:** zweryfikować osobno wskazania, przeciwwskazania, drogę podania, koadministrację i identyfikowalność PCV20 i PCV21 z aktualnymi pełnymi polskimi ChPL.
+
+**Wynik pneumokoki: częściowo zgodny na poziomie rozróżnienia produktów i historii, niezatwierdzony na poziomie kompletności schematów.** Pełna walidacja wymaga weryfikacji pełnych, aktualnych ChPL PCV20, PCV21, PCV13, PCV15 i PPSV23 oraz odrębnego zestawu testów dla każdej sekwencji.
+
+
+## 12. Aktualizacja po scaleniu PR #17 — 2026-12-01, 11:45 UTC
+
+Scalono do `main` PR #17: https://github.com/PawelBelczyk/APS/pull/17
+
+Zakres:
+- wspólna reguła udokumentowanej ciężkiej nadwrażliwości kieruje teraz do `medical_review`, a nie do bezpośredniego wyniku `do_not_vaccinate`;
+- komunikat wyraźnie zatrzymuje podanie podejrzanego preparatu w aptece i kieruje pacjenta do lekarza POZ z dokumentacją reakcji;
+- zachowano, że konsultacja nie znosi automatycznie przeciwwskazania z ChPL dla preparatu podejrzanego o wywołanie reakcji;
+- dodano scenariusze E2E obejmujące ciężką reakcję po szczepieniu, przeciwwskazanie produktowe i inne krytyczne ścieżki.
+
+Commit na `main`: `bcd0676b47745054fd7b4e2d7cc699415857781c`.
+
+Walidacja:
+- GitHub Actions dla commita PR przed scaleniem: `test-and-build` zakończony sukcesem.
+- Po scaleniu uruchomił się nowy workflow `test-and-build`; jego wynik należy sprawdzić przed uznaniem commita za zweryfikowany.
+
+## 13. Stan końcowy audytu — zakres nadal otwarty
+
+To nie jest zamknięty audyt wszystkich 21 modułów. Pełne porównanie wszystkich reguł z aktualnymi ChPL nie zostało zakończone. W szczególności nie zatwierdzono klinicznie:
+- Cervarix;
+- Influvac, Vaxigrip i Efluelda — osobno dla wersji sezonowych i populacji;
+- aktualnej formulacji Spikevax XFG 2026/2027;
+- Shingrix;
+- PCV13, PCV15, PCV20, PCV21 i PPSV23 — pełnych sekwencji dla wszystkich historii szczepień;
+- Boostrix, Boostrix Polio, Clodivac i pozostałych preparatów Td/Tdap/Tdap-IPV;
+- dziesięciu szkiców z `additional-vaccines.ts`, dla których trzeba wybrać konkretne produkty i pobrać ich aktualne ChPL;
+- ścieżki PEP tężca — osobno od rutynowej kwalifikacji aptecznej.
+
+Weryfikacja ma przebiegać na podstawie aktualnego Rejestru Produktów Leczniczych URPL / EMA, nie ogólnych opisów. URPL wskazuje publiczny rejestr jako źródło aktualnych informacji o bezpieczeństwie; portal Szczepienia.Info udostępnia listę nazw handlowych i odnośników do ChPL:
+- https://rejestrymedyczne.ezdrowie.gov.pl/rpl/search/public
+- https://www.ema.europa.eu/
+- https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/
+
+**Status repozytorium:** kod nadal oznaczony jako `draft_requires_pharmacist_review`. Nie zmieniono statusów algorytmów na „zweryfikowane”. Raport jest dokumentacją postępu i listą blokad, nie klinicznym zatwierdzeniem aplikacji.
