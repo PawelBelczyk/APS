@@ -12,7 +12,8 @@ const expected = [
   "polio-ipv-adults",
   "meningococcal-b-adults",
   "meningococcal-acwy-adults",
-  "tdap-ipv-adults",
+  "tdap-ipv-adacel-polio-adults",
+  "tdap-ipv-boostrix-polio-adults",
   "twinrix-adult",
 ];
 
@@ -30,7 +31,7 @@ test("phase 1 vaccine pathways are registered as review-required drafts", () => 
 test("phase 1 pathways stop adult pharmacy screening for patients under 18", () => {
   for (const id of expected) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
+    const ageQuestionId = ({ "twinrix-adult": "twinrix-adult-18-plus", "typhoid-adults": "typhim-adult-18-plus", "hepatitis-a-adults": "havrix-adult-18-plus", "hepatitis-b-adults": "engerix-adult-18-plus", "td-adult-booster": "clodivac-adult-18-plus", "varicella-adults": "varilrix-adult-18-plus", "yellow-fever-adults": "stamaril-adult-18-plus", "polio-ipv-adults": "imovax-adult-18-plus", "tdap-ipv-adacel-polio-adults": "tdap-ipv-adacel-polio-adults-adult-18-plus", "tdap-ipv-boostrix-polio-adults": "tdap-ipv-boostrix-polio-adults-adult-18-plus" })[id] ?? `${id}-adult-18-plus`;
     const ageQuestion = algorithm.questions.find((item) => item.id === ageQuestionId);
     const result = evaluateAlgorithm(algorithm, { [ageQuestion.id]: "no" });
     assert.equal(result.outcome, "medical_review", id);
@@ -78,6 +79,34 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
+  }
+});
+
+test("Adacel Polio and Boostrix Polio have separate adult product pathways", () => {
+  const adacel = qualificationAlgorithms.find((item) => item.id === "tdap-ipv-adacel-polio-adults");
+  const boostrix = qualificationAlgorithms.find((item) => item.id === "tdap-ipv-boostrix-polio-adults");
+  assert.ok(adacel);
+  assert.ok(boostrix);
+  assert.equal(adacel.product, "Adacel Polio");
+  assert.equal(adacel.productId, "adacel-polio-42477");
+  assert.equal(boostrix.product, "Boostrix Polio");
+  assert.equal(boostrix.productId, "boostrix-polio-18229");
+  assert.ok(adacel.alwaysVerify.some((item) => item.includes("5–10 lat")));
+  assert.ok(boostrix.alwaysVerify.some((item) => item.includes("nie przenoś interwału 5–10 lat")));
+  for (const algorithm of [adacel, boostrix]) {
+    assert.ok(algorithm.questions.some((item) => item.id.endsWith("-prior-encephalopathy")));
+    assert.ok(algorithm.questions.some((item) => item.id.endsWith("-exposure")));
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("II i III trymestrze")));
+    const cases = [
+      [algorithm.id + "-prior-encephalopathy", "yes", "do_not_vaccinate"],
+      [algorithm.id + "-exposure", "yes", "medical_review"],
+      [algorithm.id + "-dose-history", "yes", "verify_eligibility"],
+      [algorithm.id + "-gbs", "yes", "medical_review"],
+      ["pregnancy", "yes", "medical_review"],
+    ];
+    for (const [questionId, answer, expectedOutcome] of cases) {
+      assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, algorithm.product + " " + questionId);
+    }
   }
 });
 
