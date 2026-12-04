@@ -112,6 +112,11 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
+  assert.ok(!algorithm.questions.some((question) => question.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((rule) => rule.id === "live-vaccine-blood-products"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("żółtej febrze") && item.includes("immunoglobulinach")));
+  const resultAfterBloodProduct = evaluateAlgorithm(algorithm, { "blood-products": "yes" });
+  assert.ok(!resultAfterBloodProduct.matchedRuleIds.includes("live-vaccine-blood-products"));
 });
 
 test("Bexsero and Trumenba have distinct MenB schedules and product-specific risks", () => {
@@ -249,6 +254,27 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   }
 });
 
+test("Priorix applies the product-specific 3-month minimum and 3–11-month immunoglobulin window", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(algorithm);
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-blood-products-under-3m"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-human-immunoglobulin-3to11m"));
+  const recent = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "priorix-blood-products-under-3m": "yes",
+  });
+  assert.equal(recent.outcome, "defer_and_reassess");
+  assert.ok(recent.matchedRuleIds.includes("priorix-blood-products-under-3m"));
+
+  const laterImmunoglobulin = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "priorix-blood-products-under-3m": "no",
+    "priorix-human-immunoglobulin-3to11m": "yes",
+  });
+  assert.equal(laterImmunoglobulin.outcome, "verify_eligibility");
+  assert.ok(laterImmunoglobulin.matchedRuleIds.includes("priorix-human-immunoglobulin-3to11m"));
+});
+
 test("Varilrix adult pathway uses product-specific label details", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
   assert.ok(algorithm);
@@ -259,6 +285,7 @@ test("Varilrix adult pathway uses product-specific label details", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-exposure"));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-neomycin-allergy"));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-blood-products-detail"));
 });
 
 test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk safely", () => {
