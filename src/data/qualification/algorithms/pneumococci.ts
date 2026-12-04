@@ -369,7 +369,6 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "risk-factor-pneumo", answer: "yes" },
           { questionId: "high-risk-pneumo", answer: "no" },
           { questionId: "interval-12m-pneumo", answer: "no" },
-          { questionId: "interval-8w-pneumo", answer: "yes" },
         ],
         outcome: "defer_and_reassess",
         explanation: "U osoby w wieku 19–49 lat z przewlekłym czynnikiem ryzyka, ale bez niedoboru odporności, implantu ślimakowego lub wycieku PMR, po PPSV23 zachowaj co najmniej 12 miesięcy przed PCV20/PCV21.",
