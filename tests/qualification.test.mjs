@@ -708,12 +708,12 @@ test("przypadki PEP tężca używają odrębnego kwestionariusza i algorytmu", (
 
 
 test("pneumokoki mają osiem przypadków z odpowiedziami pacjenta do rozmowy", () => {
-  const cases = patients.filter((patient) => patient.qualificationAlgorithmId === "pneumococci-adults");
+  const cases = patients.filter((patient) => patient.qualificationAlgorithmId?.startsWith("pneumococci-"));
   assert.equal(cases.length, 8);
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
-  assert.ok(algorithm);
 
   for (const patient of cases) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    assert.ok(algorithm, patient.id + ": brak przypisanego algorytmu");
     assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
     const answers = Object.fromEntries(
       Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]),
