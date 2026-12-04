@@ -117,3 +117,24 @@ test("PPSV23 is not the routine first adult dose and repeat dosing requires at l
   const repeatAfter3y = { ...repeatUnder3y, "pneumo-interval-3y": "yes" };
   assert.equal(evaluateAlgorithm(ppsv23, answersFor(ppsv23, repeatAfter3y)).outcome, "medical_review");
 });
+
+
+test("mixed, prior PCV20/PCV21, PCV15 and HSCT histories are never treated as vaccine-naive", () => {
+  const pcv20 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
+  const pcv21 = qualificationAlgorithms.find((item) => item.id === "pneumococci-capvaxive-adults");
+  const pcv13 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar13-adults");
+  const ppsv23 = qualificationAlgorithms.find((item) => item.id === "pneumococci-pneumovax23-adults");
+  const base = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(pcv20 && pcv21 && pcv13 && ppsv23 && base);
+
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { "any-pneumo-vaccine": "yes", "prior-pcv21": "yes" })).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, { "any-pneumo-vaccine": "yes", "prior-pcv20": "yes" })).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, { "any-pneumo-vaccine": "yes", "prior-pcv20": "yes" })).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(ppsv23, answersFor(ppsv23, { "any-pneumo-vaccine": "yes", "prior-pcv21": "yes" })).outcome, "verify_eligibility");
+
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { "any-pneumo-vaccine": "yes", "prior-pcv15": "yes" })).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, { "any-pneumo-vaccine": "yes", "prior-pcv10-or-other": "yes" })).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { "any-pneumo-vaccine": "yes", "prior-pcv13": "yes", "prior-ppsv23": "yes" })).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(base, answersFor(base, { "transplant-pneumo": "yes" })).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(base, answersFor(base, { "age-50-plus-pneumo": "no", "risk-factor-pneumo": "no", "high-risk-pneumo": "yes" })).outcome, "verify_eligibility");
+});
