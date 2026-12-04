@@ -9,7 +9,13 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.equal(algorithm.productId, "euvax-b-20-3071");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("20 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
+  assert.ok(algorithm.questions.some((item) => item.id === "hepatitis-b-hbvaxpro-10-adults-latex-allergy"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("naturalnego suchego lateksu")));
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-latex-allergy": "yes" }).outcome, "medical_review");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie przenoś na Euvax B 20 µg")));
+  assert.ok(!algorithm.alwaysVerify.some((item) => item.includes("Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg")));
   const cases = [
     ["hepatitis-b-euvax-b-20-adults-dose-history", "yes", "verify_eligibility"],
     ["hepatitis-b-euvax-b-20-adults-serology", "yes", "verify_eligibility"],
