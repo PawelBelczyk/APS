@@ -5,6 +5,7 @@ type HepatitisBProduct = {
   id: string;
   product: string;
   productId: string;
+  indicationSummary?: string;
   dose: string;
   schedule: string;
   accelerated: string;
@@ -27,10 +28,10 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
     productId: config.productId,
     vaccine: "WZW B",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych nieszczepionych lub wymagających uzupełnienia szczepienia przeciw WZW B. Nie obejmuje profilaktyki poekspozycyjnej po kontakcie z HBV.`,
+    indicationSummary: config.indicationSummary ?? `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych nieszczepionych lub wymagających uzupełnienia szczepienia przeciw WZW B. Nie obejmuje profilaktyki poekspozycyjnej po kontakcie z HBV.`,
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -279,6 +280,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
   buildHepatitisBVariant({
     id: "hepatitis-b-hbvaxpro-40-renal-adults",
     product: "HBVaxPro 40 µg/ml",
+    indicationSummary: "Wyłącznie dorośli pacjenci przed dializą i dializowani. Schemat HBVaxPro 40 µg/ml 0, 1 i 6 miesięcy jest odrębny od standardowego HBVaxPro 10 µg/ml.",
     excludeRuleIds: [
       "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis",
       "hepatitis-b-hbvaxpro-40-renal-adults-proceed",
