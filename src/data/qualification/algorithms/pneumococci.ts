@@ -305,7 +305,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "PCV10 (Synflorix), PCV13 (Prevenar 13), PCV15 (Vaxneuvance), PCV20 (Prevenar 20) i PCV21 (Capvaxive) to szczepionki skoniugowane; PPSV23 (Pneumovax 23) jest szczepionką polisacharydową.",
         "Koniugacja polisacharydów z białkiem nośnikowym wpływa na charakter odpowiedzi immunologicznej; nie oznacza to, że każda szczepionka PCV jest zamienna z inną.",
         "Według informacji opublikowanych 22.07.2026 r. w Polsce dla dorosłych dostępne są PCV13, PCV20 i PCV21; PCV15 nie jest standardowo dostępna w aptekach, a PPSV23 bywa trudno dostępna. Sprawdzaj stan rynku w dniu wizyty.",
-        "Po pełnym schemacie PCV13 + PPSV23 nie zakładaj potrzeby kolejnej dawki; ewentualne PCV20 po ≥5 latach jest decyzją indywidualną, a nie rutynowym doszczepieniem.",
+        "Po pełnym schemacie PCV13 + PPSV23 nie ma rutynowego, ustalonego w PSO terminu kolejnej dawki. Dane o immunogenności PCV20 po wcześniejszym PCV13 i/lub PPSV23 nie określają standardowego odstępu; wymagana jest indywidualna ocena."
         "Dawka PCV20 dla dorosłych wynosi 0,5 ml domięśniowo. Nie przenoś drogi podania PPSV23 (IM lub SC) na szczepionki skoniugowane — sprawdź ChPL konkretnego produktu.",
         "Szczepienie przeciw pneumokokom można rozważać równolegle z innymi szczepieniami, ale zasady koadministracji trzeba sprawdzić w ChPL i aktualnych zaleceniach dla konkretnych produktów.",
         "Typowe działania niepożądane obejmują miejscowy ból i zaczerwienienie oraz przemijające objawy ogólne. Ciężka nadwrażliwość na składnik lub poprzednią dawkę jest przeciwwskazaniem; ostra choroba z gorączką może uzasadniać odroczenie.",
