@@ -8,8 +8,8 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       productId: "priorix",
       vaccine: "Odra, świnka, różyczka (MMR)",
       product: "Priorix",
-      version: "0.3.0",
-      checkedAt: "2026-11-29",
+      version: "0.4.0",
+      checkedAt: "2026-12-04",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Żywa, atenuowana szczepionka MMR. Wywiad musi szczególnie uwzględniać ciążę, ciężką immunosupresję, ciężką reakcję na składniki oraz podanie immunoglobulin lub preparatów krwi. Zakres kwalifikacji w aptece i wiek pacjenta trzeba potwierdzić niezależnie od wskazania rejestracyjnego.",
       questions: [
@@ -40,6 +40,12 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           id: "neomycin", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy wystąpiła ciężka reakcja nadwrażliwości na neomycynę lub składniki Priorix?",
           purpose: "Kontaktowe zapalenie skóry po neomycynie nie jest tym samym co ciężka reakcja nadwrażliwości; ustal dokładny charakter reakcji.",
+        },
+        {
+          id: "priorix-pku-hyperprolinemia",
+          evidenceRequirement: "documented" as const,
+          text: "Czy u pacjenta rozpoznano fenyloketonurię (PKU) lub hiperprolinemię?",
+          purpose: "Aktualna ChPL Priorix (20.08.2026) podaje 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę; obie substancje mogą mieć znaczenie w tych zaburzeniach metabolicznych.",
         },
         {
           id: "egg-allergy", evidenceRequirement: "patient_reported_allowed" as const,
@@ -77,6 +83,13 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           outcome: "do_not_vaccinate",
           explanation: "Potwierdzona nadwrażliwość na neomycynę jest przeciwwskazaniem do Priorix. Kontaktowe zapalenie skóry po neomycynie nie jest tym samym i samo w sobie nie stanowi przeciwwskazania — zweryfikuj rodzaj reakcji.",
           source: "Polska ChPL Priorix, punkt 4.3.",
+        },
+        {
+          id: "priorix-pku-hyperprolinemia",
+          when: [{ questionId: "priorix-pku-hyperprolinemia", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Priorix zawiera 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę. Wstrzymaj rutynową ścieżkę i zweryfikuj indywidualne znaczenie tych składników u pacjenta z PKU lub hiperprolinemią.",
+          source: "Polska ChPL Priorix, wersja 20.08.2026, punkty 2 i 4.4.",
         },
         {
           id: "priorix-egg-allergy-review",
@@ -152,7 +165,8 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       alwaysVerify: [
         "Żywy charakter szczepionki — nie przenoś zasad ze szczepionek inaktywowanych.",
         "Ciąża jest przeciwwskazaniem do Priorix; po szczepieniu należy unikać zajścia w ciążę przez co najmniej 1 miesiąc.",
-        "Aktualna polska ChPL Priorix, punkty 4.3–4.6 i 6.6.",
+        "Aktualna polska ChPL Priorix (20.08.2026), punkty 2, 4.3–4.6 i 6.6.",
+        "Priorix zawiera 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę; uwzględnij PKU i hiperprolinemię. Zawiera też PABA i polisorbat 80 — sprawdź historię nadwrażliwości na składniki.",
         "Po transfuzji krwi/osocza wymagany jest co najmniej 3-miesięczny odstęp; po ludzkiej immunoglobulinie odstęp wynosi 3–11 miesięcy zależnie od dawki — ustal preparat, dawkę, drogę i datę (ChPL Priorix 4.5).",
         "Dokładna charakterystyka immunosupresji, w tym lek, dawka i czas zakończenia terapii.",
         "Wiek, wskazanie, uprawnienia do szczepienia i zgoda zgodnie z aktualnymi przepisami.",
@@ -160,6 +174,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         "U osoby dorosłej bez udokumentowanych dawek zwykle stosuje się 2 dawki w odstępie co najmniej 4 tygodni; po 1 udokumentowanej dawce — 1 dawkę uzupełniającą.",
       ],
       sources: [
+        { label: "GSK Polska — aktualna ChPL Priorix (20.08.2026)", url: "https://pl.gsk.com/media/i3kdbokq/priorix-chpl-ii-1757-onepfs-20_08_2026.pdf", sections: ["2", "4.3–4.6", "6.6"] },
         { label: "URPL — polska Charakterystyka Produktu Leczniczego Priorix", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/22425/characteristic", sections: ["4.3", "4.4", "4.5", "4.6", "6.6"] },
         { label: "NIZP PZH — dowody uodpornienia osoby dorosłej przeciw odrze", url: "https://szczepienia.pzh.gov.pl/faq/jakie-moga-byc-dowody-uodpornienia-osoby-doroslej-przeciw-odrze/", sections: ["2 udokumentowane dawki", "2 dawki przy braku dokumentacji", "uzupełnienie po 1 dawce"] },
         { label: "GIS — Program Szczepień Ochronnych na rok 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["część III.L — szczepienia przeciw odrze, śwince i różyczce"] },
