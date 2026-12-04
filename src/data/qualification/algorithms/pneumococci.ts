@@ -79,12 +79,6 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           showWhen: { questionId: "prior-ppsv23", answer: "yes" },
         },
         {
-          id: "interval-5y-pneumo", required: false, evidenceRequirement: "documented" as const,
-          text: "Jeśli pacjent otrzymał zarówno PCV13, jak i PPSV23: czy od ostatniej dawki pneumokokowej minęło co najmniej 5 lat?",
-          purpose: "U osób po pełnym schemacie PCV13 + PPSV23 można rozważyć dodatkową dawkę PCV20 po co najmniej 5 latach; decyzja jest indywidualna i nie oznacza rutynowego doszczepiania.",
-          showWhen: { questionId: "prior-ppsv23", answer: "yes" },
-        },
-        {
           id: "prior-pcv20", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PCV20 (Prevenar 20)?",
           purpose: "Po pojedynczej dawce PCV20 nie planuje się rutynowo kolejnej dawki w standardowym schemacie dorosłych. Potwierdź produkt, datę i czy nie zachodzi szczególna sytuacja kliniczna, zwłaszcza po HSCT.",
@@ -265,19 +259,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           id: "pneumo-combined-history",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "prior-ppsv23", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "Pacjent otrzymał już PCV13 i PPSV23. Nie planuj kolejnej dawki automatycznie; uwzględnij wiek w chwili szczepienia, odstępy, choroby i ewentualne przejście do innej grupy wieku. U wybranych dorosłych można rozważyć PCV20 po co najmniej 5 latach od ostatniej dawki, ale wymaga to indywidualnej oceny.",
-          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026.",
-        },
-        {
-          id: "pneumo-combined-history-after-5y",
-          when: [
-            { questionId: "prior-pcv13", answer: "yes" },
-            { questionId: "prior-ppsv23", answer: "yes" },
-            { questionId: "interval-5y-pneumo", answer: "yes" },
-          ],
-          outcome: "medical_review",
-          explanation: "Od ostatniej dawki PCV13/PPSV23 minęło co najmniej 5 lat. Można omówić dodatkową PCV20, ale nie jest to rutynowe doszczepienie i wymaga indywidualnej oceny.",
-          source: "Medycyna Praktyczna, rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+          explanation: "Pacjent otrzymał już PCV13 i PPSV23. Nie planuj kolejnej dawki automatycznie. Badania wykazały dobrą immunogenność PCV20 u dorosłych ≥65 lat, którzy wcześniej otrzymali PCV13, PPSV23 lub oba preparaty, ale PSO nie określa rutynowego terminu kolejnej dawki po ukończonym schemacie. PCV21 po takim schemacie również wymaga indywidualnej weryfikacji.",
+          source: "PSO 2027, część II.B; Medycyna Praktyczna, 24.04.2024, część dotycząca immunogenności PCV20 po wcześniejszych dawkach.",
         },
         {
           id: "pneumo-ppsv23-repeat-under-3y",
@@ -309,8 +292,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "Dokładne czynniki ryzyka, w szczególności niedobór odporności, implant ślimakowy, wyciek PMR i przeszczepienie komórek krwiotwórczych.",
         "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
         "Po PCV13 odstęp ≥8 tygodni dotyczy schematu PCV13 → PPSV23 w grupach ryzyka według PSO 2027. Przy przejściu PCV13 → PCV20/PCV21 krótszy odstęp ≥8 tygodni rozważaj wyłącznie u osób z zaburzeniami odporności, implantem ślimakowym lub wyciekiem PMR; w pozostałych sytuacjach wymagany jest co najmniej rok.",
-        "Po ukończonym schemacie PCV13 + PPSV23 dodatkową dawkę PCV20 można rozważyć po ≥5 latach, po indywidualnej ocenie; nie przenoś tej rekomendacji automatycznie na PCV21.",
-        "Powtórne PPSV23 nie jest rutynowe. ChPL pozwala rozważyć ponowienie po ≥3 latach u wybranych osób starszych ze zwiększonym ryzykiem; wymaga to weryfikacji klinicznej.",
+        "Po ukończonym schemacie PCV13 + PPSV23 nie ma rutynowego, ustalonego w PSO terminu kolejnej dawki. Dostępne są dane o immunogenności PCV20 po wcześniejszym PCV13 i/lub PPSV23, ale decyzja wymaga indywidualnej oceny; nie przenoś tych danych automatycznie na PCV21.",
+        "Powtórne PPSV23 nie jest rutynowe. U wybranych osób szczególnie zagrożonych ChPL/ulotka wskazuje odstęp 3–5 lat; odpowiedź immunologiczna może być słabsza przy odstępie <5 lat. Każde powtórzenie wymaga decyzji lekarza.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
         "Aktualna polska ChPL konkretnego preparatu: punkty 4.1–4.4, 4.5, 4.8 i 6.6; dawka, droga podania, przeciwwskazania i środki ostrożności.",
         "Ostra choroba z gorączką może uzasadniać odroczenie; łagodne przeziębienie bez istotnego pogorszenia stanu nie jest automatycznym przeciwwskazaniem.",
@@ -533,8 +516,8 @@ const ppsv23ProductRules: QualificationAlgorithm["rules"] = [
       { questionId: "interval-3y-ppsv23", answer: "yes" },
     ],
     outcome: "verify_eligibility",
-    explanation: "Minęły co najmniej 3 lata od poprzedniej PPSV23, ale ponowne szczepienie jest przeznaczone wyłącznie dla wybranych osób starszych ze zwiększonym ryzykiem. Wymaga potwierdzenia wskazania i indywidualnej oceny; nie podawaj automatycznie.",
-    source: "ChPL Pneumovax 23, punkt 4.2.",
+    explanation: "Minęły co najmniej 3 lata od poprzedniej PPSV23. U wybranych osób szczególnie zagrożonych powtórzenie można rozważyć zwykle po 3–5 latach; odpowiedź może być słabsza przy odstępie krótszym niż 5 lat. Potwierdź wskazanie i podejmij decyzję kliniczną — nie podawaj automatycznie.",
+    source: "ChPL/ulotka Pneumovax 23, punkt 4.2; Medycyna Praktyczna, 24.04.2024, część dotycząca kolejnych dawek PPSV23.",
   },
 ];
 
