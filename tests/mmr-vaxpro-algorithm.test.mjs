@@ -14,6 +14,8 @@ test("M-M-RVAXPRO is registered as a separate adult MMR product pathway", () => 
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-haematologic-malignancy"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-family-immunodeficiency"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-breastfeeding"));
+  assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-neurological-history"));
+  assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-thrombocytopenia-history"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przez 1 miesiąc po szczepieniu")));
 });
 
@@ -26,6 +28,8 @@ test("M-M-RVAXPRO routes live-vaccine contraindications and exposure to safe out
     ["mmrvaxpro-haematologic-malignancy", "yes", "do_not_vaccinate"],
     ["mmrvaxpro-family-immunodeficiency", "yes", "verify_eligibility"],
     ["mmrvaxpro-breastfeeding", "yes", "medical_review"],
+    ["mmrvaxpro-neurological-history", "yes", "medical_review"],
+    ["mmrvaxpro-thrombocytopenia-history", "yes", "medical_review"],
     ["mmrvaxpro-gelatin-neomycin", "yes", "do_not_vaccinate"],
     ["mmrvaxpro-blood-products", "yes", "defer_and_reassess"],
     ["mmrvaxpro-exposure", "yes", "medical_review"],
