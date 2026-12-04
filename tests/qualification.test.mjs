@@ -250,6 +250,7 @@ test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
     "patient-022": "priorix-mmr",
     "patient-025": "arexvy",
     "patient-032": "pneumococci-adults",
+    "patient-052": "pneumococci-prevenar20-adults",
     "patient-033": "tick-borne-encephalitis",
     "patient-034": "tick-borne-encephalitis",
     "patient-035": "tick-borne-encephalitis",
@@ -740,12 +741,11 @@ test("scenariusze pneumokokowe ćwiczą różne ścieżki decyzji algorytmu", ()
     "patient-054": "verify_eligibility",
     "patient-055": "medical_review",
   };
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
-  assert.ok(algorithm);
-
   for (const [patientId, outcome] of Object.entries(expected)) {
     const patient = byId.get(patientId);
     assert.ok(patient, "brak przypadku " + patientId);
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    assert.ok(algorithm, patientId + ": brak przypisanego algorytmu");
     const answers = Object.fromEntries(
       Object.entries(patient.patientResponses ?? {}).map(([id, response]) => [id, response.answer]),
     );
@@ -1678,7 +1678,7 @@ test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany
 
 
 test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co najmniej 8 tygodni", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-pneumovax23-adults");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
   Object.assign(answers, {
@@ -1699,12 +1699,12 @@ test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co
   });
   const result = evaluateAlgorithm(algorithm, answers);
   assert.equal(result.outcome, "proceed_to_full_assessment");
-  assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-risk-group-8w"));
+  assert.ok(result.matchedRuleIds.includes("pneumo-ppsv23-after-pcv13-high-risk-8w"));
   assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
 
 test("PSO 2027: w ścieżce wieku 50+ odstęp krótszy niż rok po PCV13 pozostaje odroczony", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
   Object.assign(answers, {
