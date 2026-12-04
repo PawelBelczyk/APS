@@ -21,7 +21,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Przed użyciem należy zweryfikować aktualne wymagania GIS, kompetencje personelu i możliwość prawidłowego udokumentowania szczepienia w Międzynarodowej Książeczce Szczepień. Algorytm nie nadaje punktowi żadnych uprawnień.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-      ...liveVaccineSafetyQuestions,
+      ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
       {
         id: "stamaril-adult-18-plus",
         evidenceRequirement: "patient_reported_allowed",
@@ -91,7 +91,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-pregnancy"),
+      ...liveVaccineSafetyRules.filter((rule) => !["live-vaccine-pregnancy", "live-vaccine-blood-products"].includes(rule.id)),
       {
         id: "stamaril-under-18",
         when: [{ questionId: "stamaril-adult-18-plus", answer: "no" }],
@@ -192,7 +192,6 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-breastfeeding", answer: "no" },
           { questionId: "stamaril-bleeding-risk", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
-          { questionId: "blood-products", answer: "no" },
           { questionId: "recent-live-vaccine", answer: "no" },
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
@@ -209,6 +208,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Dorośli: jedna dawka podstawowa; podać co najmniej 10 dni przed przyjazdem do obszaru ryzyka.",
       "Certyfikat po pierwszej dawce staje się ważny po 10 dniach; zgodnie z IHR jest co do zasady ważny dożywotnio. Nie powtarzaj dawki rutynowo bez wskazania.",
       "ChPL Stamaril zachowuje sformułowanie o centrum zatwierdzonym przez WHO. Przed wykonaniem szczepienia zweryfikuj aktualny wykaz GIS, wymagania organizacyjne, kompetencje personelu i możliwość prawidłowego wystawienia MKSz; nie zakładaj istnienia odrębnego polskiego certyfikatu WHO.",
+      "Preparaty krwi i immunoglobuliny nie wymagają rutynowego odstępu przed ani po szczepieniu przeciw żółtej gorączce; nie przenoś na Stamaril odstępów stosowanych dla MMR i ospy wietrznej. Przy szczególnych sytuacjach sprawdź aktualną ChPL i zalecenia.",
       "U osób ≥60 lat zwiększone jest ryzyko YEL-AND i YEL-AVD; szczepić tylko przy znaczącym i nieuniknionym ryzyku transmisji.",
       "Przeciwwskazania obejmują nadwrażliwość na składniki/jaja/białka kurze, ciężką reakcję po poprzedniej dawce, niedobory odporności, zaburzenia grasicy/tymektomię i umiarkowaną lub ciężką ostrą chorobę gorączkową.",
       "Ciąża i karmienie piersią: unikać, chyba że szczepienie jest bezwzględnie konieczne po ocenie ryzyka/korzyści; w razie konieczności w laktacji ChPL zaleca przerwanie karmienia przez co najmniej 2 tygodnie.",
