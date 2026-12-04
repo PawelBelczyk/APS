@@ -226,6 +226,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         sections: ["WZW B — badanie anty-HBs po 4–6 tygodniach", "rewakcynacja w niedoborach odporności, cukrzycy, transplantacji i dializoterapii"],
       },
       {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych 2026",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf",
+        sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"],
+      },
+      {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["WZW B — Euvax B 20 µg", "HBVaxPro 10 µg/ml"],
