@@ -259,6 +259,7 @@ test("Priorix stosuje produktowy odstęp po transfuzji i 3–11-miesięczne okno
   const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
   assert.ok(algorithm);
   assert.ok(!algorithm.questions.some((question) => question.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((rule) => rule.id === "live-vaccine-blood-products"));
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-blood-products-under-3m"));
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-human-immunoglobulin-3to11m"));
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-pku-hyperprolinemia"));
