@@ -92,22 +92,34 @@ test("Imovax Polio adult pathway distinguishes primary course, booster and OPV h
   }
 });
 
-test("Stamaril adult pathway enforces yellow-fever centre, certificate timing and product risks", () => {
+test("Stamaril adult pathway preserves WHO-centre requirement and product-specific safety counselling", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "yellow-fever-adults");
   assert.ok(algorithm);
   assert.equal(algorithm.product, "Stamaril");
   assert.equal(algorithm.productId, "stamaril-6380");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej 10 dni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dożywotnio")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("zatwierdzonego przez WHO")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("zatwierdzonym przez WHO")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AND") && item.includes("30 dni")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AVD") && item.includes("10 dni")));
+  assert.equal(algorithm.questions.filter((item) => item.id === "pregnancy").length, 1);
+  assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy"), false);
+  assert.equal(algorithm.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy-plans"), true);
+  assert.equal(algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie wymagają rutynowego odstępu")));
   const cases = [
-    ["stamaril-authorized-centre", "no", "medical_review"],
+    ["stamaril-site-verification", "no", "medical_review"],
     ["stamaril-short-window", "yes", "verify_eligibility"],
     ["stamaril-age-60", "yes", "medical_review"],
     ["stamaril-thymus", "yes", "do_not_vaccinate"],
     ["stamaril-egg-allergy", "yes", "do_not_vaccinate"],
     ["stamaril-bleeding-risk", "yes", "verify_eligibility"],
     ["stamaril-prior-dose", "yes", "verify_eligibility"],
+    ["pregnancy", "yes", "medical_review"],
+    ["stamaril-pregnancy-plans", "yes", "defer_and_reassess"],
+    ["stamaril-hiv-immune-status", "yes", "medical_review"],
+    ["stamaril-immunosuppression-detail", "yes", "medical_review"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
