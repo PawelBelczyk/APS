@@ -1804,3 +1804,35 @@ test("Varilrix: po transfuzji krwi lub immunoglobulinie odracza się szczepienie
   assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
   assert.match(result.explanation, /co najmniej 3 miesiące/);
 });
+
+test("ogólny algorytm pneumokokowy kieruje historię i wysokie ryzyko do ścieżki produktowej", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+
+  const base = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  Object.assign(base, {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "risk-factor-pneumo": "yes",
+    "pneumo-documentation": "yes",
+    "any-pneumo-vaccine": "yes",
+    "prior-pcv13": "yes",
+    "interval-12m-pneumo": "yes",
+  });
+  assert.equal(evaluateAlgorithm(algorithm, base).outcome, "verify_eligibility");
+
+  const afterPpsv23 = {
+    ...base,
+    "prior-pcv13": "no",
+    "prior-ppsv23": "yes",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, afterPpsv23).outcome, "verify_eligibility");
+
+  const highRisk = {
+    ...base,
+    "any-pneumo-vaccine": "no",
+    "prior-pcv13": "no",
+    "high-risk-pneumo": "yes",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, highRisk).outcome, "verify_eligibility");
+});
