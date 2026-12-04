@@ -15,6 +15,9 @@ type PneumoCaseInput = {
   name: string;
   age: number;
   introduction: string;
+  qualificationAlgorithmId?: string;
+  requestedVaccine?: string;
+  questionnaireTitle?: string;
   diseases?: string[];
   medications?: string[];
   expectedOutcome: QualificationOutcome;
@@ -37,10 +40,10 @@ function makePneumoCase(input: PneumoCaseInput): PatientCase {
       vaccinationHistoryCompleteness: input.vaccinationHistoryCompleteness,
       vaccinations: input.vaccinations,
     }),
-    requestedVaccine: "Szczepienie przeciw pneumokokom",
-    qualificationAlgorithmId: "pneumococci-adults",
+    requestedVaccine: input.requestedVaccine ?? "Szczepienie przeciw pneumokokom",
+    qualificationAlgorithmId: input.qualificationAlgorithmId ?? "pneumococci-adults",
     questionnaireId: "general",
-    questionnaireTitle: "Wywiad ukierunkowany — pneumokoki u dorosłych",
+    questionnaireTitle: input.questionnaireTitle ?? "Wywiad ukierunkowany — pneumokoki u dorosłych",
     publicIntroduction: input.introduction,
     medicalHistory: {
       diseases: input.diseases ?? [],
@@ -150,12 +153,15 @@ export const pneumococciPatients: PatientCase[] = [
     id: "patient-052",
     name: "Tadeusz Lewandowski",
     age: 69,
+    qualificationAlgorithmId: "pneumococci-prevenar20-adults",
+    requestedVaccine: "Prevenar 20 (PCV20)",
+    questionnaireTitle: "Wywiad ukierunkowany — Prevenar 20 po PCV13",
     vaccinationHistoryCompleteness: "complete",
     vaccinations: [{"productId":"pcv13","productName":"Prevenar 13","vaccine":"pneumococci","date":{"value":null,"precision":"approximate","description":"Około dwa lata przed wizytą."},"status":"documented","source":{"kind":"medical_record","description":"Wpis w dokumentacji szczepień w scenariuszu."}}],
-    introduction: "Mam 69 lat. Dwa lata temu dostałem Prevenar 13. Chciałbym sprawdzić, czy powinienem przyjąć kolejną szczepionkę.",
+    introduction: "Mam 69 lat. Dwa lata temu dostałem Prevenar 13. Czy po takim odstępie mogę rozważyć Prevenar 20?",
     expectedOutcome: "proceed",
-    explanation: "Pacjent potwierdza wcześniejsze PCV13 i odstęp co najmniej 12 miesięcy. Algorytm pozwala przejść do pełnej oceny możliwego schematu uzupełniającego; nie wybiera automatycznie PCV20, PCV21 ani PPSV23.",
-    learningPoints: [...learning, "Po PCV13 sprawdź dokładną datę, wiek i czynniki ryzyka przed rozważeniem kolejnej dawki."],
+    explanation: "Pacjent potwierdza wcześniejsze PCV13 i odstęp co najmniej 12 miesięcy. Produktowa ścieżka PCV20 pozwala przejść do pełnej oceny możliwego szczepienia uzupełniającego; nie oznacza automatycznej decyzji o podaniu.",
+    learningPoints: [...learning, "Po PCV13 sprawdź dokładną datę, wiek, czynniki ryzyka i wybrany produkt; nie przenoś tej samej reguły na PPSV23 ani PCV21 bez weryfikacji."],
     responses: {
       ...commonClear,
       "age-50-plus-pneumo": ["yes", "Tak, mam 69 lat."],
