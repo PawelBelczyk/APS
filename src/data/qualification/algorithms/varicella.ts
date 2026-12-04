@@ -14,8 +14,8 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
     productId: "varilrix-9225",
     vaccine: "Ospa wietrzna",
     product: "Varilrix",
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Varilrix u dorosłych bez wiarygodnych dowodów odporności na ospę wietrzną. Nie obejmuje profilaktyki poekspozycyjnej ani kwalifikacji pacjentów z grup wysokiego ryzyka bez indywidualnej oceny lekarskiej.",
     questions: [
@@ -75,6 +75,12 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy u pacjenta rozpoznano fenyloketonurię (PKU)?",
         purpose: "Varilrix zawiera 331 mikrogramów fenyloalaniny w dawce. Uwzględnij tę informację i indywidualną ocenę kliniczną.",
+      },
+      {
+        id: "varilrix-hyperprolinemia",
+        evidenceRequirement: "documented",
+        text: "Czy u pacjenta rozpoznano hiperprolinemię?",
+        purpose: "Aktualna polska ChPL Varilrix (20.08.2026) podaje 402 mikrogramy proliny na dawkę i wskazuje, że prolina może być szkodliwa u pacjentów z hiperprolinemią.",
       },
       {
         id: "varilrix-salicylates",
@@ -170,6 +176,13 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Varilrix 2 i 4.4.",
       },
       {
+        id: "varilrix-hyperprolinemia",
+        when: [{ questionId: "varilrix-hyperprolinemia", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Aktualna ChPL Varilrix wskazuje 402 mikrogramy proliny na dawkę i ostrzega przed jej znaczeniem u pacjentów z hiperprolinemią. Wstrzymaj rutynową ścieżkę i zweryfikuj indywidualne ryzyko.",
+        source: "ChPL Varilrix, wersja 20.08.2026, punkty 2 i 4.4.",
+      },
+      {
         id: "varilrix-blood-products",
         when: [{ questionId: "varilrix-blood-products-detail", answer: "yes" }],
         outcome: "defer_and_reassess",
@@ -234,7 +247,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
       "Po szczepieniu unikać zajścia w ciążę przez miesiąc; karmienie piersią zasadniczo nie jest zalecane, a decyzja wymaga indywidualnej oceny.",
       "Po podaniu immunoglobulin lub przetoczeniu krwi ChPL wymaga odroczenia co najmniej 3 miesiące; ustal dokładny preparat i datę. Jeśli zgłoszono inny produkt krwiopochodny, nie stosuj automatycznie tego odstępu — wymagana jest weryfikacja.",
       "Unikać pochodnych kwasu salicylowego przez 6 tygodni po szczepieniu; nie odstawiać przewlekłego leczenia bez konsultacji.",
-      "Varilrix zawiera 331 mikrogramów fenyloalaniny na dawkę — uwzględnij fenyloketonurię.",
+      "Varilrix zawiera 331 mikrogramów fenyloalaniny i 402 mikrogramy proliny na dawkę — uwzględnij fenyloketonurię oraz hiperprolinemię.",
       "Po szczepieniu unikać kontaktu z podatnymi osobami z grup wysokiego ryzyka do 6 tygodni, zwłaszcza jeśli wystąpi wysypka.",
       "W razie kontaktu z ospą wietrzną w ciągu 72 godzin skieruj do pilnej oceny PEP; ten algorytm jej nie prowadzi.",
       "Możliwe drogi podania: podskórna lub domięśniowa; przy zaburzeniach krzepnięcia ChPL wskazuje drogę podskórną. Nigdy donaczyniowo ani śródskórnie.",
@@ -245,6 +258,11 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         label: "URPL — ChPL Varilrix, produkt 9225",
         url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/9225/characteristic",
         sections: ["2", "4.1–4.6", "6.1–6.6"],
+      },
+      {
+        label: "GSK Polska — aktualna ChPL Varilrix (20.08.2026)",
+        url: "https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf",
+        sections: ["2", "4.1–4.6", "6.4–6.6"],
       },
       {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
