@@ -250,6 +250,7 @@ test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
     "patient-022": "priorix-mmr",
     "patient-025": "arexvy",
     "patient-032": "pneumococci-adults",
+    "patient-052": "pneumococci-prevenar20-adults",
     "patient-033": "tick-borne-encephalitis",
     "patient-034": "tick-borne-encephalitis",
     "patient-035": "tick-borne-encephalitis",
@@ -708,12 +709,12 @@ test("przypadki PEP tężca używają odrębnego kwestionariusza i algorytmu", (
 
 
 test("pneumokoki mają osiem przypadków z odpowiedziami pacjenta do rozmowy", () => {
-  const cases = patients.filter((patient) => patient.qualificationAlgorithmId === "pneumococci-adults");
+  const cases = patients.filter((patient) => patient.qualificationAlgorithmId?.startsWith("pneumococci-"));
   assert.equal(cases.length, 8);
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
-  assert.ok(algorithm);
 
   for (const patient of cases) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    assert.ok(algorithm, patient.id + ": brak przypisanego algorytmu");
     assert.ok(patient.patientResponses, patient.id + ": brak odpowiedzi pacjenta");
     const answers = Object.fromEntries(
       Object.entries(patient.patientResponses).map(([id, response]) => [id, response.answer]),
@@ -740,12 +741,11 @@ test("scenariusze pneumokokowe ćwiczą różne ścieżki decyzji algorytmu", ()
     "patient-054": "verify_eligibility",
     "patient-055": "medical_review",
   };
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
-  assert.ok(algorithm);
-
   for (const [patientId, outcome] of Object.entries(expected)) {
     const patient = byId.get(patientId);
     assert.ok(patient, "brak przypadku " + patientId);
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    assert.ok(algorithm, patientId + ": brak przypisanego algorytmu");
     const answers = Object.fromEntries(
       Object.entries(patient.patientResponses ?? {}).map(([id, response]) => [id, response.answer]),
     );
@@ -1311,31 +1311,47 @@ test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako 
 });
 
 
-test("pneumokoki uwzględniają PSO 2027 u osób 50–64 lata po PCV13 lub PPSV23", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
-  assert.ok(algorithm);
+test("pneumokoki wymagają ścieżki produktowej po wcześniejszym PCV13 lub PPSV23", () => {
+  const generic = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(generic);
 
-  const afterPcv13 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  const afterPcv13 = Object.fromEntries(generic.questions.map((question) => [question.id, "no"]));
   afterPcv13["adult-19-plus"] = "yes";
   afterPcv13["age-50-plus-pneumo"] = "yes";
   afterPcv13["any-pneumo-vaccine"] = "yes";
   afterPcv13["prior-pcv13"] = "yes";
   afterPcv13["interval-12m-pneumo"] = "yes";
   afterPcv13["pneumo-documentation"] = "yes";
-  let result = evaluateAlgorithm(algorithm, afterPcv13);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
-  assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-interval-ok"));
 
-  const afterPpsv23 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
+  const genericAfterPcv13 = evaluateAlgorithm(generic, afterPcv13);
+  assert.equal(genericAfterPcv13.outcome, "verify_eligibility");
+  assert.ok(genericAfterPcv13.matchedRuleIds.includes("pneumo-prior-pcv13-interval-ok"));
+
+  for (const id of ["pneumococci-prevenar20-adults", "pneumococci-capvaxive-adults", "pneumococci-pneumovax23-adults"]) {
+    const productAlgorithm = qualificationAlgorithms.find((item) => item.id === id);
+    assert.ok(productAlgorithm);
+    assert.equal(evaluateAlgorithm(productAlgorithm, afterPcv13).outcome, "proceed_to_full_assessment", id);
+  }
+  const repeatedPcv13 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar13-adults");
+  assert.equal(evaluateAlgorithm(repeatedPcv13, afterPcv13).outcome, "medical_review");
+
+  const afterPpsv23 = Object.fromEntries(generic.questions.map((question) => [question.id, "no"]));
   afterPpsv23["adult-19-plus"] = "yes";
   afterPpsv23["age-50-plus-pneumo"] = "yes";
   afterPpsv23["any-pneumo-vaccine"] = "yes";
   afterPpsv23["prior-ppsv23"] = "yes";
   afterPpsv23["interval-12m-pneumo"] = "yes";
   afterPpsv23["pneumo-documentation"] = "yes";
-  result = evaluateAlgorithm(algorithm, afterPpsv23);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
-  assert.ok(result.matchedRuleIds.includes("pneumo-prior-ppsv23-interval-ok"));
+
+  const genericAfterPpsv23 = evaluateAlgorithm(generic, afterPpsv23);
+  assert.equal(genericAfterPpsv23.outcome, "verify_eligibility");
+  assert.ok(genericAfterPpsv23.matchedRuleIds.includes("pneumo-prior-ppsv23-interval-ok"));
+
+  for (const id of ["pneumococci-prevenar20-adults", "pneumococci-capvaxive-adults", "pneumococci-prevenar13-adults"]) {
+    const productAlgorithm = qualificationAlgorithms.find((item) => item.id === id);
+    assert.ok(productAlgorithm);
+    assert.equal(evaluateAlgorithm(productAlgorithm, afterPpsv23).outcome, "proceed_to_full_assessment", id);
+  }
 });
 
 
@@ -1662,7 +1678,7 @@ test("brak precyzyjnych danych o chorobach lub immunosupresji pozostaje nieznany
 
 
 test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co najmniej 8 tygodni", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-pneumovax23-adults");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
   Object.assign(answers, {
@@ -1683,12 +1699,12 @@ test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co
   });
   const result = evaluateAlgorithm(algorithm, answers);
   assert.equal(result.outcome, "proceed_to_full_assessment");
-  assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-risk-group-8w"));
+  assert.ok(result.matchedRuleIds.includes("pneumo-ppsv23-after-pcv13-high-risk-8w"));
   assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
 
 test("PSO 2027: w ścieżce wieku 50+ odstęp krótszy niż rok po PCV13 pozostaje odroczony", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
   assert.ok(algorithm);
   const answers = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
   Object.assign(answers, {
