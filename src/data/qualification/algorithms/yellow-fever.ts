@@ -241,7 +241,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Po szczepieniu unikać zajścia w ciążę przez miesiąc.",
       "Przy małopłytkowości, hemofilii lub leczeniu przeciwzakrzepowym nie podawać domięśniowo; ChPL wskazuje drogę podskórną.",
       "U osób z niedoborem odporności, HIV z zaburzeniami odporności, po tymektomii lub z chorobą grasicy wymagana jest szczególna ostrożność; określone stany są przeciwwskazaniami.",
-      "Po ogólnoustrojowych kortykosteroidach stosowanych przez co najmniej 14 dni w dawce prednizonu ≥20 mg/dobę (lub ≥2 mg/kg/dobę) ChPL zaleca odroczenie szczepienia co najmniej o miesiąc od zakończenia terapii; biologiczne leki immunosupresyjne, cytostatyki i radioterapia wymagają indywidualnej oceny.",
+      "Po ogólnoustrojowych kortykosteroidach stosowanych przez co najmniej 14 dni w dawce prednizonu ≥20 mg/dobę (lub ≥2 mg/kg/dobę), albo w dawce ≥40 mg/dobę przez ponad tydzień, ChPL zaleca odroczenie szczepienia co najmniej o miesiąc od zakończenia terapii; biologiczne leki immunosupresyjne, cytostatyki i radioterapia wymagają indywidualnej oceny.",
       "Nie mieszaj Stamaril z innymi szczepionkami w jednej strzykawce; sprawdź zasady koadministracji i odstępy dla żywych szczepionek.",
       "Nie przenoś automatycznie odstępów po immunoglobulinach/preparatach krwi wymaganych dla MMR i ospy wietrznej na szczepionkę przeciw żółtej febrze; ChPL Stamaril 4.5 nie ustanawia takiego odstępu, a wytyczne CDC wymieniają żółtą gorączkę jako wyjątek. W razie szczególnego produktu lub wątpliwości sprawdź aktualne zalecenia.",
       "Zapisz nazwę i numer serii; zapewnij gotowość do leczenia anafilaksji. Przechowywanie i rekonstytucję wykonuj zgodnie z ChPL.",
