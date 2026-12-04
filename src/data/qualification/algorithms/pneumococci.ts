@@ -310,7 +310,7 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
   const overrides: PneumococcalProductOverrides = { removeRuleIds: [], questions: [], rules: [] };
 
   if (config.productId === "prevenar20-epar" || config.productId === "capvaxive-epar") {
-    overrides.removeRuleIds.push("pneumo-high-risk-requires-product-pathway", "pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
+    overrides.removeRuleIds.push("pneumo-high-risk-requires-product-pathway", "pneumo-prior-pcv13-interval-ok", "pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
     overrides.rules.push(
       {
         id: "pneumo-pcv20-21-pcv13-50plus-8w-review",
@@ -534,7 +534,7 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
   }
 
   if (config.productId === "pneumovax-23-21888") {
-    overrides.removeRuleIds.push("pneumo-high-risk-requires-product-pathway", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
+    overrides.removeRuleIds.push("pneumo-high-risk-requires-product-pathway", "pneumo-prior-pcv13-interval-ok", "pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
     overrides.questions.push({
       id: "pneumo-interval-3y",
       evidenceRequirement: "documented" as const,
