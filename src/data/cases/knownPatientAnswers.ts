@@ -516,9 +516,6 @@ function mapVaccinationAnswers(
     const documentedPpsv23 = relevant.filter((record) =>
       record.status === "documented" && record.productId === "ppsv23",
     );
-    if (documentedPpsv23.length >= 2) setAnswer(answers, algorithmId, "prior-ppsv23-multiple", "yes");
-    else if (documentedPpsv23.length === 1 && completeDocumentedHistory) setAnswer(answers, algorithmId, "prior-ppsv23-multiple", "no");
-
     const exactPneumoDates = documented
       .filter((record) => record.date.precision === "exact" && record.date.value)
       .map((record) => record.date.value as string)
@@ -544,7 +541,7 @@ function mapVaccinationAnswers(
         setAnswer(
           answers,
           algorithmId,
-          "interval-3y-ppsv23",
+          "pneumo-interval-3y",
           hasElapsedCalendarMonths(latestPpsv23Date, 36, today) ? "yes" : "no",
         );
       }
