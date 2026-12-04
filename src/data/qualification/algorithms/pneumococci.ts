@@ -27,12 +27,12 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "risk-factor-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent ma 19–49 lat: czy występuje choroba lub sytuacja zwiększająca ryzyko zakażenia pneumokokowego?",
-          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, uzależnienie od alkoholu, palenie tytoniu, niedobory odporności, HIV, białaczkę, chorobę Hodgkina, szpiczaka mnogiego, nowotwór związany z leczeniem immunosupresyjnym, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
+          purpose: "Dopytaj konkretnie o przewlekłe choroby płuc (w tym POChP i astmę), serca, wątroby lub nerek, cukrzycę, uzależnienie od alkoholu, palenie tytoniu, niedobory odporności, HIV, białaczkę, chorobę Hodgkina, szpiczaka mnogiego, nowotwór związany z leczeniem immunosupresyjnym, przeszczepienie narządu, brak śledziony/funkcjonalną asplenię, niedokrwistość sierpowatokrwinkową i inne hemoglobinopatie, zespół nerczycowy, implant ślimakowy i wyciek płynu mózgowo-rdzeniowego. Ustal rozpoznanie, leczenie i dokumentację. Nie traktuj samej deklaracji „mam słabą odporność” jako rozpoznania.",
           showWhen: { questionId: "age-50-plus-pneumo", answer: "no" },
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności (np. HIV, przewlekłą niewydolność nerek, brak śledziony, nowotwór układu krwiotwórczego lub otrzymuje leczenie immunosupresyjne), implant ślimakowy albo wyciek płynu mózgowo-rdzeniowego?",
+          text: "Czy pacjent ma niedobór odporności (np. HIV, przewlekłą niewydolność nerek, zespół nerczycowy, brak śledziony, niedokrwistość sierpowatokrwinkową/inne hemoglobinopatie, nowotwór układu krwiotwórczego lub otrzymuje leczenie immunosupresyjne), implant ślimakowy albo wyciek płynu mózgowo-rdzeniowego?",
           purpose: "To wybrane grupy wysokiego ryzyka, w których rekomendacje eksperckie mogą dopuszczać krótszy odstęp 8 tygodni po wcześniejszym PCV13 lub PPSV23 przed PCV20/PCV21. Zweryfikuj konkretną chorobę i dokumentację; samo przeszczepienie narządu bez potwierdzonego niedoboru odporności nie skraca automatycznie odstępu. Po HSCT obowiązuje odrębny schemat.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
