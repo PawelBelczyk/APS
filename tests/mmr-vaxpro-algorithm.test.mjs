@@ -10,6 +10,8 @@ test("M-M-RVAXPRO is registered as a separate adult MMR product pathway", () => 
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("14,5 mg sorbitolu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej 4 tygodnie")));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-gelatin-neomycin"));
+  assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-egg-allergy"));
+  assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-hematologic-malignancy"));
 });
 
 test("M-M-RVAXPRO routes live-vaccine contraindications and exposure to safe outcomes", () => {
@@ -19,6 +21,8 @@ test("M-M-RVAXPRO routes live-vaccine contraindications and exposure to safe out
     ["severe-immunodeficiency", "yes", "medical_review"],
     ["mmrvaxpro-active-tb", "yes", "do_not_vaccinate"],
     ["mmrvaxpro-gelatin-neomycin", "yes", "do_not_vaccinate"],
+    ["mmrvaxpro-egg-allergy", "yes", "medical_review"],
+    ["mmrvaxpro-hematologic-malignancy", "yes", "do_not_vaccinate"],
     ["mmrvaxpro-blood-products", "yes", "defer_and_reassess"],
     ["mmrvaxpro-exposure", "yes", "medical_review"],
     ["mmrvaxpro-prior-dose", "yes", "verify_eligibility"],
