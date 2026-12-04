@@ -243,7 +243,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "U osób z niedoborem odporności, HIV z zaburzeniami odporności, po tymektomii lub z chorobą grasicy wymagana jest szczególna ostrożność; określone stany są przeciwwskazaniami.",
       "Po ogólnoustrojowych kortykosteroidach stosowanych przez co najmniej 14 dni w dawce prednizonu ≥20 mg/dobę (lub ≥2 mg/kg/dobę), albo w dawce ≥40 mg/dobę przez ponad tydzień, ChPL zaleca odroczenie szczepienia co najmniej o miesiąc od zakończenia terapii; biologiczne leki immunosupresyjne, cytostatyki i radioterapia wymagają indywidualnej oceny.",
       "Nie mieszaj Stamaril z innymi szczepionkami w jednej strzykawce; sprawdź zasady koadministracji i odstępy dla żywych szczepionek.",
-      "Nie przenoś automatycznie odstępów po immunoglobulinach/preparatach krwi wymaganych dla MMR i ospy wietrznej na szczepionkę przeciw żółtej febrze; ChPL Stamaril 4.5 nie ustanawia takiego odstępu, a wytyczne CDC wymieniają żółtą gorączkę jako wyjątek. W razie szczególnego produktu lub wątpliwości sprawdź aktualne zalecenia.",
+      "Nie przenoś automatycznie odstępów po immunoglobulinach/preparatach krwi wymaganych dla MMR i ospy wietrznej na szczepionkę przeciw żółtej febrze; ChPL Stamaril 4.5 nie ustanawia takiego odstępu, a NIZP PZH wskazuje, że preparaty zawierające przeciwciała nie wpływają na odpowiedź po szczepieniu przeciw żółtej gorączce. W razie szczególnego produktu lub wątpliwości sprawdź aktualne zalecenia.",
       "Zapisz nazwę i numer serii; zapewnij gotowość do leczenia anafilaksji. Przechowywanie i rekonstytucję wykonuj zgodnie z ChPL.",
       "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji w zatwierdzonym centrum.",
     ],
@@ -262,6 +262,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         label: "WHO — International Travel and Health",
         url: "https://www.who.int/health-topics/yellow-fever",
         sections: ["country requirements", "yellow fever vaccination centres"],
+      },
+      {
+        label: "NIZP PZH — ogólne zasady stosowania szczepionek, preparaty zawierające przeciwciała",
+        url: "https://szczepienia.pzh.gov.pl/wszystko-o-szczepieniach/jakie-sa-ogolne-zasady-stosowania-szczepionek/?strona=5",
+        sections: ["Odstępy między preparatami zawierającymi przeciwciała a szczepionkami żywymi"],
       },
       {
         label: "CDC — Timing and Spacing of Immunobiologics",
