@@ -355,6 +355,7 @@ test("Twinrix Adult is registered with product-specific schedules and scope", ()
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("12 miesiąc")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-pep"));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-allergy-neomycin"));
 });
@@ -387,6 +388,8 @@ test("Havrix Adult is a product-specific hepatitis A pathway", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1440 jednostek ELISA")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("do 5 lat")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("166 µg fenyloalaniny")));
+  assert.ok(algorithm.questions.some((item) => item.id === "havrix-pku"));
   assert.ok(algorithm.questions.some((item) => item.id === "havrix-exposure"));
   assert.ok(algorithm.questions.some((item) => item.id === "havrix-component-allergy"));
 });
@@ -395,6 +398,7 @@ test("Havrix Adult screening applies HAV-specific escalation rules", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-adults");
   const cases = [
     ["havrix-component-allergy", "yes", "do_not_vaccinate"],
+    ["havrix-pku", "yes", "verify_eligibility"],
     ["havrix-immunocompromise", "yes", "medical_review"],
     ["havrix-pregnancy", "yes", "medical_review"],
     ["havrix-breastfeeding", "yes", "medical_review"],
@@ -417,6 +421,9 @@ test("Engerix B adult pathway includes standard, accelerated and dialysis schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 miesiące")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podwójne dawki")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po szczepieniu innym")));
   assert.ok(algorithm.questions.some((item) => item.id === "engerix-exposure"));
 });
 
