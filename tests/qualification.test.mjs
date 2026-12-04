@@ -1798,10 +1798,11 @@ test("Varilrix: po transfuzji krwi lub immunoglobulinie odracza się szczepienie
   assert.ok(algorithm);
   const result = evaluateAlgorithm(algorithm, {
     "blood-products": "yes",
+    "varilrix-blood-products-detail": "yes",
   });
   assert.equal(result.outcome, "defer_and_reassess");
   assert.ok(result.matchedRuleIds.includes("varilrix-blood-products"));
-  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.ok(!result.matchedRuleIds.includes("live-vaccine-blood-products"));
   assert.match(result.explanation, /co najmniej 3 miesiące/);
 });
 
