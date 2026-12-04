@@ -33,6 +33,8 @@ const mmrDialogue: Record<string, PatientInterviewResponse> = {
   "pregnancy": { answer: "no", response: "Nie jestem obecnie w ciąży." },
   "priorix-pku-hyperprolinemia": { answer: "no", response: "Nie mam fenyloketonurii ani hiperprolinemii." },
   "priorix-breastfeeding-risk": { answer: "no", response: "Nie karmię piersią dziecka z rozpoznanym lub podejrzewanym niedoborem odporności." },
+  "priorix-neurological-history": { answer: "no", response: "Nie mam zaburzeń OUN, drgawek ani rodzinnego wywiadu drgawek." },
+  "priorix-thrombocytopenia-history": { answer: "no", response: "Nie miałam małopłytkowości po wcześniejszej dawce MMR ani rozpoznanej nawracającej małopłytkowości." },
   "severe-immunodeficiency": { answer: "no", response: "Nie mam rozpoznanego ciężkiego niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
   "blood-products": { answer: "no", response: "Nie otrzymywałam ostatnio transfuzji, preparatów krwi ani immunoglobulin." },
   "recent-live-vaccine": { answer: "no", response: "Nie otrzymywałam ostatnio innych szczepionek żywych." },
