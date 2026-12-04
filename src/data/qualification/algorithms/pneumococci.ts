@@ -389,28 +389,6 @@ const pcv20ProductRules: QualificationAlgorithm["rules"] = [
     explanation: "Po PPSV23 można przejść do pełnej oceny PCV20 po co najmniej 12 miesiącach. Potwierdź liczbę i daty dawek PPSV23, wiek oraz grupę ryzyka.",
     source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026.",
   },
-  {
-    id: "pneumo-pcv20-after-combined-5y",
-    when: [
-      { questionId: "prior-pcv13", answer: "yes" },
-      { questionId: "prior-ppsv23", answer: "yes" },
-      { questionId: "interval-5y-pneumo", answer: "yes" },
-    ],
-    outcome: "proceed_to_full_assessment",
-    explanation: "Po pełnym schemacie PCV13 + PPSV23 można rozważyć dodatkową dawkę PCV20 po co najmniej 5 latach. To indywidualna decyzja po ocenie ryzyka i korzyści, nie rutynowe doszczepienie.",
-    source: "Medycyna Praktyczna, rekomendacje eksperckie dla dorosłych, 22.07.2026.",
-  },
-  {
-    id: "pneumo-pcv20-after-combined-under-5y",
-    when: [
-      { questionId: "prior-pcv13", answer: "yes" },
-      { questionId: "prior-ppsv23", answer: "yes" },
-      { questionId: "interval-5y-pneumo", answer: "no" },
-    ],
-    outcome: "defer_and_reassess",
-    explanation: "Po pełnym schemacie PCV13 + PPSV23 nie upłynęło 5 lat. Nie planuj dodatkowej dawki PCV20 przed upływem tego okresu bez odrębnego wskazania specjalistycznego.",
-    source: "Medycyna Praktyczna, rekomendacje eksperckie dla dorosłych, 22.07.2026.",
-  },
 ];
 
 const pcv21ProductRules: QualificationAlgorithm["rules"] = [
@@ -558,8 +536,6 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-pcv13-interval-ok",
       "pneumo-prior-pcv13-risk-group-8w",
       "pneumo-prior-ppsv23-interval-ok",
-      "pneumo-combined-history",
-      "pneumo-combined-history-after-5y",
       "pneumo-ppsv23-repeat-under-3y",
       "pneumo-ppsv23-repeat-after-3y",
       "pneumo-high-risk-requires-product-pathway",
@@ -569,7 +545,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     notes: [
       "Prevenar 20: 20 serotypów; jedna dawka 0,5 ml domięśniowo u dorosłych. Nie przenoś schematów PPSV23 na PCV20.",
       "Po pojedynczej dawce PCV20 rutynowa dawka PPSV23 nie jest standardowym dalszym elementem schematu; sprawdź PSO 2027 i aktualne zalecenia dla konkretnej grupy ryzyka.",
-      "Po pełnym schemacie PCV13 + PPSV23 można rozważyć dodatkową PCV20 po co najmniej 5 latach; decyzja nie jest rutynowa.",
+      "Po pełnym schemacie PCV13 + PPSV23 nie ma rutynowego, ustalonego w PSO terminu kolejnej dawki; każda dalsza decyzja wymaga indywidualnej oceny.",
     ],
   }),
   buildPneumococcalProductAlgorithm({
@@ -581,12 +557,11 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-pcv13-interval-ok",
       "pneumo-prior-pcv13-risk-group-8w",
       "pneumo-prior-ppsv23-interval-ok",
-      "pneumo-combined-history-after-5y",
       "pneumo-ppsv23-repeat-under-3y",
       "pneumo-ppsv23-repeat-after-3y",
       "pneumo-high-risk-requires-product-pathway",
     ],
-    excludeQuestionIds: ["interval-3y-ppsv23", "interval-5y-pneumo"],
+    excludeQuestionIds: ["interval-3y-ppsv23"],
     extraRules: pcv21ProductRules,
     notes: [
       "Capvaxive: jedna dawka 0,5 ml domięśniowo u dorosłych; obejmuje 21 serotypów pneumokoka.",
@@ -605,12 +580,11 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-pcv13-age-50-under-12m",
       "pneumo-pcv13-interval-under-8w",
       "pneumo-prior-ppsv23-interval-ok",
-      "pneumo-combined-history-after-5y",
       "pneumo-ppsv23-repeat-under-3y",
       "pneumo-ppsv23-repeat-after-3y",
       "pneumo-high-risk-requires-product-pathway",
     ],
-    excludeQuestionIds: ["interval-3y-ppsv23", "interval-5y-pneumo", "high-risk-pneumo"],
+    excludeQuestionIds: ["interval-3y-ppsv23", "high-risk-pneumo"],
     extraRules: pcv13ProductRules,
     notes: [
       "Prevenar 13: 13 serotypów; jedna dawka 0,5 ml domięśniowo u dorosłych. Współczesne zalecenia mogą preferować PCV20 lub PCV21; wybór zależy od PSO, refundacji i historii szczepień.",
@@ -630,15 +604,14 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-ppsv23-short-interval",
       "pneumo-ppsv23-repeat-under-3y",
       "pneumo-ppsv23-repeat-after-3y",
-      "pneumo-combined-history-after-5y",
       "pneumo-high-risk-requires-product-pathway",
     ],
-    excludeQuestionIds: ["interval-5y-pneumo", "high-risk-pneumo"],
+    excludeQuestionIds: ["high-risk-pneumo"],
     extraRules: ppsv23ProductRules,
     notes: [
       "Pneumovax 23: 23 serotypy; jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
       "W schemacie PSO 2027 PPSV23 jest drugą dawką po PCV13, a nie standardowym samodzielnym pierwszym wyborem.",
-      "U wybranych pacjentów starszych ze zwiększonym ryzykiem ChPL dopuszcza rozważenie powtórzenia PPSV23 po co najmniej 3 latach; wymaga to indywidualnej weryfikacji.",
+      "U wybranych pacjentów szczególnie zagrożonych ChPL/ulotka wskazuje odstęp 3–5 lat dla powtórzenia PPSV23; decyzja należy do lekarza, a odpowiedź może być słabsza przy odstępie <5 lat.",
     ],
   }),
 ];
