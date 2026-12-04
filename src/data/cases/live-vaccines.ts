@@ -37,6 +37,8 @@ const mmrDialogue: Record<string, PatientInterviewResponse> = {
   "priorix-thrombocytopenia-history": { answer: "no", response: "Nie miałam małopłytkowości po wcześniejszej dawce MMR ani rozpoznanej nawracającej małopłytkowości." },
   "severe-immunodeficiency": { answer: "no", response: "Nie mam rozpoznanego ciężkiego niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
   "blood-products": { answer: "no", response: "Nie otrzymywałam ostatnio transfuzji, preparatów krwi ani immunoglobulin." },
+  "priorix-blood-products-under-3m": { answer: "no", response: "Nie otrzymywałam transfuzji krwi/osocza ani ludzkiej immunoglobuliny w ostatnich 3 miesiącach." },
+  "priorix-human-immunoglobulin-3to11m": { answer: "no", response: "Nie otrzymywałam ludzkiej immunoglobuliny w okresie od 3 do 11 miesięcy przed planowanym szczepieniem." },
   "recent-live-vaccine": { answer: "no", response: "Nie otrzymywałam ostatnio innych szczepionek żywych." },
   "pregnancy-plans": { answer: "yes", response: "Planuję ciążę w najbliższym czasie. Chcę ustalić bezpieczny odstęp po szczepieniu." },
   "neomycin": { answer: "no", response: "Nie miałam ciężkiej reakcji nadwrażliwości na neomycynę ani Priorix." },
