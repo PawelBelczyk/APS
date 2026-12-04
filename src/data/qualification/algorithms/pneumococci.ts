@@ -299,8 +299,46 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
   const overrides: PneumococcalProductOverrides = { removeRuleIds: [], questions: [], rules: [] };
 
   if (config.productId === "prevenar20-epar" || config.productId === "capvaxive-epar") {
-    overrides.removeRuleIds.push("pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval");
+    overrides.removeRuleIds.push("pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
     overrides.rules.push(
+      {
+        id: "pneumo-pcv20-21-pcv13-50plus-8w-review",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "medical_review",
+        explanation: "PSO 2027 wskazuje 1 rok po PCV13 u osób ≥50 lat, natomiast rekomendacja ekspercka MP z 22.07.2026 dopuszcza skrócenie do ≥8 tygodni u osób z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR. Z powodu rozbieżności nie podejmuj automatycznej decyzji — wymagana jest indywidualna weryfikacja kliniczna.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-pcv13-50plus-under12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "no" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Nie upłynął wymagany odstęp 12 miesięcy po PCV13. Krótszy odstęp może być rozważany wyłącznie w wybranych grupach wysokiego ryzyka i wymaga indywidualnej oceny.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-pcv13-50plus-8w-not-high-risk",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Samo osiągnięcie 8 tygodni po PCV13 nie wystarcza do skrócenia odstępu u osoby ≥50 lat bez wybranych czynników wysokiego ryzyka. Zachowaj odstęp 12 miesięcy.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
       {
         id: "pneumo-pcv20-21-pcv13-8w-high-risk",
         when: [
@@ -435,7 +473,7 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
   }
 
   if (config.productId === "pneumovax-23-21888") {
-    overrides.removeRuleIds.push("pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval");
+    overrides.removeRuleIds.push("pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
     overrides.questions.push({
       id: "pneumo-interval-3y",
       evidenceRequirement: "documented" as const,
@@ -444,6 +482,44 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
       showWhen: { questionId: "prior-ppsv23", answer: "yes" },
     });
     overrides.rules.push(
+      {
+        id: "pneumo-ppsv23-pcv13-50plus-8w-review",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "medical_review",
+        explanation: "PSO 2027 wskazuje 1 rok po PCV13 u osób ≥50 lat, natomiast rekomendacja ekspercka MP z 22.07.2026 dopuszcza skrócenie do ≥8 tygodni u osób z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR. Z powodu rozbieżności nie podejmuj automatycznej decyzji o PPSV23 — wymagana jest indywidualna weryfikacja kliniczna.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
+      {
+        id: "pneumo-ppsv23-pcv13-50plus-under12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "no" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Nie upłynął wymagany odstęp 12 miesięcy po PCV13 u osoby ≥50 lat. Krótszy odstęp może być rozważany wyłącznie w wybranych grupach wysokiego ryzyka i wymaga indywidualnej oceny.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
+      {
+        id: "pneumo-ppsv23-pcv13-50plus-8w-not-high-risk",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Samo osiągnięcie 8 tygodni po PCV13 nie wystarcza do skrócenia odstępu u osoby ≥50 lat bez wybranych czynników wysokiego ryzyka. Zachowaj odstęp 12 miesięcy.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie, 22.07.2026.",
+      },
       {
         id: "pneumo-ppsv23-not-first-line",
         when: [{ questionId: "any-pneumo-vaccine", answer: "no" }],
