@@ -41,7 +41,7 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.match(byPosition.get(18).coverageNote, /zatwierdzonego przez WHO|uprawnień/i);
   assert.deepEqual(byPosition.get(7).algorithmIds, ["pneumococci-adults", "pneumococci-prevenar20-adults", "pneumococci-capvaxive-adults", "pneumococci-prevenar13-adults", "pneumococci-pneumovax23-adults"]);
   assert.deepEqual(byPosition.get(9).algorithmIds, ["priorix-mmr", "mmr-m-m-rvaxpro-adults"]);
-  assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-hbvaxpro-40-renal-adults", "hepatitis-b-fendrix-renal-adults", "twinrix-adult"]);
+  assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-hbvaxpro-40-renal-adults", "hepatitis-b-fendrix-renal-adults", "hepatitis-b-engerix-b-20-renal-adults", "twinrix-adult"]);
   assert.deepEqual(byPosition.get(14).algorithmIds, ["typhoid-adults", "typhoid-vivotif-adults", "typhoid-ty-whole-cell-adults", "typhoid-tyt-whole-cell-adults"]);
   assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"]);
   assert.deepEqual(byPosition.get(12).algorithmIds, ["abrysvo", "arexvy"]);
