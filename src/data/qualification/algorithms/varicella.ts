@@ -83,6 +83,13 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "ChPL zaleca unikanie salicylanów przez 6 tygodni po szczepieniu przeciw ospie wietrznej.",
       },
       {
+        id: "varilrix-blood-products-detail",
+        evidenceRequirement: "documented",
+        text: "Czy w ciągu ostatnich 3 miesięcy pacjent otrzymał transfuzję krwi lub immunoglobulinę?",
+        purpose: "ChPL Varilrix wymaga odroczenia przez co najmniej 3 miesiące po przetoczeniu krwi lub podaniu immunoglobuliny. Ustal dokładny produkt i datę.",
+        showWhen: { questionId: "blood-products", answer: "yes" },
+      },
+      {
         id: "varilrix-high-risk-contact",
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy pacjent ma bliski kontakt z osobą szczególnie podatną na ciężką ospę wietrzną, np. ciężarną bez odporności lub osobą z ciężkim niedoborem odporności?",
@@ -164,7 +171,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
       },
       {
         id: "varilrix-blood-products",
-        when: [{ questionId: "blood-products", answer: "yes" }],
+        when: [{ questionId: "varilrix-blood-products-detail", answer: "yes" }],
         outcome: "defer_and_reassess",
         explanation: "Odrocz szczepienie przez co najmniej 3 miesiące po przetoczeniu krwi lub podaniu immunoglobuliny. Ustal dokładny produkt i datę; po upływie wymaganego odstępu ponownie oceń kwalifikację.",
         source: "Polska ChPL Varilrix, punkt 4.5 (wersja z 27.02.2026).",
@@ -225,7 +232,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
       "ChPL dopuszcza podanie jednej dawki Varilrix po jednej dawce innej szczepionki zawierającej wirus ospy i odwrotnie — potwierdź dokumentację.",
       "Przeciwwskazania: ciąża, ciężki humoralny lub komórkowy niedobór odporności, określone leczenie immunosupresyjne oraz nadwrażliwość na substancję czynną, składniki lub neomycynę; kontaktowe zapalenie skóry po neomycynie samo w sobie nie jest przeciwwskazaniem.",
       "Po szczepieniu unikać zajścia w ciążę przez miesiąc; karmienie piersią zasadniczo nie jest zalecane, a decyzja wymaga indywidualnej oceny.",
-      "Po podaniu immunoglobulin lub przetoczeniu krwi ChPL wymaga odroczenia co najmniej 3 miesiące; ustal dokładny preparat i datę.",
+      "Po podaniu immunoglobulin lub przetoczeniu krwi ChPL wymaga odroczenia co najmniej 3 miesiące; ustal dokładny preparat i datę. Jeśli zgłoszono inny produkt krwiopochodny, nie stosuj automatycznie tego odstępu — wymagana jest weryfikacja.",
       "Unikać pochodnych kwasu salicylowego przez 6 tygodni po szczepieniu; nie odstawiać przewlekłego leczenia bez konsultacji.",
       "Varilrix zawiera 331 mikrogramów fenyloalaniny na dawkę — uwzględnij fenyloketonurię.",
       "Po szczepieniu unikać kontaktu z podatnymi osobami z grup wysokiego ryzyka do 6 tygodni, zwłaszcza jeśli wystąpi wysypka.",
