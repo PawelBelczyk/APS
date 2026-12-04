@@ -178,3 +178,37 @@ test("PPSV23 is not the standard first pneumococcal vaccine and repeat doses req
     "verify_eligibility",
   );
 });
+
+
+test("pneumococcal pathways escalate PCV15, HSCT and undocumented histories", () => {
+  const priorPcv15 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv15": "yes",
+    "prior-pcv13": "no",
+    "prior-ppsv23": "no",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", priorPcv15).outcome, "medical_review");
+
+  const transplant = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "transplant-pneumo": "yes",
+    "any-pneumo-vaccine": "no",
+    "pneumo-documentation": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", transplant).outcome, "medical_review");
+
+  const unknownProduct = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "no",
+    "prior-ppsv23": "no",
+    "prior-pcv10-or-other": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", unknownProduct).outcome, "medical_review");
+});
