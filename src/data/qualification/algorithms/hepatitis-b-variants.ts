@@ -12,6 +12,9 @@ type HepatitisBProduct = {
   chplUrl: string;
   notes: string[];
   latexRisk?: boolean;
+  excludeRuleIds?: string[];
+  extraQuestions?: QualificationAlgorithm["questions"];
+  extraRules?: QualificationAlgorithm["rules"];
 };
 
 function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorithm {
@@ -96,8 +99,10 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         text: "Czy występuje małopłytkowość, zaburzenie krzepnięcia lub leczenie przeciwzakrzepowe?",
         purpose: "Standardowo podaje się domięśniowo. W wyjątkowych przypadkach ChPL dopuszcza drogę podskórną przy zaburzeniach krzepnięcia/małopłytkowości.",
       },
+      ...(config.extraQuestions ?? []),
     ],
     rules: [
+      ...[
       ...commonRules,
       {
         id: q("under-18"),
@@ -198,6 +203,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         explanation: `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.dose}; ${config.schedule} Przejdź do pełnej oceny, potwierdź historię, wskazanie, serologię, ChPL i uprawnienia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
+      ].filter((rule) => !config.excludeRuleIds?.includes(rule.id)),
+      ...(config.extraRules ?? []),
     ] as QualificationAlgorithm["rules"],
     alwaysVerify: [
       `Aktualna polska ChPL ${config.product}, produkt ${config.productId}, punkty 4.1–4.6 i 6.4–6.6.`,
@@ -265,6 +272,64 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
   buildHepatitisBVariant({
     id: "hepatitis-b-hbvaxpro-40-renal-adults",
     product: "HBVaxPro 40 µg/ml",
+    excludeRuleIds: [
+      "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis",
+      "hepatitis-b-hbvaxpro-40-renal-adults-proceed",
+    ],
+    extraQuestions: [
+      {
+        id: "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan",
+        evidenceRequirement: "documented",
+        text: "Czy wskazanie do HBVaxPro 40 µg oraz plan monitorowania anty-HBs są udokumentowane?",
+        purpose: "Potwierdź, że pacjent jest w okresie przed dializą lub dializowany, a plan obejmuje schemat 0, 1 i 6 miesięcy oraz kontrolę anti-HBs.",
+        showWhen: {
+          questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis",
+          answer: "yes",
+        },
+      },
+    ],
+    extraRules: [
+      {
+        id: "hepatitis-b-hbvaxpro-40-renal-adults-not-indicated",
+        when: [{ questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "HBVaxPro 40 µg/ml jest przeznaczony dla dorosłych przed dializą i dializowanych. Nie używaj go jako standardowej szczepionki dla pozostałych dorosłych.",
+        source: "ChPL HBVaxPro 40 µg/ml, punkty 4.1–4.2.",
+      },
+      {
+        id: "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan-missing",
+        when: [
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis", answer: "yes" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan", answer: "no" },
+        ],
+        outcome: "medical_review",
+        explanation: "Nie potwierdzono dokumentacji wskazania i planu monitorowania odpowiedzi anti-HBs. Ustal je z lekarzem prowadzącym przed rozpoczęciem cyklu.",
+        source: "ChPL HBVaxPro 40 µg/ml, punkty 4.2 i 4.4.",
+      },
+      {
+        id: "hepatitis-b-hbvaxpro-40-renal-adults-proceed",
+        when: [
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-adult-18-plus", answer: "yes" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-indication", answer: "yes" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-dose-history", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-serology", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis", answer: "yes" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan", answer: "yes" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-immunosuppression", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-pregnancy", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-exposure", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy", answer: "no" },
+          { questionId: "hepatitis-b-hbvaxpro-40-renal-adults-bleeding-risk", answer: "no" },
+          { questionId: "acute-severe-illness", answer: "no" },
+          { questionId: "severe-allergy-to-product", answer: "no" },
+          { questionId: "uncertain-allergy-history", answer: "no" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Wstępny przesiew nie wykazał opisanych przeszkód. Dla dorosłych przed dializą i dializowanych ChPL HBVaxPro 40 µg/ml przewiduje trzy dawki 40 µg w miesiącach 0, 1 i 6. Przejdź do pełnej oceny, potwierdź dokumentację, historię, aktualne anti-HBs, ChPL i plan monitorowania; to nie jest automatyczna zgoda na podanie.",
+        source: "ChPL HBVaxPro 40 µg/ml, punkty 4.1–4.6.",
+      },
+    ],
     productId: "hbvaxpro-eu-1-01-183-015",
     latexRisk: true,
     dose: "40 µg w 1 ml",
