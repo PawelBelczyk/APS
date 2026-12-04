@@ -155,10 +155,11 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         "Rekonstytucja, kontrola wyglądu i pełna identyfikowalność serii.",
         "Abrysvo: ChPL nie ustala potrzeby ponownego szczepienia u dorosłych ani w kolejnych ciążach; nie planuj automatycznie kolejnej dawki w następnym sezonie lub ciąży.",
         "Abrysvo można podać jednocześnie ze szczepionką przeciw grypie sezonowej i szczepionką mRNA przeciw COVID-19; zachowaj minimum 2 tygodnie odstępu od Tdap, chyba że lekarz indywidualnie zdecyduje o jednoczesnym podaniu.",
+        "Zespół Guillaina-Barrégo (GBS) jest wymieniony w aktualnej ChPL Abrysvo jako bardzo rzadkie działanie niepożądane (punkt 4.8). Nie jest to formalne przeciwwskazanie ani automatyczna podstawa odmowy; poinformuj pacjenta o objawach neurologicznych wymagających pilnej oceny.",
         "W Polsce aktualne materiały NIZP PZH wymieniają Abrysvo i Arexvy jako dostępne szczepionki RSV. mResvia jest dopuszczona w UE dla dorosłych od 18 lat, ale nie figuruje na polskiej liście produktów dostępnych; przed ewentualnym użyciem zweryfikuj obrót, lokalną dostępność i aktualną polską dokumentację.",
       ],
       sources: [
-        { label: "EMA — Abrysvo, polska ChPL (aktualizacja 14.09.2026)", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+        { label: "EMA — Abrysvo, polska ChPL (aktualizacja 14.09.2026)", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
         { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["II.B — szczepienia zalecane dorosłych, RSV", "II.C — szczepienia zalecane kobiet w ciąży, odstęp Tdap–RSV"] },
         { label: "NIZP PZH — kiedy podać Abrysvo w ciąży", url: "https://szczepienia.pzh.gov.pl/faq/kiedy-nalezy-podac-szczepionke-przeciw-rsv-kobiecie-w-ciazy/", sections: ["24.–36. tydzień ChPL", "preferowane 32.–36. tydzień"] },
         { label: "NIZP PZH — szczepienia przeciw RSV i dostępne produkty w Polsce", url: "https://szczepienia.pzh.gov.pl/szczepionki/rsv-2/", sections: ["produkty dostępne w Polsce", "zalecenia dla dorosłych", "dawki przypominające"] },
