@@ -16,7 +16,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
     version: "0.3.0",
     checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: "W sezonie 2026/2027 w Polsce u osób od 12. roku życia stosuje się jedną dawkę Spikevax XFG 50 µg/0,5 ml. U osób z ciężkim niedoborem odporności lekarz może zdecydować o dodatkowej dawce po co najmniej 2 miesiącach. Algorytm obejmuje wyłącznie wstępny przesiew osób pełnoletnich w aptece. Osoby niepełnoletnie kieruj do POZ.",
+    indicationSummary: "W sezonie 2026/2027 w Polsce u osób od 12. roku życia stosuje się jedną dawkę Spikevax XFG 50 µg/0,5 ml. Program publiczny obejmuje osoby z prawem do świadczeń finansowanych ze środków publicznych; brak dodatkowego czynnika ryzyka nie wyklucza szczepienia. U osób z ciężkim niedoborem odporności lekarz może zdecydować o dodatkowej dawce po co najmniej 2 miesiącach. Algorytm obejmuje wyłącznie wstępny przesiew osób pełnoletnich w aptece. Osoby niepełnoletnie kieruj do POZ.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -39,7 +39,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       {
         id: "covid-risk-group", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent należy do grupy zwiększonego ryzyka ciężkiego COVID-19?",
-        purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję.",
+        purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję. To określa priorytet szczepienia, a nie warunek konieczny udziału w programie dla osób uprawnionych.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
