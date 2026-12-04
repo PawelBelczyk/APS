@@ -425,6 +425,7 @@ test("Engerix B adult pathway includes standard, accelerated and dialysis schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 miesiące")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podwójne dawki")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
