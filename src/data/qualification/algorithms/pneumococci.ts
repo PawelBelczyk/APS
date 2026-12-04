@@ -478,7 +478,7 @@ function buildPneumococcalProductAlgorithm(config: PneumococcalProductConfig): Q
     id: config.id,
     product: config.product,
     productId: config.productId,
-    version: "1.0.0",
+    version: "1.1.0",
     questions: [...pneumococciBaseAlgorithm.questions, ...overrides.questions],
     rules: [...pneumococciBaseAlgorithm.rules.filter((rule) => !overrides.removeRuleIds.includes(rule.id)), ...overrides.rules],
     alwaysVerify: [...pneumococciBaseAlgorithm.alwaysVerify, ...config.notes],
@@ -534,7 +534,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic",
     notes: [
       "Pneumovax 23: 23 serotypy; jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
-      "U wybranych pacjentów wysokiego ryzyka, zwłaszcza w podeszłym wieku, ChPL dopuszcza rozważenie ponownego szczepienia po co najmniej 3 latach; nie stosuj go automatycznie u wszystkich dorosłych.",
+      "PPSV23 nie jest standardowym samodzielnym pierwszym wyborem w PSO 2027. Po PCV13 może być podana w odpowiednim odstępie; powtórną PPSV23 można rozważyć wyłącznie u wybranych pacjentów z podwyższonym ryzykiem po co najmniej 3 latach, po indywidualnej ocenie.",
       "Po wcześniejszym PCV odstępy i wskazanie do PPSV23 zależą od konkretnego schematu PSO i grupy ryzyka.",
     ],
   }),
