@@ -39,7 +39,7 @@ export const hepatitisAVaccineAlgorithms: QualificationAlgorithm[] = [{
     { id: "havrix-pregnancy", when: [{ questionId: "havrix-pregnancy", answer: "yes" }], outcome: "medical_review", explanation: "Havrix można rozważyć w ciąży, jeżeli jest to konieczne. Potwierdź wskazanie i bilans korzyści/ryzyka przed decyzją.", source: "ChPL Havrix, punkt 4.6." },
     { id: "havrix-lactation", when: [{ questionId: "havrix-breastfeeding", answer: "yes" }], outcome: "medical_review", explanation: "W okresie laktacji ChPL zaleca stosowanie tylko wtedy, gdy jest wyraźnie konieczne. Wymagana indywidualna ocena wskazania.", source: "ChPL Havrix, punkt 4.6." },
     { id: "havrix-component-allergy", when: [{ questionId: "havrix-component-allergy", answer: "yes" }], outcome: "do_not_vaccinate", explanation: "Nadwrażliwość na neomycynę, formaldehyd, substancję czynną lub składnik pomocniczy stanowi przeciwwskazanie do Havrix. Nie podawaj tego produktu.", source: "ChPL Havrix, punkt 4.3." },
-    { id: "havrix-pku", when: [{ questionId: "havrix-pku", answer: "yes" }], outcome: "verify_eligibility", explanation: "Havrix Adult zawiera 166 µg fenyloalaniny w dawce. Nie traktuj PKU jako automatycznego przeciwwskazania; uwzględnij zawartość fenyloalaniny w diecie pacjenta i potwierdź postępowanie z zespołem prowadzącym.", source: "ChPL Havrix Adult, punkt 2 i 6.1." },
+    { id: "havrix-pku", when: [{ questionId: "havrix-pku", answer: "yes" }], outcome: "medical_review", explanation: "Havrix Adult zawiera 166 µg fenyloalaniny w dawce. PKU nie jest automatycznym przeciwwskazaniem, ale uwzględnij tę ilość w diecie i potwierdź postępowanie z zespołem prowadzącym.", source: "ChPL Havrix Adult, punkt 2 i 6.1." },
     { id: "havrix-exposure", when: [{ questionId: "havrix-exposure", answer: "yes" }], outcome: "medical_review", explanation: "Przerwij rutynową ścieżkę i pilnie skieruj do oceny profilaktyki poekspozycyjnej WZW A. Nie rozstrzygaj w tym algorytmie potrzeby immunoglobuliny ani terminu PEP.", source: "ChPL Havrix, punkty 4.1 i 4.4; aktualne zalecenia PEP." },
     { id: "havrix-proceed", when: [
       { questionId: "havrix-adult-18-plus", answer: "yes" },
@@ -78,6 +78,7 @@ export const hepatitisAVaccineAlgorithms: QualificationAlgorithm[] = [{
   sources: [
     { label: "URPL — ChPL Havrix Adult, produkt 22429", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/22429/characteristic", sections: ["4.1–4.6", "6.4–6.6"] },
     { label: "NIZP PZH — Szczepienia.Info", url: "https://szczepienia.pzh.gov.pl/", sections: ["WZW A — wskazania i zalecenia"] },
+    { label: "Dziennik Urzędowy MZ — PSO 2027", url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf", sections: ["WZW A — wskazania i grupy ryzyka"] },
   ],
   learningPoints: [
     "Havrix Adult ma schemat jednej dawki pierwotnej i dawki uzupełniającej po 6–12 miesiącach; opóźnienie dawki uzupełniającej do 5 lat nie oznacza konieczności rozpoczynania cyklu od nowa.",
@@ -171,6 +172,8 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
   sources: [
     { label: "URPL — ChPL Engerix B 20 µg, produkt 19604", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19604/characteristic", sections: ["4.1–4.6", "5.1", "6.4–6.6"] },
     { label: "NIZP PZH — Szczepienia.Info", url: "https://szczepienia.pzh.gov.pl/", sections: ["WZW B — wskazania i zalecenia"] },
+    { label: "Dziennik Urzędowy MZ — PSO 2027", url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf", sections: ["WZW B — badanie anty-HBs i rewakcynacja"] },
+    { label: "NIZP PZH — Kalendarz szczepień dorosłych 2026", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"] },
   ],
   learningPoints: [
     "Engerix B 20 µg ma standardowy schemat 0–1–6 miesięcy; dwa przyspieszone warianty mają różne terminy i wymagania dotyczące czwartej dawki.",
@@ -252,6 +255,8 @@ export const twinrixAdultAlgorithm: QualificationAlgorithm = {
     { label: "GSK Polska — ChPL Twinrix Adult, aktualizacja 04.08.2026", url: "https://pl.gsk.com/media/p5mnk1z3/twinrix-adult-druki-pl-h-0112-29_07_2026.pdf", sections: ["4.1–4.6", "5.1", "6.1–6.6"] },
     { label: "EMA — Twinrix Adult, informacja o produkcie", url: "https://www.ema.europa.eu/pl/documents/product-information/twinrix-adult-epar-product-information_pl.pdf", sections: ["ChPL"] },
     { label: "NIZP PZH — lista szczepionek i ChPL", url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/", sections: ["WZW A", "WZW B", "Twinrix Adult"] },
+    { label: "Dziennik Urzędowy MZ — PSO 2027", url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf", sections: ["WZW B — badanie anty-HBs i rewakcynacja"] },
+    { label: "NIZP PZH — Kalendarz szczepień dorosłych 2026", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"] },
   ],
   learningPoints: [
     "Twinrix Adult łączy inaktywowany HAV i rekombinowany antygen HBsAg; jest przeznaczony dla osób narażonych na oba wirusy.",
