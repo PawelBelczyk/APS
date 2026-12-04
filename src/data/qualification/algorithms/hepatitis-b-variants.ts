@@ -222,6 +222,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["WZW B — Euvax B 20 µg", "HBVaxPro 10 µg/ml"],
       },
+      {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf",
+        sections: ["Pacjenci z przewlekłą chorobą nerek — schematy Engerix B/Euvax B i monitorowanie anty-HBs"],
+      },
     ],
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
@@ -246,6 +251,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
       "Nie przenoś na Euvax B 20 µg danych o zamiennym dokańczaniu cyklu Engerix B 10 µg preparatem Euvax B 10 µg; ChPL opisuje te dane wyłącznie dla dawki 10 µg.",
       "U pacjentów z zaawansowaną PChN lub dializowanych Kalendarz szczepień dorosłych NIZP PZH 2026 opisuje cztery dawki Euvax B w miesiącach 0, 1, 2 i 12; nie przenoś schematu Engerix B 0, 1, 2 i 6 na Euvax B.",
+      "Po zakończeniu schematu w zaawansowanej PChN/dializoterapii oznacz anty-HBs po 1–2 miesiącach; przy wyniku <10 j.m./l powtórz cały cykl, a przy wyniku >10 j.m./l kontroluj co 6–12 miesięcy zgodnie z Kalendarzem szczepień dorosłych NIZP PZH 2026.",
     ],
   }),
   buildHepatitisBVariant({
