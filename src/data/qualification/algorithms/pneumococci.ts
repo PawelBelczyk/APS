@@ -134,6 +134,13 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           source: "PSO 2027 oraz specjalistyczne rekomendacje dla osób po HSCT",
         },
         {
+          id: "pneumo-high-risk-requires-product-pathway",
+          when: [{ questionId: "high-risk-pneumo", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Potwierdzono wybrany czynnik wysokiego ryzyka. Przed dalszą kwalifikacją wybierz właściwy produkt i zastosuj jego odrębne zasady odstępów; ogólny algorytm nie powinien samodzielnie rozstrzygać schematu.",
+          source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026; PSO 2027.",
+        },
+        {
           id: "pneumo-no-documentation",
           when: [{ questionId: "pneumo-documentation", answer: "no" }],
           outcome: "verify_eligibility",
@@ -171,7 +178,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "pneumo-prior-pcv13-interval-ok",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć PCV20/PCV21 albo PPSV23. Dotyczy to osób w wieku 50 lat i starszych niezależnie od dodatkowych czynników ryzyka oraz osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Ustal dokładną datę, wskazanie, dostępność, ChPL i aktualne zalecenia — nie wybieraj automatycznie preparatu.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
@@ -185,7 +192,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
             { questionId: "interval-12m-pneumo", answer: "no" },
             { questionId: "interval-8w-pneumo", answer: "yes" },
           ],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "W sekwencji PCV13 → PPSV23 u osoby dorosłej w wieku 19–49 lat z grupy ryzyka PSO 2027 przewiduje odstęp co najmniej 8 tygodni. Nie przenoś automatycznie tego skróconego odstępu na PCV20/PCV21; dla tych produktów obowiązują odrębne zasady zależne od wybranej grupy wysokiego ryzyka. Potwierdź dokładną datę i docelowy produkt.",
           source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
 
@@ -193,7 +200,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "pneumo-prior-ppsv23-interval-ok",
           when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "Po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach u osób w wieku 50 lat i starszych oraz u osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Potwierdź wiek, wskazanie, datę, dostępność i ChPL; po HSCT obowiązuje odrębny schemat.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
