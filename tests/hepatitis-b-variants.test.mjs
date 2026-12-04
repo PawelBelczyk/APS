@@ -10,6 +10,8 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("20 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("zaawansowaną PChN") && item.includes("0, 1, 2 i 12")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("anti-HBs 1–2 miesiące")));
   const cases = [
     ["hepatitis-b-euvax-b-20-adults-dose-history", "yes", "verify_eligibility"],
     ["hepatitis-b-euvax-b-20-adults-serology", "yes", "verify_eligibility"],
@@ -44,6 +46,7 @@ test("HBVaxPro 40 is a separate dialysis and predialysis product pathway", () =>
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("40 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przed dializą i dializowanych")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("anti-HBs jest poniżej 10")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6 miesięcy")));
   assert.equal(evaluateAlgorithm(algorithm, {
     "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "yes",
     "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan": "no",
