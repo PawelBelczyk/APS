@@ -62,7 +62,6 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         evidenceRequirement: "documented",
         text: "Czy pacjent otrzymuje lub niedawno otrzymywał ogólnoustrojowe kortykosteroidy, leki biologiczne/immunosupresyjne, cytostatyki albo radioterapię?",
         purpose: "ChPL wymienia te terapie jako przyczyny obniżenia odporności. Przy ogólnoustrojowych kortykosteroidach przez co najmniej 14 dni w określonych dawkach zaleca odroczenie co najmniej o miesiąc od zakończenia terapii; inne terapie wymagają indywidualnej oceny.",
-        showWhen: { questionId: "severe-immunodeficiency", answer: "yes" },
       },
       {
         id: "stamaril-hiv-immune-status",
@@ -224,6 +223,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-short-window", answer: "no" },
           { questionId: "stamaril-prior-dose", answer: "no" },
           { questionId: "stamaril-age-60", answer: "no" },
+          { questionId: "stamaril-immunosuppression-detail", answer: "no" },
           { questionId: "stamaril-hiv-immune-status", answer: "no" },
           { questionId: "stamaril-thymus", answer: "no" },
           { questionId: "stamaril-egg-allergy", answer: "no" },
