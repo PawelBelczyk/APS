@@ -95,6 +95,12 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "ChPL nie zaleca szczepienia podczas karmienia, chyba że jest wyraźnie wymagane; w razie konieczności zaleca przerwanie karmienia na co najmniej 2 tygodnie po szczepieniu.",
       },
       {
+        id: "stamaril-pregnancy-plans",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka planuje ciążę w ciągu miesiąca po szczepieniu?",
+        purpose: "Po podaniu Stamaril należy unikać zajścia w ciążę przez miesiąc; omów odroczenie szczepienia lub planowania ciąży.",
+      },
+      {
         id: "stamaril-bleeding-risk",
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy występuje małopłytkowość, hemofilia, inne zaburzenie krzepnięcia lub leczenie przeciwzakrzepowe?",
@@ -189,6 +195,13 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Stamaril 4.4 i 4.6.",
       },
       {
+        id: "stamaril-pregnancy-plans",
+        when: [{ questionId: "stamaril-pregnancy-plans", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Po szczepieniu Stamaril należy unikać zajścia w ciążę przez miesiąc. Odrocz szczepienie lub odpowiednio przełóż planowanie ciąży.",
+        source: "ChPL Stamaril 4.6.",
+      },
+      {
         id: "stamaril-breastfeeding",
         when: [{ questionId: "stamaril-breastfeeding", answer: "yes" }],
         outcome: "medical_review",
@@ -216,6 +229,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-egg-allergy", answer: "no" },
           { questionId: "stamaril-latex-allergy", answer: "no" },
           { questionId: "pregnancy", answer: "no" },
+          { questionId: "stamaril-pregnancy-plans", answer: "no" },
           { questionId: "stamaril-breastfeeding", answer: "no" },
           { questionId: "stamaril-bleeding-risk", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
