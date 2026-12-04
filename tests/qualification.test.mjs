@@ -1326,7 +1326,7 @@ test("pneumokoki uwzględniają PSO 2027 u osób 50–64 lata po PCV13 lub PPSV2
   afterPcv13["interval-12m-pneumo"] = "yes";
   afterPcv13["pneumo-documentation"] = "yes";
   let result = evaluateAlgorithm(algorithm, afterPcv13);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.equal(result.outcome, "verify_eligibility");
   assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-interval-ok"));
 
   const afterPpsv23 = Object.fromEntries(algorithm.questions.map((question) => [question.id, "no"]));
@@ -1337,7 +1337,7 @@ test("pneumokoki uwzględniają PSO 2027 u osób 50–64 lata po PCV13 lub PPSV2
   afterPpsv23["interval-12m-pneumo"] = "yes";
   afterPpsv23["pneumo-documentation"] = "yes";
   result = evaluateAlgorithm(algorithm, afterPpsv23);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.equal(result.outcome, "verify_eligibility");
   assert.ok(result.matchedRuleIds.includes("pneumo-prior-ppsv23-interval-ok"));
 });
 
@@ -1685,7 +1685,7 @@ test("PSO 2027: u dorosłego 19–49 lat z grupy ryzyka PCV13→PPSV23 wymaga co
     "pneumo-documentation": "yes",
   });
   const result = evaluateAlgorithm(algorithm, answers);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
+  assert.equal(result.outcome, "verify_eligibility");
   assert.ok(result.matchedRuleIds.includes("pneumo-prior-pcv13-risk-group-8w"));
   assert.deepEqual(result.unansweredRequiredQuestions, []);
 });
