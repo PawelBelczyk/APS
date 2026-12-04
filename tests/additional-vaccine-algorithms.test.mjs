@@ -279,6 +279,36 @@ test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk sa
 });
 
 
+test("żywe szczepionki stosują odrębne odstępy po preparatach krwi i immunoglobulinach", () => {
+  const varilrix = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
+  const varivax = qualificationAlgorithms.find((item) => item.id === "varicella-varivax-adults");
+  const priorix = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  const mmrVaxpro = qualificationAlgorithms.find((item) => item.id === "mmr-m-m-rvaxpro-adults");
+
+  assert.ok(varilrix && varivax && priorix && mmrVaxpro);
+
+  assert.equal(varilrix.questions.some((item) => item.id === "blood-products"), true);
+  assert.equal(evaluateAlgorithm(varilrix, { "blood-products": "yes" }).outcome, "defer_and_reassess");
+  assert.equal(varilrix.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
+
+  assert.equal(varivax.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(varivax.questions.some((item) => item.id === "varivax-blood-products"), true);
+  assert.equal(evaluateAlgorithm(varivax, { "varivax-blood-products": "yes" }).outcome, "defer_and_reassess");
+  assert.equal(varivax.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
+
+  assert.equal(priorix.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(priorix.questions.some((item) => item.id === "priorix-blood-transfusion"), true);
+  assert.equal(priorix.questions.some((item) => item.id === "priorix-immunoglobulin"), true);
+  assert.equal(evaluateAlgorithm(priorix, { "priorix-blood-transfusion": "yes" }).outcome, "defer_and_reassess");
+  assert.equal(evaluateAlgorithm(priorix, { "priorix-immunoglobulin": "yes" }).outcome, "defer_and_reassess");
+  assert.ok(priorix.alwaysVerify.some((item) => item.includes("11 miesięcy")));
+
+  assert.equal(mmrVaxpro.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(mmrVaxpro.questions.some((item) => item.id === "mmrvaxpro-blood-products"), true);
+  assert.equal(evaluateAlgorithm(mmrVaxpro, { "mmrvaxpro-blood-products": "yes" }).outcome, "defer_and_reassess");
+  assert.equal(mmrVaxpro.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
+});
+
 test("Vivotif is registered as a separate live oral product pathway", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-vivotif-adults");
   assert.ok(algorithm);
