@@ -101,6 +101,8 @@ test("Stamaril adult pathway verifies site documentation, certificate timing and
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dożywotnio")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("wykaz GIS")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AND") && item.includes("YEL-AVD")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AND") && item.includes("30 dni")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AVD") && item.includes("10 dni")));
   assert.equal(algorithm.questions.filter((item) => item.id === "pregnancy").length, 1);
   assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy"), false);
   assert.equal(algorithm.questions.some((item) => item.id === "blood-products"), false);
