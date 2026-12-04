@@ -248,6 +248,7 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   assert.equal(algorithm.productId, "varivax-42067");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4–8 tygodni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("5 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1 miesiąc po podaniu dawki Varivax")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   const cases = [
     ["pregnancy", "yes", "do_not_vaccinate"],
@@ -311,6 +312,7 @@ test("Varilrix adult pathway uses product-specific label details", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("402 mikrogramy proliny")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf")));
   assert.equal(evaluateAlgorithm(algorithm, { "varilrix-hyperprolinemia": "yes" }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, { "blood-products": "yes" }).outcome, "verify_eligibility");
 });
 
 test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk safely", () => {
