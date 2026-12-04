@@ -12,6 +12,8 @@ type HepatitisBProduct = {
   chplUrl: string;
   notes: string[];
   latexRisk?: boolean;
+  renalIndication?: boolean;
+  renalPlanRequired?: boolean;
 };
 
 function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorithm {
@@ -24,8 +26,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
     productId: config.productId,
     vaccine: "WZW B",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych nieszczepionych lub wymagających uzupełnienia szczepienia przeciw WZW B. Nie obejmuje profilaktyki poekspozycyjnej po kontakcie z HBV.`,
     questions: [
@@ -57,9 +59,15 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
       {
         id: q("renal-dialysis"),
         evidenceRequirement: "documented",
-        text: "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
-        purpose: "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
+        text: config.renalIndication ? "Czy pacjent jest dorosłym pacjentem przed dializą lub dializowanym?" : "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
+        purpose: config.renalIndication ? "To wskazanie rejestracyjne HBVaxPro 40 µg/ml. ChPL przewiduje dla tej grupy schemat 0, 1 i 6 miesięcy oraz monitorowanie anty-HBs i dawkę przypominającą przy spadku poniżej 10 j.m./l." : "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
       },
+      ...(config.renalPlanRequired ? [{
+        id: q("renal-monitoring-plan"),
+        evidenceRequirement: "documented" as const,
+        text: "Czy udokumentowano plan monitorowania anty-HBs i postępowania z dawką przypominającą?",
+        purpose: "Dla pacjentów przed dializą i dializowanych plan powinien określać kontrolę anty-HBs oraz podanie dawki przypominającej przy spadku poniżej 10 j.m./l.",
+      }] : []),
       {
         id: q("immunosuppression"),
         evidenceRequirement: "patient_reported_allowed",
@@ -88,7 +96,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
-        purpose: "Element zamknięcia fiolki HBVaxPro 40 może zawierać lateks i wywoływać reakcje alergiczne.",
+        purpose: "ChPL i ulotka ostrzegają, że opakowanie bezpośrednie HBVaxPro zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Zweryfikuj konkretną postać produktu i charakter reakcji.",
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -127,13 +135,26 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         explanation: "Zinterpretuj HBsAg, anti-HBc i anti-HBs w kontekście historii szczepień. Dodatni HBsAg lub anti-HBc może wymagać diagnostyki, a nie kolejnej dawki szczepionki.",
         source: `ChPL ${config.product} 4.1–4.2; oficjalne zalecenia diagnostyczne HBV.`,
       },
-      {
+      ...(config.renalIndication ? [{
+        id: q("renal-indication-not-confirmed"),
+        when: [{ questionId: q("renal-dialysis"), answer: "no" }],
+        outcome: "verify_eligibility" as const,
+        explanation: "HBVaxPro 40 µg/ml jest wskazany dla dorosłych pacjentów przed dializą i dializowanych. Bez potwierdzenia tej populacji nie wybieraj tego produktu.",
+        source: `ChPL ${config.product}, punkt 4.1.`,
+      }] : [{
         id: q("renal-dialysis"),
         when: [{ questionId: q("renal-dialysis"), answer: "yes" }],
-        outcome: "medical_review",
+        outcome: "medical_review" as const,
         explanation: "Dializoterapia lub zaawansowana niewydolność nerek może wymagać odrębnego schematu, innej dawki lub monitorowania anti-HBs. Nie podawaj automatycznie standardowej dawki.",
         source: `ChPL ${config.product} 4.2 i 4.4; zalecenia dla pacjentów dializowanych.`,
-      },
+      }]),
+      ...(config.renalPlanRequired ? [{
+        id: q("renal-monitoring-plan"),
+        when: [{ questionId: q("renal-monitoring-plan"), answer: "no" }],
+        outcome: "medical_review" as const,
+        explanation: "Przed pełną oceną musi być udokumentowany plan monitorowania anty-HBs i dawek przypominających dla pacjenta przed dializą/dializowanego.",
+        source: `ChPL ${config.product}, punkty 4.2 i 5.1.`,
+      }] : []),
       {
         id: q("immunosuppression"),
         when: [{ questionId: q("immunosuppression"), answer: "yes" }],
@@ -166,8 +187,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         when: [{ questionId: q("latex-allergy"), answer: "yes" }],
         outcome: "medical_review" as const,
-        explanation: "HBVaxPro 40 może zawierać lateks w elemencie zamknięcia fiolki. Zweryfikuj konkretną prezentację opakowania i charakter reakcji przed podaniem.",
-        source: "ChPL HBVaxPro 40 4.4 i informacje o opakowaniu.",
+        explanation: "Opakowanie bezpośrednie HBVaxPro zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Zweryfikuj postać opakowania i charakter reakcji; skieruj do indywidualnej oceny przed podaniem.",
+        source: "ChPL HBVaxPro 10 µg i 40 µg, punkty 4.4 i 6.5 oraz informacje o konkretnym opakowaniu.",
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -183,7 +204,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
           { questionId: q("indication"), answer: "yes" },
           { questionId: q("dose-history"), answer: "no" },
           { questionId: q("serology"), answer: "no" },
-          { questionId: q("renal-dialysis"), answer: "no" },
+          ...(config.renalIndication ? [{ questionId: q("renal-dialysis"), answer: "yes" }] : [{ questionId: q("renal-dialysis"), answer: "no" }]),
+          ...(config.renalPlanRequired ? [{ questionId: q("renal-monitoring-plan"), answer: "yes" }] : []),
           { questionId: q("immunosuppression"), answer: "no" },
           { questionId: q("pregnancy"), answer: "no" },
           { questionId: q("exposure"), answer: "no" },
@@ -222,6 +244,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["WZW B — Euvax B 20 µg", "HBVaxPro 10 µg/ml"],
       },
+      {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf",
+        sections: ["Pacjenci z przewlekłą chorobą nerek — schematy Engerix B/Euvax B i monitorowanie anty-HBs"],
+      },
     ],
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
@@ -244,12 +271,15 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     notes: [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
-      "Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg w schemacie 0, 1, 6 miesięcy — sprawdź dokumentację.",
+      "Nie przenoś na Euvax B 20 µg danych o zamiennym dokańczaniu cyklu Engerix B 10 µg preparatem Euvax B 10 µg; ChPL opisuje te dane wyłącznie dla dawki 10 µg.",
+      "U pacjentów z zaawansowaną PChN lub dializowanych Kalendarz szczepień dorosłych NIZP PZH 2026 opisuje cztery dawki Euvax B w miesiącach 0, 1, 2 i 12; nie przenoś schematu Engerix B 0, 1, 2 i 6 na Euvax B.",
+      "Po zakończeniu schematu w zaawansowanej PChN/dializoterapii oznacz anty-HBs po 1–2 miesiącach; przy wyniku <10 j.m./l powtórz cały cykl, a przy wyniku >10 j.m./l kontroluj co 6–12 miesięcy zgodnie z Kalendarzem szczepień dorosłych NIZP PZH 2026.",
     ],
   }),
   buildHepatitisBVariant({
     id: "hepatitis-b-hbvaxpro-10-adults",
     product: "HBVaxPro 10 µg/ml",
+    latexRisk: true,
     productId: "hbvaxpro-eu-1-01-183-013",
     dose: "10 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy",
@@ -260,6 +290,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 10 µg/ml jest dawką dla dorosłych i młodzieży od 16 lat; nie myl go z HBVaxPro 5 µg/0,5 ml przeznaczonym dla dzieci.",
       "HBVaxPro może dokończyć cykl rozpoczęty inną szczepionką przeciw WZW B.",
       "ChPL wskazuje, że u osób z zaburzoną odpornością należy rozważyć dodatkową dawkę, jeśli anti-HBs jest poniżej 10 IU/l.",
+      "Opakowanie bezpośrednie HBVaxPro 10 µg zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Uwzględnij ostrzeżenie ChPL/ulotki i zweryfikuj charakter reakcji.",
     ],
   }),
   buildHepatitisBVariant({
@@ -267,6 +298,8 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     product: "HBVaxPro 40 µg/ml",
     productId: "hbvaxpro-eu-1-01-183-015",
     latexRisk: true,
+    renalIndication: true,
+    renalPlanRequired: true,
     dose: "40 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy; produkt wskazany dla dorosłych pacjentów przed dializą i dializowanych",
     accelerated: "Dla pacjentów przed dializą i dializowanych ChPL opisuje schemat 0, 1 i 6 miesięcy. Nie przenoś schematów standardowego HBVaxPro 10 µg.",
@@ -276,6 +309,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 40 µg/ml jest wskazany wyłącznie dla dorosłych pacjentów przed dializą i dializowanych; nie używaj go jako standardowej dawki dla zdrowych dorosłych.",
       "Schemat podstawowy: 3 dawki 1 ml w miesiącach 0, 1 i 6.",
       "Należy rozważyć dawkę przypominającą u pacjentów, u których anti-HBs jest poniżej 10 j.m./l; regularnie monitoruj odpowiedź zgodnie z zaleceniami dla dializowanych.",
+      "Nie wybieraj HBVaxPro 40 µg/ml u osoby bez wskazania predializacyjnego/dializacyjnego; przed pełną oceną wymagaj udokumentowanego planu monitorowania anty-HBs.",
       "Fiolka zawiera lateks w elementach zamknięcia; uwzględnij ryzyko reakcji u osób z nadwrażliwością na lateks.",
     ],
   }),
