@@ -252,6 +252,8 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
       "Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg w schemacie 0, 1, 6 miesięcy — sprawdź dokumentację.",
+      "U pacjentów z zaawansowaną PChN lub dializowanych polskie zalecenia opisują schemat czterech dawek 0, 1, 2 i 12 miesięcy. Oznacz anti-HBs 1–2 miesiące po ostatniej dawce; poziom <10 mIU/ml wymaga oceny lekarza i dalszego postępowania.",
+      "W dializoterapii monitoruj anti-HBs co 6–12 miesięcy i rozważ dawkę przypominającą, gdy poziom spadnie poniżej 10 mIU/ml. Nie traktuj tego jako automatycznej zgody na podanie — w tej grupie użyj indywidualnej oceny.",
     ],
   }),
   buildHepatitisBVariant({
