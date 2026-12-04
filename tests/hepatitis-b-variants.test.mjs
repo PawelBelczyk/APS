@@ -15,7 +15,7 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy") && item.includes("dializ")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie przenoś na Euvax B 20")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Nie przenoś na Euvax B 20")));
   assert.ok(!algorithm.alwaysVerify.some((item) => item.includes("Euvax B może dokończyć cykl rozpoczęty Engerix B 10")));
   const cases = [
     ["hepatitis-b-euvax-b-20-adults-dose-history", "yes", "verify_eligibility"],
@@ -40,7 +40,7 @@ test("HBVaxPro 10 microgram adult pathway has its own dose and 0-1-2-12 schedule
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.questions.some((item) => item.id === "hepatitis-b-hbvaxpro-10-adults-latex-allergy"));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po szczepieniu inną")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jako dawka przypominająca po szczepieniu inną")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
