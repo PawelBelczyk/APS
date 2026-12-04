@@ -53,6 +53,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
     "Fendrix podaje się domięśniowo w mięsień naramienny; nie podawać dożylnie ani śródskórnie, unikać okolicy pośladkowej.",
     "PSO 2027: u osób z grup ryzyka oznacz anty-HBs nie wcześniej niż 4 tygodnie po ostatniej dawce, najlepiej w 4.–6. tygodniu.",
     "PSO 2027: u osób z zaawansowaną PChN (eGFR <30 ml/min) i dializowanych kontroluj anty-HBs co 6–12 miesięcy; przy <10 j.m./l dawkę przypominającą dobieraj zgodnie z ChPL i zaleceniem lekarza.",
+    "Uwaga na różnicę zaleceń: Przewodnik NIZP PZH, wyd. 3 (2025), opisuje u chorych na PChN powtórzenie całego cyklu, jeśli anty-HBs <10 j.m./l po zakończeniu schematu; PSO 2027 wskazuje dawki przypominające zgodnie z ChPL i zaleceniem lekarza oraz kontrolę co 6–12 miesięcy. Przy takim wyniku nie podejmuj automatycznej decyzji — wymagana jest indywidualna ocena nefrologiczna.",
     "U osób z niedoborem odporności lub cukrzycą, anty-HBs <10 j.m./l po cyklu może wymagać 1–3 dodatkowych dawek; po transplantacji narządu lub leczeniu onkologicznym w immunosupresji obowiązuje cel ≥100 j.m./l i kontrola co 6 miesięcy.",
     "U pacjentów przygotowywanych do hemodializy i hemodializowanych należy monitorować utrzymanie ochronnego poziomu przeciwciał i rozważać dawki przypominające zgodnie z lokalnymi zaleceniami.",
     "Brak danych dotyczących jednoczesnego podawania z innymi szczepionkami; ChPL zaleca zachowanie odstępu co najmniej 2–3 tygodni między szczepieniami.",
@@ -66,7 +67,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
     { label: "EMA — Fendrix, polska informacja o produkcie", url: "https://www.ema.europa.eu/pl/medicines/human/EPAR/fendrix", sections: ["4.1–4.6", "6.4–6.6"] },
     { label: "EMA — Fendrix, EPAR Product Information (aktualizacja 10.07.2026)", url: "https://www.ema.europa.eu/en/documents/product-information/fendrix-epar-product-information_en.pdf", sections: ["4.1–4.6"] },
     { label: "Dziennik Urzędowy MZ — PSO 2027", url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf", sections: ["WZW B — badanie anty-HBs i rewakcynacja"] },
-    { label: "NIZP PZH — Kalendarz szczepień dorosłych 2026", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"] },
+    { label: "NIZP PZH — Przewodnik po szczepieniach dorosłych, wyd. 3 (2025)", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"] },
   ],
   learningPoints: [
     "Fendrix nie jest ogólną szczepionką HBV dla każdego dorosłego — jego wskazanie dotyczy niewydolności nerek.",
