@@ -104,7 +104,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules,
+      ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
       {
         id: "varilrix-under-18",
         when: [{ questionId: "varilrix-adult-18-plus", answer: "no" }],
