@@ -218,7 +218,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Nie mieszaj Stamaril z innymi szczepionkami w jednej strzykawce; sprawdź zasady koadministracji i odstępy dla żywych szczepionek.",
       "Przed szczepieniem poinformuj pacjenta o objawach alarmowych YEL-AND i YEL-AVD oraz o konieczności pilnej pomocy medycznej przy ich wystąpieniu. YEL-AND może obejmować wysoką gorączkę z silnym bólem głowy, splątanie, senność, drgawki, ogniskowe objawy neurologiczne lub osłabienie kończyn. YEL-AVD może początkowo przypominać infekcję (gorączka, bóle mięśni, zmęczenie, ból głowy, niskie ciśnienie), a następnie szybko prowadzić do żółtaczki i niewydolności wielonarządowej; większość zgłoszonych przypadków zaczynała się w ciągu 10 dni.",
       "Zapisz nazwę i numer serii; zapewnij gotowość do leczenia anafilaksji. Przechowywanie i rekonstytucję wykonuj zgodnie z ChPL.",
-      "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji w zatwierdzonym centrum.",
+      "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji przez uprawniony personel w punkcie spełniającym aktualne wymagania organizacyjne i dokumentacyjne.",
     ],
     sources: [
       {
