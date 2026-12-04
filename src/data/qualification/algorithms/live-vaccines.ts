@@ -14,7 +14,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       indicationSummary: "Żywa, atenuowana szczepionka MMR. Wywiad musi szczególnie uwzględniać ciążę, ciężką immunosupresję, ciężką reakcję na składniki oraz podanie immunoglobulin lub preparatów krwi. Zakres kwalifikacji w aptece i wiek pacjenta trzeba potwierdzić niezależnie od wskazania rejestracyjnego.",
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-        ...liveVaccineSafetyQuestions,
+        ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
         {
           id: "adult-18-plus-mmr", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
@@ -63,7 +63,6 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           evidenceRequirement: "documented" as const,
           text: "Czy transfuzja krwi/osocza lub podanie ludzkiej immunoglobuliny miało miejsce w ciągu ostatnich 3 miesięcy?",
           purpose: "Po transfuzji krwi/osocza lub podaniu ludzkiej immunoglobuliny nie szczepić przez co najmniej 3 miesiące. Pytanie jest widoczne po zgłoszeniu preparatu krwiopochodnego; ustal dokładny produkt i datę.",
-          showWhen: { questionId: "blood-products", answer: "yes" },
         },
         {
           id: "priorix-human-immunoglobulin-3to11m",
@@ -87,7 +86,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       ],
       rules: [
         ...commonRules,
-        ...liveVaccineSafetyRules,
+        ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
         {
           id: "mmr-under-18",
           when: [{ questionId: "adult-18-plus-mmr", answer: "no" }],
