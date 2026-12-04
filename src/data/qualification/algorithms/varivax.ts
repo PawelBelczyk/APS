@@ -16,7 +16,7 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Varivax u dorosłych bez wiarygodnych dowodów odporności. Nie obejmuje samodzielnego prowadzenia profilaktyki poekspozycyjnej ani kwalifikacji pacjentów z grup wysokiego ryzyka bez indywidualnej oceny.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-      ...liveVaccineSafetyQuestions,
+      ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
       {
         id: "varivax-adult-18-plus",
         evidenceRequirement: "patient_reported_allowed",
@@ -92,7 +92,7 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules,
+      ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
       {
         id: "varivax-under-18",
         when: [{ questionId: "varivax-adult-18-plus", answer: "no" }],
