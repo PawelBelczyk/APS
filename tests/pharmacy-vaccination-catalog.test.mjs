@@ -44,6 +44,8 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-hbvaxpro-40-renal-adults", "hepatitis-b-fendrix-renal-adults", "twinrix-adult"]);
   assert.deepEqual(byPosition.get(14).algorithmIds, ["typhoid-adults", "typhoid-vivotif-adults", "typhoid-ty-whole-cell-adults", "typhoid-tyt-whole-cell-adults"]);
   assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"]);
+  assert.deepEqual(byPosition.get(12).algorithmIds, ["abrysvo", "arexvy"]);
+  assert.match(byPosition.get(12).coverageNote, /mResvia.*nie figuruje na polskiej liście/);
   assert.deepEqual(byPosition.get(4).algorithmIds, ["td-adult-booster", "tetanus-tetana-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(10).algorithmIds, ["polio-ipv-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
