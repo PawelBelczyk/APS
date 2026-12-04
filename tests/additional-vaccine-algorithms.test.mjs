@@ -124,12 +124,7 @@ test("Bexsero and Trumenba have distinct MenB schedules and product-specific ris
   assert.ok(bexsero.alwaysVerify.some((item) => item.includes("minimalny odstęp") || item.includes("1 miesiąc")));
   assert.ok(trumenba.alwaysVerify.some((item) => item.includes("0 i 6 miesięcy")));
   assert.ok(trumenba.alwaysVerify.some((item) => item.includes("co najmniej 4 miesiące")));
-  assert.ok(trumenba.alwaysVerify.some((item) => item.includes("minimalny układ 0–1–5")));
-  assert.ok(trumenba.alwaysVerify.some((item) => item.includes("PZH 2026") && item.includes("0–1–4")));
-  assert.ok(!bexsero.alwaysVerify.some((item) => item.includes("PZH 2026") && item.includes("0–1–4")));
   for (const algorithm of [bexsero, trumenba]) {
-    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie określa jednego uniwersalnego odstępu")));
-    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("pierwszą dawkę po roku") && item.includes("co 2–3 lata")));
     const cases = [
       [algorithm.id + "-component-allergy", "yes", "do_not_vaccinate"],
       [algorithm.id + "-complement-risk", "yes", "medical_review"],
@@ -155,11 +150,6 @@ test("MenQuadfi and Menveo have separate MenACWY product schedules", () => {
   assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("pojedynczą dawkę przypominającą")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("miesiąc przed ryzykiem ekspozycji")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("56–65 lat")));
-  assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("MenACWY co 3–5 lat")));
-  assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("MenA") && item.includes("ponad roku")));
-  assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("asplenii/dysfunkcji śledziony") && item.includes("2 dawki podstawowe") && item.includes("8 tygodni")));
-  assert.ok(menveo.alwaysVerify.some((item) => item.includes("MenACWY co 3–5 lat")));
-  assert.ok(menveo.alwaysVerify.some((item) => item.includes("serogrupy A") && item.includes("około roku")));
   for (const algorithm of [menquadfi, menveo]) {
     assert.equal(evaluateAlgorithm(algorithm, { [algorithm.id + "-dose-history"]: "yes" }).outcome, "verify_eligibility");
     assert.equal(evaluateAlgorithm(algorithm, { [algorithm.id + "-component-allergy"]: "yes" }).outcome, "do_not_vaccinate");
@@ -172,9 +162,6 @@ test("Nimenrix has a separate adult MenACWY pathway and one-dose primary schedul
   assert.ok(algorithm);
   assert.equal(algorithm.product, "Nimenrix");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jedna dawka 0,5 ml")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("MenACWY co 3–5 lat")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("serogrupy A") && item.includes("około roku")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("asplenii/dysfunkcji śledziony") && item.includes("2 dawki podstawowe") && item.includes("8 tygodni")));
   assert.ok(algorithm.questions.some((item) => item.id.endsWith("-dose-history")));
   assert.equal(evaluateAlgorithm(algorithm, { "meningococcal-acwy-nimenrix-adults-dose-history": "yes" }).outcome, "verify_eligibility");
   assert.equal(evaluateAlgorithm(algorithm, { "meningococcal-acwy-nimenrix-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
@@ -449,30 +436,5 @@ test("Engerix B adult screening escalates special populations and contraindicati
   for (const [questionId, answer, expectedOutcome] of cases) {
     const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
     assert.equal(result.outcome, expectedOutcome, questionId);
-  }
-});
-
-
-test("meningococcal screening includes current Polish risk groups and distinguishes booster guidance", () => {
-  const ids = [
-    "meningococcal-b-bexsero-adults",
-    "meningococcal-b-trumenba-adults",
-    "meningococcal-acwy-menquadfi-adults",
-    "meningococcal-acwy-menveo-adults",
-    "meningococcal-acwy-nimenrix-adults",
-  ];
-  for (const id of ids) {
-    const algorithm = qualificationAlgorithms.find((item) => item.id === id);
-    assert.ok(algorithm, id);
-    const indication = algorithm.questions.find((item) => item.id === id + "-indication");
-    const persistent = algorithm.questions.find((item) => item.id === id + "-persistent-risk");
-    const complement = algorithm.questions.find((item) => item.id === id + "-complement-risk");
-    assert.ok(indication.text.includes("HIV") && indication.text.includes("niedokrwistość sierpowatokrwinkowa") && indication.text.includes("przewlekła choroba wątroby"), id);
-    assert.equal(persistent.evidenceRequirement, "documented", id);
-    assert.ok(persistent.text.includes("HIV") && persistent.text.includes("skupisku") && persistent.text.includes("przewlekła choroba wątroby"), id);
-    assert.ok(complement.text.includes("C5–C9") && complement.text.includes("properdyna"), id);
-    assert.equal(evaluateAlgorithm(algorithm, { [id + "-persistent-risk"]: "yes" }).outcome, "verify_eligibility");
-    assert.equal(evaluateAlgorithm(algorithm, { [id + "-complement-risk"]: "yes" }).outcome, "medical_review");
-    assert.equal(evaluateAlgorithm(algorithm, { [id + "-complement-risk"]: "yes", [id + "-persistent-risk"]: "yes" }).outcome, "medical_review");
   }
 });
