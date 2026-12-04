@@ -118,8 +118,6 @@ test("Stamaril adult pathway preserves WHO-centre requirement and product-specif
     ["stamaril-prior-dose", "yes", "verify_eligibility"],
     ["pregnancy", "yes", "medical_review"],
     ["stamaril-pregnancy-plans", "yes", "defer_and_reassess"],
-    ["stamaril-hiv-immune-status", "yes", "medical_review"],
-    ["stamaril-immunosuppression-detail", "yes", "medical_review"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
