@@ -401,6 +401,7 @@ test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
   assert.ok(algorithm, "brak algorytmu COVID-19");
   assert.match(algorithm.product, /Spikevax XFG/);
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Sam brak dodatkowego czynnika ryzyka nie wyklucza osoby uprawnionej")));
+  assert.equal(algorithm.questions.find((item) => item.id === "covid-severe-immunodeficiency").evidenceRequirement, "documented");
   const questionIds = new Set(algorithm.questions.map((question) => question.id));
   for (const id of [
     "covid-adult-18-plus",
@@ -1266,6 +1267,8 @@ test("RSV rozróżnia ostrzeżenia Abrysvo, Arexvy, laktację i brak rutynowej r
   const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
   assert.ok(abrysvo && arexvy);
   assert.ok(abrysvo.questions.some((item) => item.id === "abrysvo-breastfeeding"));
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("pojedyncza dawka 0,5 ml")));
+  assert.ok(arexvy.alwaysVerify.some((item) => item.includes("Jedna dawka podstawowa")));
   assert.ok(!abrysvo.questions.some((item) => item.id === "guillain-barre-history"));
   assert.ok(!abrysvo.rules.some((item) => item.id === "gb-syndrome"));
   assert.ok(arexvy.questions.some((item) => item.id === "gb-history"));
