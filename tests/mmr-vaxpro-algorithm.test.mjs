@@ -13,6 +13,7 @@ test("M-M-RVAXPRO is registered as a separate adult MMR product pathway", () => 
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-egg-allergy"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-blood-products"));
   assert.ok(!algorithm.questions.some((item) => item.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-haematologic-malignancy"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-family-immunodeficiency"));
   assert.ok(algorithm.questions.some((item) => item.id === "mmrvaxpro-breastfeeding"));
