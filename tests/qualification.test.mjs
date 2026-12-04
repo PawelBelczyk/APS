@@ -1753,3 +1753,15 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
   assert.equal(result.outcome, "proceed_to_full_assessment");
   assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
 });
+
+test("Varivax: produktowe odroczenie po preparatach krwiopochodnych nie jest przykrywane ogólną regułą", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-varivax-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "varivax-blood-products": "yes",
+  });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.ok(result.matchedRuleIds.includes("varivax-blood-products"));
+});
