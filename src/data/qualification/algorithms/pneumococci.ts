@@ -481,6 +481,7 @@ const ppsv23ProductRules: QualificationAlgorithm["rules"] = [
     source: "PSO 2027, część II.B.",
   },
   {
+    id: "pneumo-ppsv23-repeat-under-3y",
     when: [
       { questionId: "prior-ppsv23", answer: "yes" },
       { questionId: "interval-3y-ppsv23", answer: "no" },
@@ -490,6 +491,7 @@ const ppsv23ProductRules: QualificationAlgorithm["rules"] = [
     source: "ChPL Pneumovax 23, punkt 4.2.",
   },
   {
+    id: "pneumo-ppsv23-repeat-after-3y",
     when: [
       { questionId: "prior-ppsv23", answer: "yes" },
       { questionId: "interval-3y-ppsv23", answer: "yes" },
