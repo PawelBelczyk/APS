@@ -42,9 +42,9 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     name: "Grypa",
     legalScope: "Grypa — osoby po ukończeniu 18. roku życia, schemat jednodawkowy realizowany cyklicznie w każdym sezonie jesienno-zimowym",
     fundingEffectiveDate: "2025-08-25",
-    algorithmIds: ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-fluarix-tetra-adults", "influenza-efluelda-adults"],
+    algorithmIds: ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"],
     coverage: "partial_product_coverage",
-    coverageNote: "Dodano ścieżki sezonowe dla Influvac, Vaxigrip, Fluarix Tetra i wysokodawkowej Efluelda (≥60 lat). Fluarix Tetra pozostaje warunkowy: przed użyciem potwierdź dostępność handlową oraz zgodność opakowania i ChPL z sezonem 2026/2027. Katalog wymaga aktualizacji co sezon i walidacji odpłatności.",
+    coverageNote: "Aktywne ścieżki sezonu 2026/2027 obejmują Influvac, Vaxigrip i trójwalentną wysokodawkową Efluelda (≥60 lat). Fluarix Tetra nie jest wymieniony na aktualnej liście produktów sezonowych NIZP PZH i został usunięty z aktywnego katalogu; nie traktuj go jako produktu bieżącego sezonu. W tabeli refundacyjnej PZH występuje nazwa Efluelda Tetra, podczas gdy aktualna sezonowa ChPL dotyczy trójwalentnej Efluelda — potwierdź nazwę opakowania i wykaz refundacyjny. Katalog wymaga aktualizacji co sezon.",
   },
   {
     officialPosition: 3,
