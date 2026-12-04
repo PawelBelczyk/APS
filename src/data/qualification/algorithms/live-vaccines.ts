@@ -69,7 +69,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał ludzką immunoglobulinę w okresie od 3 do 11 miesięcy przed planowanym szczepieniem?",
           purpose: "Po immunoglobulinie odstęp może wynosić od 3 do 11 miesięcy zależnie od dawki. Ustal nazwę preparatu, dawkę, drogę i datę; nie uznawaj samego upływu 3 miesięcy za wystarczający bez weryfikacji ChPL.",
-          showWhen: { questionId: "blood-products", answer: "yes" },
+
         },
         {
           id: "priorix-neurological-history",
