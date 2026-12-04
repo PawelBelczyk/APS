@@ -356,7 +356,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     latexRisk: true,
     dose: "40 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy; produkt wskazany dla dorosłych pacjentów przed dializą i dializowanych",
-    accelerated: "Dla pacjentów przed dializą i dializowanych ChPL opisuje schemat 0, 1 i 6 miesięcy. Nie przenoś schematów standardowego HBVaxPro 10 µg.",
+    accelerated: "Nie opisano odrębnego schematu przyspieszonego. Schemat 0, 1 i 6 miesięcy jest schematem podstawowym dla dorosłych przed dializą i dializowanych.",
     pregnancy: "należy zachować ostrożność podczas przepisywania kobietom w ciąży lub karmiącym piersią.",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf",
     notes: [
