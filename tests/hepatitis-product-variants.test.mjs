@@ -45,6 +45,7 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po zakończonym cyklu podstawowym")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
   assert.ok(algorithm.questions.some((item) => item.id === "fendrix-dialysis"));
 });
 
