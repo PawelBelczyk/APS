@@ -248,7 +248,7 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   assert.equal(algorithm.productId, "varivax-42067");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4–8 tygodni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("5 miesięcy")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1 miesiąc po podaniu dawki Varivax")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przez miesiąc po szczepieniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   const cases = [
     ["pregnancy", "yes", "do_not_vaccinate"],
