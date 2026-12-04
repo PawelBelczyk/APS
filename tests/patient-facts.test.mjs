@@ -1010,3 +1010,42 @@ test("Shingrix nie mapuje palenia ani zaburzeń używania alkoholu jako samodzie
     assert.equal(getKnownPatientAnswers(profile)["increased-zoster-risk"], undefined, code);
   }
 });
+
+
+test("produktowa ścieżka PPSV23 mapuje liczbę dawek i odstęp 3-letni z kompletnej dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const template = patient.facts.vaccinationHistory.records[0];
+  const ppsv23Patient = {
+    ...patient,
+    qualificationAlgorithmId: "pneumococci-pneumovax23-adults",
+    facts: {
+      ...patient.facts,
+      vaccinationHistory: {
+        completeness: "complete",
+        records: [
+          {
+            ...template,
+            productId: "ppsv23",
+            productName: "Pneumovax 23",
+            vaccine: "pneumococci",
+            date: { value: "2019-01-15", precision: "exact", description: "Dokładna data z dokumentacji." },
+            status: "documented",
+          },
+          {
+            ...template,
+            productId: "ppsv23",
+            productName: "Pneumovax 23",
+            vaccine: "pneumococci",
+            date: { value: "2023-01-15", precision: "exact", description: "Dokładna data z dokumentacji." },
+            status: "documented",
+          },
+        ],
+      },
+    },
+  };
+  const answers = getKnownPatientAnswers(ppsv23Patient);
+  assert.equal(answers["prior-ppsv23"], "yes");
+  assert.equal(answers["prior-ppsv23-multiple"], "yes");
+  assert.equal(answers["interval-3y-ppsv23"], "yes");
+});
