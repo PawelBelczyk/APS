@@ -108,6 +108,7 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
     ["stamaril-egg-allergy", "yes", "do_not_vaccinate"],
     ["stamaril-bleeding-risk", "yes", "verify_eligibility"],
     ["stamaril-prior-dose", "yes", "verify_eligibility"],
+    ["stamaril-pregnancy-plans", "yes", "defer_and_reassess"],
     ["stamaril-hiv-immune-status", "yes", "medical_review"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
@@ -121,6 +122,7 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("żółtej febrze") && item.includes("immunoglobulinach")));
   assert.ok(algorithm.questions.some((question) => question.id === "stamaril-immunosuppression-detail"));
   assert.ok(algorithm.questions.some((question) => question.id === "stamaril-hiv-immune-status"));
+  assert.ok(algorithm.questions.some((question) => question.id === "stamaril-pregnancy-plans"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej o miesiąc od zakończenia terapii")));
   const immunosuppressed = evaluateAlgorithm(algorithm, { "severe-immunodeficiency": "yes", "stamaril-immunosuppression-detail": "yes" });
   assert.equal(immunosuppressed.outcome, "medical_review");
