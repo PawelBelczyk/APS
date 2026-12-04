@@ -273,6 +273,9 @@ test("Priorix applies the product-specific 3-month minimum and 3–11-month immu
   });
   assert.equal(laterImmunoglobulin.outcome, "verify_eligibility");
   assert.ok(laterImmunoglobulin.matchedRuleIds.includes("priorix-human-immunoglobulin-3to11m"));
+  const metabolicRisk = evaluateAlgorithm(algorithm, { "priorix-pku-hyperprolinemia": "yes" });
+  assert.equal(metabolicRisk.outcome, "medical_review");
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("407 mikrogramów proliny")));
 });
 
 test("Varilrix adult pathway uses product-specific label details", () => {
@@ -286,6 +289,10 @@ test("Varilrix adult pathway uses product-specific label details", () => {
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-exposure"));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-neomycin-allergy"));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-blood-products-detail"));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-hyperprolinemia"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("402 mikrogramy proliny")));
+  assert.ok(algorithm.sources.some((source) => source.url.includes("varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf")));
+  assert.equal(evaluateAlgorithm(algorithm, { "varilrix-hyperprolinemia": "yes" }).outcome, "medical_review");
 });
 
 test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk safely", () => {
