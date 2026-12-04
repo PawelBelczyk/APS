@@ -1754,6 +1754,30 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
   assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
 });
 
+
+test("nieprawidłowa wartość odpowiedzi nie może zostać uznana za zakończony wywiad", () => {
+  const algorithm = {
+    ...makeFixture(),
+    questions: [
+      { id: "safety-check", text: "Safety?", purpose: "Runtime validation." },
+    ],
+    rules: [
+      {
+        id: "safe-to-assess",
+        when: [{ questionId: "safety-check", answer: "no" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Proceed only after a valid answer.",
+        source: "Test",
+      },
+    ],
+  };
+
+  const result = evaluateAlgorithm(algorithm, { "safety-check": "maybe" });
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.deepEqual(result.matchedRuleIds, []);
+  assert.deepEqual(result.unansweredRequiredQuestions, ["safety-check"]);
+});
+
 test("Varivax: produktowe odroczenie po preparatach krwiopochodnych nie jest przykrywane ogólną regułą", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-varivax-adults");
   assert.ok(algorithm);
