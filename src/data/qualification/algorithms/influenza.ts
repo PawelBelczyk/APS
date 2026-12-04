@@ -11,8 +11,8 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
       productId: "influenza-seasonal-product-family",
     vaccine: "Grypa — dorośli",
     product: "Influvac / Vaxigrip / Efluelda — zależnie od sezonu i wskazań",
-    version: "0.4.0",
-    checkedAt: "2026-12-04",
+    version: "0.3.0",
+    checkedAt: "2026-11-29",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Coroczne szczepienie przeciw grypie jest zalecane wszystkim osobom od ukończenia 6. miesiąca życia, jeśli nie występują przeciwwskazania. Ten algorytm obejmuje wstępny przesiew dorosłych w aptece. W sezonie 2026/2027 w Polsce stosowane są inaktywowane szczepionki podawane we wstrzyknięciu. U osób ≥60 lat preferuje się preparat wysokodawkowy, jeśli jest dostępny i odpowiedni; brak HD-IIV nie powinien niepotrzebnie opóźniać szczepienia preparatem odpowiednim dla wieku.",
     questions: [
@@ -186,9 +186,7 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
     ],
     alwaysVerify: [
       "Zakres świadczenia aptecznego: moduł obejmuje dorosłych; sprawdź aktualne przepisy, uprawnienia personelu i procedurę punktu.",
-      "Aktualny sezon 2026/2027: szczepionki jajeczne dostępne w Polsce zawierają A/Missouri/11/2025 (H1N1)pdm09, A/Darwin/1454/2025 (H3N2) i B/Tokyo/EIS13-175/2025 (linia Victoria).",
-      "NIZP PZH wymienia w Polsce w sezonie 2026/2027 trzy aktywne produkty: Efluelda (trójwalentna, 60 µg HA każdego szczepu), Influvac i Vaxigrip. Fluarix Tetra nie jest wymieniony na aktualnej liście produktów sezonowych — nie traktuj go jako standardowo dostępnego produktu 2026/2027.",
-      "Uwaga na nazewnictwo i refundację: strona PZH w tabeli refundacyjnej używa nazwy Efluelda Tetra, natomiast aktualna sezonowa ChPL 2026/2027 dotyczy trójwalentnej Efluelda. Przed wystawieniem recepty i wydaniem potwierdź nazwę na opakowaniu oraz aktualny wykaz refundacyjny; nie przenoś składu ani danych między Efluelda i Efluelda Tetra.",
+      "Aktualny sezon i skład antygenowy. W sezonie 2026/2027 w Polsce stosowane są inaktywowane szczepionki trójwalentne.",
       "Wiek i wskazanie rejestracyjne konkretnego preparatu. Efluelda 2026/2027 jest wskazana dla osób ≥60 lat.",
       "Refundacja, odpłatność, recepta i dostępność — sprawdzaj w aktualnym wykazie, nie koduj ich jako stałej reguły klinicznej.",
       "Anafilaksja/nadwrażliwość na konkretny preparat lub składnik inny niż samo białko jaja; porównaj skład z dokumentacją alergologiczną.",
@@ -202,9 +200,9 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
     ],
     sources: [
       {
-        label: "NIZP PZH — szczepienia przeciw grypie w sezonie 2026/2027",
-        url: "https://szczepienia.pzh.gov.pl/szczepionki/grypa/?strona=9",
-        sections: ["produkty dostępne w Polsce", "skład antygenowy 2026/2027", "refundacja", "wiek i dawki"],
+        label: "NIZP PZH — zasady profilaktyki grypy 2026/2027",
+        url: "https://szczepienia.pzh.gov.pl/podstawowe-zasady-profilaktyki-grypy-za-pomocna-szczepien-w-sezonie-2026-2027/",
+        sections: ["zalecenia", "alergia na białko jaja", "koadministracja", "seniorzy", "dzieci"],
       },
       {
         label: "GIS — Program Szczepień Ochronnych 2027",
@@ -283,7 +281,7 @@ function buildInfluenzaProductAlgorithm(config: InfluenzaProductConfig): Qualifi
     id: config.id,
     product: config.product,
     productId: config.productId,
-    version: "1.1.0",
+    version: "1.0.0",
     questions: influenzaBaseAlgorithm.questions,
     rules: [...influenzaBaseAlgorithm.rules, ...productRules],
     alwaysVerify: [...influenzaBaseAlgorithm.alwaysVerify, ...config.notes],
@@ -325,14 +323,26 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
     ],
   }),
   buildInfluenzaProductAlgorithm({
+    id: "influenza-fluarix-tetra-adults",
+    product: "Fluarix Tetra — produkt sezonowy, aktualna wersja do potwierdzenia",
+    productId: "fluarix-tetra-40227",
+    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/40227/characteristic",
+    notes: [
+      "Fluarix Tetra jest czterowalentną inaktywowaną szczepionką typu split virion; ChPL URPL obejmuje dorosłych i dzieci od ukończenia 6. miesiąca życia.",
+      "U dorosłych schemat ChPL: jedna dawka 0,5 ml domięśniowo. Nie przenoś pediatrycznego schematu dwóch dawek na dorosłych.",
+      "Rejestracja produktu i istnienie ChPL nie potwierdzają dostępności handlowej ani dostępności w konkretnej aptece. Przed użyciem potwierdź, że opakowanie jest dopuszczone do obrotu i odpowiada bieżącemu sezonowi 2026/2027.",
+      "Nie używaj archiwalnej wersji składu szczepów z sezonu 2025/2026 do opisu ani kwalifikacji preparatu sezonu 2026/2027. Odczytaj skład z opakowania i aktualnej dokumentacji produktu.",
+      "Sprawdź w ChPL pozostałości procesu wytwarzania, w tym białka jaja kurzego, formaldehyd i gentamycynę, oraz indywidualnie oceń zgłoszoną nadwrażliwość.",
+    ],
+  }),
+  buildInfluenzaProductAlgorithm({
     id: "influenza-efluelda-adults",
     product: "Efluelda 2026/2027",
     productId: "efluelda-2026-2027",
     chplUrl: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/08/Efluelda-2026-2027.pdf",
     highDose: true,
     notes: [
-      "Efluelda 2026/2027: trójwalentna, 60 µg HA każdego z trzech szczepów w dawce 0,5 ml; wskazana wyłącznie dla osób dorosłych ≥60 lat.",
-      "PZH w tabeli refundacyjnej używa nazwy Efluelda Tetra, ale sezonowa ChPL 2026/2027 i skład produktu dotyczą trójwalentnej Efluelda. Zweryfikuj nazwę opakowania i wykaz refundacyjny; nie przenoś składu czterowalentnej Efluelda Tetra na aktualną Efluelda.",
+      "Efluelda 2026/2027: 60 µg HA każdego z trzech szczepów w dawce 0,5 ml; wskazana wyłącznie dla osób dorosłych ≥60 lat.",
       "Jedna dawka 0,5 ml; preferowane podanie domięśniowe, dopuszczone także podskórne.",
       "ChPL Efluelda 2026/2027 wymienia nadwrażliwość na pozostałości jaja/białka kurze lub formaldehyd jako przeciwwskazanie; przy zgłoszonej alergii wymagana indywidualna ocena.",
       "Dane dotyczące stosowania wysokodawkowej Efluelda w ciąży są ograniczone; nie przenoś zaleceń standardowej dawki na Efluelda.",

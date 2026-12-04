@@ -333,7 +333,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "gestational-week": { answer: "yes", response: "To 31. tydzień ciąży." },
     "tdap-recent-or-planned": { answer: "no", response: "Nie otrzymałam Tdap w ostatnich dwóch tygodniach i nie planuję go w najbliższych dwóch tygodniach." },
     "immunocompromised": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
-    "abrysvo-breastfeeding": { answer: "no", response: "Nie karmię piersią." },
+    "guillain-barre-history": { answer: "no", response: "Nie chorowałam na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
   },
   "patient-057": {
     "adult-18-plus-rsv": { answer: "yes", response: "Mam 67 lat, jestem osobą pełnoletnią." },
@@ -345,7 +345,7 @@ const rsvDialogue: Record<string, Record<string, PatientInterviewResponse>> = {
     "abrysvo-age-50-plus": { answer: "yes", response: "Mam 67 lat." },
     "pregnant": { answer: "no", response: "Nie dotyczy mnie ciąża." },
     "immunocompromised": { answer: "no", response: "Nie mam niedoboru odporności i nie przyjmuję leków immunosupresyjnych." },
-    "abrysvo-breastfeeding": { answer: "no", response: "Nie karmię piersią." },
+    "guillain-barre-history": { answer: "no", response: "Nie chorowałem na zespół Guillaina-Barrégo ani inne poważne zdarzenia neurologiczne po szczepieniu." },
   },
 };
 for (const patient of respiratoryPatients) {

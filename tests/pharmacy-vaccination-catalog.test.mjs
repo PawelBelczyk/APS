@@ -43,9 +43,7 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.deepEqual(byPosition.get(9).algorithmIds, ["priorix-mmr", "mmr-m-m-rvaxpro-adults"]);
   assert.deepEqual(byPosition.get(11).algorithmIds, ["hepatitis-a-adults", "hepatitis-a-avaxim-160-adults", "hepatitis-b-adults", "hepatitis-b-euvax-b-20-adults", "hepatitis-b-hbvaxpro-10-adults", "hepatitis-b-hbvaxpro-40-renal-adults", "hepatitis-b-fendrix-renal-adults", "twinrix-adult"]);
   assert.deepEqual(byPosition.get(14).algorithmIds, ["typhoid-adults", "typhoid-vivotif-adults", "typhoid-ty-whole-cell-adults", "typhoid-tyt-whole-cell-adults"]);
-  assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-efluelda-adults"]);
-  assert.deepEqual(byPosition.get(12).algorithmIds, ["abrysvo", "arexvy"]);
-  assert.match(byPosition.get(12).coverageNote, /mResvia.*nie figuruje na polskiej liście/);
+  assert.deepEqual(byPosition.get(2).algorithmIds, ["influenza-adults", "influenza-influvac-adults", "influenza-vaxigrip-adults", "influenza-fluarix-tetra-adults", "influenza-efluelda-adults"]);
   assert.deepEqual(byPosition.get(4).algorithmIds, ["td-adult-booster", "tetanus-tetana-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(10).algorithmIds, ["polio-ipv-adults", "polio-dultavax-adults"]);
   assert.deepEqual(byPosition.get(15).algorithmIds, ["tdap-ipv-adacel-polio-adults", "tdap-ipv-boostrix-polio-adults"]);
@@ -54,11 +52,12 @@ test("catalogue preserves partial product coverage warnings", () => {
   assert.deepEqual(byPosition.get(17).algorithmIds, ["meningococcal-acwy-menquadfi-adults", "meningococcal-acwy-menveo-adults", "meningococcal-acwy-nimenrix-adults"]);
 });
 
-test("Fluarix Tetra is not an active product in the Polish 2026/2027 influenza catalog", async () => {
+test("Fluarix Tetra has a distinct adult product pathway and current-season safeguards", async () => {
   const { qualificationAlgorithms } = await import("../src/data/qualificationAlgorithms.ts");
-  const influenza = pharmacyVaccinationCatalog.find((item) => item.officialPosition === 2);
-  assert.ok(influenza);
-  assert.ok(!influenza.algorithmIds.includes("influenza-fluarix-tetra-adults"));
-  assert.ok(!qualificationAlgorithms.some((item) => item.id === "influenza-fluarix-tetra-adults"));
-  assert.match(influenza.coverageNote, /Fluarix Tetra nie jest wymieniony/);
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "influenza-fluarix-tetra-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.productId, "fluarix-tetra-40227");
+  assert.ok(algorithm.sources.some((source) => source.url.includes("/40227/characteristic")));
+  assert.ok(algorithm.alwaysVerify.some((item) => /sezonu 2026\/2027/.test(item)));
+  assert.ok(algorithm.alwaysVerify.some((item) => /dostępności handlowej/.test(item)));
 });

@@ -11,6 +11,10 @@ import { qualificationAlgorithms } from "../qualificationAlgorithms";
 
 const algorithmById = new Map(qualificationAlgorithms.map((algorithm) => [algorithm.id, algorithm]));
 
+function isPneumococcalAlgorithm(algorithmId: string): boolean {
+  return algorithmId === "pneumococci-adults" || algorithmId.startsWith("pneumococci-");
+}
+
 function hasQuestion(algorithmId: string, questionId: string): boolean {
   return algorithmById.get(algorithmId)?.questions.some((question) => question.id === questionId) ?? false;
 }
@@ -115,7 +119,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
       codes.includes(fact.value)
       && fact.status !== "unknown"
       && (fact.status === "documented"
-        || algorithmId !== "pneumococci-adults"
+        || !isPneumococcalAlgorithm(algorithmId)
           && fact.status === "patient_reported"
           && !questionRequiresDocumentation(algorithmId, questionId)),
     );
@@ -416,7 +420,9 @@ function mapVaccinationAnswers(
     "tdap-boostrix-adults": ["pertussis", "tdap", "krztusiec", "boostrix"],
     "tetanus-post-exposure-adults": ["tetanus", "td", "tdap", "tężec", "tezec"],
   };
-  const aliases = vaccineAliases[algorithmId] ?? [algorithmId];
+  const aliases = isPneumococcalAlgorithm(algorithmId)
+    ? ["pneumococci", "pneumococcus", "pneumokoki"]
+    : vaccineAliases[algorithmId] ?? [algorithmId];
   const relevant = records.filter((record) =>
     aliases.some((alias) => normalized(record.vaccine).includes(normalized(alias))
       || normalized(record.productId).includes(normalized(alias))),
@@ -428,7 +434,7 @@ function mapVaccinationAnswers(
     && records.every((record) => record.status === "documented");
 
   if (relevant.length === 0) {
-    if (algorithmId === "pneumococci-adults" && completeDocumentedHistory) {
+    if (isPneumococcalAlgorithm(algorithmId) && completeDocumentedHistory) {
       setAnswer(answers, algorithmId, "any-pneumo-vaccine", "no");
       for (const id of ["prior-pcv13", "prior-pcv15", "prior-ppsv23", "prior-pcv20", "prior-pcv21", "prior-pcv10-or-other"]) {
         setAnswer(answers, algorithmId, id, "no");
@@ -490,7 +496,7 @@ function mapVaccinationAnswers(
     setAnswer(answers, algorithmId, "previous-dose", "no");
   }
 
-  if (algorithmId === "pneumococci-adults") {
+  if (isPneumococcalAlgorithm(algorithmId)) {
     const products: Record<string, string[]> = {
       "prior-pcv13": ["pcv13"],
       "prior-pcv15": ["pcv15"],
@@ -501,12 +507,15 @@ function mapVaccinationAnswers(
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
     for (const [questionId, productsForQuestion] of Object.entries(products)) {
-      const match = relevant.some((record) =>
+      const matchingRecords = relevant.filter((record) =>
         record.status === "documented" && productsForQuestion.includes(record.productId),
       );
-      if (match) setAnswer(answers, algorithmId, questionId, "yes");
+      if (matchingRecords.length > 0) setAnswer(answers, algorithmId, questionId, "yes");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
+    const documentedPpsv23 = relevant.filter((record) =>
+      record.status === "documented" && record.productId === "ppsv23",
+    );
     const exactPneumoDates = documented
       .filter((record) => record.date.precision === "exact" && record.date.value)
       .map((record) => record.date.value as string)
@@ -522,6 +531,19 @@ function mapVaccinationAnswers(
         const twelveMonthsElapsed = hasElapsedCalendarMonths(latestPneumoDate, 12, today);
         setAnswer(answers, algorithmId, "interval-12m-pneumo", twelveMonthsElapsed ? "yes" : "no");
         if (!twelveMonthsElapsed) setAnswer(answers, algorithmId, "interval-8w-pneumo", elapsedDays >= 56 ? "yes" : "no");
+      }
+      const exactPpsv23Dates = documentedPpsv23
+        .filter((record) => record.date.precision === "exact" && record.date.value)
+        .map((record) => record.date.value as string)
+        .sort();
+      const latestPpsv23Date = exactPpsv23Dates.at(-1);
+      if (completeDocumentedHistory && latestPpsv23Date) {
+        setAnswer(
+          answers,
+          algorithmId,
+          "pneumo-interval-3y",
+          hasElapsedCalendarMonths(latestPpsv23Date, 36, today) ? "yes" : "no",
+        );
       }
     }
     return answers;
