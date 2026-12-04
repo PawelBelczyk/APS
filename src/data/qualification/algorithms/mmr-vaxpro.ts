@@ -187,6 +187,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
     "Osoby od 12. miesiąca życia: jedna dawka; drugą można podać co najmniej 4 tygodnie po pierwszej zgodnie z oficjalnymi zaleceniami.",
     "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, aktualne leczenie immunosupresyjne, dyskrazje krwi, białaczkę, chłoniaki i inne nowotwory złośliwe układu krwiotwórczego/chłonnego, czynną nieleczoną gruźlicę oraz nadwrażliwość na składniki/neomycynę. Małe dawki kortykosteroidów miejscowo lub pozajelitowo nie są przeciwwskazaniem według ChPL.",
     "Produkt zawiera żelatynę hydrolizowaną, śladową ilość neomycyny i 14,5 mg sorbitolu na dawkę.",
+    "Ciężka natychmiastowa reakcja po spożyciu jaja wymaga indywidualnej oceny ryzyka i korzyści; sama alergia na jajo nie jest automatycznie przeciwwskazaniem.",
     "Po szczepieniu należy unikać zajścia w ciążę przez miesiąc.",
     "Po transfuzji krwi/osocza lub podaniu ludzkiej immunoglobuliny odczekaj co najmniej 3 miesiące zgodnie z ChPL 4.5; inne produkty zawierające przeciwciała wymagają osobnej weryfikacji.",
     "O ile nie jest to niezbędne, unikaj podawania produktów krwiopochodnych zawierających przeciwciała przeciw odrze, śwince i różyczce przez miesiąc po szczepieniu.",
