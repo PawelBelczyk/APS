@@ -232,10 +232,14 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   assert.equal(algorithm.productId, "varivax-42067");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4–8 tygodni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("5 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przez miesiąc po szczepieniu")));
+  assert.ok(!algorithm.questions.some((item) => item.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   const cases = [
     ["pregnancy", "yes", "do_not_vaccinate"],
     ["varivax-immunosuppression-detail", "yes", "medical_review"],
+    ["varivax-family-immunodeficiency", "yes", "verify_eligibility"],
     ["varivax-active-tb", "yes", "do_not_vaccinate"],
     ["varivax-neomycin-allergy", "yes", "do_not_vaccinate"],
     ["varivax-blood-products", "yes", "defer_and_reassess"],
@@ -249,6 +253,25 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   }
 });
 
+
+
+test("Priorix stosuje produktowy odstęp po transfuzji i 3–11-miesięczne okno po immunoglobulinie", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
+  assert.ok(algorithm);
+  assert.ok(!algorithm.questions.some((question) => question.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((rule) => rule.id === "live-vaccine-blood-products"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-blood-products-under-3m"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-human-immunoglobulin-3to11m"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-pku-hyperprolinemia"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("334 mikrogramy fenyloalaniny") && item.includes("407 mikrogramów proliny")));
+  const recent = evaluateAlgorithm(algorithm, { "priorix-blood-products-under-3m": "yes" });
+  assert.equal(recent.outcome, "defer_and_reassess");
+  assert.ok(recent.matchedRuleIds.includes("priorix-blood-products-under-3m"));
+  const laterIg = evaluateAlgorithm(algorithm, { "priorix-human-immunoglobulin-3to11m": "yes" });
+  assert.equal(laterIg.outcome, "verify_eligibility");
+  assert.ok(laterIg.matchedRuleIds.includes("priorix-human-immunoglobulin-3to11m"));
+  assert.equal(evaluateAlgorithm(algorithm, { "priorix-pku-hyperprolinemia": "yes" }).outcome, "medical_review");
+});
 test("Varilrix adult pathway uses product-specific label details", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
   assert.ok(algorithm);
@@ -259,6 +282,13 @@ test("Varilrix adult pathway uses product-specific label details", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-exposure"));
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-neomycin-allergy"));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-blood-products-detail"));
+  assert.ok(algorithm.questions.some((item) => item.id === "varilrix-hyperprolinemia"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("402 mikrogramy proliny")));
+  assert.ok(algorithm.sources.some((source) => source.url.includes("varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf")));
+  assert.ok(!algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"));
+  assert.equal(evaluateAlgorithm(algorithm, { "varilrix-hyperprolinemia": "yes" }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, { "blood-products": "yes" }).outcome, "verify_eligibility");
 });
 
 test("Varilrix routes pregnancy, immunodeficiency, exposure and bleeding risk safely", () => {
