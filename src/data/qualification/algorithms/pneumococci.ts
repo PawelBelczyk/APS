@@ -63,7 +63,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
-          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a w wybranych grupach wysokiego ryzyka po co najmniej 8 tygodniach. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
+          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a u wybranych dorosłych 19–49 lat z wysokim ryzykiem po co najmniej 8 tygodniach. PCV13 może być w Polsce substytutem PCV15 po PPSV23 w określonych sytuacjach; krótszy odstęp 8 tygodni dotyczy wybranych grup wysokiego ryzyka 19–49 lat. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -93,7 +93,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "interval-8w-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli nie minęło 12 miesięcy: czy minęło co najmniej 8 tygodni od poprzedniej dawki?",
-          purpose: "Dla sekwencji PCV13 → PPSV23 PSO 2027 wskazuje co najmniej 8 tygodni u dorosłych z grup ryzyka. Dla PCV20/PCV21 po wcześniejszym PCV13 lub PPSV23 krótszy odstęp dotyczy tylko wybranych grup wysokiego ryzyka według rekomendacji eksperckich. Zawsze uwzględnij docelowy preparat.",
+          purpose: "Dla sekwencji PCV13 → PPSV23 PSO 2027 wskazuje co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka. Po PPSV23 wybrane grupy wysokiego ryzyka 19–49 lat mogą rozważyć PCV20/PCV21 lub PCV13 jako substytut PCV15 po co najmniej 8 tygodniach; dla pozostałych wymagany jest zwykle rok. Zawsze uwzględnij docelowy preparat.",
           showWhen: { questionId: "interval-12m-pneumo", answer: "no" },
         },
         {
@@ -252,7 +252,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "Pełna historia szczepień: PCV10, PCV13, PCV15, PCV20, PCV21 i PPSV23 — nazwa preparatu, data i kolejność dawek.",
         "Dokładne czynniki ryzyka, w szczególności niedobór odporności, implant ślimakowy, wyciek PMR i przeszczepienie komórek krwiotwórczych.",
         "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
-        "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych z grup ryzyka i 1 rok u osób ≥50 lat. Dla PCV20/PCV21 po wcześniejszym PCV13/PPSV23 odstęp 8 tygodni stosuj wyłącznie w wybranych grupach wysokiego ryzyka zgodnie z rekomendacją ekspercką z 22.07.2026.",
+        "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka i 1 rok u osób ≥50 lat. Po wcześniejszym PCV13/PPSV23, PCV20/PCV21 oraz PCV13 jako polski substytut PCV15 po PPSV23 mogą być rozważane po 8 tygodniach tylko w wybranych grupach wysokiego ryzyka 19–49 lat według rekomendacji eksperckiej z 22.07.2026.",
         "U osób ≥50 lat z wybranymi czynnikami wysokiego ryzyka PSO 2027 wskazuje 1 rok, natomiast rekomendacja ekspercka MP 2026 dopuszcza 8 tygodni; przy takim przypadku algorytm wymaga indywidualnej weryfikacji klinicznej zamiast automatycznej decyzji.",
         "Po pełnym schemacie PCV13 + PPSV23 nie planuj rutynowo kolejnej dawki; wybrane zalecenia ACIP/MP dopuszczają rozważenie PCV20 po ≥5 latach, ale wymaga to indywidualnej oceny i nie jest rutynowym schematem PSO 2027.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
