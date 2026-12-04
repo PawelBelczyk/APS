@@ -183,7 +183,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "pneumo-prior-pcv13-interval-ok",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "Po wcześniejszym PCV13 i odstępie co najmniej 12 miesięcy można rozważyć PCV20/PCV21 albo PPSV23. Dotyczy to osób w wieku 50 lat i starszych niezależnie od dodatkowych czynników ryzyka oraz osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Ustal dokładną datę, wskazanie, dostępność, ChPL i aktualne zalecenia — nie wybieraj automatycznie preparatu.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
@@ -197,7 +197,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
             { questionId: "interval-12m-pneumo", answer: "no" },
             { questionId: "interval-8w-pneumo", answer: "yes" },
           ],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "Dotyczy wyłącznie przejścia z PCV13 na PPSV23 u osoby w wieku 19–49 lat z grupy ryzyka — PSO 2027 przewiduje w tym schemacie odstęp co najmniej 8 tygodni. Nie stosuj tej reguły do PCV20/PCV21. Osiągnięcie 8 tygodni pozwala przejść do pełnej oceny, nie oznacza automatycznej decyzji o podaniu.",
           source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
 
@@ -205,7 +205,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "pneumo-prior-ppsv23-interval-ok",
           when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
-          outcome: "proceed_to_full_assessment",
+          outcome: "verify_eligibility",
           explanation: "Po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach u osób w wieku 50 lat i starszych oraz u osób w wieku 19–49 lat z odpowiednimi czynnikami ryzyka. Potwierdź wiek, wskazanie, datę, dostępność i ChPL; po HSCT obowiązuje odrębny schemat.",
           source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026; PSO 2027",
         },
@@ -473,6 +473,32 @@ const pcv13ProductRules: QualificationAlgorithm["rules"] = [
 
 const ppsv23ProductRules: QualificationAlgorithm["rules"] = [
   {
+    id: "pneumo-ppsv23-after-pcv13-12m",
+    when: [
+      { questionId: "prior-pcv13", answer: "yes" },
+      { questionId: "prior-ppsv23", answer: "no" },
+      { questionId: "interval-12m-pneumo", answer: "yes" },
+    ],
+    outcome: "proceed_to_full_assessment",
+    explanation: "Po PCV13 i odstępie co najmniej 12 miesięcy można przejść do pełnej oceny PPSV23. Potwierdź dokładną datę, wskazanie i dokumentację.",
+    source: "PSO 2027, część II.B.",
+  },
+  {
+    id: "pneumo-ppsv23-after-pcv13-high-risk-8w",
+    when: [
+      { questionId: "prior-pcv13", answer: "yes" },
+      { questionId: "prior-ppsv23", answer: "no" },
+      { questionId: "adult-19-plus", answer: "yes" },
+      { questionId: "age-50-plus-pneumo", answer: "no" },
+      { questionId: "risk-factor-pneumo", answer: "yes" },
+      { questionId: "interval-12m-pneumo", answer: "no" },
+      { questionId: "interval-8w-pneumo", answer: "yes" },
+    ],
+    outcome: "proceed_to_full_assessment",
+    explanation: "W schemacie PCV13 → PPSV23 u dorosłych 19–49 lat z grup ryzyka PSO 2027 dopuszcza odstęp co najmniej 8 tygodni. Potwierdź dokładną datę i wskazanie; wynik nie jest zgodą na podanie.",
+    source: "PSO 2027, część II.B.",
+  },
+  {
     id: "pneumo-ppsv23-first-dose-not-appropriate",
     when: [{ questionId: "any-pneumo-vaccine", answer: "no" }],
     outcome: "verify_eligibility",
@@ -602,6 +628,8 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     excludeRuleIds: [
       "pneumo-no-prior-vaccine-50-plus",
       "pneumo-no-prior-vaccine-19-49-risk",
+      "pneumo-prior-pcv13-interval-ok",
+      "pneumo-prior-pcv13-risk-group-8w",
       "pneumo-prior-ppsv23-interval-ok",
       "pneumo-ppsv23-short-interval",
       "pneumo-ppsv23-repeat-under-3y",
