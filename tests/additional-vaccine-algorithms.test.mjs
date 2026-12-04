@@ -357,6 +357,8 @@ test("Twinrix Adult is registered with product-specific schedules and scope", ()
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("12 miesiąc")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-pep"));
+  assert.ok(algorithm.questions.some((item) => item.id === "twinrix-renal-dialysis"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("eGFR <30 ml/min")));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-allergy-neomycin"));
 });
 
@@ -367,6 +369,7 @@ test("Twinrix Adult screening routes product-specific risks safely", () => {
     ["twinrix-acute-fever", "yes", "defer_and_reassess"],
     ["twinrix-pregnancy", "yes", "medical_review"],
     ["twinrix-immunocompromise", "yes", "medical_review"],
+    ["twinrix-renal-dialysis", "yes", "medical_review"],
     ["twinrix-pep", "yes", "medical_review"],
     ["twinrix-prior-vaccine", "yes", "verify_eligibility"],
     ["twinrix-hav-hbv-serology", "yes", "verify_eligibility"],
