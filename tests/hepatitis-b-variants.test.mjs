@@ -44,7 +44,31 @@ test("HBVaxPro 40 is a separate dialysis and predialysis product pathway", () =>
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("40 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przed dializą i dializowanych")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("anti-HBs jest poniżej 10")));
-  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "yes" }).outcome, "medical_review");
-  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
-  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy": "yes" }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, {
+    "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "yes",
+    "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan": "no",
+  }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, {
+    "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "no",
+  }).outcome, "verify_eligibility");
+  const eligible = {
+    "hepatitis-b-hbvaxpro-40-renal-adults-adult-18-plus": "yes",
+    "hepatitis-b-hbvaxpro-40-renal-adults-indication": "yes",
+    "hepatitis-b-hbvaxpro-40-renal-adults-dose-history": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-serology": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis": "yes",
+    "hepatitis-b-hbvaxpro-40-renal-adults-renal-plan": "yes",
+    "hepatitis-b-hbvaxpro-40-renal-adults-immunosuppression": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-pregnancy": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-exposure": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy": "no",
+    "hepatitis-b-hbvaxpro-40-renal-adults-bleeding-risk": "no",
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, eligible).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(algorithm, { ...eligible, "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
+  assert.equal(evaluateAlgorithm(algorithm, { ...eligible, "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy": "yes" }).outcome, "medical_review");
 });
