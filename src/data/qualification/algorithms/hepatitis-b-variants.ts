@@ -253,6 +253,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
       "Nie przenoś na Euvax B 20 µg informacji o zamienności dotyczącej Euvax B 10 µg. Przy rozpoczęciu cyklu innym produktem lub niepełnej historii wymagaj indywidualnej weryfikacji; nie zakładaj automatycznej zamienności.",
+      "U pacjentów z zaawansowaną PChN/dializowanych kalendarz szczepień dorosłych NIZP PZH opisuje czterodawkowy schemat Euvax B 20 µg: 0, 1, 2 i 12 miesięcy. Potwierdź dokładny produkt, ChPL i plan monitorowania anty-HBs.",
     ],
   }),
   buildHepatitisBVariant({
