@@ -26,6 +26,12 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           purpose: "Po szczepieniu MMR należy unikać zajścia w ciążę przez okres wskazany w aktualnej ChPL (dla Priorix 1 miesiąc).",
         },
         {
+          id: "priorix-breastfeeding-risk",
+          evidenceRequirement: "documented" as const,
+          text: "Czy pacjentka karmi piersią dziecko z potwierdzonym lub podejrzewanym niedoborem odporności?",
+          purpose: "ChPL Priorix zaleca ocenę ryzyka i korzyści, jeśli karmione dziecko ma potwierdzony lub podejrzewany niedobór odporności.",
+        },
+        {
           id: "priorix-confirmed-severe-immunodeficiency", evidenceRequirement: "documented" as const,
           text: "Czy lekarz rozpoznał u pacjenta ciężki niedobór odporności komórkowej lub złożony niedobór odporności?",
           purpose: "Potwierdzony ciężki niedobór odporności jest przeciwwskazaniem do żywej szczepionki Priorix. To pytanie doprecyzowuje ogólną informację o immunosupresji.",
@@ -120,6 +126,13 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           source: "Polska ChPL Priorix, punkty 4.3 i 4.6.",
         },
         {
+          id: "priorix-breastfeeding-risk",
+          when: [{ questionId: "priorix-breastfeeding-risk", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Jeśli pacjentka karmi piersią dziecko z potwierdzonym lub podejrzewanym niedoborem odporności, ChPL wymaga indywidualnej oceny ryzyka i korzyści. Nie kontynuuj rutynowej ścieżki bez tej oceny.",
+          source: "Polska ChPL Priorix, punkt 4.6.",
+        },
+        {
           id: "priorix-severe-immunodeficiency",
           when: [{ questionId: "priorix-confirmed-severe-immunodeficiency", answer: "yes" }],
           outcome: "do_not_vaccinate",
@@ -167,6 +180,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         "Ciąża jest przeciwwskazaniem do Priorix; po szczepieniu należy unikać zajścia w ciążę przez co najmniej 1 miesiąc.",
         "Aktualna polska ChPL Priorix (20.08.2026), punkty 2, 4.3–4.6 i 6.6.",
         "Priorix zawiera 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę; uwzględnij PKU i hiperprolinemię. Zawiera też PABA i polisorbat 80 — sprawdź historię nadwrażliwości na składniki.",
+        "Podczas karmienia piersią oceń ryzyko i korzyści szczególnie wtedy, gdy karmione dziecko ma potwierdzony lub podejrzewany niedobór odporności (ChPL 4.6).",
         "Po transfuzji krwi/osocza wymagany jest co najmniej 3-miesięczny odstęp; po ludzkiej immunoglobulinie odstęp wynosi 3–11 miesięcy zależnie od dawki — ustal preparat, dawkę, drogę i datę (ChPL Priorix 4.5).",
         "Dokładna charakterystyka immunosupresji, w tym lek, dawka i czas zakończenia terapii.",
         "Wiek, wskazanie, uprawnienia do szczepienia i zgoda zgodnie z aktualnymi przepisami.",
