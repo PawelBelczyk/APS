@@ -105,6 +105,11 @@ export const engerixB20RenalAlgorithm: QualificationAlgorithm = {
       sections: ["monitorowanie anty-HBs", "szczepienie osób z zaawansowaną niewydolnością nerek"],
     },
     {
+      label: "NIZP PZH — Kalendarz szczepień dorosłych 2026, strona 33",
+      url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowie_wyd_3_-poprawiony.pdf#page=33",
+      sections: ["Engerix B 2 × 20 µg w schemacie 0–1–2–6", "powtórzenie całego cyklu przy anti-HBs <10 mIU/ml", "monitorowanie co 6–12 miesięcy"],
+    },
+    {
       label: "Medycyna Praktyczna — szczepienie pacjentów z przewlekłą chorobą nerek",
       url: "https://www.mp.pl/szczepienia/ekspert/wzw_typu_b_ekspert/wzwb-schemat/307699,jak-kontynuowac-szczepienie-przeciwko-wzw-typu-b-u-pacjenta-z-przewlekla-choroba-nerek",
       sections: ["podwójna dawka Engerix B", "schemat 0, 1, 2, 6 miesięcy", "monitorowanie anty-HBs"],
