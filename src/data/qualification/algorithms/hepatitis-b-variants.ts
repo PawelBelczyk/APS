@@ -24,8 +24,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
     productId: config.productId,
     vaccine: "WZW B",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych nieszczepionych lub wymagających uzupełnienia szczepienia przeciw WZW B. Nie obejmuje profilaktyki poekspozycyjnej po kontakcie z HBV.`,
     questions: [
@@ -88,7 +88,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
-        purpose: "Element zamknięcia fiolki HBVaxPro 40 może zawierać lateks i wywoływać reakcje alergiczne.",
+        purpose: `Element zamknięcia fiolki ${config.product} może zawierać lateks i wywoływać reakcje alergiczne. Zweryfikuj konkretną prezentację opakowania.` ,
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -166,8 +166,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         when: [{ questionId: q("latex-allergy"), answer: "yes" }],
         outcome: "medical_review" as const,
-        explanation: "HBVaxPro 40 może zawierać lateks w elemencie zamknięcia fiolki. Zweryfikuj konkretną prezentację opakowania i charakter reakcji przed podaniem.",
-        source: "ChPL HBVaxPro 40 4.4 i informacje o opakowaniu.",
+        explanation: `${config.product} może zawierać lateks w elemencie zamknięcia fiolki. Zweryfikuj konkretną prezentację opakowania i charakter reakcji przed podaniem.`,
+        source: `ChPL ${config.product}, punkt 4.4 i informacje o opakowaniu.`,
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -205,7 +205,10 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
       config.schedule,
       config.accelerated,
       "Standardowy schemat dla immunokompetentnych dorosłych to zwykle 0, 1, 6 miesięcy; nie przenoś schematu przyspieszonego między produktami bez sprawdzenia ChPL.",
-      "U pacjentów dializowanych lub z zaburzeniami odporności może być potrzebne oznaczanie anti-HBs, dodatkowe dawki i cel ≥10 mIU/ml.",
+      "PSO 2027: u osób z grup ryzyka oznacz anty-HBs nie wcześniej niż 4 tygodnie po ostatniej dawce, najlepiej w 4.–6. tygodniu; u zdrowych osób nie ma rutynowych badań serologicznych ani dawek przypominających.",
+      "PSO 2027: przy niedoborze odporności lub cukrzycy, jeśli anty-HBs po cyklu wynosi <10 j.m./l, podaje się 1–3 dodatkowe dawki; jeśli nadal <10, nie wykonuje się dalszych szczepień.",
+      "PSO 2027: przy nowotworze leczonym immunosupresyjnie i po przeszczepieniu narządu utrzymuj anty-HBs ≥100 j.m./l, kontroluj co 6 miesięcy i przy spadku poniżej 100 podawaj podwójną dawkę.",
+      "PSO 2027: przy zaawansowanej PChN (eGFR <30 ml/min) i dializoterapii kontroluj anty-HBs co 6–12 miesięcy; przy <10 j.m./l dawkę przypominającą dobieraj zgodnie z ChPL i zaleceniem lekarza.",
       "HBsAg dodatni lub anti-HBc dodatni może wskazywać na zakażenie/przebyte zakażenie i wymaga interpretacji diagnostycznej, a nie automatycznego szczepienia.",
       "Świeża ekspozycja na HBV może wymagać pilnego HBIg i szczepionki w różne miejsca — PEP jest poza zakresem tego algorytmu.",
       "Droga podania i przechowywanie zgodnie z ChPL; zapis nazwy i numeru serii oraz gotowość do leczenia anafilaksji.",
@@ -218,6 +221,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         sections: ["4.1–4.6", "6.4–6.6"],
       },
       {
+        label: "Dziennik Urzędowy MZ — PSO 2027, część II.B i III.C",
+        url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf",
+        sections: ["WZW B — badanie anty-HBs po 4–6 tygodniach", "rewakcynacja w niedoborach odporności, cukrzycy, transplantacji i dializoterapii"],
+      },
+      {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["WZW B — Euvax B 20 µg", "HBVaxPro 10 µg/ml"],
@@ -226,7 +234,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
       "Standardowy schemat 0, 1, 6 miesięcy różni się od przyspieszonego 0, 1, 2, 12 miesięcy.",
-      "Dializoterapia i niedobory odporności wymagają kontroli odpowiedzi anti-HBs.",
+      "Dializoterapia i niedobory odporności wymagają kontroli odpowiedzi anti-HBs zgodnie z PSO 2027; cele i częstość kontroli różnią się między grupami.",
     ],
   };
 }
@@ -244,13 +252,14 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     notes: [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
-      "Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg w schemacie 0, 1, 6 miesięcy — sprawdź dokumentację.",
+      "Nie przenoś na Euvax B 20 µg informacji o zamienności dotyczącej Euvax B 10 µg. Przy rozpoczęciu cyklu innym produktem lub niepełnej historii wymagaj indywidualnej weryfikacji; nie zakładaj automatycznej zamienności.",
     ],
   }),
   buildHepatitisBVariant({
     id: "hepatitis-b-hbvaxpro-10-adults",
     product: "HBVaxPro 10 µg/ml",
     productId: "hbvaxpro-eu-1-01-183-013",
+    latexRisk: true,
     dose: "10 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy",
     accelerated: "Schemat przyspieszony: 0, 1, 2 i 12 miesięcy; czwarta dawka po 12 miesiącach od pierwszej.",
@@ -258,7 +267,8 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf",
     notes: [
       "HBVaxPro 10 µg/ml jest dawką dla dorosłych i młodzieży od 16 lat; nie myl go z HBVaxPro 5 µg/0,5 ml przeznaczonym dla dzieci.",
-      "HBVaxPro może dokończyć cykl rozpoczęty inną szczepionką przeciw WZW B.",
+      "HBVaxPro 10 µg/ml może służyć do dokończenia cyklu lub jako dawka przypominająca po szczepieniu inną szczepionką przeciw WZW B; sprawdź wcześniejsze dawki i odstępy.",
+      "Fiolka może zawierać lateks w elemencie zamknięcia; uwzględnij wywiad nadwrażliwości i konkretną prezentację opakowania.",
       "ChPL wskazuje, że u osób z zaburzoną odpornością należy rozważyć dodatkową dawkę, jeśli anti-HBs jest poniżej 10 IU/l.",
     ],
   }),
@@ -276,6 +286,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 40 µg/ml jest wskazany wyłącznie dla dorosłych pacjentów przed dializą i dializowanych; nie używaj go jako standardowej dawki dla zdrowych dorosłych.",
       "Schemat podstawowy: 3 dawki 1 ml w miesiącach 0, 1 i 6.",
       "Należy rozważyć dawkę przypominającą u pacjentów, u których anti-HBs jest poniżej 10 j.m./l; regularnie monitoruj odpowiedź zgodnie z zaleceniami dla dializowanych.",
+      "HBVaxPro 40 µg/ml może służyć do dokończenia cyklu lub jako dawka przypominająca po szczepieniu inną szczepionką przeciw WZW B; sprawdź wcześniejsze dawki i odstępy.",
       "Fiolka zawiera lateks w elementach zamknięcia; uwzględnij ryzyko reakcji u osób z nadwrażliwością na lateks.",
     ],
   }),
