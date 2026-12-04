@@ -12,7 +12,7 @@ import { qualificationAlgorithms } from "../qualificationAlgorithms";
 const algorithmById = new Map(qualificationAlgorithms.map((algorithm) => [algorithm.id, algorithm]));
 
 function isPneumococcalAlgorithm(algorithmId: string): boolean {
-  return isPneumococcalAlgorithm(algorithmId) || algorithmId.startsWith("pneumococci-");
+  return algorithmId === "pneumococci-adults" || algorithmId.startsWith("pneumococci-");
 }
 
 function hasQuestion(algorithmId: string, questionId: string): boolean {
