@@ -12,8 +12,8 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   productId: "fendrix-eu-0299",
   vaccine: "WZW B",
   product: "Fendrix",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.1.0",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie przeciw HBV u osób od 15. roku życia z niewydolnością nerek, w tym przygotowywanych do hemodializy i hemodializowanych. Moduł APS obejmuje wyłącznie dorosłych i kieruje tę szczególną populację do indywidualnej oceny.",
   questions: [
