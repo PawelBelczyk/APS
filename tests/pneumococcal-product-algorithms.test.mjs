@@ -74,6 +74,23 @@ test("PCV20/PCV21 after PPSV23 use the selected-high-risk eight-week exception o
   assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPpsv23, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
 });
 
+test("conflicting eight-week versus one-year guidance for selected high-risk adults aged 50+ requires review", () => {
+  const pcv20 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
+  const ppsv23 = qualificationAlgorithms.find((item) => item.id === "pneumococci-pneumovax23-adults");
+  assert.ok(pcv20 && ppsv23);
+  const priorPcv13 = {
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "prior-pcv13": "yes",
+    "interval-12m-pneumo": "no",
+    "interval-8w-pneumo": "yes",
+    "high-risk-pneumo": "yes",
+  };
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, priorPcv13)).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(ppsv23, answersFor(ppsv23, priorPcv13)).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPcv13, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
+});
+
 test("PCV13 is not automatically repeated after prior PCV13; it may follow PPSV23 only after the documented interval", () => {
   const pcv13 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar13-adults");
   assert.ok(pcv13);
