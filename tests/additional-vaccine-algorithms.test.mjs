@@ -114,6 +114,9 @@ test("Stamaril adult pathway enforces yellow-fever centre, certificate timing an
   }
   assert.ok(!algorithm.questions.some((question) => question.id === "blood-products"));
   assert.ok(!algorithm.rules.some((rule) => rule.id === "live-vaccine-blood-products"));
+  assert.equal(algorithm.questions.filter((question) => question.id === "pregnancy").length, 1);
+  assert.ok(!algorithm.questions.some((question) => question.id === "stamaril-pregnancy"));
+  assert.ok(!algorithm.rules.some((rule) => rule.id === "live-vaccine-pregnancy"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("żółtej febrze") && item.includes("immunoglobulinach")));
   const resultAfterBloodProduct = evaluateAlgorithm(algorithm, { "blood-products": "yes" });
   assert.ok(!resultAfterBloodProduct.matchedRuleIds.includes("live-vaccine-blood-products"));
