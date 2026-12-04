@@ -9,9 +9,6 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.equal(algorithm.productId, "euvax-b-20-3071");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("20 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
-  assert.ok(algorithm.questions.some((item) => item.id === "hepatitis-b-hbvaxpro-10-adults-latex-allergy"));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("naturalnego suchego lateksu")));
-  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-latex-allergy": "yes" }).outcome, "medical_review");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie przenoś na Euvax B 20 µg")));
@@ -37,6 +34,9 @@ test("HBVaxPro 10 microgram adult pathway has its own dose and 0-1-2-12 schedule
   assert.equal(algorithm.productId, "hbvaxpro-eu-1-01-183-013");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("10 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
+  assert.ok(algorithm.questions.some((item) => item.id === "hepatitis-b-hbvaxpro-10-adults-latex-allergy"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("naturalnego suchego lateksu")));
+  assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-latex-allergy": "yes" }).outcome, "medical_review");
   assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-dose-history": "yes" }).outcome, "verify_eligibility");
   assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-component-allergy": "yes" }).outcome, "do_not_vaccinate");
   assert.equal(evaluateAlgorithm(algorithm, { "hepatitis-b-hbvaxpro-10-adults-exposure": "yes" }).outcome, "medical_review");
