@@ -42,6 +42,8 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   assert.equal(algorithm.productId, "fendrix-eu-0299");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("niewydolnością nerek")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Niepełny cykl podstawowy rozpoczęty Fendrix")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("inną rekombinowaną szczepionką HBV, Fendrix może być zastosowany jako dawka przypominająca")));
   assert.ok(algorithm.questions.some((item) => item.id === "fendrix-dialysis"));
 });
 
@@ -50,7 +52,8 @@ test("Fendrix screening routes renal and other special-population cases for revi
   const cases = [
     ["fendrix-adult-18-plus", "no", "medical_review"],
     ["fendrix-renal-indication", "no", "verify_eligibility"],
-    ["fendrix-renal-indication", "yes", "medical_review"],
+    ["fendrix-renal-indication", "yes", "verify_eligibility"],
+    ["fendrix-renal-plan", "no", "medical_review"],
     ["fendrix-prior-doses", "yes", "verify_eligibility"],
     ["fendrix-serology", "yes", "medical_review"],
     ["fendrix-immunocompromise", "yes", "medical_review"],
@@ -62,6 +65,11 @@ test("Fendrix screening routes renal and other special-population cases for revi
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
+  const renalAnswers = Object.fromEntries(algorithm.questions.map((item) => [item.id, "no"]));
+  renalAnswers["fendrix-adult-18-plus"] = "yes";
+  renalAnswers["fendrix-renal-indication"] = "yes";
+  renalAnswers["fendrix-renal-plan"] = "yes";
+  assert.equal(evaluateAlgorithm(algorithm, renalAnswers).outcome, "proceed_to_full_assessment");
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
 });
