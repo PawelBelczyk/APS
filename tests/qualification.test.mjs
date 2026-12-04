@@ -1753,3 +1753,26 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
   assert.equal(result.outcome, "proceed_to_full_assessment");
   assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
 });
+
+test("M-M-RVAXPRO: transfuzja krwi/osocza lub ludzka immunoglobulina wymaga odroczenia przez co najmniej 3 miesiące", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-vaxpro-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "mmrvaxpro-blood-products": "yes",
+  });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("mmrvaxpro-blood-products"));
+  assert.match(result.explanation, /co najmniej 3 miesiące/);
+});
+
+test("M-M-RVAXPRO: inne produkty krwiopochodne pozostają do indywidualnej weryfikacji", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-vaxpro-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "mmrvaxpro-blood-products": "no",
+  });
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+});
