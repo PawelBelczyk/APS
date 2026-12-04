@@ -12,6 +12,8 @@ type HepatitisBProduct = {
   chplUrl: string;
   notes: string[];
   latexRisk?: boolean;
+  renalIndication?: boolean;
+  renalPlanRequired?: boolean;
 };
 
 function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorithm {
@@ -57,9 +59,15 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
       {
         id: q("renal-dialysis"),
         evidenceRequirement: "documented",
-        text: "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
-        purpose: "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
+        text: config.renalIndication ? "Czy pacjent jest dorosłym pacjentem przed dializą lub dializowanym?" : "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
+        purpose: config.renalIndication ? "To wskazanie rejestracyjne HBVaxPro 40 µg/ml. ChPL przewiduje dla tej grupy schemat 0, 1 i 6 miesięcy oraz monitorowanie anty-HBs i dawkę przypominającą przy spadku poniżej 10 j.m./l." : "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
       },
+      ...(config.renalPlanRequired ? [{
+        id: q("renal-monitoring-plan"),
+        evidenceRequirement: "documented" as const,
+        text: "Czy udokumentowano plan monitorowania anty-HBs i postępowania z dawką przypominającą?",
+        purpose: "Dla pacjentów przed dializą i dializowanych plan powinien określać kontrolę anty-HBs oraz podanie dawki przypominającej przy spadku poniżej 10 j.m./l.",
+      }] : []),
       {
         id: q("immunosuppression"),
         evidenceRequirement: "patient_reported_allowed",
@@ -127,13 +135,26 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         explanation: "Zinterpretuj HBsAg, anti-HBc i anti-HBs w kontekście historii szczepień. Dodatni HBsAg lub anti-HBc może wymagać diagnostyki, a nie kolejnej dawki szczepionki.",
         source: `ChPL ${config.product} 4.1–4.2; oficjalne zalecenia diagnostyczne HBV.`,
       },
-      {
+      ...(config.renalIndication ? [{
+        id: q("renal-indication-not-confirmed"),
+        when: [{ questionId: q("renal-dialysis"), answer: "no" }],
+        outcome: "verify_eligibility" as const,
+        explanation: "HBVaxPro 40 µg/ml jest wskazany dla dorosłych pacjentów przed dializą i dializowanych. Bez potwierdzenia tej populacji nie wybieraj tego produktu.",
+        source: `ChPL ${config.product}, punkt 4.1.`,
+      }] : [{
         id: q("renal-dialysis"),
         when: [{ questionId: q("renal-dialysis"), answer: "yes" }],
-        outcome: "medical_review",
+        outcome: "medical_review" as const,
         explanation: "Dializoterapia lub zaawansowana niewydolność nerek może wymagać odrębnego schematu, innej dawki lub monitorowania anti-HBs. Nie podawaj automatycznie standardowej dawki.",
         source: `ChPL ${config.product} 4.2 i 4.4; zalecenia dla pacjentów dializowanych.`,
-      },
+      }]),
+      ...(config.renalPlanRequired ? [{
+        id: q("renal-monitoring-plan"),
+        when: [{ questionId: q("renal-monitoring-plan"), answer: "no" }],
+        outcome: "medical_review" as const,
+        explanation: "Przed pełną oceną musi być udokumentowany plan monitorowania anty-HBs i dawek przypominających dla pacjenta przed dializą/dializowanego.",
+        source: `ChPL ${config.product}, punkty 4.2 i 5.1.`,
+      }] : []),
       {
         id: q("immunosuppression"),
         when: [{ questionId: q("immunosuppression"), answer: "yes" }],
@@ -183,7 +204,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
           { questionId: q("indication"), answer: "yes" },
           { questionId: q("dose-history"), answer: "no" },
           { questionId: q("serology"), answer: "no" },
-          { questionId: q("renal-dialysis"), answer: "no" },
+          ...(config.renalIndication ? [{ questionId: q("renal-dialysis"), answer: "yes" }] : [{ questionId: q("renal-dialysis"), answer: "no" }]),
+          ...(config.renalPlanRequired ? [{ questionId: q("renal-monitoring-plan"), answer: "yes" }] : []),
           { questionId: q("immunosuppression"), answer: "no" },
           { questionId: q("pregnancy"), answer: "no" },
           { questionId: q("exposure"), answer: "no" },
@@ -276,6 +298,8 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     product: "HBVaxPro 40 µg/ml",
     productId: "hbvaxpro-eu-1-01-183-015",
     latexRisk: true,
+    renalIndication: true,
+    renalPlanRequired: true,
     dose: "40 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy; produkt wskazany dla dorosłych pacjentów przed dializą i dializowanych",
     accelerated: "Dla pacjentów przed dializą i dializowanych ChPL opisuje schemat 0, 1 i 6 miesięcy. Nie przenoś schematów standardowego HBVaxPro 10 µg.",
@@ -285,6 +309,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 40 µg/ml jest wskazany wyłącznie dla dorosłych pacjentów przed dializą i dializowanych; nie używaj go jako standardowej dawki dla zdrowych dorosłych.",
       "Schemat podstawowy: 3 dawki 1 ml w miesiącach 0, 1 i 6.",
       "Należy rozważyć dawkę przypominającą u pacjentów, u których anti-HBs jest poniżej 10 j.m./l; regularnie monitoruj odpowiedź zgodnie z zaleceniami dla dializowanych.",
+      "Nie wybieraj HBVaxPro 40 µg/ml u osoby bez wskazania predializacyjnego/dializacyjnego; przed pełną oceną wymagaj udokumentowanego planu monitorowania anty-HBs.",
       "Fiolka zawiera lateks w elementach zamknięcia; uwzględnij ryzyko reakcji u osób z nadwrażliwością na lateks.",
     ],
   }),
