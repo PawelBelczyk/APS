@@ -14,8 +14,8 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     productId: "stamaril-6380",
     vaccine: "Żółta gorączka",
     product: "Stamaril",
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.0.1",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Podanie i wydanie Międzynarodowego Świadectwa Szczepienia wymagają zatwierdzonego przez WHO centrum szczepień przeciw żółtej gorączce. Algorytm nie nadaje aptece takich uprawnień.",
     questions: [
@@ -76,12 +76,6 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "Nasadki ampułko-strzykawek zawierają pochodną naturalnej gumy lateksowej, która może wywołać reakcję alergiczną.",
       },
       {
-        id: "stamaril-pregnancy",
-        evidenceRequirement: "patient_reported_allowed",
-        text: "Czy pacjentka jest w ciąży lub może być w ciąży?",
-        purpose: "Stamaril, jako żywa szczepionka, nie powinien być podawany w ciąży, chyba że jest to bezwzględnie konieczne po ocenie ryzyka i korzyści.",
-      },
-      {
         id: "stamaril-breastfeeding",
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy pacjentka karmi piersią?",
@@ -96,7 +90,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
+      ...liveVaccineSafetyRules.filter((rule) => !["live-vaccine-blood-products", "live-vaccine-pregnancy"].includes(rule.id)),
       {
         id: "stamaril-under-18",
         when: [{ questionId: "stamaril-adult-18-plus", answer: "no" }],
