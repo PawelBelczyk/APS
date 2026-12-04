@@ -109,6 +109,17 @@ test("PCV13 is not automatically repeated after prior PCV13; it may follow PPSV2
     "interval-12m-pneumo": "yes",
   };
   assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, priorPpsv23)).outcome, "proceed_to_full_assessment");
+  const priorPpsv23HighRiskEightWeeks = {
+    "age-50-plus-pneumo": "no",
+    "risk-factor-pneumo": "yes",
+    "high-risk-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "prior-ppsv23": "yes",
+    "interval-12m-pneumo": "no",
+    "interval-8w-pneumo": "yes",
+  };
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, priorPpsv23HighRiskEightWeeks)).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, { ...priorPpsv23HighRiskEightWeeks, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
   assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, { ...priorPpsv23, "interval-12m-pneumo": "no" })).outcome, "defer_and_reassess");
 });
 
