@@ -233,6 +233,8 @@ test("Varivax has its own adult schedule and ChPL-specific precautions", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4–8 tygodni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("5 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przez miesiąc po szczepieniu")));
+  assert.ok(!algorithm.questions.some((item) => item.id === "blood-products"));
+  assert.ok(!algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6 tygodni")));
   const cases = [
     ["pregnancy", "yes", "do_not_vaccinate"],
@@ -283,6 +285,7 @@ test("Varilrix adult pathway uses product-specific label details", () => {
   assert.ok(algorithm.questions.some((item) => item.id === "varilrix-hyperprolinemia"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("402 mikrogramy proliny")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf")));
+  assert.ok(!algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"));
   assert.equal(evaluateAlgorithm(algorithm, { "varilrix-hyperprolinemia": "yes" }).outcome, "medical_review");
   assert.equal(evaluateAlgorithm(algorithm, { "blood-products": "yes" }).outcome, "verify_eligibility");
 });
