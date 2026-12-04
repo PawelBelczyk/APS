@@ -46,6 +46,12 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
       purpose: "Czynna, nieleczona gruźlica jest przeciwwskazaniem w ChPL.",
     },
     {
+      id: "mmrvaxpro-egg-allergy",
+      evidenceRequirement: "documented",
+      text: "Czy po spożyciu jaja wystąpiła anafilaksja, reakcja anafilaktoidalna lub inna natychmiastowa ciężka reakcja?",
+      purpose: "Wirusy odry i świnki są namnażane w hodowli komórek zarodka kurzego. Przy ciężkiej natychmiastowej reakcji po spożyciu jaj ChPL zaleca wnikliwą ocenę korzyści i ryzyka oraz gotowość do leczenia reakcji nadwrażliwości.",
+    },
+    {
       id: "mmrvaxpro-haematologic-malignancy",
       evidenceRequirement: "documented",
       text: "Czy pacjent ma dyskrazję krwi, białaczkę, chłoniaka lub inny nowotwór złośliwy układu krwiotwórczego albo chłonnego?",
@@ -161,6 +167,13 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
       source: "ChPL M-M-RVAXPRO 4.4.",
     },
     {
+      id: "mmrvaxpro-egg-allergy",
+      when: [{ questionId: "mmrvaxpro-egg-allergy", answer: "yes" }],
+      outcome: "medical_review",
+      explanation: "Ciężka natychmiastowa reakcja po spożyciu jaj wymaga indywidualnej oceny ryzyka i korzyści oraz przygotowania do leczenia reakcji nadwrażliwości; nie traktuj jej jako automatycznego bezwzględnego przeciwwskazania.",
+      source: "ChPL M-M-RVAXPRO 4.4.",
+    },
+    {
       id: "mmrvaxpro-active-tb",
       when: [{ questionId: "mmrvaxpro-active-tb", answer: "yes" }],
       outcome: "do_not_vaccinate",
@@ -207,6 +220,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
         { questionId: "mmrvaxpro-breastfeeding", answer: "no" },
         { questionId: "mmrvaxpro-neurological-history", answer: "no" },
         { questionId: "mmrvaxpro-thrombocytopenia-history", answer: "no" },
+        { questionId: "mmrvaxpro-egg-allergy", answer: "no" },
         { questionId: "mmrvaxpro-active-tb", answer: "no" },
         { questionId: "pregnancy", answer: "no" },
         { questionId: "mmrvaxpro-pregnancy-plans", answer: "no" },
@@ -228,7 +242,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
     "M-M-RVAXPRO jest żywą szczepionką MMR; dawka po rekonstytucji: 0,5 ml.",
     "Osoby od 12. miesiąca życia: jedna dawka; drugą można podać co najmniej 4 tygodnie po pierwszej zgodnie z oficjalnymi zaleceniami.",
     "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, dyskrazję krwi, białaczkę, chłoniaka i inne nowotwory układu krwiotwórczego/chłonnego, czynne nieleczone zakażenie gruźlicą, nadwrażliwość na składniki lub neomycynę oraz ciężką reakcję po wcześniejszej dawce. Rodzinny wywiad dziedzicznego niedoboru odporności wymaga potwierdzenia prawidłowej czynności układu immunologicznego.",
-    "Produkt zawiera żelatynę hydrolizowaną, śladową ilość neomycyny i 14,5 mg sorbitolu na dawkę.",
+    "Produkt zawiera żelatynę hydrolizowaną, śladową ilość neomycyny i 14,5 mg sorbitolu na dawkę. Przy ciężkiej natychmiastowej reakcji na jaja wymaga oceny ryzyka i korzyści.",
     "Po szczepieniu należy unikać zajścia w ciążę przez miesiąc.",
     "Po transfuzji krwi/osocza lub podaniu ludzkiej immunoglobuliny odczekaj co najmniej 3 miesiące przed M-M-RVAXPRO; ChPL zaleca unikać produktów krwiopochodnych zawierających przeciwciała przez 1 miesiąc po szczepieniu, chyba że są niezbędne. Dla innych produktów sprawdź dokładną ChPL.",
     "Jako żywa szczepionka wymaga weryfikacji odstępów od innych szczepionek żywych i leków immunosupresyjnych.",
