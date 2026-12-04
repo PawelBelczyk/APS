@@ -7,8 +7,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
       productId: "pneumococci-adult-product-family",
       vaccine: "Pneumokoki — dorośli",
       product: "PCV20 / PCV21 / PCV13 / PPSV23",
-      version: "0.2.0",
-      checkedAt: "2026-11-29",
+      version: "0.3.0",
+      checkedAt: "2026-12-04",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Pneumokoki przenoszą się drogą kropelkową i mogą powodować zakażenia nieinwazyjne (np. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (np. sepsę i zapalenie opon mózgowo-rdzeniowych). Ryzyko ciężkiego przebiegu rośnie u seniorów i osób z chorobami przewlekłymi lub zaburzeniami odporności. PSO 2027 zaleca szczepienie dorosłych po ukończeniu 50 lat oraz osób po ukończeniu 19 lat z grup ryzyka. Wybór preparatu i dalszych dawek zależy od wieku, historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
       questions: [
@@ -32,8 +32,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności, przeszczepienie narządu, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
-          purpose: "To dodatkowe informacje kliniczne wymagające dokładnej oceny, zwłaszcza przy zaburzeniach odporności, przeszczepieniu, implancie ślimakowym lub wycieku PMR. Nie skracaj odstępów poniżej minimum określonego w PSO i ChPL.",
+          text: "Czy pacjent ma zaburzenia odporności (w tym HIV lub leczenie immunosupresyjne), implant ślimakowy albo wyciek płynu mózgowo-rdzeniowego?",
+          purpose: "Te trzy sytuacje mogą uzasadniać skrócenie odstępu po PCV13 do co najmniej 8 tygodni przed PCV20/PCV21 w wybranych schematach. Samo rozpoznanie choroby przewlekłej, wiek 50+ ani przeszczepienie narządu bez potwierdzonego zaburzenia odporności nie oznaczają automatycznie skrócenia odstępu. HSCT wymaga odrębnego schematu.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
@@ -63,8 +63,26 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
-          purpose: "Po PPSV23 kolejną decyzję podejmuje się z uwzględnieniem odstępu co najmniej 12 miesięcy oraz wieku i ryzyka. Ustal dokładną datę.",
+          purpose: "Po PPSV23 kolejną decyzję podejmuje się z uwzględnieniem odstępu, wieku, ryzyka i liczby wcześniejszych dawek. Ustal dokładną datę każdej dawki; nie zakładaj, że ponowne PPSV23 jest rutynowe.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
+        },
+        {
+          id: "prior-ppsv23-multiple", evidenceRequirement: "documented" as const,
+          text: "Czy pacjent otrzymał już co najmniej dwie dawki PPSV23?",
+          purpose: "Wielokrotne wcześniejsze dawki PPSV23 wymagają indywidualnej interpretacji dokumentacji i nie powinny prowadzić do automatycznego podania kolejnej dawki.",
+          showWhen: { questionId: "prior-ppsv23", answer: "yes" },
+        },
+        {
+          id: "interval-3y-ppsv23", evidenceRequirement: "documented" as const,
+          text: "Czy od ostatniej dawki PPSV23 minęły co najmniej 3 lata?",
+          purpose: "ChPL Pneumovax 23 dopuszcza rozważenie ponownego szczepienia po co najmniej 3 latach u wybranych osób starszych ze zwiększonym ryzykiem; nie jest to rutynowy schemat dla wszystkich dorosłych.",
+          showWhen: { questionId: "prior-ppsv23", answer: "yes" },
+        },
+        {
+          id: "interval-5y-pneumo", evidenceRequirement: "documented" as const,
+          text: "Jeśli pacjent otrzymał zarówno PCV13, jak i PPSV23: czy od ostatniej dawki pneumokokowej minęło co najmniej 5 lat?",
+          purpose: "U osób po pełnym schemacie PCV13 + PPSV23 można rozważyć dodatkową dawkę PCV20 po co najmniej 5 latach; decyzja jest indywidualna i nie oznacza rutynowego doszczepiania.",
+          showWhen: { questionId: "prior-ppsv23", answer: "yes" },
         },
         {
           id: "prior-pcv20", evidenceRequirement: "documented" as const,
