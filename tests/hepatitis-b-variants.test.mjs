@@ -67,6 +67,7 @@ test("HBVaxPro 40 is a separate dialysis and predialysis product pathway", () =>
     "hepatitis-b-hbvaxpro-40-renal-adults-component-allergy": "no",
     "hepatitis-b-hbvaxpro-40-renal-adults-latex-allergy": "no",
     "hepatitis-b-hbvaxpro-40-renal-adults-bleeding-risk": "no",
+    "bleeding-risk": "no",
     "acute-severe-illness": "no",
     "severe-allergy-to-product": "no",
     "uncertain-allergy-history": "no",
