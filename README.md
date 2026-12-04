@@ -1,74 +1,91 @@
-# Vaccination Quest — Punkt szczepień w aptece
+# Vaccination Quest — apteczny punkt szczepień
 
-Edukacyjna aplikacja webowa do praktycznego treningu farmaceuty w aptecznym punkcie szczepień. Główny cel: krótkie, realistyczne ćwiczenia rozmowy, oceny informacji i podejmowania bezpiecznych decyzji — bez przeciążania użytkownika formularzami.
+**Edukacyjny symulator pracy farmaceuty w aptecznym punkcie szczepień.**
+
+Vaccination Quest to aplikacja webowa rozwijana na styku farmacji i technologii. Jej celem jest umożliwienie ćwiczenia rozmowy z pacjentem, zbierania informacji, analizy historii szczepień oraz rozumienia przesłanek stojących za decyzją kwalifikacyjną.
+
+Projekt powstaje jako praktyczne narzędzie edukacyjne i jednocześnie demonstracja pracy z logiką domenową, TypeScriptem, testami oraz architekturą aplikacji React.
+
+> **Status:** projekt w aktywnym rozwoju. Algorytmy mają status roboczy i wymagają niezależnej weryfikacji merytorycznej. Aplikacja nie jest przeznaczona do podejmowania rzeczywistych decyzji klinicznych.
+
+## Główne założenia
+
+- realistyczne scenariusze pacjentów i rozmowy w warunkach aptecznych;
+- rozdzielenie profilu pacjenta, historii szczepień, reguł kwalifikacji i interfejsu;
+- uwzględnianie brakujących i niepewnych informacji — „nie wiem” nie jest traktowane jak „nie”;
+- rozróżnianie reguł wspólnych od wymagań konkretnego produktu i jego ChPL;
+- krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji.
 
 ## Technologie
 
-- React 19
-- TypeScript
-- Vite
+- **React 19** — interfejs użytkownika;
+- **TypeScript** — typowanie modelu pytań, odpowiedzi, reguł i wyników;
+- **Vite** — środowisko developerskie i build;
+- **Node.js test runner** — testy logiki kwalifikacji;
+- **Playwright** — testy end-to-end;
+- **GitHub Actions** — automatyczne testy i kontrola jakości.
 
 ## Uruchomienie lokalne
 
-Wymagany Node.js zgodny z wersją Vite używaną w projekcie.
+Wymagany Node.js obsługujący wersję Vite wykorzystywaną w projekcie.
 
 ```bash
+git clone https://github.com/PawelBelczyk/APS.git
+cd APS
 npm install
 npm run dev
 ```
 
-Testy silnika kwalifikacji oraz kontrola typów i kompilacji:
+Aplikacja będzie dostępna pod adresem wyświetlonym przez Vite w terminalu.
+
+## Testy i build
 
 ```bash
+# Testy logiki i algorytmów
 npm test
+
+# Testy przeglądarkowe
+npm run test:e2e
+
+# Kontrola TypeScript i build produkcyjny
 npm run build
 ```
 
-Testy sprawdzają strukturę algorytmów, zależności pytań, priorytety reguł,
-obsługę odpowiedzi „NIE WIEM” i wybrane ścieżki kwalifikacji. Nie zastępują
-merytorycznej weryfikacji algorytmów na podstawie aktualnych ChPL i PSO.
+Testy obejmują m.in. strukturę algorytmów, zależności pytań, priorytety reguł, obsługę odpowiedzi „nie wiem”, mapowanie faktów pacjenta oraz wybrane przepływy wizyty. Zielony wynik testów potwierdza zachowanie kodu względem zapisanych przypadków testowych — nie stanowi potwierdzenia poprawności klinicznej.
 
-> Po zmianie stosu technologicznego wykonaj `npm install`, aby npm odświeżył plik `package-lock.json`.
+## Architektura
 
-## Baza wiedzy
+Kod jest organizowany według odpowiedzialności:
 
-Panel zawiera odnośniki do materiałów GIS/GIF, Ministerstwa Zdrowia, NIZP PZH oraz kampanii edukacyjnych „Zaszczep się wiedzą” i „Zaszczep w sobie zdrowie”. Źródła mają różny status: dokumenty i komunikaty instytucji publicznych służą do weryfikacji zasad, a kampanie do edukacji i rozmowy z pacjentem. Przed użyciem informacji klinicznej należy sprawdzić aktualne przepisy, właściwą ChPL i procedury placówki.
+- `src/data/qualification` — typy, algorytmy, reguły wspólne i ocena odpowiedzi;
+- `src/data/cases` — scenariusze pacjentów i mapowanie znanych informacji;
+- `src/features/patient-profile` — operacje na profilu pacjenta;
+- `src/features/visit` — stan i przebieg treningu;
+- `src/components` — komponenty interfejsu;
+- `src/App.tsx` — kompozycja głównego widoku.
 
-## Model edukacyjny
+Szczegóły decyzji architektonicznych: [ARCHITECTURE.md](./src/ARCHITECTURE.md).
 
-APS jest projektowany jako trening farmaceuty, a nie symulator wypełniania długiego kwestionariusza. Docelowy pojedynczy trening ma zajmować około 10–15 minut i prowadzić przez cztery kroki: rozmowę, ocenę informacji, decyzję oraz krótkie wnioski.
+## Źródła i weryfikacja merytoryczna
 
-Interfejs pokazuje w pierwszej kolejności tylko informacje potrzebne do bieżącego zadania. Profil pacjenta, historia szczepień, edycja faktów, materiały i źródła są dostępne na żądanie. Złożoność reguł klinicznych pozostaje w silniku domenowym — uproszczenie interfejsu nie może oznaczać pomijania przeciwwskazań, ostrzeżeń, brakujących danych ani wymagań konkretnej ChPL.
+Aplikacja udostępnia materiały i odnośniki do źródeł instytucjonalnych oraz dokumentacji produktów. Informacje kliniczne wymagają sprawdzenia w aktualnej ChPL, obowiązujących przepisach, PSO i procedurach właściwych dla danego świadczenia.
 
-Czas treningu jest celem edukacyjnym, a nie limitem kwalifikacji ani wykonania świadczenia. Rzeczywista wizyta wymaga wykonania wszystkich czynności, obserwacji i dokumentacji zgodnie z aktualnymi przepisami, ChPL i procedurami placówki.
+Rejestr algorytmów i udokumentowane luki można znaleźć w katalogu [docs/clinical-audit](./docs/clinical-audit). Audyty w repozytorium są dokumentacją procesu rozwoju, a nie zatwierdzeniem klinicznym.
 
-Szczegółowe założenia UX i granice bezpieczeństwa opisano w [docs/PRODUCT-DIRECTION.md](./docs/PRODUCT-DIRECTION.md).
+## Ograniczenia i bezpieczeństwo
 
-## Struktura
+- Projekt jest symulatorem edukacyjnym, a nie systemem wspomagania rzeczywistej kwalifikacji.
+- Dane pacjentów są demonstracyjne.
+- Aplikacja nie łączy się z systemem P1 i nie pobiera rzeczywistej dokumentacji pacjenta.
+- Wynik algorytmu nie zastępuje oceny uprawnionego specjalisty, aktualnej dokumentacji produktu ani procedur placówki.
+- Przed ewentualnym zastosowaniem poza edukacją niezbędne byłyby niezależna walidacja kliniczna, analiza prawna, ocena bezpieczeństwa i właściwe zarządzanie danymi.
 
-- `src/App.tsx` — orkiestracja etapów wizyty i interakcji.
-- `src/components/TrainingHome.tsx` — krótki panel wyboru przypadku i rozpoczęcia treningu.
-- `src/components/QualificationInterview.tsx` — rozmowa oparta na algorytmie i kontekstowe dane pacjenta.
-- `src/data/patients.ts` — typy i dane scenariuszy pacjentów.
-- `src/main.tsx` — punkt wejścia React.
-- `src/style.css` — responsywny interfejs panelu aptecznego.
-- `APS.html` — zachowana, niezależna wersja referencyjna wcześniejszego prototypu.
+## Autor
 
-## Kierunek rozwoju
+**Paweł Belczyk** — farmaceuta i kierownik apteki rozwijający kompetencje w obszarze tworzenia aplikacji webowych.
 
-1. Uproszczenie głównej ścieżki bez usuwania zabezpieczeń klinicznych.
-2. Rozdzielenie scenariuszy, reguł domenowych i prezentacji interfejsu.
-3. Testy scenariuszy pod kątem poprawności klinicznej, regresji i czasu wykonania.
-4. Krótkie omówienie decyzji: dlaczego była właściwa i czego farmaceuta ma się nauczyć.
-5. Kontekstowe źródła i ChPL dostępne dokładnie przy zagadnieniu, którego dotyczą.
-6. Niezależna weryfikacja merytoryczna każdego algorytmu i preparatu.
+Projekt łączy doświadczenie zawodowe w farmacji z praktyczną nauką projektowania i implementacji oprogramowania.
 
-## Ważne zastrzeżenie
+## Prawa autorskie
 
-To projekt edukacyjny i demonstracyjny, a nie narzędzie do podejmowania rzeczywistych decyzji klinicznych. Scenariusze wymagają weryfikacji z aktualnymi przepisami, wytycznymi i dokumentacją konkretnego produktu. Gra nie zastępuje szkolenia, procedur placówki ani profesjonalnej oceny pacjenta.
-
-## Prawa autorskie i wykorzystanie
-
-Oryginalny kod, logika aplikacji, dokumentacja i materiały stworzone na potrzeby projektu APS są chronione prawem autorskim. Repozytorium jest publiczne w celu prezentacji portfolio i oceny technicznej, ale **nie jest udostępnione na licencji open source**. Sam dostęp do kodu ani możliwość utworzenia forka na GitHubie nie oznaczają zgody na jego dalsze kopiowanie, modyfikowanie, rozpowszechnianie lub komercyjne wykorzystanie poza uprawnieniami wynikającymi z warunków GitHuba i obowiązującego prawa.
-
-Szczegóły: [COPYRIGHT.md](./COPYRIGHT.md). Biblioteki i materiały podmiotów trzecich podlegają własnym licencjom i warunkom.
+Repozytorium jest publiczne w celu prezentacji portfolio i umożliwienia oceny technicznej, ale nie jest udostępnione na licencji open source. Szczegóły znajdują się w [COPYRIGHT.md](./COPYRIGHT.md). Biblioteki i materiały podmiotów trzecich podlegają własnym licencjom i warunkom.
