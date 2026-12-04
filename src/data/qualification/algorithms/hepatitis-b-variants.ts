@@ -6,6 +6,8 @@ type HepatitisBProduct = {
   product: string;
   productId: string;
   indicationSummary?: string;
+  renalQuestionText?: string;
+  renalQuestionPurpose?: string;
   dose: string;
   schedule: string;
   accelerated: string;
@@ -61,8 +63,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
       {
         id: q("renal-dialysis"),
         evidenceRequirement: "documented",
-        text: "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
-        purpose: "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
+        text: config.renalQuestionText ?? "Czy pacjent ma przewlekłą niewydolność nerek, jest dializowany lub ma inne wskazanie do specjalnego schematu wysokiej dawki?",
+        purpose: config.renalQuestionPurpose ?? "Pacjenci dializowani mogą wymagać odrębnej szczepionki/dawki, dodatkowych dawek i monitorowania anti-HBs. Nie zakładaj, że standardowa dawka dorosłych wystarczy.",
       },
       {
         id: q("immunosuppression"),
@@ -286,6 +288,8 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     id: "hepatitis-b-hbvaxpro-40-renal-adults",
     product: "HBVaxPro 40 µg/ml",
     indicationSummary: "Wyłącznie dorośli pacjenci przed dializą i dializowani. Schemat HBVaxPro 40 µg/ml 0, 1 i 6 miesięcy jest odrębny od standardowego HBVaxPro 10 µg/ml.",
+    renalQuestionText: "Czy pacjent jest w okresie przed dializą z zaawansowaną niewydolnością nerek lub jest dializowany?",
+    renalQuestionPurpose: "HBVaxPro 40 µg/ml jest wskazany dla dorosłych przed dializą i dializowanych. Potwierdź dokumentację nefrologiczną, eGFR/status dializoterapii i plan monitorowania anty-HBs.",
     excludeRuleIds: [
       "hepatitis-b-hbvaxpro-40-renal-adults-renal-dialysis",
       "hepatitis-b-hbvaxpro-40-renal-adults-proceed",
