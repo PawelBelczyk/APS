@@ -10,6 +10,8 @@ test("Engerix B renal pathway uses the product-specific four-dose double-dose sc
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1–2 miesiące")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co 6–12 miesięcy")));
   assert.ok(!algorithm.questions.some((item) => item.id === "engerix-schedule"));
+  assert.equal(algorithm.questions.find((item) => item.id === "engerix-renal-dialysis")?.evidenceRequirement, "documented");
+  assert.equal(algorithm.questions.find((item) => item.id === "engerix-renal-plan")?.evidenceRequirement, "documented");
 });
 
 test("Engerix B renal pathway requires documented indication and monitoring plan", () => {
