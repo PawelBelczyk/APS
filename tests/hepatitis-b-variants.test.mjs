@@ -12,8 +12,8 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Nie przenoś na Euvax B 20 µg")));
-  assert.ok(algorithm.notes.some((item) => item.includes("cztery dawki Euvax B w miesiącach 0, 1, 2 i 12")));
-  assert.ok(algorithm.notes.some((item) => item.includes("oznacz anty-HBs po 1–2 miesiącach")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("cztery dawki Euvax B w miesiącach 0, 1, 2 i 12")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("oznacz anty-HBs po 1–2 miesiącach")));
   assert.ok(!algorithm.alwaysVerify.some((item) => item.includes("Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg")));
   const cases = [
     ["hepatitis-b-euvax-b-20-adults-dose-history", "yes", "verify_eligibility"],
