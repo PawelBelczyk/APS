@@ -1755,7 +1755,7 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
 });
 
 test("M-M-RVAXPRO: transfuzja krwi/osocza lub ludzka immunoglobulina wymaga odroczenia przez co najmniej 3 miesiące", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-vaxpro-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-m-m-rvaxpro-adults");
   assert.ok(algorithm);
   const result = evaluateAlgorithm(algorithm, {
     "blood-products": "yes",
@@ -1767,7 +1767,7 @@ test("M-M-RVAXPRO: transfuzja krwi/osocza lub ludzka immunoglobulina wymaga odro
 });
 
 test("M-M-RVAXPRO: inne produkty krwiopochodne pozostają do indywidualnej weryfikacji", () => {
-  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-vaxpro-adults");
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "mmr-m-m-rvaxpro-adults");
   assert.ok(algorithm);
   const result = evaluateAlgorithm(algorithm, {
     "blood-products": "yes",
