@@ -398,7 +398,7 @@ test("Havrix Adult screening applies HAV-specific escalation rules", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-adults");
   const cases = [
     ["havrix-component-allergy", "yes", "do_not_vaccinate"],
-    ["havrix-pku", "yes", "verify_eligibility"],
+    ["havrix-pku", "yes", "medical_review"],
     ["havrix-immunocompromise", "yes", "medical_review"],
     ["havrix-pregnancy", "yes", "medical_review"],
     ["havrix-breastfeeding", "yes", "medical_review"],
@@ -423,7 +423,7 @@ test("Engerix B adult pathway includes standard, accelerated and dialysis schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podwójne dawki")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po szczepieniu innym")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawki przypominającej po szczepieniu innym")));
   assert.ok(algorithm.questions.some((item) => item.id === "engerix-exposure"));
 });
 
