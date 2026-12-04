@@ -227,6 +227,11 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         url: "https://szczepienia.pzh.gov.pl/faq/ile-dawek-szczepionki-przeciw-meningokokom-grupy-acwy/",
         sections: ["Nimenrix", "MenQuadfi", "Menveo"],
       },
+      {
+        label: "Medycyna Praktyczna — zapobieganie inwazyjnej chorobie meningokokowej",
+        url: "https://www.mp.pl/szczepienia/artykuly/wytyczne/meningokoki-wytyczne/335400,jak-zapobiegac-inwazyjnej-chorobie-meningokokowej-za-pomoca-szczepien",
+        sections: ["szczepienia MenB i MenACWY w grupach ryzyka", "dawki przypominające i różnice między zaleceniami polskimi a ACIP"],
+      },
     ],
     learningPoints: [
       `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
