@@ -240,8 +240,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           id: "pneumo-combined-history",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "prior-ppsv23", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "Pacjent otrzymał już PCV13 i PPSV23. Nie planuj kolejnej dawki automatycznie; uwzględnij wiek w chwili szczepienia, odstępy, choroby i ewentualne przejście do innej grupy wieku.",
-          source: "Rekomendacje eksperckie dla dorosłych; indywidualna weryfikacja",
+          explanation: "Pacjent otrzymał już PCV13 i PPSV23. PSO 2027 nie ustanawia rutynowej dodatkowej dawki po takim pełnym schemacie. W wybranych sytuacjach zalecenia ACIP omawiane przez MP dopuszczają rozważenie pojedynczej dawki PCV20 po co najmniej 5 latach od ostatniej dawki, ale nie jest to rutynowy schemat PSO w Polsce. Zweryfikuj dokładne daty, wiek, ryzyko i wskazanie ze specjalistą; nie zatwierdzaj automatycznie PCV20 ani PCV21.",
+          source: "PSO 2027; Medycyna Praktyczna — zalecenia ACIP dla dorosłych ≥65 lat, tabela 1, 2024/2025.",
         },
       ],
       alwaysVerify: [
