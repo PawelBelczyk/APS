@@ -96,7 +96,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
-        purpose: "W zależności od prezentacji opakowania korek fiolki lub elementy ampułko-strzykawki mogą zawierać gumę z naturalnego suchego lateksu. Zweryfikuj konkretną postać produktu i dokumentację opakowania.",
+        purpose: "ChPL i ulotka ostrzegają, że opakowanie bezpośrednie HBVaxPro zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Zweryfikuj konkretną postać produktu i charakter reakcji.",
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -187,7 +187,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         when: [{ questionId: q("latex-allergy"), answer: "yes" }],
         outcome: "medical_review" as const,
-        explanation: "Niektóre prezentacje HBVaxPro zawierają elementy z naturalnego suchego lateksu. Zweryfikuj konkretną postać opakowania i charakter reakcji przed podaniem; sama informacja o alergii wymaga oceny, nie oznacza automatycznie przeciwwskazania do każdej prezentacji.",
+        explanation: "Opakowanie bezpośrednie HBVaxPro zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Zweryfikuj postać opakowania i charakter reakcji; skieruj do indywidualnej oceny przed podaniem.",
         source: "ChPL HBVaxPro 10 µg i 40 µg, punkty 4.4 i 6.5 oraz informacje o konkretnym opakowaniu.",
       }] : []),
       {
@@ -290,7 +290,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 10 µg/ml jest dawką dla dorosłych i młodzieży od 16 lat; nie myl go z HBVaxPro 5 µg/0,5 ml przeznaczonym dla dzieci.",
       "HBVaxPro może dokończyć cykl rozpoczęty inną szczepionką przeciw WZW B.",
       "ChPL wskazuje, że u osób z zaburzoną odpornością należy rozważyć dodatkową dawkę, jeśli anti-HBs jest poniżej 10 IU/l.",
-      "Przed podaniem osobie z alergią na lateks sprawdź konkretną prezentację HBVaxPro 10 µg: ChPL opisuje naturalny suchy lateks w korku fiolki oraz w elementach ampułko-strzykawki.",
+      "Opakowanie bezpośrednie HBVaxPro 10 µg zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Uwzględnij ostrzeżenie ChPL/ulotki i zweryfikuj charakter reakcji.",
     ],
   }),
   buildHepatitisBVariant({
