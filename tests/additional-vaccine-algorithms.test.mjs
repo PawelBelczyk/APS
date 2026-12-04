@@ -92,22 +92,26 @@ test("Imovax Polio adult pathway distinguishes primary course, booster and OPV h
   }
 });
 
-test("Stamaril adult pathway enforces yellow-fever centre, certificate timing and product risks", () => {
+test("Stamaril adult pathway verifies site documentation, certificate timing and product risks", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "yellow-fever-adults");
   assert.ok(algorithm);
   assert.equal(algorithm.product, "Stamaril");
   assert.equal(algorithm.productId, "stamaril-6380");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("co najmniej 10 dni")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dożywotnio")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("zatwierdzonego przez WHO")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("wykaz GIS")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AND") && item.includes("YEL-AVD")));
+  assert.equal(algorithm.questions.filter((item) => item.id === "pregnancy").length, 1);
+  assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy"), false);
   const cases = [
-    ["stamaril-authorized-centre", "no", "medical_review"],
+    ["stamaril-site-verification", "no", "verify_eligibility"],
     ["stamaril-short-window", "yes", "verify_eligibility"],
     ["stamaril-age-60", "yes", "medical_review"],
     ["stamaril-thymus", "yes", "do_not_vaccinate"],
     ["stamaril-egg-allergy", "yes", "do_not_vaccinate"],
     ["stamaril-bleeding-risk", "yes", "verify_eligibility"],
     ["stamaril-prior-dose", "yes", "verify_eligibility"],
+    ["pregnancy", "yes", "medical_review"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
