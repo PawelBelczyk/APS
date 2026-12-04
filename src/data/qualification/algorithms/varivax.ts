@@ -48,6 +48,12 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "ChPL wymienia dyskrazje, białaczki, chłoniaki, inne nowotwory układu krwiotwórczego/chłonnego, ciężki niedobór odporności i leczenie immunosupresyjne jako przeciwwskazania. Wybrane łagodniejsze niedobory odporności mogą wymagać specjalistycznej oceny, a nie automatycznego wykluczenia.",
       },
       {
+        id: "varivax-family-immunodeficiency",
+        evidenceRequirement: "documented",
+        text: "Czy w rodzinie występował wrodzony lub dziedziczny niedobór odporności, a u pacjenta nie potwierdzono prawidłowej czynności układu odpornościowego?",
+        purpose: "ChPL wymienia taki wywiad rodzinny jako przeciwwskazanie, chyba że przed szczepieniem stwierdzono prawidłową czynność układu immunologicznego.",
+      },
+      {
         id: "varivax-active-tb",
         evidenceRequirement: "documented",
         text: "Czy pacjent ma nieleczoną czynną gruźlicę?",
@@ -129,6 +135,13 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Varivax 4.3–4.4.",
       },
       {
+        id: "varivax-family-immunodeficiency",
+        when: [{ questionId: "varivax-family-immunodeficiency", answer: "yes" }],
+        outcome: "verify_eligibility",
+        explanation: "Wywiad rodzinny wrodzonego lub dziedzicznego niedoboru odporności wymaga potwierdzenia prawidłowej czynności układu immunologicznego przed rozważeniem szczepienia. Nie kontynuuj rutynowej ścieżki bez tej dokumentacji.",
+        source: "ChPL Varivax 4.3.",
+      },
+      {
         id: "varivax-active-tb",
         when: [{ questionId: "varivax-active-tb", answer: "yes" }],
         outcome: "do_not_vaccinate",
@@ -192,6 +205,7 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "varivax-prior-doses", answer: "no" },
           { questionId: "varivax-neomycin-allergy", answer: "no" },
           { questionId: "varivax-immunosuppression-detail", answer: "no" },
+          { questionId: "varivax-family-immunodeficiency", answer: "no" },
           { questionId: "varivax-active-tb", answer: "no" },
           { questionId: "pregnancy", answer: "no" },
           { questionId: "varivax-pregnancy-plans", answer: "no" },
@@ -216,7 +230,7 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
       "Varivax jest żywą szczepionką Oka/Merck; dawka po rekonstytucji: 0,5 ml.",
       "Osoby od 13 lat: 2 dawki w odstępie 4–8 tygodni; jeśli odstęp przekroczył 8 tygodni, drugą dawkę podać możliwie szybko.",
       "Nie przenoś schematu Varilrix na Varivax. Oba produkty mają odrębne ChPL.",
-      "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, określone nowotwory układu krwiotwórczego/chłonnego, leczenie immunosupresyjne, nieleczoną czynną gruźlicę oraz nadwrażliwość na składniki/neomycynę.",
+      "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, określone nowotwory układu krwiotwórczego/chłonnego, leczenie immunosupresyjne, nieleczoną czynną gruźlicę oraz nadwrażliwość na składniki/neomycynę. Wywiad rodzinny dziedzicznego niedoboru odporności wymaga potwierdzenia prawidłowej czynności układu immunologicznego.",
       "Po szczepieniu należy unikać zajścia w ciążę przez miesiąc.",
       "Po transfuzji krwi/osocza lub podaniu immunoglobuliny/VZIG odroczyć szczepienie co najmniej 5 miesięcy; unikać takich produktów przez miesiąc po szczepieniu, chyba że są niezbędne.",
       "Unikać salicylanów przez 6 tygodni po szczepieniu.",
