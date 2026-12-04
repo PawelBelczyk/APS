@@ -107,7 +107,7 @@ test("PCV20 and PCV21 use a twelve-month interval after isolated PCV13 or PPSV23
   assert.equal(decision("pneumococci-capvaxive-adults", priorPpsv23).outcome, "proceed_to_full_assessment");
 });
 
-test("PCV20 after completed PCV13 plus PPSV23 requires five years; PCV21 is not automatically substituted", () => {
+test("completed PCV13 plus PPSV23 history requires individual review for PCV20 and PCV21", () => {
   const history = {
     "adult-19-plus": "yes",
     "age-50-plus-pneumo": "yes",
@@ -117,14 +117,11 @@ test("PCV20 after completed PCV13 plus PPSV23 requires five years; PCV21 is not 
     "prior-ppsv23": "yes",
     "prior-ppsv23-multiple": "no",
     "interval-12m-pneumo": "yes",
-    "interval-5y-pneumo": "yes",
   };
-  assert.equal(decision("pneumococci-prevenar20-adults", history).outcome, "proceed_to_full_assessment");
+  assert.equal(decision("pneumococci-prevenar20-adults", history).outcome, "medical_review");
   assert.equal(decision("pneumococci-capvaxive-adults", history).outcome, "medical_review");
-  assert.equal(
-    decision("pneumococci-prevenar20-adults", { ...history, "interval-5y-pneumo": "no" }).outcome,
-    "defer_and_reassess",
-  );
+  assert.equal(decision("pneumococci-prevenar13-adults", history).outcome, "medical_review");
+  assert.equal(decision("pneumococci-pneumovax23-adults", history).outcome, "medical_review");
 });
 
 test("PCV13 is not repeated routinely; PCV13 after PPSV23 needs at least twelve months", () => {
