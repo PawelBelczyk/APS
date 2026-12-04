@@ -80,6 +80,33 @@ test("pneumococcal product pathways apply distinct PCV13-to-next-dose intervals"
   );
 });
 
+test("PCV20 and PCV21 use a twelve-month interval after isolated PCV13 or PPSV23 history", () => {
+  const priorPcv13 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "yes",
+    "prior-ppsv23": "no",
+    "interval-12m-pneumo": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", priorPcv13).outcome, "proceed_to_full_assessment");
+  assert.equal(decision("pneumococci-capvaxive-adults", priorPcv13).outcome, "proceed_to_full_assessment");
+
+  const priorPpsv23 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "no",
+    "prior-ppsv23": "yes",
+    "prior-ppsv23-multiple": "no",
+    "interval-12m-pneumo": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", priorPpsv23).outcome, "proceed_to_full_assessment");
+  assert.equal(decision("pneumococci-capvaxive-adults", priorPpsv23).outcome, "proceed_to_full_assessment");
+});
+
 test("PCV20 after completed PCV13 plus PPSV23 requires five years; PCV21 is not automatically substituted", () => {
   const history = {
     "adult-19-plus": "yes",
