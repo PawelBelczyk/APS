@@ -54,8 +54,8 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
     {
       id: "mmrvaxpro-blood-products",
       evidenceRequirement: "documented",
-      text: "Czy w ostatnich 3 miesiącach pacjent otrzymał immunoglobuliny, transfuzję krwi lub inny produkt krwiopochodny?",
-      purpose: "Przeciwciała bierne mogą osłabić odpowiedź na żywą szczepionkę. Ustal produkt i datę; wymagany odstęp zależy od rodzaju i dawki produktu.",
+      text: "Czy w ostatnich 3 miesiącach pacjent otrzymał transfuzję krwi lub osocza albo ludzką immunoglobulinę?",
+      purpose: "Po transfuzji krwi/osocza lub podaniu ludzkiej immunoglobuliny szczepienie M-M-RVAXPRO należy odroczyć co najmniej 3 miesiące. Inne produkty krwiopochodne wymagają osobnej weryfikacji według ChPL.",
     },
     {
       id: "mmrvaxpro-exposure",
@@ -119,9 +119,9 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
     {
       id: "mmrvaxpro-blood-products",
       when: [{ questionId: "mmrvaxpro-blood-products", answer: "yes" }],
-      outcome: "verify_eligibility",
-      explanation: "Ustal dokładny produkt krwiopochodny, dawkę i datę. Przeciwciała bierne mogą osłabić odpowiedź; odstęp zależy od rodzaju i dawki produktu. Nie stosuj automatycznie jednego okresu dla wszystkich preparatów.",
-      source: "ChPL M-M-RVAXPRO 4.5.",
+      outcome: "defer_and_reassess",
+      explanation: "Odrocz szczepienie co najmniej 3 miesiące od transfuzji krwi/osocza lub podania ludzkiej immunoglobuliny. Dla innych produktów krwiopochodnych ustal dokładny preparat i zweryfikuj wymagany odstęp w ChPL.",
+      source: "Polska ChPL M-M-RVAXPRO 4.5.",
     },
     {
       id: "mmrvaxpro-exposure",

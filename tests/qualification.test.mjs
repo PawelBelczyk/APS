@@ -1777,3 +1777,27 @@ test("nieprawidłowa wartość odpowiedzi nie może zostać uznana za zakończon
   assert.deepEqual(result.matchedRuleIds, []);
   assert.deepEqual(result.unansweredRequiredQuestions, ["safety-check"]);
 });
+
+test("Varivax: produktowe odroczenie po preparatach krwiopochodnych nie jest przykrywane ogólną regułą", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-varivax-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+    "varivax-blood-products": "yes",
+  });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.ok(result.matchedRuleIds.includes("varivax-blood-products"));
+});
+
+test("Varilrix: po transfuzji krwi lub immunoglobulinie odracza się szczepienie co najmniej 3 miesiące", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+  });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("varilrix-blood-products"));
+  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.match(result.explanation, /co najmniej 3 miesiące/);
+});

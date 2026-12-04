@@ -163,6 +163,13 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Varilrix 2 i 4.4.",
       },
       {
+        id: "varilrix-blood-products",
+        when: [{ questionId: "blood-products", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Odrocz szczepienie przez co najmniej 3 miesiące po przetoczeniu krwi lub podaniu immunoglobuliny. Ustal dokładny produkt i datę; po upływie wymaganego odstępu ponownie oceń kwalifikację.",
+        source: "Polska ChPL Varilrix, punkt 4.5 (wersja z 27.02.2026).",
+      },
+      {
         id: "varilrix-salicylates",
         when: [{ questionId: "varilrix-salicylates", answer: "yes" }],
         outcome: "verify_eligibility",

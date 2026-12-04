@@ -19,7 +19,7 @@ test("M-M-RVAXPRO routes live-vaccine contraindications and exposure to safe out
     ["severe-immunodeficiency", "yes", "medical_review"],
     ["mmrvaxpro-active-tb", "yes", "do_not_vaccinate"],
     ["mmrvaxpro-gelatin-neomycin", "yes", "do_not_vaccinate"],
-    ["mmrvaxpro-blood-products", "yes", "verify_eligibility"],
+    ["mmrvaxpro-blood-products", "yes", "defer_and_reassess"],
     ["mmrvaxpro-exposure", "yes", "medical_review"],
     ["mmrvaxpro-prior-dose", "yes", "verify_eligibility"],
   ];
