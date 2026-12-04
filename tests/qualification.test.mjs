@@ -477,13 +477,13 @@ test("HPV i RSV zachowują odrębne algorytmy produktowe", () => {
   }
 });
 
-test("MMR korzysta ze wspólnej warstwy bezpieczeństwa szczepionek żywych", () => {
+test("Priorix korzysta ze wspólnej warstwy bezpieczeństwa z własnymi pytaniami o preparaty krwi", () => {
   const mmr = qualificationAlgorithms.find((item) => item.id === "priorix-mmr");
   assert.ok(mmr);
   const questions = new Set(mmr.questions.map((item) => item.id));
-  for (const id of ["adult-18-plus-mmr", "pregnancy", "severe-immunodeficiency", "blood-products", "recent-live-vaccine", "neomycin", "egg-allergy", "mmr-complete-series"]) assert.ok(questions.has(id), id);
+  for (const id of ["adult-18-plus-mmr", "pregnancy", "severe-immunodeficiency", "priorix-blood-transfusion", "priorix-immunoglobulin", "recent-live-vaccine", "neomycin", "egg-allergy", "mmr-complete-series"]) assert.ok(questions.has(id), id);
   const rules = new Set(mmr.rules.map((item) => item.id));
-  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "live-vaccine-blood-products", "mmr-under-18", "priorix-pregnancy", "pregnancy-plans", "priorix-complete-series", "priorix-incomplete-or-no-series", "priorix-neomycin-allergy", "priorix-egg-allergy-review", "priorix-recent-live-vaccine", "priorix-bleeding-risk"]) assert.ok(rules.has(id), id);
+  for (const id of ["live-vaccine-pregnancy", "live-vaccine-severe-immunodeficiency", "mmr-under-18", "priorix-pregnancy", "priorix-blood-transfusion", "priorix-immunoglobulin", "pregnancy-plans", "priorix-complete-series", "priorix-incomplete-or-no-series", "priorix-neomycin-allergy", "priorix-egg-allergy-review", "priorix-recent-live-vaccine", "priorix-bleeding-risk"]) assert.ok(rules.has(id), id);
 });
 
 
@@ -1786,7 +1786,7 @@ test("Varivax: produktowe odroczenie po preparatach krwiopochodnych nie jest prz
     "varivax-blood-products": "yes",
   });
   assert.equal(result.outcome, "defer_and_reassess");
-  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.ok(!result.matchedRuleIds.includes("live-vaccine-blood-products"));
   assert.ok(result.matchedRuleIds.includes("varivax-blood-products"));
 });
 
@@ -1798,6 +1798,6 @@ test("Varilrix: po transfuzji krwi lub immunoglobulinie odracza się szczepienie
   });
   assert.equal(result.outcome, "defer_and_reassess");
   assert.ok(result.matchedRuleIds.includes("varilrix-blood-products"));
-  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.ok(!result.matchedRuleIds.includes("live-vaccine-blood-products"));
   assert.match(result.explanation, /co najmniej 3 miesiące/);
 });
