@@ -14,7 +14,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
   indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki M-M-RVAXPRO u dorosłych bez wiarygodnych dowodów odporności na wszystkie trzy choroby. Nie obejmuje samodzielnego prowadzenia profilaktyki poekspozycyjnej po kontakcie z odrą.",
   questions: [
     ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-    ...liveVaccineSafetyQuestions,
+    ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
     {
       id: "mmrvaxpro-adult-18-plus",
       evidenceRequirement: "patient_reported_allowed",
@@ -102,7 +102,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
   ],
   rules: [
     ...commonRules,
-    ...liveVaccineSafetyRules,
+    ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
     {
       id: "mmrvaxpro-under-18",
       when: [{ questionId: "mmrvaxpro-adult-18-plus", answer: "no" }],
