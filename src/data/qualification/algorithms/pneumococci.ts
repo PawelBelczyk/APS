@@ -75,7 +75,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "interval-3y-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy od ostatniej dawki PPSV23 minęły co najmniej 3 lata?",
-          purpose: "ChPL Pneumovax 23 dopuszcza rozważenie ponownego szczepienia po co najmniej 3 latach u wybranych osób starszych ze zwiększonym ryzykiem; nie jest to rutynowy schemat dla wszystkich dorosłych.",
+          purpose: "U wybranych osób szczególnie zagrożonych ulotka/ChPL Pneumovax 23 wskazuje możliwość powtórzenia po 3–5 latach. Nie jest to rutynowy schemat dla wszystkich dorosłych; decyzja należy do lekarza.",
           showWhen: { questionId: "prior-ppsv23", answer: "yes" },
         },
         {
