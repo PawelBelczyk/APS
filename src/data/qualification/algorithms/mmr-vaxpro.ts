@@ -8,8 +8,8 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
   productId: "m-m-rvaxpro-epar",
   vaccine: "Odra, świnka, różyczka (MMR)",
   product: "M-M-RVAXPRO",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.0.1",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki M-M-RVAXPRO u dorosłych bez wiarygodnych dowodów odporności na wszystkie trzy choroby. Nie obejmuje samodzielnego prowadzenia profilaktyki poekspozycyjnej po kontakcie z odrą.",
   questions: [
