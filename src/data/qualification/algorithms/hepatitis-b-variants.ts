@@ -209,6 +209,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
       "PSO 2027: przy niedoborze odporności lub cukrzycy, jeśli anty-HBs po cyklu wynosi <10 j.m./l, podaje się 1–3 dodatkowe dawki; jeśli nadal <10, nie wykonuje się dalszych szczepień.",
       "PSO 2027: przy nowotworze leczonym immunosupresyjnie i po przeszczepieniu narządu utrzymuj anty-HBs ≥100 j.m./l, kontroluj co 6 miesięcy i przy spadku poniżej 100 podawaj podwójną dawkę.",
       "PSO 2027: przy zaawansowanej PChN (eGFR <30 ml/min) i dializoterapii kontroluj anty-HBs co 6–12 miesięcy; przy <10 j.m./l dawkę przypominającą dobieraj zgodnie z ChPL i zaleceniem lekarza.",
+      "Uwaga na różnicę zaleceń: Przewodnik NIZP PZH, wyd. 3 (2025), opisuje u chorych na PChN powtórzenie całego cyklu, jeśli anty-HBs <10 j.m./l po zakończeniu schematu; PSO 2027 wskazuje dawki przypominające zgodnie z ChPL i zaleceniem lekarza oraz kontrolę co 6–12 miesięcy. Przy takim wyniku nie podejmuj automatycznej decyzji — wymagana jest indywidualna ocena nefrologiczna.",
       "HBsAg dodatni lub anti-HBc dodatni może wskazywać na zakażenie/przebyte zakażenie i wymaga interpretacji diagnostycznej, a nie automatycznego szczepienia.",
       "Świeża ekspozycja na HBV może wymagać pilnego HBIg i szczepionki w różne miejsca — PEP jest poza zakresem tego algorytmu.",
       "Droga podania i przechowywanie zgodnie z ChPL; zapis nazwy i numeru serii oraz gotowość do leczenia anafilaksji.",
@@ -226,7 +227,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         sections: ["WZW B — badanie anty-HBs po 4–6 tygodniach", "rewakcynacja w niedoborach odporności, cukrzycy, transplantacji i dializoterapii"],
       },
       {
-        label: "NIZP PZH — Kalendarz szczepień dorosłych 2026",
+        label: "NIZP PZH — Przewodnik po szczepieniach dorosłych, wyd. 3 (2025)",
         url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf",
         sections: ["WZW B — schematy dla osób z przewlekłą chorobą nerek i dializowanych"],
       },
