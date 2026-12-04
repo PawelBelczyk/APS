@@ -42,7 +42,7 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   assert.equal(algorithm.productId, "fendrix-eu-0299");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("niewydolnością nerek")));
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po zakończonym cyklu podstawowym")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawkę przypominającą po zakończonym cyklu podstawowym")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("≥100 j.m./l")));
