@@ -42,6 +42,8 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   assert.equal(algorithm.productId, "fendrix-eu-0299");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("niewydolnością nerek")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("niepełny cykl podstawowy rozpoczęty Fendrix")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("inną rekombinowaną szczepionką HBV, Fendrix może być zastosowany jako dawka przypominająca")));
   assert.ok(algorithm.questions.some((item) => item.id === "fendrix-dialysis"));
 });
 
