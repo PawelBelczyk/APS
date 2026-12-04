@@ -22,10 +22,11 @@ import { pertussisAlgorithms } from "./qualification/algorithms/pertussis";
 import { tetanusPostExposureAlgorithms } from "./qualification/algorithms/tetanus-post-exposure";
 import { hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, twinrixAdultAlgorithm } from "./qualification/algorithms/additional-vaccines";
 import { hepatitisBVariantAlgorithms } from "./qualification/algorithms/hepatitis-b-variants";
+import { engerixB20RenalAlgorithm } from "./qualification/algorithms/engerix-renal";
 import { typhoidWholeCellAlgorithms } from "./qualification/algorithms/typhoid-whole-cell";
 
 export * from "./qualification/types";
-export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, mmrVaxproAlgorithm, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, hepatitisBVariantAlgorithms, avaxim160Algorithm, fendrixAlgorithm, twinrixAdultAlgorithm, typhoidWholeCellAlgorithms, varicellaVaccineAlgorithms, varivaxVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, tetanaAlgorithm, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
+export const routineQualificationAlgorithms: QualificationAlgorithm[] = [shinglesAlgorithms, mmrVaxproAlgorithm, liveVaccinesAlgorithms, hpvAlgorithms, rsvAlgorithms, pneumococciAlgorithms, kzmAlgorithms, influenzaAlgorithms, covid19Algorithms, pertussisAlgorithms, hepatitisAVaccineAlgorithms, hepatitisBVaccineAlgorithms, engerixB20RenalAlgorithm, hepatitisBVariantAlgorithms, avaxim160Algorithm, fendrixAlgorithm, twinrixAdultAlgorithm, typhoidWholeCellAlgorithms, varicellaVaccineAlgorithms, varivaxVaccineAlgorithms, tetanusDiphtheriaVaccineAlgorithms, tetanaAlgorithm, typhoidVaccineAlgorithms, vivotifTyphoidAlgorithm, yellowFeverVaccineAlgorithms, polioVaccineAlgorithms, meningococcalBVaccineAlgorithms, meningococcalACWYVaccineAlgorithms, tdapIpvVaccineAlgorithms].flat();
 
 // Profilaktyka poekspozycyjna ma osobny przebieg; moduły dodajemy po opracowaniu i weryfikacji protokołu.
 export const postExposureQualificationAlgorithms: QualificationAlgorithm[] = [tetanusPostExposureAlgorithms].flat();
