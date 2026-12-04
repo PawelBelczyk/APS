@@ -114,7 +114,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
       source: "ChPL M-M-RVAXPRO 4.3.",
     },
     {
-      id: "mmrvaxpro-active-tb",
+      id: "mmrvaxpro-haematologic-malignancy",
       when: [{ questionId: "mmrvaxpro-haematologic-malignancy", answer: "yes" }],
       outcome: "do_not_vaccinate",
       explanation: "Dyskrazja krwi, białaczka, chłoniak i inne nowotwory złośliwe układu krwiotwórczego/chłonnego są przeciwwskazaniami do M-M-RVAXPRO.",
@@ -135,6 +135,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
       source: "ChPL M-M-RVAXPRO 4.4 i 4.6.",
     },
     {
+      id: "mmrvaxpro-active-tb",
       when: [{ questionId: "mmrvaxpro-active-tb", answer: "yes" }],
       outcome: "do_not_vaccinate",
       explanation: "Czynna, nieleczona gruźlica jest przeciwwskazaniem do M-M-RVAXPRO. Nie podawaj produktu.",
