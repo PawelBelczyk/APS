@@ -39,7 +39,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         id: q("indication"),
         evidenceRequirement: "patient_reported_allowed",
-        text: "Czy istnieje wskazanie do szczepienia, np. asplenia, niedobór dopełniacza, HIV, niedokrwistość sierpowatokrwinkowa, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego, sytuacja epidemiczna lub wymaganie administracyjne?",
+        text: "Czy istnieje wskazanie do szczepienia, np. asplenia, niedobór dopełniacza, HIV, niedokrwistość sierpowatokrwinkowa, przewlekła choroba wątroby, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego, sytuacja epidemiczna lub wymaganie administracyjne?",
         purpose: "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. W grupach wysokiego ryzyka może być potrzebne równoległe szczepienie MenB i MenACWY.",
       },
       {
@@ -51,7 +51,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         id: q("persistent-risk"),
         evidenceRequirement: "documented",
-        text: "Czy nadal utrzymuje się czynnik ryzyka, np. HIV, niedokrwistość sierpowatokrwinkowa, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego lub sytuacja epidemiczna?",
+        text: "Czy nadal utrzymuje się czynnik ryzyka, np. asplenia, niedobór dopełniacza, HIV, niedokrwistość sierpowatokrwinkowa, przewlekła choroba wątroby, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego lub sytuacja epidemiczna?",
         purpose: `Utrzymujące się ryzyko może wymagać dawek przypominających. ${config.booster} Potwierdź aktualność wskazania w dokumentacji i według bieżących zaleceń.`,
       },
       {
@@ -197,8 +197,8 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       "W razie bliskiego kontaktu z przypadkiem inwazyjnej choroby meningokokowej pilnie oceń potrzebę chemioprofilaktyki — szczepienie nie zastępuje antybiotyku.",
       "W grupach najwyższego ryzyka sprawdź potrzebę szczepienia zarówno MenB, jak i MenACWY; jeśli są podawane podczas jednej wizyty, stosuj oddzielne miejsca wstrzyknięcia i nie mieszaj preparatów w jednej strzykawce.",
       config.serogroup === "B"
-        ? "NIZP PZH zaleca rozważenie dawki przypominającej MenB przy utrzymującym się ryzyku; ChPL nie określa jednego uniwersalnego odstępu — nie wpisuj automatycznie schematu 1 rok, a następnie co 2–3 lata bez potwierdzenia aktualnych polskich zaleceń."
-        : "NIZP PZH zaleca dawki przypominające MenACWY co 3–5 lat u osób z utrzymującym się zwiększonym ryzykiem. ChPL poszczególnych produktów dodatkowo wskazują, że przy szczególnym ryzyku serogrupy A można rozważyć booster, gdy od dawki minął około rok; zweryfikuj zalecenie dla konkretnego produktu i pacjenta.",
+        ? "NIZP PZH w Kalendarzu szczepień dorosłych 2026 wskazuje u osób z asplenią/dysfunkcją śledziony oraz przewlekłą chorobą wątroby pierwszą dawkę przypominającą MenB po roku od szczepienia podstawowego, a kolejne co 2–3 lata. Dla innych grup utrzymującego się ryzyka ChPL zaleca rozważenie boostera, ale nie określa jednego uniwersalnego odstępu; potwierdź indywidualny plan specjalistyczny. Uwaga na rozbieżność: PZH 2026 w tabeli przewlekłej choroby wątroby drukuje Trumenba 0–1–4, natomiast ChPL i FAQ PZH wymagają co najmniej 4 miesięcy między dawką 2 i 3 (minimalnie 0–1–5); nie skracaj odstępu poniżej ChPL."
+        : "NIZP PZH zaleca dawki przypominające MenACWY co 3–5 lat przy utrzymującym się zwiększonym ryzyku. W asplenii/dysfunkcji śledziony Kalendarz 2026 wskazuje 2 dawki podstawowe w odstępie 8 tygodni i booster co 5 lat; w przewlekłej chorobie wątroby — 1 dawkę. ChPL MenQuadfi, Menveo i Nimenrix pozwalają dodatkowo rozważyć booster przy szczególnym ryzyku serogrupy A, gdy od dawki minął około rok; zweryfikuj produkt i pacjenta.",
       "Przechowywanie, przygotowanie, droga podania i zapis numeru serii zgodnie z ChPL.",
     ],
     sources: [
@@ -211,6 +211,11 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["Meningokoki — MenB / MenACWY"],
+      },
+      {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowie_wyd_3_-poprawiony.pdf",
+        sections: ["Pacjenci z asplenią lub dysfunkcją śledziony — MenB booster po roku, następnie co 2–3 lata; MenACWY 2 dawki w odstępie 8 tygodni i booster co 5 lat", "Pacjenci z przewlekłą chorobą wątroby — schematy MenB i dawki przypominające"],
       },
       {
         label: "NIZP PZH — MenB: schematy i dawki przypominające",
@@ -236,7 +241,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
     learningPoints: [
       `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
       "Wysokie ryzyko związane z asplenią, niedoborem dopełniacza, HIV lub niedokrwistością sierpowatokrwinkową wymaga specjalistycznego planu ochrony; może być potrzebne szczepienie zarówno MenB, jak i MenACWY.",
-      "Dawki przypominające ustalaj według serogrupy, produktu, historii szczepień i aktualnych zaleceń: dla MenACWY PZH wskazuje 3–5 lat w grupach zwiększonego ryzyka, a dla MenB zaleca rozważenie boostera przy utrzymującym się ryzyku bez jednego uniwersalnego odstępu w ChPL.",
+      "Dawki przypominające ustalaj według serogrupy, produktu, historii szczepień i aktualnych zaleceń: PZH 2026 wskazuje MenB po roku, następnie co 2–3 lata w asplenii/dysfunkcji śledziony i przewlekłej chorobie wątroby; MenACWY co 3–5 lat przy utrzymującym się ryzyku, a w asplenii po 2 dawkach co 5 lat.",
       "Szczepienie po bliskim kontakcie nie zastępuje pilnej chemioprofilaktyki antybiotykowej.",
     ],
   };
@@ -250,7 +255,7 @@ export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
     serogroup: "B",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/bexsero-epar-product-information_pl.pdf",
     schedule: "Dla młodzieży od 11 lat i dorosłych: 2 dawki po 0,5 ml; minimalny odstęp między dawkami wynosi 1 miesiąc.",
-    booster: "U osób z ciągłym ryzykiem ekspozycji należy rozważyć dawkę uzupełniającą zgodnie z oficjalnymi zaleceniami; ChPL nie określa rutynowego schematu kolejnych dawek przypominających.",
+    booster: "ChPL zaleca rozważenie dawki przypominającej przy ciągłym ryzyku ekspozycji, ale nie określa jednego uniwersalnego odstępu. PZH 2026 wskazuje u osób z asplenią/dysfunkcją śledziony i przewlekłą chorobą wątroby pierwszą dawkę po roku, a kolejne co 2–3 lata; dla innych grup ustal indywidualny plan.",
     ageData: "ChPL wskazuje brak dostępnych danych dla dorosłych w wieku powyżej 50 lat.",
     route: "Wyłącznie głębokie podanie domięśniowe; nie podawać dożylnie, podskórnie ani śródskórnie.",
     special: [],
@@ -261,8 +266,8 @@ export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
     productId: "trumenba-epar",
     serogroup: "B",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/trumenba-epar-product-information_pl.pdf",
-    schedule: "Od 10. roku życia: schemat 2-dawkowy 0 i 6 miesięcy albo 3-dawkowy — druga dawka po co najmniej 1 miesiącu, trzecia co najmniej 4 miesiące po drugiej.",
-    booster: "U osób z ciągłym ryzykiem inwazyjnej choroby meningokokowej należy rozważyć dawkę przypominającą po każdym z dopuszczonych schematów.",
+    schedule: "Od 10. roku życia: schemat 2-dawkowy 0 i 6 miesięcy albo 3-dawkowy — druga dawka co najmniej 1 miesiąc po pierwszej, trzecia co najmniej 4 miesiące po drugiej (minimalny układ 0–1–5 miesięcy).",
+    booster: "ChPL zaleca rozważenie dawki przypominającej przy ciągłym ryzyku po każdym z dopuszczonych schematów, ale nie określa jednego uniwersalnego odstępu. PZH 2026 wskazuje u osób z asplenią/dysfunkcją śledziony i przewlekłą chorobą wątroby pierwszą dawkę po roku, a kolejne co 2–3 lata; dla innych grup ustal indywidualny plan.",
     ageData: "Dane są ograniczone dla osób w wieku 40–65 lat; brak danych powyżej 65 lat.",
     route: "Wyłącznie domięśniowo w mięsień naramienny; nie podawać dożylnie, podskórnie ani śródskórnie.",
     special: [],
