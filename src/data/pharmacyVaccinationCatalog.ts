@@ -134,7 +134,7 @@ export const pharmacyVaccinationCatalog: PharmacyVaccinationCatalogEntry[] = [
     fundingEffectiveDate: "2025-08-25",
     algorithmIds: ["abrysvo", "arexvy"],
     coverage: "algorithm_present_needs_validation",
-    coverageNote: "Są osobne ścieżki Abrysvo i Arexvy; nie wolno przenosić wskazań ciążowych ani pozostałych reguł między produktami.",
+    coverageNote: "Są osobne ścieżki Abrysvo i Arexvy, które NIZP PZH wymienia jako dostępne w Polsce; nie wolno przenosić wskazań ciążowych ani pozostałych reguł między produktami. mResvia jest dopuszczona w UE dla dorosłych od 18 lat, ale nie figuruje na polskiej liście produktów dostępnych — nie ma aktywnej ścieżki aptecznej; dodaj ją dopiero po potwierdzeniu polskiego obrotu i dostępności.",
   },
   {
     officialPosition: 13,
