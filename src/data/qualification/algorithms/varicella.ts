@@ -20,7 +20,13 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Varilrix u dorosłych bez wiarygodnych dowodów odporności na ospę wietrzną. Nie obejmuje profilaktyki poekspozycyjnej ani kwalifikacji pacjentów z grup wysokiego ryzyka bez indywidualnej oceny lekarskiej.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-      ...liveVaccineSafetyQuestions,
+      ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
+      {
+        id: "blood-products",
+        evidenceRequirement: "documented",
+        text: "Czy w ciągu ostatnich 3 miesięcy pacjent otrzymał transfuzję krwi lub podano mu ludzką immunoglobulinę?",
+        purpose: "Aktualna polska ChPL Varilrix (punkt 4.5) wymaga odroczenia szczepienia przez co najmniej 3 miesiące po podaniu immunoglobuliny lub przetoczeniu krwi. Ustal produkt i dokładną datę.",
+      },
       {
         id: "varilrix-adult-18-plus",
         evidenceRequirement: "patient_reported_allowed",
