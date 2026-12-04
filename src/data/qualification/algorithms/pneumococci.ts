@@ -254,6 +254,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
         "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych z grup ryzyka i 1 rok u osób ≥50 lat. Dla PCV20/PCV21 po wcześniejszym PCV13/PPSV23 odstęp 8 tygodni stosuj wyłącznie w wybranych grupach wysokiego ryzyka zgodnie z rekomendacją ekspercką z 22.07.2026.",
         "U osób ≥50 lat z wybranymi czynnikami wysokiego ryzyka PSO 2027 wskazuje 1 rok, natomiast rekomendacja ekspercka MP 2026 dopuszcza 8 tygodni; przy takim przypadku algorytm wymaga indywidualnej weryfikacji klinicznej zamiast automatycznej decyzji.",
+        "Po pełnym schemacie PCV13 + PPSV23 nie planuj rutynowo kolejnej dawki; wybrane zalecenia ACIP/MP dopuszczają rozważenie PCV20 po ≥5 latach, ale wymaga to indywidualnej oceny i nie jest rutynowym schematem PSO 2027.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
         "Aktualna polska ChPL konkretnego preparatu: punkty 4.1–4.4, 4.5, 4.8 i 6.6; dawka, droga podania, przeciwwskazania i środki ostrożności.",
         "Ostra choroba z gorączką może uzasadniać odroczenie; łagodne przeziębienie bez istotnego pogorszenia stanu nie jest automatycznym przeciwwskazaniem.",
@@ -274,11 +275,13 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         { label: "GIS — Program Szczepień Ochronnych na 2027 rok", url: "https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2027-rok", sections: ["Część II.B — szczepienia zalecane dla dorosłych", "VII.C — skrócony kalendarz dla dorosłych"] },
         { label: "Dziennik Urzędowy Ministra Zdrowia — PSO 2027, poz. 77 (tekst źródłowy)", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["Część II.B — pneumokoki, minimalne odstępy 8 tygodni i 1 rok", "Część VII.C — kalendarz wiekowy dorosłych"] },
         { label: "Medycyna Praktyczna — aktualne rekomendacje szczepień dorosłych (22.07.2026)", url: "https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych", sections: ["schematy według wcześniejszych szczepień", "odstępy między dawkami", "dostępność PCV-15 i PCV-21"] },
+        { label: "Medycyna Praktyczna — zalecenia ACIP dla dorosłych, w tym pełny schemat PCV13 + PPSV23", url: "https://www.mp.pl/szczepienia/artykuly/wytyczne/pneumokoki-wytyczne/341107,jak-szczepic-doroslych-przeciwko-pneumokokom", sections: ["tabele schematów według historii szczepień", "PCV20 po ≥5 latach po pełnym schemacie PCV13 + PPSV23"] },
         { label: "NIZP PZH — Szczepionka przeciw pneumokokom, schemat u dorosłych", url: "https://szczepienia.pzh.gov.pl/szczepionki/pneumokoki/", sections: ["schemat szczepienia dorosłych", "refundacja"] },
         { label: "EMA — Prevenar 20, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.8", "6.6"] },
         { label: "EMA — Capvaxive", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/capvaxive", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
         { label: "EMA — Prevenar 13", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
         { label: "EMA — Pneumovax 23", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/pneumovax-23", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
+        { label: "URPL — polska ChPL Pneumovax 23 (RPL 21888)", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic", sections: ["4.1–4.6", "powtórne szczepienie po co najmniej 3 latach"] },
       ],
     };
 
