@@ -1271,6 +1271,7 @@ test("RSV rozróżnia ostrzeżenia Abrysvo, Arexvy, laktację i brak rutynowej r
   assert.ok(arexvy.alwaysVerify.some((item) => item.includes("Jedna dawka podstawowa")));
   assert.ok(!abrysvo.questions.some((item) => item.id === "guillain-barre-history"));
   assert.ok(!abrysvo.rules.some((item) => item.id === "gb-syndrome"));
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("GBS") && item.includes("bardzo rzadkie") && item.includes("4.8")));
   assert.ok(arexvy.questions.some((item) => item.id === "gb-history"));
   const abrysvoBase = Object.fromEntries(abrysvo.questions.map((item) => [item.id, "no"]));
   abrysvoBase["adult-18-plus-rsv"] = "yes";
