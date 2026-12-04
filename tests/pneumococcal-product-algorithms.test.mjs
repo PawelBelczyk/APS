@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { qualificationAlgorithms, evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
+import { qualificationAlgorithms, evaluateAlgorithm, getVisibleAlgorithmQuestions } from "../src/data/qualificationAlgorithms.ts";
 
 test("Adult pneumococcal vaccines have separate product pathways", () => {
   const cases = [
@@ -26,4 +26,128 @@ test("Product-specific pneumococcal pathways preserve prior-dose sequencing chec
   assert.equal(evaluateAlgorithm(pcv20, { "prior-pcv20": "yes" }).outcome, "verify_eligibility");
   assert.equal(evaluateAlgorithm(pcv21, { "prior-pcv21": "yes" }).outcome, "verify_eligibility");
   assert.equal(evaluateAlgorithm(ppsv23, { "prior-ppsv23": "yes" }).outcome, "verify_eligibility");
+});
+
+
+function completeAnswers(algorithm, overrides = {}) {
+  const answers = { ...overrides };
+  for (let pass = 0; pass <= algorithm.questions.length; pass += 1) {
+    for (const question of getVisibleAlgorithmQuestions(algorithm, answers)) {
+      if (answers[question.id] === undefined) answers[question.id] = "no";
+    }
+  }
+  return answers;
+}
+
+function decision(id, overrides) {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === id);
+  assert.ok(algorithm, id);
+  return evaluateAlgorithm(algorithm, completeAnswers(algorithm, overrides));
+}
+
+test("pneumococcal product pathways apply distinct PCV13-to-next-dose intervals", () => {
+  const shared = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "no",
+    "risk-factor-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "yes",
+    "prior-ppsv23": "no",
+    "interval-12m-pneumo": "no",
+    "interval-8w-pneumo": "yes",
+  };
+
+  assert.equal(
+    decision("pneumococci-prevenar20-adults", { ...shared, "high-risk-pneumo": "yes" }).outcome,
+    "proceed_to_full_assessment",
+  );
+  assert.equal(
+    decision("pneumococci-capvaxive-adults", { ...shared, "high-risk-pneumo": "yes" }).outcome,
+    "proceed_to_full_assessment",
+  );
+  assert.equal(
+    decision("pneumococci-prevenar20-adults", { ...shared, "high-risk-pneumo": "no" }).outcome,
+    "defer_and_reassess",
+  );
+  assert.equal(
+    decision("pneumococci-capvaxive-adults", { ...shared, "high-risk-pneumo": "no" }).outcome,
+    "defer_and_reassess",
+  );
+  assert.equal(
+    decision("pneumococci-pneumovax23-adults", shared).outcome,
+    "proceed_to_full_assessment",
+  );
+});
+
+test("PCV20 after completed PCV13 plus PPSV23 requires five years; PCV21 is not automatically substituted", () => {
+  const history = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "yes",
+    "prior-ppsv23": "yes",
+    "prior-ppsv23-multiple": "no",
+    "interval-12m-pneumo": "yes",
+    "interval-5y-pneumo": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar20-adults", history).outcome, "proceed_to_full_assessment");
+  assert.equal(decision("pneumococci-capvaxive-adults", history).outcome, "medical_review");
+  assert.equal(
+    decision("pneumococci-prevenar20-adults", { ...history, "interval-5y-pneumo": "no" }).outcome,
+    "defer_and_reassess",
+  );
+});
+
+test("PCV13 is not repeated routinely; PCV13 after PPSV23 needs at least twelve months", () => {
+  const priorPcv13 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "yes",
+    "prior-ppsv23": "no",
+    "interval-12m-pneumo": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar13-adults", priorPcv13).outcome, "verify_eligibility");
+
+  const priorPpsv23 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "no",
+    "prior-ppsv23": "yes",
+    "prior-ppsv23-multiple": "no",
+    "interval-12m-pneumo": "yes",
+  };
+  assert.equal(decision("pneumococci-prevenar13-adults", priorPpsv23).outcome, "proceed_to_full_assessment");
+});
+
+test("PPSV23 is not the standard first pneumococcal vaccine and repeat doses require product-specific review", () => {
+  const noPriorDose = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "no",
+    "pneumo-documentation": "yes",
+  };
+  assert.equal(decision("pneumococci-pneumovax23-adults", noPriorDose).outcome, "verify_eligibility");
+
+  const priorPpsv23 = {
+    "adult-19-plus": "yes",
+    "age-50-plus-pneumo": "yes",
+    "any-pneumo-vaccine": "yes",
+    "pneumo-documentation": "yes",
+    "prior-pcv13": "no",
+    "prior-ppsv23": "yes",
+    "prior-ppsv23-multiple": "no",
+    "interval-12m-pneumo": "yes",
+    "interval-3y-ppsv23": "no",
+  };
+  assert.equal(decision("pneumococci-pneumovax23-adults", priorPpsv23).outcome, "defer_and_reassess");
+  assert.equal(
+    decision("pneumococci-pneumovax23-adults", { ...priorPpsv23, "interval-3y-ppsv23": "yes" }).outcome,
+    "verify_eligibility",
+  );
 });
