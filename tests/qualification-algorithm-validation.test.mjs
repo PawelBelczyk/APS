@@ -1,0 +1,93 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { validateQualificationAlgorithm } from "../src/data/qualification/validateAlgorithm.ts";
+
+function fixture() {
+  return {
+    id: "validator-fixture",
+    pathway: "routine",
+    vaccineType: "inactivated",
+    productId: "fixture-product",
+    vaccine: "Test",
+    product: "Test product",
+    version: "1.0.0",
+    checkedAt: "2026-11-29",
+    status: "draft_requires_pharmacist_review",
+    indicationSummary: "Test fixture only.",
+    questions: [
+      { id: "root", text: "Czy?", purpose: "Test." },
+      { id: "child", text: "Czy nadal?", purpose: "Test.", showWhen: { questionId: "root", answer: "yes" } },
+    ],
+    rules: [
+      { id: "rule-1", when: [{ questionId: "root", answer: "yes" }], outcome: "verify_eligibility", explanation: "Verify.", source: "Test source" },
+    ],
+    alwaysVerify: ["Sprawdź aktualną ChPL."],
+    sources: [{ label: "Test", url: "https://example.org", sections: ["test"] }],
+  };
+}
+
+test("akceptuje poprawną strukturę algorytmu", () => {
+  assert.deepEqual(validateQualificationAlgorithm(fixture()), []);
+});
+
+test("wykrywa powtórzone identyfikatory pytań", () => {
+  const value = fixture();
+  value.questions.push({ ...value.questions[0] });
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "duplicate-question-id"));
+});
+
+test("wykrywa puste treści pytania", () => {
+  const value = fixture();
+  value.questions[0].text = " ";
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "empty-question-text"));
+});
+
+test("wykrywa brak pytania nadrzędnego", () => {
+  const value = fixture();
+  value.questions[1].showWhen.questionId = "missing";
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "missing-parent-question"));
+});
+
+test("wykrywa cykliczne zależności pytań", () => {
+  const value = fixture();
+  value.questions[0].showWhen = { questionId: "child", answer: "yes" };
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "cyclic-question-dependency"));
+});
+
+test("wykrywa powtórzone identyfikatory reguł", () => {
+  const value = fixture();
+  value.rules.push({ ...value.rules[0] });
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "duplicate-rule-id"));
+});
+
+test("wykrywa odwołanie reguły do nieistniejącego pytania", () => {
+  const value = fixture();
+  value.rules[0].when[0].questionId = "missing";
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "unknown-rule-question"));
+});
+
+test("wykrywa regułę bez warunków", () => {
+  const value = fixture();
+  value.rules[0].when = [];
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "empty-rule-conditions"));
+});
+
+test("wykrywa brak uzasadnienia i źródła reguły", () => {
+  const value = fixture();
+  value.rules[0].explanation = "";
+  value.rules[0].source = "";
+  const codes = validateQualificationAlgorithm(value).map((issue) => issue.code);
+  assert.ok(codes.includes("empty-rule-explanation"));
+  assert.ok(codes.includes("empty-rule-source"));
+});
+
+test("wymaga daty weryfikacji, checklisty i źródeł", () => {
+  const value = fixture();
+  value.checkedAt = "29-11-2026";
+  value.alwaysVerify = [];
+  value.sources = [];
+  const codes = validateQualificationAlgorithm(value).map((issue) => issue.code);
+  assert.ok(codes.includes("invalid-review-date"));
+  assert.ok(codes.includes("missing-verification-checklist"));
+  assert.ok(codes.includes("missing-source-metadata"));
+});
