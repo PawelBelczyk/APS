@@ -229,6 +229,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["WZW B — Euvax B 20 µg", "HBVaxPro 10 µg/ml"],
       },
+      {
+        label: "Polska Grupa Ekspertów HBV — zalecenia 2026",
+        url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13559702/",
+        sections: ["szczepienia dorosłych z zaawansowaną PChN", "monitorowanie anti-HBs i dawki przypominające"],
+      },
     ],
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
