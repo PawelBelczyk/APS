@@ -79,7 +79,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           showWhen: { questionId: "prior-ppsv23", answer: "yes" },
         },
         {
-          id: "interval-5y-pneumo", evidenceRequirement: "documented" as const,
+          id: "interval-5y-pneumo", required: false, evidenceRequirement: "documented" as const,
           text: "Jeśli pacjent otrzymał zarówno PCV13, jak i PPSV23: czy od ostatniej dawki pneumokokowej minęło co najmniej 5 lat?",
           purpose: "U osób po pełnym schemacie PCV13 + PPSV23 można rozważyć dodatkową dawkę PCV20 po co najmniej 5 latach; decyzja jest indywidualna i nie oznacza rutynowego doszczepiania.",
           showWhen: { questionId: "prior-ppsv23", answer: "yes" },
