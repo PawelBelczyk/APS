@@ -37,6 +37,7 @@ test("HBVaxPro 10 microgram adult pathway has its own dose and 0-1-2-12 schedule
   assert.equal(algorithm.product, "HBVaxPro 10 µg/ml");
   assert.equal(algorithm.productId, "hbvaxpro-eu-1-01-183-013");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("10 µg w 1 ml")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.questions.some((item) => item.id === "hepatitis-b-hbvaxpro-10-adults-latex-allergy"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po szczepieniu inną")));
