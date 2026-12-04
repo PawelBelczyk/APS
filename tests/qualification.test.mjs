@@ -400,6 +400,7 @@ test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "covid19-adults");
   assert.ok(algorithm, "brak algorytmu COVID-19");
   assert.match(algorithm.product, /Spikevax XFG/);
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Sam brak dodatkowego czynnika ryzyka nie wyklucza osoby uprawnionej")));
   const questionIds = new Set(algorithm.questions.map((question) => question.id));
   for (const id of [
     "covid-adult-18-plus",
