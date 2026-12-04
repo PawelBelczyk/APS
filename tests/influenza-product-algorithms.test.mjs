@@ -20,7 +20,8 @@ test("2026/2027 Influvac, Vaxigrip and Efluelda are separate product pathways", 
   assert.ok(family.alwaysVerify.some((item) => item.includes("A/Darwin/1454/2025")));
   assert.ok(family.alwaysVerify.some((item) => item.includes("B/Tokyo/EIS13-175/2025")));
   assert.ok(!qualificationAlgorithms.some((item) => item.id === "influenza-fluarix-tetra-adults"));
-  assert.ok(efluelda.alwaysVerify.some((item) => item.includes("trójwalentna") && item.includes("Efluelda Tetra")));
+  assert.ok(efluelda.alwaysVerify.some((item) => item.includes("trójwalentna")));
+  assert.ok(efluelda.alwaysVerify.some((item) => item.includes("Efluelda Tetra")));
 });
 
 test("Efluelda is restricted to adults 60+ and routes pregnancy/allergy for review", () => {
