@@ -91,7 +91,14 @@ export function evaluateAlgorithm(
   const visibleQuestionIds = new Set(visibleQuestions.map((question) => question.id));
 
   const unansweredRequiredQuestions = visibleQuestions
-    .filter((question) => question.required !== false && (!answers[question.id] || answers[question.id] === "unknown"))
+    .filter((question) => {
+      const answer = answers[question.id];
+      const isValidAnswer = answer === "yes" || answer === "no" || answer === "unknown";
+      const requiredAnswerMissing = question.required !== false && answer !== "yes" && answer !== "no";
+      // Runtime guard: persisted or imported data can bypass TypeScript's static union.
+      // An invalid value must never count as a completed safety-screening answer.
+      return requiredAnswerMissing || (answer !== undefined && !isValidAnswer);
+    })
     .map((question) => question.id);
 
   const matchedRules = algorithm.rules.filter((rule) =>
