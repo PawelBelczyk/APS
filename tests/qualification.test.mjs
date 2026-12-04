@@ -418,6 +418,8 @@ test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
     "covid-under-18",
     "covid-already-vaccinated-this-season",
     "covid-severe-immunodeficiency-review",
+    "covid-risk-group-indication",
+    "covid-no-risk-group-not-excluded",
     "covid-myocarditis-after-dose",
     "covid-product-not-confirmed",
   ]) {
@@ -1105,6 +1107,11 @@ test("COVID-19 jawnie rozpoznaje grupy szczególnie wskazane i nie koduje niepot
     answers["covid-product-confirmed"] = "yes";
     return answers;
   };
+
+  const noRisk = base();
+  const noRiskResult = evaluateAlgorithm(algorithm, noRisk);
+  assert.equal(noRiskResult.outcome, "proceed_to_full_assessment");
+  assert.ok(noRiskResult.matchedRuleIds.includes("covid-no-risk-group-not-excluded"));
 
   for (const [questionId, ruleId] of [
     ["covid-risk-group", "covid-risk-group-indication"],
