@@ -153,6 +153,7 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
     "Schemat przyspieszony: 0, 1, 2 miesiące; zalecana czwarta dawka po 12 miesiącach od pierwszej.",
     "Wyjątkowo u dorosłych, np. przed podróżą, gdy cyklu nie można przeprowadzić w schemacie 0, 1, 6: dawki w dniach 0, 7 i 21 oraz zalecana czwarta dawka po 12 miesiącach.",
     "Niewydolność nerek/hemodializa od 16 lat: cztery podwójne dawki 2 × 20 µg w miesiącach 0, 1, 2 i 6; modyfikować według anty-HBs, poziom ochronny ≥10 mIU/ml.",
+    "W zaawansowanej PChN/dializoterapii oznacz anty-HBs 1–2 miesiące po ostatniej dawce całego schematu. Przy wyniku <10 j.m./l Kalendarz szczepień dorosłych NIZP PZH 2026 zaleca powtórzenie całego cyklu; przy wyniku >10 j.m./l kontroluj co 6–12 miesięcy, a po spadku <10 j.m./l podaj dawkę przypominającą i ponownie oceń anty-HBs po 1–2 miesiącach.",
     "U osób immunokompetentnych z prawidłową odpowiedzią po pełnym cyklu rutynowa dawka przypominająca nie jest obecnie wskazana. U osób z obniżoną odpornością, w tym dializowanych i HIV+, monitorować anty-HBs co 6–12 miesięcy i podawać dawki przypominające dla utrzymania ≥10 mIU/ml.",
     "Engerix B może dokończyć cykl rozpoczęty szczepionką osoczową lub inną rekombinowaną przeciw HBV; zawsze sprawdź wcześniejsze dawki i odstępy.",
     "Przeciwwskazania: nadwrażliwość na składnik szczepionki lub objawy nadwrażliwości po poprzedniej dawce Engerix B.",
@@ -167,6 +168,7 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
   sources: [
     { label: "URPL — ChPL Engerix B 20 µg, produkt 19604", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19604/characteristic", sections: ["4.1–4.6", "5.1", "6.4–6.6"] },
     { label: "NIZP PZH — Szczepienia.Info", url: "https://szczepienia.pzh.gov.pl/", sections: ["WZW B — wskazania i zalecenia"] },
+    { label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["Pacjenci z przewlekłą chorobą nerek — schematy Engerix B/Euvax B i monitorowanie anty-HBs"] },
   ],
   learningPoints: [
     "Engerix B 20 µg ma standardowy schemat 0–1–6 miesięcy; dwa przyspieszone warianty mają różne terminy i wymagania dotyczące czwartej dawki.",
@@ -250,6 +252,7 @@ export const twinrixAdultAlgorithm: QualificationAlgorithm = {
     { label: "GSK Polska — ChPL Twinrix Adult, aktualizacja 04.08.2026", url: "https://pl.gsk.com/media/p5mnk1z3/twinrix-adult-druki-pl-h-0112-29_07_2026.pdf", sections: ["4.1–4.6", "5.1", "6.1–6.6"] },
     { label: "EMA — Twinrix Adult, informacja o produkcie", url: "https://www.ema.europa.eu/pl/documents/product-information/twinrix-adult-epar-product-information_pl.pdf", sections: ["ChPL"] },
     { label: "NIZP PZH — lista szczepionek i ChPL", url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/", sections: ["WZW A", "WZW B", "Twinrix Adult"] },
+    { label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)", url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf", sections: ["Pacjenci z przewlekłą chorobą nerek — monitorowanie anty-HBs"] },
   ],
   learningPoints: [
     "Twinrix Adult łączy inaktywowany HAV i rekombinowany antygen HBsAg; jest przeznaczony dla osób narażonych na oba wirusy.",
