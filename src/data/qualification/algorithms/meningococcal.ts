@@ -216,7 +216,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         label: "NIZP PZH — Kalendarz szczepień dorosłych, wydanie 3 (2026)",
         url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowia_wyd_3_-poprawiony.pdf",
-        sections: ["Pacjenci z asplenią lub dysfunkcją śledziony — MenB booster po roku, następnie co 2–3 lata; MenACWY 2 dawki w odstępie 8 tygodni i booster co 5 lat", "Pacjenci z przewlekłą chorobą wątroby — schematy MenB i dawki przypominające"],
+        sections: ["Pacjenci z asplenią lub dysfunkcją śledziony — MenACWY 2 dawki w odstępie 8 tygodni i booster co 5 lat; dawki przypominające MenB wymagają indywidualnego planu specjalistycznego", "Pacjenci z przewlekłą chorobą wątroby — schematy MenB i dawki przypominające"],
       },
       {
         label: "NIZP PZH — MenB: schematy i dawki przypominające",
