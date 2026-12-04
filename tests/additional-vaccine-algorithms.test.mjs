@@ -356,6 +356,8 @@ test("Twinrix Adult is registered with product-specific schedules and scope", ()
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("12 miesiąc")));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-pep"));
+  assert.ok(algorithm.questions.some((item) => item.id === "twinrix-renal-dialysis"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("eGFR <30 ml/min")));
   assert.ok(algorithm.questions.some((item) => item.id === "twinrix-allergy-neomycin"));
 });
 
@@ -366,6 +368,7 @@ test("Twinrix Adult screening routes product-specific risks safely", () => {
     ["twinrix-acute-fever", "yes", "defer_and_reassess"],
     ["twinrix-pregnancy", "yes", "medical_review"],
     ["twinrix-immunocompromise", "yes", "medical_review"],
+    ["twinrix-renal-dialysis", "yes", "medical_review"],
     ["twinrix-pep", "yes", "medical_review"],
     ["twinrix-prior-vaccine", "yes", "verify_eligibility"],
     ["twinrix-hav-hbv-serology", "yes", "verify_eligibility"],
@@ -388,6 +391,8 @@ test("Havrix Adult is a product-specific hepatitis A pathway", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("do 5 lat")));
   assert.ok(algorithm.questions.some((item) => item.id === "havrix-exposure"));
+  assert.ok(algorithm.questions.some((item) => item.id === "havrix-pku"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("166 mikrogramów fenyloalaniny")));
   assert.ok(algorithm.questions.some((item) => item.id === "havrix-component-allergy"));
 });
 
@@ -395,6 +400,7 @@ test("Havrix Adult screening applies HAV-specific escalation rules", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-adults");
   const cases = [
     ["havrix-component-allergy", "yes", "do_not_vaccinate"],
+    ["havrix-pku", "yes", "medical_review"],
     ["havrix-immunocompromise", "yes", "medical_review"],
     ["havrix-pregnancy", "yes", "medical_review"],
     ["havrix-breastfeeding", "yes", "medical_review"],
@@ -417,6 +423,8 @@ test("Engerix B adult pathway includes standard, accelerated and dialysis schedu
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 miesiące")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 7 i 21")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("podwójne dawki")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6 miesięcy")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("1–2 miesiące po ostatniej dawce")));
   assert.ok(algorithm.questions.some((item) => item.id === "engerix-exposure"));
 });
 
