@@ -31,7 +31,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-severe-immunodeficiency", evidenceRequirement: "patient_reported_allowed" as const,
+        id: "covid-severe-immunodeficiency", evidenceRequirement: "documented" as const,
         text: "Czy pacjent ma ciężki niedobór odporności potwierdzony przez lekarza?",
         purpose: "Nie utożsamiaj każdego leczenia immunosupresyjnego z ciężkim niedoborem odporności. W sezonie 2026/2027 dodatkową dawkę po co najmniej 2 miesiącach od poprzedniej może zlecić wyłącznie lekarz.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
