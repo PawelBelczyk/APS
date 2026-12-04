@@ -104,6 +104,7 @@ test("Stamaril adult pathway verifies site documentation, certificate timing and
   assert.equal(algorithm.questions.filter((item) => item.id === "pregnancy").length, 1);
   assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy"), false);
   assert.equal(algorithm.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy-plans"), true);
   assert.equal(algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie wymagają rutynowego odstępu")));
   const cases = [
@@ -115,6 +116,7 @@ test("Stamaril adult pathway verifies site documentation, certificate timing and
     ["stamaril-bleeding-risk", "yes", "verify_eligibility"],
     ["stamaril-prior-dose", "yes", "verify_eligibility"],
     ["pregnancy", "yes", "medical_review"],
+    ["stamaril-pregnancy-plans", "yes", "defer_and_reassess"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
     assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
