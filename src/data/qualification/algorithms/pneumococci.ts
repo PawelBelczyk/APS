@@ -32,8 +32,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
-          purpose: "To grupa, w której wybrane rekomendacje eksperckie dopuszczają krótszy odstęp 8 tygodni po wcześniejszym PCV13 lub PPSV23 przed PCV20/PCV21. Samo przeszczepienie narządu bez potwierdzonego niedoboru odporności nie skraca automatycznie odstępu; po HSCT obowiązuje odrębny schemat.",
+          text: "Czy pacjent ma niedobór odporności (np. HIV, przewlekłą niewydolność nerek, brak śledziony, nowotwór układu krwiotwórczego lub otrzymuje leczenie immunosupresyjne), implant ślimakowy albo wyciek płynu mózgowo-rdzeniowego?",
+          purpose: "To wybrane grupy wysokiego ryzyka, w których rekomendacje eksperckie mogą dopuszczać krótszy odstęp 8 tygodni po wcześniejszym PCV13 lub PPSV23 przed PCV20/PCV21. Zweryfikuj konkretną chorobę i dokumentację; samo przeszczepienie narządu bez potwierdzonego niedoboru odporności nie skraca automatycznie odstępu. Po HSCT obowiązuje odrębny schemat.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
