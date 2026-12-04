@@ -147,6 +147,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       ],
       alwaysVerify: [
         "Aktualna polska ChPL Abrysvo, zwłaszcza punkty 4.1, 4.2, 4.4 i 6.6.",
+        "Schemat dorosłych i ciąży: pojedyncza dawka 0,5 ml domięśniowo; ChPL nie ustala potrzeby rutynowego ponownego szczepienia.",
         "Wskazanie dorosłego vs szczepienie w ciąży — to odrębne ścieżki.",
         "Aktualny tydzień ciąży, sezonowość oraz odstęp co najmniej 2 tygodni między Tdap i Abrysvo; wyjątek jednoczasowego podania wymaga indywidualnej decyzji lekarza.",
         "Małopłytkowość/zaburzenia krzepnięcia przy podaniu domięśniowym.",
