@@ -198,7 +198,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
             { questionId: "interval-8w-pneumo", answer: "yes" },
           ],
           outcome: "verify_eligibility",
-          explanation: "Dotyczy wyłącznie schematu PCV13 → PPSV23 u osoby w wieku 19–49 lat z grupy ryzyka — PSO 2027 przewiduje w nim odstęp co najmniej 8 tygodni. W ogólnym algorytmie wybierz ścieżkę produktu PPSV23 i zweryfikuj historię; nie stosuj tego odstępu do PCV20/PCV21."
+          explanation: "Dotyczy wyłącznie schematu PCV13 → PPSV23 u osoby w wieku 19–49 lat z grupy ryzyka — PSO 2027 przewiduje w nim odstęp co najmniej 8 tygodni. W ogólnym algorytmie wybierz ścieżkę produktu PPSV23 i zweryfikuj historię; nie stosuj tego odstępu do PCV20/PCV21.",
           source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
 
         },
