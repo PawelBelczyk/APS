@@ -235,6 +235,11 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13559702/",
         sections: ["szczepienia dorosłych z zaawansowaną PChN", "monitorowanie anti-HBs i dawki przypominające"],
       },
+      {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych 2026, strona 33",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowie_wyd_3_-poprawiony.pdf#page=33",
+        sections: ["schemat Engerix B 0–1–2–6 w PChN", "schemat Euvax B 0–1–2–12", "anti-HBs <10 mIU/ml po cyklu i powtórzenie całego cyklu"],
+      },
     ],
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
@@ -258,7 +263,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
       "Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg w schemacie 0, 1, 6 miesięcy — sprawdź dokumentację.",
-      "U pacjentów z zaawansowaną PChN lub dializowanych polskie zalecenia opisują schemat czterech dawek 0, 1, 2 i 12 miesięcy. Oznacz anti-HBs 1–2 miesiące po ostatniej dawce; poziom <10 mIU/ml wymaga oceny lekarza i dalszego postępowania.",
+      "U pacjentów z zaawansowaną PChN lub dializowanych polskie zalecenia opisują schemat czterech dawek 0, 1, 2 i 12 miesięcy. Oznacz anti-HBs 1–2 miesiące po ostatniej dawce. Jeśli po pełnym cyklu poziom wynosi <10 mIU/ml, Kalendarz szczepień dorosłych NIZP PZH 2026 zaleca powtórzenie całego cyklu po ocenie klinicznej.",
       "W dializoterapii monitoruj anti-HBs co 6–12 miesięcy i rozważ dawkę przypominającą, gdy poziom spadnie poniżej 10 mIU/ml. Nie traktuj tego jako automatycznej zgody na podanie — w tej grupie użyj indywidualnej oceny.",
     ],
   }),
