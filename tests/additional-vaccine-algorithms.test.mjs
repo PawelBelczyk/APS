@@ -103,6 +103,9 @@ test("Stamaril adult pathway verifies site documentation, certificate timing and
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("YEL-AND") && item.includes("YEL-AVD")));
   assert.equal(algorithm.questions.filter((item) => item.id === "pregnancy").length, 1);
   assert.equal(algorithm.questions.some((item) => item.id === "stamaril-pregnancy"), false);
+  assert.equal(algorithm.questions.some((item) => item.id === "blood-products"), false);
+  assert.equal(algorithm.rules.some((item) => item.id === "live-vaccine-blood-products"), false);
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie wymagają rutynowego odstępu")));
   const cases = [
     ["stamaril-site-verification", "no", "verify_eligibility"],
     ["stamaril-short-window", "yes", "verify_eligibility"],
