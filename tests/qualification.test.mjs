@@ -1260,6 +1260,24 @@ test("RSV wymaga pełnoletności w aptecznej ścieżce zarówno dla Abrysvo, jak
   }
 });
 
+test("RSV rozróżnia ostrzeżenia Abrysvo, Arexvy, laktację i brak rutynowej revaccination", () => {
+  const abrysvo = qualificationAlgorithms.find((item) => item.id === "abrysvo");
+  const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
+  assert.ok(abrysvo && arexvy);
+  assert.ok(abrysvo.questions.some((item) => item.id === "abrysvo-breastfeeding"));
+  assert.ok(!abrysvo.questions.some((item) => item.id === "guillain-barre-history"));
+  assert.ok(!abrysvo.rules.some((item) => item.id === "gb-syndrome"));
+  assert.ok(arexvy.questions.some((item) => item.id === "gb-history"));
+  assert.equal(evaluateAlgorithm(abrysvo, { "adult-18-plus-rsv": "yes", "pregnant": "no", "abrysvo-age-50-plus": "yes", "abrysvo-breastfeeding": "yes" }).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(abrysvo, { "adult-18-plus-rsv": "yes", "pregnant": "no", "abrysvo-age-50-plus": "yes", "previous-dose": "yes" }).outcome, "verify_eligibility");
+  assert.equal(evaluateAlgorithm(arexvy, { "adult-18-plus-rsv": "yes", "pregnancy-arexvy": "no", "age-50-plus": "yes", "gb-history": "yes" }).outcome, "medical_review");
+  for (const algorithm of [abrysvo, arexvy]) {
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("mResvia") && item.includes("polskiej liście")));
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jednej dawce") || item.includes("Jedna dawka")));
+  }
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("kolejnych ciążach")));
+});
+
 test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako przeciwwskazania", () => {
   const abrysvo = qualificationAlgorithms.find((item) => item.id === "abrysvo");
   const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
