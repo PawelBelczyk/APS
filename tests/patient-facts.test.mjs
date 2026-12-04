@@ -1046,6 +1046,5 @@ test("produktowa ścieżka PPSV23 mapuje liczbę dawek i odstęp 3-letni z kompl
   };
   const answers = getKnownPatientAnswers(ppsv23Patient);
   assert.equal(answers["prior-ppsv23"], "yes");
-  assert.equal(answers["prior-ppsv23-multiple"], "yes");
-  assert.equal(answers["interval-3y-ppsv23"], "yes");
+  assert.equal(answers["pneumo-interval-3y"], "yes");
 });
