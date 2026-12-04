@@ -20,7 +20,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Podanie i wydanie Międzynarodowego Świadectwa Szczepienia wymagają zatwierdzonego przez WHO centrum szczepień przeciw żółtej gorączce. Algorytm nie nadaje aptece takich uprawnień.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-      ...liveVaccineSafetyQuestions,
+      ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
       {
         id: "stamaril-adult-18-plus",
         evidenceRequirement: "patient_reported_allowed",
@@ -96,7 +96,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules,
+      ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
       {
         id: "stamaril-under-18",
         when: [{ questionId: "stamaril-adult-18-plus", answer: "no" }],
@@ -197,7 +197,6 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-breastfeeding", answer: "no" },
           { questionId: "stamaril-bleeding-risk", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
-          { questionId: "blood-products", answer: "no" },
           { questionId: "recent-live-vaccine", answer: "no" },
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
@@ -221,6 +220,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Przy małopłytkowości, hemofilii lub leczeniu przeciwzakrzepowym nie podawać domięśniowo; ChPL wskazuje drogę podskórną.",
       "U osób z niedoborem odporności, HIV z zaburzeniami odporności, po tymektomii lub z chorobą grasicy wymagana jest szczególna ostrożność; określone stany są przeciwwskazaniami.",
       "Nie mieszaj Stamaril z innymi szczepionkami w jednej strzykawce; sprawdź zasady koadministracji i odstępy dla żywych szczepionek.",
+      "Nie przenoś automatycznie odstępów po immunoglobulinach/preparatach krwi wymaganych dla MMR i ospy wietrznej na szczepionkę przeciw żółtej febrze; ChPL Stamaril 4.5 nie ustanawia takiego odstępu, a wytyczne CDC wymieniają żółtą gorączkę jako wyjątek. W razie szczególnego produktu lub wątpliwości sprawdź aktualne zalecenia.",
       "Zapisz nazwę i numer serii; zapewnij gotowość do leczenia anafilaksji. Przechowywanie i rekonstytucję wykonuj zgodnie z ChPL.",
       "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji w zatwierdzonym centrum.",
     ],
@@ -239,6 +239,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         label: "WHO — International Travel and Health",
         url: "https://www.who.int/health-topics/yellow-fever",
         sections: ["country requirements", "yellow fever vaccination centres"],
+      },
+      {
+        label: "CDC — Timing and Spacing of Immunobiologics",
+        url: "https://www.cdc.gov/vaccines/hcp/imz-best-practices/timing-spacing-immunobiologics.html",
+        sections: ["Spacing of vaccines and antibody-containing products"],
       },
     ],
     learningPoints: [
