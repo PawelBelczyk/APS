@@ -246,6 +246,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         sections: ["aktualny wykaz punktów", "zasady aktualizacji wykazu"],
       },
       {
+        label: "NIZP PZH — ogólne zasady stosowania szczepionek",
+        url: "https://szczepienia.pzh.gov.pl/wszystko-o-szczepieniach/jakie-sa-ogolne-zasady-stosowania-szczepionek/",
+        sections: ["odstępy po preparatach zawierających przeciwciała", "szczepionka przeciw żółtej gorączce"],
+      },
+      {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["Żółta gorączka — Stamaril"],
