@@ -313,6 +313,46 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
     overrides.removeRuleIds.push("pneumo-high-risk-requires-product-pathway", "pneumo-prior-pcv13-interval-ok", "pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval", "pneumo-pcv13-age-50-under-12m");
     overrides.rules.push(
       {
+        id: "pneumo-pcv20-21-pcv13-50plus-12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "U osoby w wieku 50 lat i starszej po PCV13 upłynął wymagany odstęp co najmniej 12 miesięcy. Można przejść do pełnej oceny konkretnego produktu PCV20/PCV21; potwierdź dokumentację i wskazanie.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026; PSO 2027.",
+      },
+      {
+        id: "pneumo-pcv20-21-pcv13-19-49-risk-12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "U osoby w wieku 19–49 lat z czynnikiem ryzyka po PCV13 upłynął standardowy odstęp co najmniej 12 miesięcy. Przejdź do pełnej oceny produktu PCV20/PCV21 i potwierdź wskazanie.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-pcv13-19-49-no-risk-verify",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "verify_eligibility",
+        explanation: "Nie potwierdzono wskazania do szczepienia pneumokokowego u osoby w wieku 19–49 lat bez czynnika ryzyka. Zweryfikuj wskazanie przed wyborem PCV20/PCV21.",
+        source: "PSO 2027; Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
         id: "pneumo-pcv20-21-pcv13-50plus-8w-review",
         when: [
           { questionId: "prior-pcv13", answer: "yes" },
@@ -543,6 +583,61 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
       showWhen: { questionId: "prior-ppsv23", answer: "yes" },
     });
     overrides.rules.push(
+      {
+        id: "pneumo-ppsv23-after-pcv13-50plus-12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "U osoby w wieku 50 lat i starszej po PCV13 upłynął wymagany odstęp co najmniej 12 miesięcy przed rozważeniem PPSV23. Potwierdź wskazanie i dokumentację.",
+        source: "PSO 2027, część II.B.",
+      },
+      {
+        id: "pneumo-ppsv23-after-pcv13-19-49-risk-12m",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "U osoby w wieku 19–49 lat z grupy ryzyka po PCV13 upłynął odstęp co najmniej 12 miesięcy. Przejdź do pełnej oceny PPSV23 zgodnie z PSO 2027.",
+        source: "PSO 2027, część II.B.",
+      },
+      {
+        id: "pneumo-ppsv23-after-pcv13-19-49-risk-8w",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "PSO 2027 przewiduje minimalny odstęp 8 tygodni między PCV13 a PPSV23 u dorosłych w wieku 19–49 lat z grupy ryzyka. Potwierdź dokładną datę, wskazanie i dokumentację.",
+        source: "PSO 2027, część II.B.",
+      },
+      {
+        id: "pneumo-ppsv23-after-pcv13-19-49-no-risk-verify",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "prior-ppsv23", answer: "no" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "verify_eligibility",
+        explanation: "Nie potwierdzono wskazania do szczepienia pneumokokowego u osoby w wieku 19–49 lat bez czynnika ryzyka. Zweryfikuj wskazanie przed rozważeniem PPSV23.",
+        source: "PSO 2027, część II.B.",
+      },
       {
         id: "pneumo-ppsv23-pcv13-50plus-8w-review",
         when: [
