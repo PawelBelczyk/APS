@@ -3,8 +3,9 @@ import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSa
 
 /**
  * Stamaril product-specific pathway.
- * Administration and International Certificate issuance require a WHO-approved
- * yellow-fever vaccination centre; a pharmacy listing alone does not grant that status.
+ * The SmPC retains legacy WHO-centre wording. The pathway requires verification
+ * of current Polish GIS information and the site's ability to document vaccination
+ * in the International Certificate; it does not infer a separate WHO accreditation.
  */
 export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
   {
@@ -17,10 +18,10 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     version: "1.0.0",
     checkedAt: "2026-12-01",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Podanie i wydanie Międzynarodowego Świadectwa Szczepienia wymagają zatwierdzonego przez WHO centrum szczepień przeciw żółtej gorączce. Algorytm nie nadaje aptece takich uprawnień.",
+    indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Przed użyciem należy zweryfikować aktualne wymagania GIS, kompetencje personelu i możliwość prawidłowego udokumentowania szczepienia w Międzynarodowej Książeczce Szczepień. Algorytm nie nadaje punktowi żadnych uprawnień.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-      ...liveVaccineSafetyQuestions,
+      ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
       {
         id: "stamaril-adult-18-plus",
         evidenceRequirement: "patient_reported_allowed",
@@ -34,10 +35,16 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "Ustal wszystkie kraje, regiony, tranzyty, daty i charakter pobytu. Rozróżnij realne ryzyko transmisji od samego wymogu administracyjnego.",
       },
       {
-        id: "stamaril-authorized-centre",
+        id: "stamaril-site-verification",
         evidenceRequirement: "documented",
-        text: "Czy szczepienie ma być wykonane w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO, które może wystawić Międzynarodowe Świadectwo Szczepienia?",
-        purpose: "ChPL wymaga podania w centrum zatwierdzonym przez WHO przez przeszkolony personel oraz odnotowania szczepienia w Międzynarodowej Książeczce Szczepień. Sama umowa apteki z NFZ nie potwierdza tego uprawnienia.",
+        text: "Czy szczepienie będzie wykonane w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO, zgodnie z pkt 4.1 ChPL Stamaril?",
+        purpose: "Potwierdź formalny status centrum zatwierdzonego przez WHO, kompetencje personelu i możliwość prawidłowego wystawienia MKSz. Sama zdolność techniczna punktu lub wpis w wykazie GIS nie zastępuje wymogu ChPL.",
+      },
+      {
+        id: "stamaril-pregnancy-plans",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka planuje ciążę w ciągu miesiąca po szczepieniu?",
+        purpose: "Po podaniu Stamaril należy unikać zajścia w ciążę przez miesiąc. Uwzględnij termin planowania ciąży w indywidualnej ocenie ryzyka i korzyści.",
       },
       {
         id: "stamaril-short-window",
@@ -75,13 +82,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
         purpose: "Nasadki ampułko-strzykawek zawierają pochodną naturalnej gumy lateksowej, która może wywołać reakcję alergiczną.",
       },
-      {
-        id: "stamaril-pregnancy",
-        evidenceRequirement: "patient_reported_allowed",
-        text: "Czy pacjentka jest w ciąży lub może być w ciąży?",
-        purpose: "Stamaril, jako żywa szczepionka, nie powinien być podawany w ciąży, chyba że jest to bezwzględnie konieczne po ocenie ryzyka i korzyści.",
-      },
-      {
+       {
         id: "stamaril-breastfeeding",
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy pacjentka karmi piersią?",
@@ -96,7 +97,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     rules: [
       ...commonRules,
-      ...liveVaccineSafetyRules,
+      ...liveVaccineSafetyRules.filter((rule) => !["live-vaccine-pregnancy", "live-vaccine-blood-products"].includes(rule.id)),
       {
         id: "stamaril-under-18",
         when: [{ questionId: "stamaril-adult-18-plus", answer: "no" }],
@@ -112,11 +113,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Stamaril 4.1; WHO International Travel and Health.",
       },
       {
-        id: "stamaril-not-authorized-centre",
-        when: [{ questionId: "stamaril-authorized-centre", answer: "no" }],
+        id: "stamaril-site-not-verified",
+        when: [{ questionId: "stamaril-site-verification", answer: "no" }],
         outcome: "medical_review",
-        explanation: "Nie wykonuj szczepienia ani nie wystawiaj certyfikatu w punkcie, który nie jest zatwierdzonym przez WHO centrum szczepień przeciw żółtej gorączce. Skieruj pacjenta do uprawnionego centrum.",
-        source: "ChPL Stamaril 4.1.",
+        explanation: "Nie wykonuj szczepienia w punkcie, którego status centrum zatwierdzonego przez WHO nie został potwierdzony. ChPL Stamaril 4.1 wymaga podania w takim centrum przez wykwalifikowany i przeszkolony personel oraz prawidłowego wpisu do MKSz. Skieruj pacjenta do zatwierdzonego centrum.",
+        source: "ChPL Stamaril 4.1; GIS — wykaz punktów szczepień przeciw żółtej gorączce; Międzynarodowe Przepisy Zdrowotne (IHR).",
       },
       {
         id: "stamaril-short-window",
@@ -161,6 +162,13 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Stamaril 4.4.",
       },
       {
+        id: "stamaril-pregnancy-plans",
+        when: [{ questionId: "stamaril-pregnancy-plans", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Po szczepieniu Stamaril należy unikać zajścia w ciążę przez miesiąc. Omów przełożenie szczepienia lub planowania ciąży i ponownie oceń rzeczywiste ryzyko podróży oraz korzyści.",
+        source: "Polska ChPL Stamaril, punkt 4.6.",
+      },
+      {
         id: "stamaril-pregnancy",
         when: [{ questionId: "pregnancy", answer: "yes" }],
         outcome: "medical_review",
@@ -186,7 +194,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         when: [
           { questionId: "stamaril-adult-18-plus", answer: "yes" },
           { questionId: "stamaril-indication", answer: "yes" },
-          { questionId: "stamaril-authorized-centre", answer: "yes" },
+          { questionId: "stamaril-site-verification", answer: "yes" },
           { questionId: "stamaril-short-window", answer: "no" },
           { questionId: "stamaril-prior-dose", answer: "no" },
           { questionId: "stamaril-age-60", answer: "no" },
@@ -194,10 +202,10 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-egg-allergy", answer: "no" },
           { questionId: "stamaril-latex-allergy", answer: "no" },
           { questionId: "pregnancy", answer: "no" },
+          { questionId: "stamaril-pregnancy-plans", answer: "no" },
           { questionId: "stamaril-breastfeeding", answer: "no" },
           { questionId: "stamaril-bleeding-risk", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
-          { questionId: "blood-products", answer: "no" },
           { questionId: "recent-live-vaccine", answer: "no" },
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
@@ -213,7 +221,8 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Stamaril jest żywą szczepionką 17D-204; dawka po rekonstytucji: 0,5 ml.",
       "Dorośli: jedna dawka podstawowa; podać co najmniej 10 dni przed przyjazdem do obszaru ryzyka.",
       "Certyfikat po pierwszej dawce staje się ważny po 10 dniach; zgodnie z IHR jest co do zasady ważny dożywotnio. Nie powtarzaj dawki rutynowo bez wskazania.",
-      "Szczepienie i wpis do Międzynarodowej Książeczki Szczepień wykonuje zatwierdzonego przez WHO centrum szczepień przeciw żółtej gorączce; algorytm nie przyznaje uprawnień punktowi.",
+      "ChPL Stamaril pkt 4.1 wymaga podania szczepionki w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO przez wykwalifikowany i przeszkolony personel. Przed szczepieniem potwierdź status centrum oraz możliwość wystawienia Międzynarodowego Świadectwa Szczepienia; nie uznawaj samej zdolności technicznej apteki za wystarczającą.",
+      "Preparaty krwi i immunoglobuliny nie wymagają rutynowego odstępu przed ani po szczepieniu przeciw żółtej gorączce; nie przenoś na Stamaril odstępów stosowanych dla MMR i ospy wietrznej. Przy szczególnych sytuacjach sprawdź aktualną ChPL i zalecenia.",
       "U osób ≥60 lat zwiększone jest ryzyko YEL-AND i YEL-AVD; szczepić tylko przy znaczącym i nieuniknionym ryzyku transmisji.",
       "Przeciwwskazania obejmują nadwrażliwość na składniki/jaja/białka kurze, ciężką reakcję po poprzedniej dawce, niedobory odporności, zaburzenia grasicy/tymektomię i umiarkowaną lub ciężką ostrą chorobę gorączkową.",
       "Ciąża i karmienie piersią: unikać, chyba że szczepienie jest bezwzględnie konieczne po ocenie ryzyka/korzyści; w razie konieczności w laktacji ChPL zaleca przerwanie karmienia przez co najmniej 2 tygodnie.",
@@ -221,14 +230,25 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Przy małopłytkowości, hemofilii lub leczeniu przeciwzakrzepowym nie podawać domięśniowo; ChPL wskazuje drogę podskórną.",
       "U osób z niedoborem odporności, HIV z zaburzeniami odporności, po tymektomii lub z chorobą grasicy wymagana jest szczególna ostrożność; określone stany są przeciwwskazaniami.",
       "Nie mieszaj Stamaril z innymi szczepionkami w jednej strzykawce; sprawdź zasady koadministracji i odstępy dla żywych szczepionek.",
+      "Przed szczepieniem poinformuj pacjenta o objawach alarmowych YEL-AND i YEL-AVD oraz o konieczności pilnej pomocy medycznej przy ich wystąpieniu. YEL-AND może obejmować wysoką gorączkę z bólem głowy, splątanie, senność, drgawki, ogniskowe objawy neurologiczne lub osłabienie kończyn; większość zgłoszonych przypadków rozpoczynała się w ciągu 30 dni. YEL-AVD może początkowo przypominać infekcję (gorączka, bóle mięśni, zmęczenie, ból głowy, niedociśnienie), a następnie szybko prowadzić do żółtaczki i niewydolności wielonarządowej; większość zgłoszonych przypadków rozpoczynała się w ciągu 10 dni.",
       "Zapisz nazwę i numer serii; zapewnij gotowość do leczenia anafilaksji. Przechowywanie i rekonstytucję wykonuj zgodnie z ChPL.",
-      "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji w zatwierdzonym centrum.",
+      "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji przez uprawniony personel w punkcie spełniającym aktualne wymagania organizacyjne i dokumentacyjne.",
     ],
     sources: [
       {
         label: "URPL — ChPL Stamaril, produkt 6380",
         url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/6380/characteristic",
         sections: ["4.1–4.6", "6.4–6.6"],
+      },
+      {
+        label: "GIS — punkty szczepień przeciw żółtej gorączce",
+        url: "https://www.gov.pl/web/gis/punkty-szczepien-w-ktorych-wykonywane-sa-szczepienia-przeciw-zoltej-goraczce",
+        sections: ["aktualny wykaz punktów", "zasady aktualizacji wykazu"],
+      },
+      {
+        label: "NIZP PZH — ogólne zasady stosowania szczepionek",
+        url: "https://szczepienia.pzh.gov.pl/wszystko-o-szczepieniach/jakie-sa-ogolne-zasady-stosowania-szczepionek/",
+        sections: ["odstępy po preparatach zawierających przeciwciała", "szczepionka przeciw żółtej gorączce"],
       },
       {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
@@ -245,7 +265,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Stamaril jest żywą szczepionką; nie łącz go z innymi szczepionkami bez sprawdzenia aktualnych odstępów i zasad koadministracji.",
       "Certyfikat IHR po dawce podstawowej jest ważny po 10 dniach i co do zasady dożywotnio.",
       "Wiek ≥60 lat, choroby grasicy, niedobory odporności i alergia na jaja wymagają szczególnej oceny lub stanowią przeciwwskazania.",
-      "Szczepienie przeciw żółtej gorączce wymaga zatwierdzonego przez WHO centrum; nie każda apteka może je wykonać ani wystawić certyfikat.",
+      "Przed wykonaniem szczepienia sprawdź aktualne wymagania GIS, kompetencje personelu i prawidłową ścieżkę dokumentacji MKSz; nie utożsamiaj automatycznie historycznego zapisu ChPL o zatwierdzeniu WHO z odrębnym polskim certyfikatem.",
     ],
   },
 ];
