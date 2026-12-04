@@ -152,6 +152,7 @@ test("MenQuadfi and Menveo have separate MenACWY product schedules", () => {
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("miesiąc przed ryzykiem ekspozycji")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("56–65 lat")));
   assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("MenACWY co 3–5 lat")));
+  assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("MenA") && item.includes("ponad roku")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("MenACWY co 3–5 lat")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("serogrupy A") && item.includes("około roku")));
   for (const algorithm of [menquadfi, menveo]) {
