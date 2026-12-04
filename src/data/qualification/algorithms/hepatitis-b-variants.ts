@@ -18,6 +18,7 @@ type HepatitisBProduct = {
   excludeRuleIds?: string[];
   extraQuestions?: QualificationAlgorithm["questions"];
   extraRules?: QualificationAlgorithm["rules"];
+  extraSources?: QualificationAlgorithm["sources"];
 };
 
 function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorithm {
@@ -237,11 +238,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13559702/",
         sections: ["szczepienia dorosłych z zaawansowaną PChN", "monitorowanie anti-HBs i dawki przypominające"],
       },
-      {
-        label: "NIZP PZH — Kalendarz szczepień dorosłych 2026, strona 33",
-        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowie_wyd_3_-poprawiony.pdf#page=33",
-        sections: ["schemat Engerix B 0–1–2–6 w PChN", "schemat Euvax B 0–1–2–12", "anti-HBs <10 mIU/ml po cyklu i powtórzenie całego cyklu"],
-      },
+      ...(config.extraSources ?? []),
     ],
     learningPoints: [
       "Euvax B 20 µg i HBVaxPro 10 µg/ml mają odrębne ChPL i nie należy automatycznie przenosić szczegółów z Engerix B.",
@@ -256,6 +253,13 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     id: "hepatitis-b-euvax-b-20-adults",
     product: "Euvax B 20 µg",
     productId: "euvax-b-20-3071",
+    extraSources: [
+      {
+        label: "NIZP PZH — Kalendarz szczepień dorosłych 2026, strona 33",
+        url: "https://szczepienia.pzh.gov.pl/wp-content/uploads/2026/01/szczepienia_ochrona-zdrowie_wyd_3_-poprawiony.pdf#page=33",
+        sections: ["Euvax B 0–1–2–12 w zaawansowanej PChN", "anti-HBs <10 mIU/ml po cyklu i powtórzenie całego cyklu"],
+      },
+    ],
     dose: "20 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy",
     accelerated: "Schemat przyspieszony: 0, 1, 2 i 12 miesięcy; dawka czwarta po 12 miesiącach od pierwszej.",
