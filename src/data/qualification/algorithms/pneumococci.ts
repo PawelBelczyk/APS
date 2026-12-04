@@ -7,8 +7,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
       productId: "pneumococci-adult-product-family",
       vaccine: "Pneumokoki — dorośli",
       product: "PCV20 / PCV21 / PCV13 / PPSV23",
-      version: "0.2.0",
-      checkedAt: "2026-11-29",
+      version: "0.3.0",
+      checkedAt: "2026-12-04",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Pneumokoki przenoszą się drogą kropelkową i mogą powodować zakażenia nieinwazyjne (np. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (np. sepsę i zapalenie opon mózgowo-rdzeniowych). Ryzyko ciężkiego przebiegu rośnie u seniorów i osób z chorobami przewlekłymi lub zaburzeniami odporności. PSO 2027 zaleca szczepienie dorosłych po ukończeniu 50 lat oraz osób po ukończeniu 19 lat z grup ryzyka. Wybór preparatu i dalszych dawek zależy od wieku, historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
       questions: [
@@ -32,8 +32,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         },
         {
           id: "high-risk-pneumo", evidenceRequirement: "documented" as const,
-          text: "Czy pacjent ma niedobór odporności, przeszczepienie narządu, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
-          purpose: "To dodatkowe informacje kliniczne wymagające dokładnej oceny, zwłaszcza przy zaburzeniach odporności, przeszczepieniu, implancie ślimakowym lub wycieku PMR. Nie skracaj odstępów poniżej minimum określonego w PSO i ChPL.",
+          text: "Czy pacjent ma niedobór odporności, implant ślimakowy lub wyciek płynu mózgowo-rdzeniowego?",
+          purpose: "To grupa, w której wybrane rekomendacje eksperckie dopuszczają krótszy odstęp 8 tygodni po wcześniejszym PCV13 lub PPSV23 przed PCV20/PCV21. Samo przeszczepienie narządu bez potwierdzonego niedoboru odporności nie skraca automatycznie odstępu; po HSCT obowiązuje odrębny schemat.",
           showWhen: { questionId: "adult-19-plus", answer: "yes" },
         },
         {
@@ -63,7 +63,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
-          purpose: "Po PPSV23 kolejną decyzję podejmuje się z uwzględnieniem odstępu co najmniej 12 miesięcy oraz wieku i ryzyka. Ustal dokładną datę.",
+          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a w wybranych grupach wysokiego ryzyka po co najmniej 8 tygodniach. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -93,7 +93,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "interval-8w-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli nie minęło 12 miesięcy: czy minęło co najmniej 8 tygodni od poprzedniej dawki?",
-          purpose: "Krótszy odstęp może być rozważany wyłącznie w określonych grupach wysokiego ryzyka i zgodnie z konkretnym schematem. Nie stosuj go automatycznie.",
+          purpose: "Dla sekwencji PCV13 → PPSV23 PSO 2027 wskazuje co najmniej 8 tygodni u dorosłych z grup ryzyka. Dla PCV20/PCV21 po wcześniejszym PCV13 lub PPSV23 krótszy odstęp dotyczy tylko wybranych grup wysokiego ryzyka według rekomendacji eksperckich. Zawsze uwzględnij docelowy preparat.",
           showWhen: { questionId: "interval-12m-pneumo", answer: "no" },
         },
         {
@@ -118,6 +118,13 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           outcome: "verify_eligibility",
           explanation: "U osoby w wieku 19–49 lat nie potwierdzono czynnika ryzyka wymaganego przez zalecenia dla dorosłych. Zweryfikuj wskazanie i aktualne krajowe kryteria przed wyborem preparatu.",
           source: "PSO 2027, część II.B — zalecenia dla dorosłych",
+        },
+        {
+          id: "pneumo-risk-answer-conflict",
+          when: [{ questionId: "risk-factor-pneumo", answer: "no" }, { questionId: "high-risk-pneumo", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Odpowiedzi są niespójne: implant ślimakowy, wyciek PMR lub niedobór odporności sam w sobie może stanowić czynnik ryzyka. Zweryfikuj rozpoznanie i dokumentację przed ustaleniem wskazania oraz odstępu.",
+          source: "PSO 2027, część II.B; rekomendacje eksperckie dla dorosłych z 22.07.2026",
         },
         {
           id: "pneumo-post-transplant",
@@ -179,7 +186,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
             { questionId: "interval-8w-pneumo", answer: "yes" },
           ],
           outcome: "proceed_to_full_assessment",
-          explanation: "U osoby dorosłej w wieku 19–49 lat z grupy ryzyka PSO 2027 przewiduje schemat PCV13 + PPSV23 z odstępem co najmniej 8 tygodni. Osiągnięcie 8 tygodni pozwala przejść do pełnej oceny schematu; nie oznacza automatycznej decyzji o podaniu. Potwierdź dokładną datę, wskazanie i konkretny produkt.",
+          explanation: "W sekwencji PCV13 → PPSV23 u osoby dorosłej w wieku 19–49 lat z grupy ryzyka PSO 2027 przewiduje odstęp co najmniej 8 tygodni. Nie przenoś automatycznie tego skróconego odstępu na PCV20/PCV21; dla tych produktów obowiązują odrębne zasady zależne od wybranej grupy wysokiego ryzyka. Potwierdź dokładną datę i docelowy produkt.",
           source: "PSO 2027, część II.B — szczepienia przeciw inwazyjnym zakażeniom Streptococcus pneumoniae.",
 
         },
@@ -245,7 +252,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "Pełna historia szczepień: PCV10, PCV13, PCV15, PCV20, PCV21 i PPSV23 — nazwa preparatu, data i kolejność dawek.",
         "Dokładne czynniki ryzyka, w szczególności niedobór odporności, implant ślimakowy, wyciek PMR i przeszczepienie komórek krwiotwórczych.",
         "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
-        "Odstęp 12 miesięcy jest typowym punktem odniesienia; krótszy odstęp ≥8 tygodni dotyczy wybranych grup wysokiego ryzyka i musi wynikać z konkretnego schematu.",
+        "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych z grup ryzyka i 1 rok u osób ≥50 lat. Dla PCV20/PCV21 po wcześniejszym PCV13/PPSV23 odstęp 8 tygodni stosuj wyłącznie w wybranych grupach wysokiego ryzyka zgodnie z rekomendacją ekspercką z 22.07.2026.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
         "Aktualna polska ChPL konkretnego preparatu: punkty 4.1–4.4, 4.5, 4.8 i 6.6; dawka, droga podania, przeciwwskazania i środki ostrożności.",
         "Ostra choroba z gorączką może uzasadniać odroczenie; łagodne przeziębienie bez istotnego pogorszenia stanu nie jest automatycznym przeciwwskazaniem.",
@@ -264,7 +271,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
       ],
       sources: [
         { label: "GIS — Program Szczepień Ochronnych na 2027 rok", url: "https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2027-rok", sections: ["Część II.B — szczepienia zalecane dla dorosłych", "VII.C — skrócony kalendarz dla dorosłych"] },
-        { label: "Dziennik Urzędowy Ministra Zdrowia — PSO 2027, poz. 77 (tekst źródłowy)", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["Część II.B — pneumokoki, minimalne odstępy 8 tygodni i 1 rok", "Część VII.C — kalendarz wiekowy dorosłych"] },
+        { label: "Dziennik Urzędowy Ministra Zdrowia — PSO 2027, poz. 77 (tekst źródłowy)", url: "https://www.gov.pl/attachment/f5e1ac73-5b24-41dc-b281-1160c8db8f6d", sections: ["Część II.B — pneumokoki, minimalne odstępy 8 tygodni i 1 rok", "Część VII.C — kalendarz wiekowy dorosłych"] },
         { label: "Medycyna Praktyczna — aktualne rekomendacje szczepień dorosłych (22.07.2026)", url: "https://www.mp.pl/szczepienia/ekspert/pneumokoki_ekspert/pneumo-schemat/444326,jak-optymalnie-realizowac-profilaktyke-inwazyjnej-choroby-pneumokokowej-u-doroslych", sections: ["schematy według wcześniejszych szczepień", "odstępy między dawkami", "dostępność PCV-15 i PCV-21"] },
         { label: "NIZP PZH — Szczepionka przeciw pneumokokom, schemat u dorosłych", url: "https://szczepienia.pzh.gov.pl/szczepionki/pneumokoki/", sections: ["schemat szczepienia dorosłych", "refundacja"] },
         { label: "EMA — Prevenar 20, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.8", "6.6"] },
@@ -282,13 +289,199 @@ type PneumococcalProductConfig = {
   notes: string[];
 };
 
+type PneumococcalProductOverrides = {
+  removeRuleIds: string[];
+  questions: QualificationAlgorithm["questions"];
+  rules: QualificationAlgorithm["rules"];
+};
+
+function getPneumococcalProductOverrides(config: PneumococcalProductConfig): PneumococcalProductOverrides {
+  const overrides: PneumococcalProductOverrides = { removeRuleIds: [], questions: [], rules: [] };
+
+  if (config.productId === "prevenar20-epar" || config.productId === "capvaxive-epar") {
+    overrides.removeRuleIds.push("pneumo-prior-pcv13-risk-group-8w", "pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval");
+    overrides.rules.push(
+      {
+        id: "pneumo-pcv20-21-pcv13-8w-high-risk",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Po PCV13 można rozważyć PCV20/PCV21 po co najmniej 8 tygodniach u wybranych dorosłych w wieku 19–49 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR. Dla pozostałych osób z przewlekłymi czynnikami ryzyka wymagany jest odstęp co najmniej 12 miesięcy. Potwierdź dokumentację i wskazanie.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026; PSO 2027.",
+      },
+      {
+        id: "pneumo-pcv20-21-pcv13-8w-not-high-risk",
+        when: [
+          { questionId: "prior-pcv13", answer: "yes" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Osiągnięcie 8 tygodni po PCV13 nie wystarcza do przejścia na PCV20/PCV21 u osoby z przewlekłym czynnikiem ryzyka bez niedoboru odporności, implantu ślimakowego lub wycieku PMR. Zachowaj co najmniej 12 miesięcy.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-12m",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "yes" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Po wcześniejszym PPSV23 można rozważyć PCV20/PCV21 po co najmniej 12 miesiącach. Potwierdź datę, wiek, wskazanie i czy nie zachodzi odrębna sytuacja kliniczna.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-8w-high-risk",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "U wybranych dorosłych w wieku 19–49 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR można rozważyć PCV20/PCV21 po co najmniej 8 tygodniach od PPSV23. Potwierdź dokładne daty i wskazanie.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-50plus-under12m",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "age-50-plus-pneumo", answer: "yes" }, { questionId: "interval-12m-pneumo", answer: "no" }],
+        outcome: "defer_and_reassess",
+        explanation: "U osoby w wieku 50 lat i starszej nie upłynął wymagany odstęp 12 miesięcy od PPSV23 przed rozważeniem PCV20/PCV21.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026; PSO 2027.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-chronic-risk-under12m",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "U osoby w wieku 19–49 lat z przewlekłym czynnikiem ryzyka, ale bez niedoboru odporności, implantu ślimakowego lub wycieku PMR, po PPSV23 zachowaj co najmniej 12 miesięcy przed PCV20/PCV21.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-high-risk-under8w",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "adult-19-plus", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "no" },
+          { questionId: "risk-factor-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "no" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Po PPSV23 nie upłynął minimalny odstęp 8 tygodni wymagany nawet w wybranej grupie wysokiego ryzyka przed PCV20/PCV21.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+    );
+  }
+
+  if (config.productId === "prevenar13-epar") {
+    overrides.removeRuleIds.push(
+      "pneumo-prior-pcv13-interval-ok",
+      "pneumo-prior-pcv13-risk-group-8w",
+      "pneumo-pcv13-age-50-under-12m",
+      "pneumo-pcv13-interval-under-8w",
+      "pneumo-prior-ppsv23-interval-ok",
+      "pneumo-ppsv23-short-interval",
+    );
+    overrides.rules.push(
+      {
+        id: "pneumo-repeat-pcv13-review",
+        when: [{ questionId: "prior-pcv13", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Pacjent otrzymał już PCV13. Nie powtarzaj automatycznie tej samej szczepionki; zweryfikuj możliwość uzupełnienia schematu PCV20/PCV21 lub PPSV23 i dokładną historię dawek.",
+        source: "PSO 2027; Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv13-after-ppsv23-12m",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "prior-pcv13", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "yes" },
+        ],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Po wcześniejszym PPSV23 można rozważyć PCV13 po co najmniej 12 miesiącach, gdy w polskich warunkach PCV13 jest stosowana jako alternatywa dla PCV15 w schemacie sekwencyjnym. Preferowaną alternatywą może być PCV20/PCV21; potwierdź aktualne zalecenia i dostępność.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+      {
+        id: "pneumo-pcv13-after-ppsv23-under12m",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "prior-pcv13", answer: "no" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+        ],
+        outcome: "defer_and_reassess",
+        explanation: "Po PPSV23 nie upłynął wymagany odstęp co najmniej 12 miesięcy przed rozważeniem PCV13 jako alternatywy dla PCV15.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+      },
+    );
+  }
+
+  if (config.productId === "pneumovax-23-21888") {
+    overrides.removeRuleIds.push("pneumo-prior-ppsv23-interval-ok", "pneumo-ppsv23-short-interval");
+    overrides.questions.push({
+      id: "pneumo-interval-3y",
+      evidenceRequirement: "documented" as const,
+      text: "Czy od ostatniej dawki PPSV23 minęły co najmniej 3 lata?",
+      purpose: "ChPL Pneumovax 23 nie zaleca powtórnego szczepienia przed upływem 3 lat. Po 3 latach kolejną dawkę można rozważyć tylko u wybranych pacjentów z podwyższonym ryzykiem; nie jest to rutynowa dawka dla wszystkich.",
+      showWhen: { questionId: "prior-ppsv23", answer: "yes" },
+    });
+    overrides.rules.push(
+      {
+        id: "pneumo-ppsv23-not-first-line",
+        when: [{ questionId: "any-pneumo-vaccine", answer: "no" }],
+        outcome: "verify_eligibility",
+        explanation: "PPSV23 nie jest standardowym samodzielnym pierwszym wyborem w PSO 2027 dla dorosłych. Zalecany schemat sekwencyjny rozpoczyna się od PCV13, a alternatywą jest pojedyncza dawka PCV20/PCV21. Zweryfikuj wskazanie i docelowy preparat przed rozważeniem PPSV23.",
+        source: "PSO 2027, część II.B; ChPL Pneumovax 23.",
+      },
+      {
+        id: "pneumo-ppsv23-repeat-under3y",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "pneumo-interval-3y", answer: "no" }],
+        outcome: "defer_and_reassess",
+        explanation: "Nie upłynęły 3 lata od poprzedniej dawki PPSV23. ChPL nie zaleca powtórnego szczepienia w krótszym odstępie ze względu na ryzyko działań niepożądanych.",
+        source: "ChPL Pneumovax 23, punkt 4.2.",
+      },
+      {
+        id: "pneumo-ppsv23-repeat-after3y-review",
+        when: [{ questionId: "prior-ppsv23", answer: "yes" }, { questionId: "pneumo-interval-3y", answer: "yes" }],
+        outcome: "medical_review",
+        explanation: "Po upływie co najmniej 3 lat ponowną dawkę PPSV23 można rozważyć tylko u wybranych pacjentów z podwyższonym ryzykiem, zwłaszcza w podeszłym wieku lub przy szybkim spadku przeciwciał. Nie jest to rutynowa dawka; wymaga indywidualnej oceny.",
+        source: "ChPL Pneumovax 23, punkt 4.2.",
+      },
+    );
+  }
+
+  return overrides;
+}
+
 function buildPneumococcalProductAlgorithm(config: PneumococcalProductConfig): QualificationAlgorithm {
+  const overrides = getPneumococcalProductOverrides(config);
   return {
     ...pneumococciBaseAlgorithm,
     id: config.id,
     product: config.product,
     productId: config.productId,
     version: "1.0.0",
+    questions: [...pneumococciBaseAlgorithm.questions, ...overrides.questions],
+    rules: [...pneumococciBaseAlgorithm.rules.filter((rule) => !overrides.removeRuleIds.includes(rule.id)), ...overrides.rules],
     alwaysVerify: [...pneumococciBaseAlgorithm.alwaysVerify, ...config.notes],
     sources: [
       ...pneumococciBaseAlgorithm.sources,
