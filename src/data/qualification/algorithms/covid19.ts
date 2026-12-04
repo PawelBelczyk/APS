@@ -13,10 +13,10 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       productId: "spikevax-xfg",
     vaccine: "COVID-19 — dorośli",
     product: "Spikevax XFG 50 µg/0,5 ml — sezon 2026/2027",
-    version: "0.2.0",
-    checkedAt: "2026-11-29",
+    version: "0.3.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: "W sezonie 2026/2027 w Polsce u osób od 12. roku życia stosuje się jedną dawkę Spikevax XFG 50 µg/0,5 ml. U osób z ciężkim niedoborem odporności lekarz może zdecydować o dodatkowej dawce po co najmniej 2 miesiącach. Algorytm obejmuje wyłącznie wstępny przesiew osób pełnoletnich w aptece. Osoby niepełnoletnie kieruj do POZ.",
+    indicationSummary: "W sezonie 2026/2027 w Polsce u osób od 12. roku życia stosuje się jedną dawkę Spikevax XFG 50 µg/0,5 ml. Program publiczny obejmuje osoby z prawem do świadczeń finansowanych ze środków publicznych; brak dodatkowego czynnika ryzyka nie wyklucza szczepienia. U osób z ciężkim niedoborem odporności lekarz może zdecydować o dodatkowej dawce po co najmniej 2 miesiącach. Algorytm obejmuje wyłącznie wstępny przesiew osób pełnoletnich w aptece. Osoby niepełnoletnie kieruj do POZ.",
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -31,15 +31,15 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
-        id: "covid-severe-immunodeficiency", evidenceRequirement: "patient_reported_allowed" as const,
-        text: "Czy pacjent ma ciężki niedobór odporności lub jest w trakcie intensywnego leczenia immunosupresyjnego?",
-        purpose: "Nie jest to automatyczne przeciwwskazanie. Lekarz indywidualnie decyduje o dodatkowej dawce; w sezonie 2026/2027 minimalny odstęp wynosi 2 miesiące od poprzedniej dawki.",
+        id: "covid-severe-immunodeficiency", evidenceRequirement: "documented" as const,
+        text: "Czy pacjent ma ciężki niedobór odporności potwierdzony przez lekarza?",
+        purpose: "Nie utożsamiaj każdego leczenia immunosupresyjnego z ciężkim niedoborem odporności. W sezonie 2026/2027 dodatkową dawkę po co najmniej 2 miesiącach od poprzedniej może zlecić wyłącznie lekarz.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
         id: "covid-risk-group", evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy pacjent należy do grupy zwiększonego ryzyka ciężkiego COVID-19?",
-        purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję.",
+        purpose: "Dopytaj o wiek powyżej 60 lat (szczególnie ≥75), choroby sercowo-naczyniowe, płuc, nerek lub wątroby, cukrzycę, otyłość, zaburzenia neurorozwojowe, aktywny nowotwór i immunosupresję. To określa priorytet szczepienia, a nie warunek konieczny udziału w programie dla osób uprawnionych.",
         showWhen: { questionId: "covid-adult-18-plus", answer: "yes" },
       },
       {
@@ -110,6 +110,13 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026, część dotycząca grup ryzyka.",
       },
       {
+        id: "covid-no-risk-group-not-excluded",
+        when: [{ questionId: "covid-risk-group", answer: "no" }],
+        outcome: "proceed_to_full_assessment",
+        explanation: "Brak rozpoznanego czynnika zwiększonego ryzyka nie wyklucza szczepienia w sezonie 2026/2027. Komunikat MZ przewiduje bezpłatny program dla osób z prawem do świadczeń finansowanych ze środków publicznych; grupy ryzyka określają priorytet, a nie warunek konieczny. Potwierdź prawo do świadczeń, aktualny preparat i pełną kwalifikację.",
+        source: "Komunikat nr 39 Ministra Zdrowia z 07.09.2026, punkty dotyczące uprawnień pacjentów i grup ryzyka.",
+      },
+      {
         id: "covid-pregnancy-indication",
         when: [{ questionId: "covid-pregnancy", answer: "yes" }],
         outcome: "proceed_to_full_assessment",
@@ -169,7 +176,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
       "Obserwacja po szczepieniu co najmniej 15 minut oraz gotowość do leczenia anafilaksji zgodnie z ChPL i procedurą punktu.",
       "Łańcuch chłodniczy, rozmrażanie, termin ważności po rozmrożeniu i transport: postępuj według aktualnej instrukcji producenta, etykiety oraz procedury RARS/PSSE. Nie przenoś parametrów przechowywania między sezonami.",
       "Kwalifikacja i podanie muszą być odnotowane w e-Karcie Szczepień. W sezonie 2026/2027 nie obowiązuje kwestionariusz wstępnego wywiadu przesiewowego.",
-      "Refundacja i uprawnienia do świadczeń: sprawdź aktualne zasady programu; nie zakładaj, że finansowanie dotyczy każdej osoby niezależnie od prawa do świadczeń.",
+      "Prawo do bezpłatnego szczepienia i finansowania usługi NFZ: program obejmuje osoby posiadające prawo do świadczeń opieki zdrowotnej finansowanych ze środków publicznych. Osoby bez tego prawa mogą zaszczepić się odpłatnie, jeśli szczepionka jest dostępna w sprzedaży i punkt wykonuje takie szczepienia. Sam brak dodatkowego czynnika ryzyka nie wyklucza osoby uprawnionej.",
     ],
     sources: [
       {
@@ -201,7 +208,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
     learningPoints: [
       "Materiał dotyczący XBB.1.5 jest historyczny; w sezonie 2026/2027 program w Polsce wykorzystuje Spikevax XFG.",
       "U dorosłych w sezonie 2026/2027 standardowy schemat to jedna dawka 50 µg/0,5 ml niezależnie od wcześniejszej historii szczepień.",
-      "Dodatkowa dawka przy ciężkim niedoborze odporności wymaga decyzji lekarza i odstępu co najmniej 2 miesięcy.",
+      "Dodatkowa dawka przy ciężkim niedoborze odporności wymaga decyzji lekarza i odstępu co najmniej 2 miesięcy; nie utożsamiaj każdej immunosupresji z ciężkim niedoborem odporności.",
       "Immunosupresja i ciąża nie są automatycznymi przeciwwskazaniami.",
       "Przebyte zakażenie nie wyklucza szczepienia; znaczenie ma termin i aktualne zalecenia.",
       "Po szczepieniu poinformuj o objawach mogących wskazywać na zapalenie mięśnia sercowego lub osierdzia.",

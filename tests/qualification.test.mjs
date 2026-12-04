@@ -400,6 +400,8 @@ test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "covid19-adults");
   assert.ok(algorithm, "brak algorytmu COVID-19");
   assert.match(algorithm.product, /Spikevax XFG/);
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Sam brak dodatkowego czynnika ryzyka nie wyklucza osoby uprawnionej")));
+  assert.equal(algorithm.questions.find((item) => item.id === "covid-severe-immunodeficiency").evidenceRequirement, "documented");
   const questionIds = new Set(algorithm.questions.map((question) => question.id));
   for (const id of [
     "covid-adult-18-plus",
@@ -418,6 +420,8 @@ test("algorytm COVID-19 odzwierciedla program szczepień 2026/2027", () => {
     "covid-under-18",
     "covid-already-vaccinated-this-season",
     "covid-severe-immunodeficiency-review",
+    "covid-risk-group-indication",
+    "covid-no-risk-group-not-excluded",
     "covid-myocarditis-after-dose",
     "covid-product-not-confirmed",
   ]) {
@@ -1106,6 +1110,11 @@ test("COVID-19 jawnie rozpoznaje grupy szczególnie wskazane i nie koduje niepot
     return answers;
   };
 
+  const noRisk = base();
+  const noRiskResult = evaluateAlgorithm(algorithm, noRisk);
+  assert.equal(noRiskResult.outcome, "proceed_to_full_assessment");
+  assert.ok(noRiskResult.matchedRuleIds.includes("covid-no-risk-group-not-excluded"));
+
   for (const [questionId, ruleId] of [
     ["covid-risk-group", "covid-risk-group-indication"],
     ["covid-pregnancy", "covid-pregnancy-indication"],
@@ -1251,6 +1260,37 @@ test("RSV wymaga pełnoletności w aptecznej ścieżce zarówno dla Abrysvo, jak
       algorithmId,
     );
   }
+});
+
+test("RSV rozróżnia ostrzeżenia Abrysvo, Arexvy, laktację i brak rutynowej revaccination", () => {
+  const abrysvo = qualificationAlgorithms.find((item) => item.id === "abrysvo");
+  const arexvy = qualificationAlgorithms.find((item) => item.id === "arexvy");
+  assert.ok(abrysvo && arexvy);
+  assert.ok(abrysvo.questions.some((item) => item.id === "abrysvo-breastfeeding"));
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("pojedyncza dawka 0,5 ml")));
+  assert.ok(arexvy.alwaysVerify.some((item) => item.includes("Jedna dawka podstawowa")));
+  assert.ok(!abrysvo.questions.some((item) => item.id === "guillain-barre-history"));
+  assert.ok(!abrysvo.rules.some((item) => item.id === "gb-syndrome"));
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("GBS") && item.includes("bardzo rzadkie") && item.includes("4.8")));
+  assert.ok(arexvy.questions.some((item) => item.id === "gb-history"));
+  const abrysvoBase = Object.fromEntries(abrysvo.questions.map((item) => [item.id, "no"]));
+  abrysvoBase["adult-18-plus-rsv"] = "yes";
+  abrysvoBase["pregnant"] = "no";
+  abrysvoBase["abrysvo-age-50-plus"] = "yes";
+  abrysvoBase["abrysvo-breastfeeding"] = "yes";
+  assert.equal(evaluateAlgorithm(abrysvo, abrysvoBase).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(abrysvo, { ...abrysvoBase, "abrysvo-breastfeeding": "no", "previous-dose": "yes" }).outcome, "verify_eligibility");
+  const arexvyBase = Object.fromEntries(arexvy.questions.map((item) => [item.id, "no"]));
+  arexvyBase["adult-18-plus-rsv"] = "yes";
+  arexvyBase["pregnancy-arexvy"] = "no";
+  arexvyBase["age-50-plus"] = "yes";
+  arexvyBase["gb-history"] = "yes";
+  assert.equal(evaluateAlgorithm(arexvy, arexvyBase).outcome, "medical_review");
+  for (const algorithm of [abrysvo, arexvy]) {
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("mResvia") && item.includes("polskiej liście")));
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("mResvia") && item.includes("polskiej liście")));
+  }
+  assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("kolejnych ciążach")));
 });
 
 test("RSV uwzględnia odstęp Tdap–Abrysvo i nie traktuje immunosupresji jako przeciwwskazania", () => {
