@@ -518,7 +518,7 @@ function buildPneumococcalProductAlgorithm(config: PneumococcalProductConfig): Q
     sources: [
       ...pneumococciBaseAlgorithm.sources,
       {
-        label: \`ChPL \${config.product}\`,
+        label: "ChPL " + config.product,
         url: config.chplUrl,
         sections: ["4.1–4.6", "6.4–6.6"],
       },
