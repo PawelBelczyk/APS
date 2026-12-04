@@ -62,6 +62,7 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         {
           id: "abrysvo-breastfeeding", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjentka karmi piersią?",
+          required: false,
           purpose: "ChPL: nie wiadomo, czy Abrysvo przenika do mleka ludzkiego; nie wykazano działań niepożądanych u karmionych piersią noworodków matek zaszczepionych. Laktacja nie jest formalnym przeciwwskazaniem, ale uwzględnij ograniczone dane w pełnej ocenie.",
         },
       ],
