@@ -10,8 +10,8 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
     productId: "varivax-42067",
     vaccine: "Ospa wietrzna",
     product: "Varivax",
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.0.1",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Varivax u dorosłych bez wiarygodnych dowodów odporności. Nie obejmuje samodzielnego prowadzenia profilaktyki poekspozycyjnej ani kwalifikacji pacjentów z grup wysokiego ryzyka bez indywidualnej oceny.",
     questions: [
