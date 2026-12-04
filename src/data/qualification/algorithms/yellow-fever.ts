@@ -41,6 +41,12 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         purpose: "Sprawdź aktualne informacje GIS dotyczące punktów wykonujących szczepienia przeciw żółtej gorączce, wymagania organizacyjne, kompetencje personelu i procedurę wystawienia MKSz. ChPL Stamaril nadal zawiera zapis o centrum zatwierdzonym przez WHO; nie należy jednak utożsamiać tego sformułowania z odrębnym polskim certyfikatem bez potwierdzenia aktualnej podstawy prawnej.",
       },
       {
+        id: "stamaril-pregnancy-plans",
+        evidenceRequirement: "patient_reported_allowed",
+        text: "Czy pacjentka planuje ciążę w ciągu miesiąca po szczepieniu?",
+        purpose: "Po podaniu Stamaril należy unikać zajścia w ciążę przez miesiąc. Uwzględnij termin planowania ciąży w indywidualnej ocenie ryzyka i korzyści.",
+      },
+      {
         id: "stamaril-short-window",
         evidenceRequirement: "patient_reported_allowed",
         text: "Czy do przyjazdu do obszaru ryzyka lub terminu wymaganego certyfikatu pozostało mniej niż 10 dni?",
@@ -156,6 +162,13 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
         source: "ChPL Stamaril 4.4.",
       },
       {
+        id: "stamaril-pregnancy-plans",
+        when: [{ questionId: "stamaril-pregnancy-plans", answer: "yes" }],
+        outcome: "defer_and_reassess",
+        explanation: "Po szczepieniu Stamaril należy unikać zajścia w ciążę przez miesiąc. Omów przełożenie szczepienia lub planowania ciąży i ponownie oceń rzeczywiste ryzyko podróży oraz korzyści.",
+        source: "Polska ChPL Stamaril, punkt 4.6.",
+      },
+      {
         id: "stamaril-pregnancy",
         when: [{ questionId: "pregnancy", answer: "yes" }],
         outcome: "medical_review",
@@ -189,6 +202,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-egg-allergy", answer: "no" },
           { questionId: "stamaril-latex-allergy", answer: "no" },
           { questionId: "pregnancy", answer: "no" },
+          { questionId: "stamaril-pregnancy-plans", answer: "no" },
           { questionId: "stamaril-breastfeeding", answer: "no" },
           { questionId: "stamaril-bleeding-risk", answer: "no" },
           { questionId: "severe-immunodeficiency", answer: "no" },
