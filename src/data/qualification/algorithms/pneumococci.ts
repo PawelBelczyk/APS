@@ -145,6 +145,13 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           source: "PSO 2027 oraz specjalistyczne rekomendacje dla osób po HSCT",
         },
         {
+          id: "pneumo-high-risk-requires-product-pathway",
+          when: [{ questionId: "high-risk-pneumo", answer: "yes" }],
+          outcome: "verify_eligibility",
+          explanation: "Potwierdzono czynnik wysokiego ryzyka, który może wpływać na minimalny odstęp po PCV13. Wybierz właściwą ścieżkę produktu i sprawdź, czy pacjent spełnia kryteria skrócenia odstępu.",
+          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026.",
+        },
+        {
           id: "pneumo-no-documentation",
           when: [{ questionId: "pneumo-documentation", answer: "no" }],
           outcome: "verify_eligibility",
@@ -258,8 +265,39 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           id: "pneumo-combined-history",
           when: [{ questionId: "prior-pcv13", answer: "yes" }, { questionId: "prior-ppsv23", answer: "yes" }],
           outcome: "medical_review",
-          explanation: "Pacjent otrzymał już PCV13 i PPSV23. Nie planuj kolejnej dawki automatycznie; uwzględnij wiek w chwili szczepienia, odstępy, choroby i ewentualne przejście do innej grupy wieku.",
-          source: "Rekomendacje eksperckie dla dorosłych; indywidualna weryfikacja",
+          explanation: "Pacjent otrzymał już PCV13 i PPSV23. Nie planuj kolejnej dawki automatycznie; uwzględnij wiek w chwili szczepienia, odstępy, choroby i ewentualne przejście do innej grupy wieku. U wybranych dorosłych można rozważyć PCV20 po co najmniej 5 latach od ostatniej dawki, ale wymaga to indywidualnej oceny.",
+          source: "Rekomendacje eksperckie dla dorosłych, Medycyna Praktyczna, 22.07.2026.",
+        },
+        {
+          id: "pneumo-combined-history-after-5y",
+          when: [
+            { questionId: "prior-pcv13", answer: "yes" },
+            { questionId: "prior-ppsv23", answer: "yes" },
+            { questionId: "interval-5y-pneumo", answer: "yes" },
+          ],
+          outcome: "medical_review",
+          explanation: "Od ostatniej dawki PCV13/PPSV23 minęło co najmniej 5 lat. Można omówić dodatkową PCV20, ale nie jest to rutynowe doszczepienie i wymaga indywidualnej oceny.",
+          source: "Medycyna Praktyczna, rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+        },
+        {
+          id: "pneumo-ppsv23-repeat-under-3y",
+          when: [
+            { questionId: "prior-ppsv23", answer: "yes" },
+            { questionId: "interval-3y-ppsv23", answer: "no" },
+          ],
+          outcome: "defer_and_reassess",
+          explanation: "Nie upłynęły 3 lata od poprzedniej dawki PPSV23. ChPL nie zaleca powtórnego szczepienia w krótszym odstępie.",
+          source: "ChPL Pneumovax 23, punkt 4.2.",
+        },
+        {
+          id: "pneumo-ppsv23-repeat-after-3y",
+          when: [
+            { questionId: "prior-ppsv23", answer: "yes" },
+            { questionId: "interval-3y-ppsv23", answer: "yes" },
+          ],
+          outcome: "verify_eligibility",
+          explanation: "Minęły co najmniej 3 lata od poprzedniej PPSV23, ale ponowne szczepienie jest przeznaczone wyłącznie dla wybranych osób starszych ze zwiększonym ryzykiem. Wymaga potwierdzenia wskazania i indywidualnej oceny; nie podawaj automatycznie.",
+          source: "ChPL Pneumovax 23, punkt 4.2.",
         },
       ],
       alwaysVerify: [
@@ -538,6 +576,10 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-pcv13-risk-group-8w",
       "pneumo-prior-ppsv23-interval-ok",
       "pneumo-combined-history",
+      "pneumo-combined-history-after-5y",
+      "pneumo-ppsv23-repeat-under-3y",
+      "pneumo-ppsv23-repeat-after-3y",
+      "pneumo-high-risk-requires-product-pathway",
     ],
     excludeQuestionIds: ["interval-3y-ppsv23"],
     extraRules: pcv20ProductRules,
@@ -557,6 +599,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-pcv13-risk-group-8w",
       "pneumo-prior-ppsv23-interval-ok",
     ],
+    excludeRuleIds: ["pneumo-combined-history-after-5y", "pneumo-ppsv23-repeat-under-3y", "pneumo-ppsv23-repeat-after-3y", "pneumo-high-risk-requires-product-pathway"],
     excludeQuestionIds: ["interval-3y-ppsv23", "interval-5y-pneumo"],
     extraRules: pcv21ProductRules,
     notes: [
@@ -577,6 +620,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-pcv13-interval-under-8w",
       "pneumo-prior-ppsv23-interval-ok",
     ],
+    excludeRuleIds: ["pneumo-combined-history-after-5y", "pneumo-ppsv23-repeat-under-3y", "pneumo-ppsv23-repeat-after-3y", "pneumo-high-risk-requires-product-pathway"],
     excludeQuestionIds: ["interval-3y-ppsv23", "interval-5y-pneumo", "high-risk-pneumo"],
     extraRules: pcv13ProductRules,
     notes: [
@@ -596,7 +640,8 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-prior-ppsv23-interval-ok",
       "pneumo-ppsv23-short-interval",
     ],
-    excludeQuestionIds: ["interval-5y-pneumo"],
+    excludeRuleIds: ["pneumo-combined-history-after-5y", "pneumo-high-risk-requires-product-pathway"],
+    excludeQuestionIds: ["interval-5y-pneumo", "high-risk-pneumo"],
     extraRules: ppsv23ProductRules,
     notes: [
       "Pneumovax 23: 23 serotypy; jedna dawka 0,5 ml; ChPL dopuszcza podanie domięśniowe lub podskórne. Nie podawać donaczyniowo.",
