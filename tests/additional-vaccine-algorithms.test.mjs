@@ -270,6 +270,8 @@ test("Priorix applies the product-specific 3-month minimum and 3–11-month immu
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-blood-products-under-3m"));
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-human-immunoglobulin-3to11m"));
   assert.ok(algorithm.questions.some((question) => question.id === "priorix-breastfeeding-risk"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-neurological-history"));
+  assert.ok(algorithm.questions.some((question) => question.id === "priorix-thrombocytopenia-history"));
   const recent = evaluateAlgorithm(algorithm, {
     "blood-products": "yes",
     "priorix-blood-products-under-3m": "yes",
@@ -285,6 +287,8 @@ test("Priorix applies the product-specific 3-month minimum and 3–11-month immu
   assert.equal(laterImmunoglobulin.outcome, "verify_eligibility");
   assert.ok(laterImmunoglobulin.matchedRuleIds.includes("priorix-human-immunoglobulin-3to11m"));
   assert.equal(evaluateAlgorithm(algorithm, { "priorix-breastfeeding-risk": "yes" }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, { "priorix-neurological-history": "yes" }).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(algorithm, { "priorix-thrombocytopenia-history": "yes" }).outcome, "medical_review");
   const metabolicRisk = evaluateAlgorithm(algorithm, { "priorix-pku-hyperprolinemia": "yes" });
   assert.equal(metabolicRisk.outcome, "medical_review");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("407 mikrogramów proliny")));
