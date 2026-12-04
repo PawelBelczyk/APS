@@ -188,7 +188,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         when: [{ questionId: q("latex-allergy"), answer: "yes" }],
         outcome: "medical_review" as const,
         explanation: "Niektóre prezentacje HBVaxPro zawierają elementy z naturalnego suchego lateksu. Zweryfikuj konkretną postać opakowania i charakter reakcji przed podaniem; sama informacja o alergii wymaga oceny, nie oznacza automatycznie przeciwwskazania do każdej prezentacji.",
-        source: "ChPL HBVaxPro 40 4.4 i informacje o opakowaniu.",
+        source: "ChPL HBVaxPro 10 µg i 40 µg, punkty 4.4 i 6.5 oraz informacje o konkretnym opakowaniu.",
       }] : []),
       {
         id: q("bleeding-risk"),
