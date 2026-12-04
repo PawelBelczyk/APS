@@ -211,7 +211,6 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
           { questionId: "stamaril-short-window", answer: "no" },
           { questionId: "stamaril-prior-dose", answer: "no" },
           { questionId: "stamaril-age-60", answer: "no" },
-          { questionId: "stamaril-immunosuppression-detail", answer: "no" },
           { questionId: "stamaril-hiv-immune-status", answer: "no" },
           { questionId: "stamaril-thymus", answer: "no" },
           { questionId: "stamaril-egg-allergy", answer: "no" },
