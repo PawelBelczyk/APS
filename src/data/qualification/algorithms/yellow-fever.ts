@@ -37,8 +37,8 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       {
         id: "stamaril-site-verification",
         evidenceRequirement: "documented",
-        text: "Czy zweryfikowano, że punkt i personel mogą prawidłowo wykonać oraz udokumentować szczepienie przeciw żółtej gorączce w Międzynarodowej Książeczce Szczepień?",
-        purpose: "Sprawdź aktualne informacje GIS dotyczące punktów wykonujących szczepienia przeciw żółtej gorączce, wymagania organizacyjne, kompetencje personelu i procedurę wystawienia MKSz. ChPL Stamaril nadal zawiera zapis o centrum zatwierdzonym przez WHO; nie należy jednak utożsamiać tego sformułowania z odrębnym polskim certyfikatem bez potwierdzenia aktualnej podstawy prawnej.",
+        text: "Czy szczepienie będzie wykonane w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO, zgodnie z pkt 4.1 ChPL Stamaril?",
+        purpose: "Potwierdź formalny status centrum zatwierdzonego przez WHO, kompetencje personelu i możliwość prawidłowego wystawienia MKSz. Sama zdolność techniczna punktu lub wpis w wykazie GIS nie zastępuje wymogu ChPL.",
       },
       {
         id: "stamaril-pregnancy-plans",
@@ -115,9 +115,9 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       {
         id: "stamaril-site-not-verified",
         when: [{ questionId: "stamaril-site-verification", answer: "no" }],
-        outcome: "verify_eligibility",
-        explanation: "Nie rozpoczynaj szczepienia ani nie obiecuj wydania certyfikatu, dopóki nie zostaną zweryfikowane aktualne wymagania GIS, kompetencje personelu i możliwość prawidłowego wpisu do MKSz. Sam brak wpisu w publikowanym wykazie GIS nie powinien być automatycznie utożsamiany z ustawowym zakazem — ustal aktualny status punktu i podstawę organizacyjną.",
-        source: "ChPL Stamaril 4.1; GIS — wykaz punktów szczepień przeciw żółtej gorączce; rozporządzenie MZ z 27.09.2023 r.",
+        outcome: "medical_review",
+        explanation: "Nie wykonuj szczepienia w punkcie, którego status centrum zatwierdzonego przez WHO nie został potwierdzony. ChPL Stamaril 4.1 wymaga podania w takim centrum przez wykwalifikowany i przeszkolony personel oraz prawidłowego wpisu do MKSz. Skieruj pacjenta do zatwierdzonego centrum.",
+        source: "ChPL Stamaril 4.1; GIS — wykaz punktów szczepień przeciw żółtej gorączce; Międzynarodowe Przepisy Zdrowotne (IHR).",
       },
       {
         id: "stamaril-short-window",
@@ -221,7 +221,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "Stamaril jest żywą szczepionką 17D-204; dawka po rekonstytucji: 0,5 ml.",
       "Dorośli: jedna dawka podstawowa; podać co najmniej 10 dni przed przyjazdem do obszaru ryzyka.",
       "Certyfikat po pierwszej dawce staje się ważny po 10 dniach; zgodnie z IHR jest co do zasady ważny dożywotnio. Nie powtarzaj dawki rutynowo bez wskazania.",
-      "ChPL Stamaril zachowuje sformułowanie o centrum zatwierdzonym przez WHO. Przed wykonaniem szczepienia zweryfikuj aktualny wykaz GIS, wymagania organizacyjne, kompetencje personelu i możliwość prawidłowego wystawienia MKSz; nie zakładaj istnienia odrębnego polskiego certyfikatu WHO.",
+      "ChPL Stamaril pkt 4.1 wymaga podania szczepionki w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO przez wykwalifikowany i przeszkolony personel. Przed szczepieniem potwierdź status centrum oraz możliwość wystawienia Międzynarodowego Świadectwa Szczepienia; nie uznawaj samej zdolności technicznej apteki za wystarczającą.",
       "Preparaty krwi i immunoglobuliny nie wymagają rutynowego odstępu przed ani po szczepieniu przeciw żółtej gorączce; nie przenoś na Stamaril odstępów stosowanych dla MMR i ospy wietrznej. Przy szczególnych sytuacjach sprawdź aktualną ChPL i zalecenia.",
       "U osób ≥60 lat zwiększone jest ryzyko YEL-AND i YEL-AVD; szczepić tylko przy znaczącym i nieuniknionym ryzyku transmisji.",
       "Przeciwwskazania obejmują nadwrażliwość na składniki/jaja/białka kurze, ciężką reakcję po poprzedniej dawce, niedobory odporności, zaburzenia grasicy/tymektomię i umiarkowaną lub ciężką ostrą chorobę gorączkową.",
