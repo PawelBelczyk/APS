@@ -24,10 +24,10 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
     productId: config.productId,
     vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : "Meningokoki ACWY",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
+    indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. U osób z najwyższym ryzykiem może być wskazane równoległe szczepienie MenB i MenACWY — ten algorytm obejmuje tylko serogrupę ${config.serogroup}. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -39,8 +39,8 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         id: q("indication"),
         evidenceRequirement: "patient_reported_allowed",
-        text: "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
-        purpose: "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
+        text: "Czy istnieje wskazanie do szczepienia, np. asplenia, niedobór dopełniacza, HIV, niedokrwistość sierpowatokrwinkowa, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego, sytuacja epidemiczna lub wymaganie administracyjne?",
+        purpose: "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. W grupach wysokiego ryzyka może być potrzebne równoległe szczepienie MenB i MenACWY.",
       },
       {
         id: q("dose-history"),
@@ -50,15 +50,15 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       },
       {
         id: q("persistent-risk"),
-        evidenceRequirement: "patient_reported_allowed",
-        text: "Czy czynnik ryzyka utrzymuje się nadal, np. asplenia, niedobór dopełniacza, leczenie inhibitorem dopełniacza, praca laboratoryjna lub stała ekspozycja?",
-        purpose: `Utrzymujące się ryzyko może wymagać dawek przypominających. ${config.booster}`,
+        evidenceRequirement: "documented",
+        text: "Czy nadal utrzymuje się czynnik ryzyka, np. HIV, niedokrwistość sierpowatokrwinkowa, praca laboratoryjna z Neisseria, pobyt w skupisku, podróż do regionu endemicznego lub sytuacja epidemiczna?",
+        purpose: `Utrzymujące się ryzyko może wymagać dawek przypominających. ${config.booster} Potwierdź aktualność wskazania w dokumentacji i według bieżących zaleceń.`,
       },
       {
         id: q("complement-risk"),
         evidenceRequirement: "documented",
-        text: "Czy występuje asplenia, niedobór składników dopełniacza (np. C3/C5) lub leczenie inhibitorem końcowego etapu dopełniacza (np. ekulizumab, rawulizumab)?",
-        purpose: "To szczególnie wysokie ryzyko inwazyjnej choroby meningokokowej. Szczepienie nie usuwa całego ryzyka; wymagane są specjalistyczne zalecenia, profilaktyka i edukacja.",
+        text: "Czy występuje asplenia, niedobór składników dopełniacza (C3, C5–C9, properdyna, czynnik H lub D) albo leczenie inhibitorem końcowego etapu dopełniacza (np. ekulizumab, rawulizumab)?",
+        purpose: "To szczególnie wysokie ryzyko inwazyjnej choroby meningokokowej. Szczepienie nie usuwa całego ryzyka; wymagane są specjalistyczne zalecenia, ocena profilaktyki przeciwdrobnoustrojowej i edukacja.",
       },
       {
         id: q("immunosuppression"),
@@ -195,6 +195,10 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       "Przy niedoborze dopełniacza, asplenii lub leczeniu inhibitorem dopełniacza szczepienie nie usuwa całego ryzyka inwazyjnej choroby meningokokowej.",
       "Nie mieszaj różnych szczepionek MenB w jednym cyklu i nie zakładaj wymienności preparatów bez wyraźnych danych w ChPL.",
       "W razie bliskiego kontaktu z przypadkiem inwazyjnej choroby meningokokowej pilnie oceń potrzebę chemioprofilaktyki — szczepienie nie zastępuje antybiotyku.",
+      "W grupach najwyższego ryzyka sprawdź potrzebę szczepienia zarówno MenB, jak i MenACWY; jeśli są podawane podczas jednej wizyty, stosuj oddzielne miejsca wstrzyknięcia i nie mieszaj preparatów w jednej strzykawce.",
+      config.serogroup === "B"
+        ? "NIZP PZH zaleca rozważenie dawki przypominającej MenB przy utrzymującym się ryzyku; ChPL nie określa jednego uniwersalnego odstępu — nie wpisuj automatycznie schematu 1 rok, a następnie co 2–3 lata bez potwierdzenia aktualnych polskich zaleceń."
+        : "NIZP PZH zaleca dawki przypominające MenACWY co 3–5 lat u osób z utrzymującym się zwiększonym ryzykiem. ChPL poszczególnych produktów dodatkowo wskazują, że przy szczególnym ryzyku serogrupy A można rozważyć booster, gdy od dawki minął około rok; zweryfikuj zalecenie dla konkretnego produktu i pacjenta.",
       "Przechowywanie, przygotowanie, droga podania i zapis numeru serii zgodnie z ChPL.",
     ],
     sources: [
@@ -208,10 +212,31 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["Meningokoki — MenB / MenACWY"],
       },
+      {
+        label: "NIZP PZH — MenB: schematy i dawki przypominające",
+        url: "https://szczepienia.pzh.gov.pl/szczepionki/meningokoki/?strona=8",
+        sections: ["Bexsero", "Trumenba", "dawka przypominająca przy utrzymującym się ryzyku"],
+      },
+      {
+        label: "NIZP PZH — grupy ryzyka i dawki przypominające MenACWY",
+        url: "https://szczepienia.pzh.gov.pl/szczepionki/meningokoki/?strona=9",
+        sections: ["grupy ryzyka", "MenACWY co 3–5 lat", "MenB przy utrzymującym się ryzyku"],
+      },
+      {
+        label: "NIZP PZH — liczba dawek szczepionek MenACWY",
+        url: "https://szczepienia.pzh.gov.pl/faq/ile-dawek-szczepionki-przeciw-meningokokom-grupy-acwy/",
+        sections: ["Nimenrix", "MenQuadfi", "Menveo"],
+      },
+      {
+        label: "Medycyna Praktyczna — zapobieganie inwazyjnej chorobie meningokokowej",
+        url: "https://www.mp.pl/szczepienia/artykuly/wytyczne/meningokoki-wytyczne/335400,jak-zapobiegac-inwazyjnej-chorobie-meningokokowej-za-pomoca-szczepien",
+        sections: ["szczepienia MenB i MenACWY w grupach ryzyka", "dawki przypominające i różnice między zaleceniami polskimi a ACIP"],
+      },
     ],
     learningPoints: [
       `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
-      "Wysokie ryzyko związane z niedoborem dopełniacza lub inhibitorem dopełniacza wymaga specjalistycznego planu ochrony.",
+      "Wysokie ryzyko związane z asplenią, niedoborem dopełniacza, HIV lub niedokrwistością sierpowatokrwinkową wymaga specjalistycznego planu ochrony; może być potrzebne szczepienie zarówno MenB, jak i MenACWY.",
+      "Dawki przypominające ustalaj według serogrupy, produktu, historii szczepień i aktualnych zaleceń: dla MenACWY PZH wskazuje 3–5 lat w grupach zwiększonego ryzyka, a dla MenB zaleca rozważenie boostera przy utrzymującym się ryzyku bez jednego uniwersalnego odstępu w ChPL.",
       "Szczepienie po bliskim kontakcie nie zastępuje pilnej chemioprofilaktyki antybiotykowej.",
     ],
   };
@@ -264,7 +289,7 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
     schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo; szczepienie podstawowe należy ukończyć miesiąc przed ryzykiem ekspozycji. Dawki przypominające zależą od zaleceń krajowych.",
-    booster: "ChPL pozwala na dawkę przypominającą po wcześniejszym szczepieniu Menveo, inną skoniugowaną lub nieskoniugowaną szczepionką meningokokową; konieczność i czas określają zalecenia krajowe.",
+    booster: "ChPL pozwala na dawkę przypominającą po wcześniejszym szczepieniu Menveo, inną skoniugowaną lub nieskoniugowaną szczepionką meningokokową; konieczność i czas określają zalecenia krajowe. Przy szczególnym ryzyku serogrupy A i dawce sprzed około roku można rozważyć booster; PZH wskazuje 3–5 lat dla utrzymującego się zwiększonego ryzyka.",
     ageData: "Dane są ograniczone w wieku 56–65 lat; brak danych powyżej 65 lat.",
     route: "Po rekonstytucji jedna dawka 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga rekonstytucji dwóch składników.",
     special: [],
@@ -276,7 +301,7 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/nimenrix-epar-product-information_pl.pdf",
     schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo. Dodatkowe dawki i dawki przypominające zależą od wcześniejszych szczepień, serogrup i utrzymującego się ryzyka; nie ustalaj ich automatycznie.",
-    booster: "U dorosłych ChPL wymaga indywidualnej oceny po wcześniejszych szczepieniach meningokokowych; dodatkowa dawka może być potrzebna przy określonych grupach ryzyka i historii szczepień.",
+    booster: "U dorosłych ChPL dopuszcza dawkę przypominającą po wcześniejszym szczepieniu skoniugowaną lub polisacharydową szczepionką meningokokową. Przy szczególnym ryzyku serogrupy A i dawce sprzed około roku można rozważyć booster; PZH wskazuje 3–5 lat dla utrzymującego się zwiększonego ryzyka.",
     ageData: "ChPL obejmuje osoby od 6 tygodni; apteczna ścieżka APS ograniczona do dorosłych ≥18 lat.",
     route: "Wyłącznie domięśniowo; nie podawać dożylnie, podskórnie ani śródskórnie. Produkt wymaga rekonstytucji zgodnie z ChPL.",
     special: [],
