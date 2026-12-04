@@ -72,6 +72,18 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           purpose: "Po immunoglobulinie odstęp może wynosić od 3 do 11 miesięcy zależnie od dawki. Ustal nazwę preparatu, dawkę, drogę i datę; nie uznawaj samego upływu 3 miesięcy za wystarczający bez weryfikacji ChPL.",
           showWhen: { questionId: "blood-products", answer: "yes" },
         },
+        {
+          id: "priorix-neurological-history",
+          evidenceRequirement: "documented" as const,
+          text: "Czy pacjent ma zaburzenia OUN, drgawki w wywiadzie lub rodzinny wywiad drgawek?",
+          purpose: "ChPL zaleca szczególną ostrożność u osób z zaburzeniami OUN i ryzykiem drgawek gorączkowych lub drgawkami w wywiadzie rodzinnym; po szczepieniu może być potrzebne ścisłe monitorowanie.",
+        },
+        {
+          id: "priorix-thrombocytopenia-history",
+          evidenceRequirement: "documented" as const,
+          text: "Czy u pacjenta wystąpiła małopłytkowość po wcześniejszej dawce szczepionki MMR lub rozpoznano nawracającą małopłytkowość?",
+          purpose: "ChPL zaleca dokładną ocenę korzyści i ryzyka oraz ostrożność; u tych pacjentów należy rozważyć drogę podskórną.",
+        },
       ],
       rules: [
         ...commonRules,
@@ -161,6 +173,20 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           source: "Polska ChPL Priorix, punkt 4.5.",
         },
         {
+          id: "priorix-neurological-history",
+          when: [{ questionId: "priorix-neurological-history", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Zaburzenia OUN lub wywiad drgawek wymagają indywidualnej oceny i planu monitorowania gorączki/drgawek po szczepieniu.",
+          source: "Polska ChPL Priorix, punkt 4.4.",
+        },
+        {
+          id: "priorix-thrombocytopenia-history",
+          when: [{ questionId: "priorix-thrombocytopenia-history", answer: "yes" }],
+          outcome: "medical_review",
+          explanation: "Po małopłytkowości związanej z wcześniejszą dawką MMR lub przy nawracającej małopłytkowości ChPL zaleca ocenę korzyści i ryzyka; rozważ drogę podskórną i weryfikację dokumentacji.",
+          source: "Polska ChPL Priorix, punkt 4.4.",
+        },
+        {
           id: "priorix-complete-series",
           when: [{ questionId: "mmr-complete-series", answer: "yes" }],
           outcome: "verify_eligibility",
@@ -181,6 +207,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         "Aktualna polska ChPL Priorix (20.08.2026), punkty 2, 4.3–4.6 i 6.6.",
         "Priorix zawiera 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę; uwzględnij PKU i hiperprolinemię. Zawiera też PABA i polisorbat 80 — sprawdź historię nadwrażliwości na składniki.",
         "Podczas karmienia piersią oceń ryzyko i korzyści szczególnie wtedy, gdy karmione dziecko ma potwierdzony lub podejrzewany niedobór odporności (ChPL 4.6).",
+        "Przy zaburzeniach OUN/drgawkach i małopłytkowości po wcześniejszej dawce MMR wymagana jest indywidualna ocena oraz właściwa obserwacja po szczepieniu (ChPL 4.4).",
         "Po transfuzji krwi/osocza wymagany jest co najmniej 3-miesięczny odstęp; po ludzkiej immunoglobulinie odstęp wynosi 3–11 miesięcy zależnie od dawki — ustal preparat, dawkę, drogę i datę (ChPL Priorix 4.5).",
         "Dokładna charakterystyka immunosupresji, w tym lek, dawka i czas zakończenia terapii.",
         "Wiek, wskazanie, uprawnienia do szczepienia i zgoda zgodnie z aktualnymi przepisami.",
