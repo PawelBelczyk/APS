@@ -12,8 +12,8 @@ export const avaxim160Algorithm: QualificationAlgorithm = {
   productId: "avaxim-160-19567",
   vaccine: "WZW A",
   product: "Avaxim 160 U",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.1.0",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie przeciw WZW A u młodzieży od ukończenia 16 lat i dorosłych. APS prowadzi wyłącznie ścieżkę apteczną dla osób ≥18 lat. Nie jest to algorytm profilaktyki poekspozycyjnej.",
   questions: [
@@ -81,6 +81,7 @@ export const avaxim160Algorithm: QualificationAlgorithm = {
   sources: [
     { label: "URPL — ChPL Avaxim 160 U, produkt 19567", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19567/characteristic", sections: ["4.1–4.6", "6.4–6.6"] },
     { label: "NIZP PZH — Szczepienia.Info", url: "https://szczepienia.pzh.gov.pl/", sections: ["WZW A — wskazania i zalecenia"] },
+    { label: "Dziennik Urzędowy MZ — PSO 2027", url: "https://dziennikmz.mz.gov.pl/DUM_MZ/2026/77/akt.pdf", sections: ["WZW A — wskazania i grupy ryzyka"] },
   ],
   learningPoints: [
     "Avaxim 160 U i Havrix Adult to odrębne produkty: Avaxim ma dawkę 0,5 ml, a dawkę uzupełniającą można podać do 36 miesięcy; Havrix ma inną objętość i okno do 5 lat.",
