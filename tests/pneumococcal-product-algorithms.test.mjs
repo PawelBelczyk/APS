@@ -36,6 +36,19 @@ const answersFor = (algorithm, overrides = {}) => ({
   ...overrides,
 });
 
+test("primary adult product options match PSO 2027 and do not start with PPSV23 alone", () => {
+  const pcv20 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
+  const pcv21 = qualificationAlgorithms.find((item) => item.id === "pneumococci-capvaxive-adults");
+  const pcv13 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar13-adults");
+  const ppsv23 = qualificationAlgorithms.find((item) => item.id === "pneumococci-pneumovax23-adults");
+  assert.ok(pcv20 && pcv21 && pcv13 && ppsv23);
+  const primaryAdult = { "age-50-plus-pneumo": "yes", "any-pneumo-vaccine": "no" };
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, primaryAdult)).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, primaryAdult)).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, primaryAdult)).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(ppsv23, answersFor(ppsv23, primaryAdult)).outcome, "verify_eligibility");
+});
+
 test("PSO 2027 product-specific pathways distinguish PCV13→PPSV23 from PCV20/PCV21 intervals", () => {
   const pcv20 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
   const pcv21 = qualificationAlgorithms.find((item) => item.id === "pneumococci-capvaxive-adults");
