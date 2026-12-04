@@ -160,7 +160,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
     "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, czynne nieleczone zakażenie gruźlicą, nadwrażliwość na składniki lub neomycynę oraz ciężką reakcję po wcześniejszej dawce.",
     "Produkt zawiera żelatynę hydrolizowaną, śladową ilość neomycyny i 14,5 mg sorbitolu na dawkę.",
     "Po szczepieniu należy unikać zajścia w ciążę przez miesiąc.",
-    "Po immunoglobulinach lub produktach krwiopochodnych odstęp zależy od rodzaju i dawki; sprawdź dokładną ChPL, nie używaj jednego schematu dla wszystkich produktów.",
+    "Po transfuzji krwi/osocza lub podaniu ludzkiej immunoglobuliny odczekaj co najmniej 3 miesiące zgodnie z ChPL 4.5; inne produkty zawierające przeciwciała wymagają osobnej weryfikacji.",
     "Jako żywa szczepionka wymaga weryfikacji odstępów od innych szczepionek żywych i leków immunosupresyjnych.",
     "Droga podania: domięśniowo lub podskórnie; przy małopłytkowości/zaburzeniach krzepnięcia ChPL wskazuje drogę podskórną. Nie podawać donaczyniowo.",
     "Kontakt z odrą wymaga odrębnej pilnej oceny PEP i epidemiologicznej; ten algorytm jej nie prowadzi.",
