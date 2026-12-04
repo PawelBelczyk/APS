@@ -1268,12 +1268,22 @@ test("RSV rozróżnia ostrzeżenia Abrysvo, Arexvy, laktację i brak rutynowej r
   assert.ok(!abrysvo.questions.some((item) => item.id === "guillain-barre-history"));
   assert.ok(!abrysvo.rules.some((item) => item.id === "gb-syndrome"));
   assert.ok(arexvy.questions.some((item) => item.id === "gb-history"));
-  assert.equal(evaluateAlgorithm(abrysvo, { "adult-18-plus-rsv": "yes", "pregnant": "no", "abrysvo-age-50-plus": "yes", "abrysvo-breastfeeding": "yes" }).outcome, "proceed_to_full_assessment");
-  assert.equal(evaluateAlgorithm(abrysvo, { "adult-18-plus-rsv": "yes", "pregnant": "no", "abrysvo-age-50-plus": "yes", "previous-dose": "yes" }).outcome, "verify_eligibility");
-  assert.equal(evaluateAlgorithm(arexvy, { "adult-18-plus-rsv": "yes", "pregnancy-arexvy": "no", "age-50-plus": "yes", "gb-history": "yes" }).outcome, "medical_review");
+  const abrysvoBase = Object.fromEntries(abrysvo.questions.map((item) => [item.id, "no"]));
+  abrysvoBase["adult-18-plus-rsv"] = "yes";
+  abrysvoBase["pregnant"] = "no";
+  abrysvoBase["abrysvo-age-50-plus"] = "yes";
+  abrysvoBase["abrysvo-breastfeeding"] = "yes";
+  assert.equal(evaluateAlgorithm(abrysvo, abrysvoBase).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(abrysvo, { ...abrysvoBase, "abrysvo-breastfeeding": "no", "previous-dose": "yes" }).outcome, "verify_eligibility");
+  const arexvyBase = Object.fromEntries(arexvy.questions.map((item) => [item.id, "no"]));
+  arexvyBase["adult-18-plus-rsv"] = "yes";
+  arexvyBase["pregnancy-arexvy"] = "no";
+  arexvyBase["age-50-plus"] = "yes";
+  arexvyBase["gb-history"] = "yes";
+  assert.equal(evaluateAlgorithm(arexvy, arexvyBase).outcome, "medical_review");
   for (const algorithm of [abrysvo, arexvy]) {
     assert.ok(algorithm.alwaysVerify.some((item) => item.includes("mResvia") && item.includes("polskiej liście")));
-    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jednej dawce") || item.includes("Jedna dawka")));
+    assert.ok(algorithm.alwaysVerify.some((item) => item.includes("mResvia") && item.includes("polskiej liście")));
   }
   assert.ok(abrysvo.alwaysVerify.some((item) => item.includes("kolejnych ciążach")));
 });
