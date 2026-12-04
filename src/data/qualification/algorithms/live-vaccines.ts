@@ -14,7 +14,19 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       indicationSummary: "Żywa, atenuowana szczepionka MMR. Wywiad musi szczególnie uwzględniać ciążę, ciężką immunosupresję, ciężką reakcję na składniki oraz podanie immunoglobulin lub preparatów krwi. Zakres kwalifikacji w aptece i wiek pacjenta trzeba potwierdzić niezależnie od wskazania rejestracyjnego.",
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
-        ...liveVaccineSafetyQuestions,
+        ...liveVaccineSafetyQuestions.filter((question) => question.id !== "blood-products"),
+        {
+          id: "priorix-blood-transfusion",
+          evidenceRequirement: "documented" as const,
+          text: "Czy w ciągu ostatnich 3 miesięcy pacjent otrzymał transfuzję krwi?",
+          purpose: "Polska ChPL Priorix (punkt 4.5) wymaga odroczenia szczepienia przez co najmniej 3 miesiące po transfuzji krwi. Ustal dokładną datę i rodzaj przetoczonego preparatu.",
+        },
+        {
+          id: "priorix-immunoglobulin",
+          evidenceRequirement: "documented" as const,
+          text: "Czy w ciągu ostatnich 11 miesięcy pacjent otrzymał ludzką immunoglobulinę?",
+          purpose: "Po ludzkiej immunoglobulinie szczepienie Priorix należy odroczyć co najmniej 3 miesiące, a zależnie od dawki nawet do 11 miesięcy. Ustal preparat, dawkę i datę; dokładny odstęp wymaga weryfikacji.",
+        },
         {
           id: "adult-18-plus-mmr", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 18 lat?",
@@ -49,7 +61,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
       ],
       rules: [
         ...commonRules,
-        ...liveVaccineSafetyRules,
+        ...liveVaccineSafetyRules.filter((rule) => rule.id !== "live-vaccine-blood-products"),
         {
           id: "mmr-under-18",
           when: [{ questionId: "adult-18-plus-mmr", answer: "no" }],
@@ -84,6 +96,20 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
           outcome: "medical_review",
           explanation: "Przy małopłytkowości lub zaburzeniach krzepnięcia ChPL zaleca podanie podskórne. Ustal rozpoznanie, leczenie i właściwą drogę podania; nie traktuj tego automatycznie jako przeciwwskazania.",
           source: "Polska ChPL Priorix, punkt 4.2 i 4.4.",
+        },
+        {
+          id: "priorix-blood-transfusion",
+          when: [{ questionId: "priorix-blood-transfusion", answer: "yes" }],
+          outcome: "defer_and_reassess",
+          explanation: "Odrocz szczepienie Priorix przez co najmniej 3 miesiące po transfuzji krwi. Potwierdź dokładną datę i rodzaj przetoczenia przed ponowną oceną.",
+          source: "Polska ChPL Priorix, punkt 4.5.",
+        },
+        {
+          id: "priorix-immunoglobulin",
+          when: [{ questionId: "priorix-immunoglobulin", answer: "yes" }],
+          outcome: "defer_and_reassess",
+          explanation: "Po podaniu ludzkiej immunoglobuliny należy odroczyć Priorix przez co najmniej 3 miesiące, a w zależności od dawki nawet do 11 miesięcy. Ustal nazwę preparatu, dawkę i datę; nie przyjmuj automatycznie minimalnego odstępu 3 miesięcy.",
+          source: "Polska ChPL Priorix, punkt 4.5.",
         },
         {
           id: "priorix-pregnancy",
@@ -125,7 +151,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         "Żywy charakter szczepionki — nie przenoś zasad ze szczepionek inaktywowanych.",
         "Ciąża jest przeciwwskazaniem do Priorix; po szczepieniu należy unikać zajścia w ciążę przez co najmniej 1 miesiąc.",
         "Aktualna polska ChPL Priorix, punkty 4.3–4.6 i 6.6.",
-        "Rodzaj i termin podania immunoglobulin/preparatów krwi.",
+        "Priorix: po transfuzji krwi odczekaj co najmniej 3 miesiące; po ludzkiej immunoglobulinie odstęp wynosi co najmniej 3 miesiące i może sięgać 11 miesięcy zależnie od dawki — ustal dokładny preparat, dawkę i datę.",
         "Dokładna charakterystyka immunosupresji, w tym lek, dawka i czas zakończenia terapii.",
         "Wiek, wskazanie, uprawnienia do szczepienia i zgoda zgodnie z aktualnymi przepisami.",
         "Udokumentowane dwie dawki MMR zwykle wystarczają; przy braku dokumentacji sprawdź liczbę i daty dawek oraz dowody przebycia odry/odporności.",
