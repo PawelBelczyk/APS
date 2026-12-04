@@ -45,12 +45,11 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   assert.ok(algorithm.questions.some((item) => item.id === "fendrix-dialysis"));
 });
 
-test("Fendrix screening routes renal and other special-population cases for review", () => {
+test("Fendrix requires a documented renal plan and supports both pre-dialysis and dialysis pathways", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-fendrix-renal-adults");
   const cases = [
     ["fendrix-adult-18-plus", "no", "medical_review"],
     ["fendrix-renal-indication", "no", "verify_eligibility"],
-    ["fendrix-renal-indication", "yes", "medical_review"],
     ["fendrix-prior-doses", "yes", "verify_eligibility"],
     ["fendrix-serology", "yes", "medical_review"],
     ["fendrix-immunocompromise", "yes", "medical_review"],
@@ -61,7 +60,30 @@ test("Fendrix screening routes renal and other special-population cases for revi
     ["fendrix-exposure", "yes", "medical_review"],
   ];
   for (const [questionId, answer, expectedOutcome] of cases) {
-    const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
-    assert.equal(result.outcome, expectedOutcome, questionId);
+    assert.equal(evaluateAlgorithm(algorithm, { [questionId]: answer }).outcome, expectedOutcome, questionId);
   }
+  assert.equal(evaluateAlgorithm(algorithm, {
+    "fendrix-renal-indication": "yes",
+    "fendrix-renal-plan": "no",
+  }).outcome, "medical_review");
+
+  const commonEligible = {
+    "fendrix-adult-18-plus": "yes",
+    "fendrix-renal-indication": "yes",
+    "fendrix-renal-plan": "yes",
+    "fendrix-prior-doses": "no",
+    "fendrix-serology": "no",
+    "fendrix-immunocompromise": "no",
+    "fendrix-other-hepatitis": "no",
+    "fendrix-pregnancy": "no",
+    "fendrix-acute-fever": "no",
+    "fendrix-component-allergy": "no",
+    "fendrix-exposure": "no",
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+    "bleeding-risk": "no",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, { ...commonEligible, "fendrix-dialysis": "no" }).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(algorithm, { ...commonEligible, "fendrix-dialysis": "yes" }).outcome, "proceed_to_full_assessment");
 });
