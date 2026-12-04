@@ -1753,3 +1753,15 @@ test("Shingrix: udokumentowane grupy ryzyka PSO 2027 wypełniają wskazanie 18�
   assert.equal(result.outcome, "proceed_to_full_assessment");
   assert.ok(result.matchedRuleIds.includes("shingrix-young-adult-risk-indication"));
 });
+
+test("Varilrix: po transfuzji krwi lub immunoglobulinie odracza się szczepienie co najmniej 3 miesiące", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "varicella-adults");
+  assert.ok(algorithm);
+  const result = evaluateAlgorithm(algorithm, {
+    "blood-products": "yes",
+  });
+  assert.equal(result.outcome, "defer_and_reassess");
+  assert.ok(result.matchedRuleIds.includes("varilrix-blood-products"));
+  assert.ok(result.matchedRuleIds.includes("live-vaccine-blood-products"));
+  assert.match(result.explanation, /co najmniej 3 miesiące/);
+});
