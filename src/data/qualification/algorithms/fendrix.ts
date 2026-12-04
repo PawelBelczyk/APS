@@ -111,6 +111,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   sources: [
     { label: "EMA — Fendrix, polska informacja o produkcie", url: "https://www.ema.europa.eu/pl/medicines/human/EPAR/fendrix", sections: ["4.1–4.6", "6.4–6.6"] },
     { label: "EMA — Fendrix, EPAR Product Information (aktualizacja 10.07.2026)", url: "https://www.ema.europa.eu/en/documents/product-information/fendrix-epar-product-information_en.pdf", sections: ["4.1–4.6"] },
+    { label: "Polska Grupa Ekspertów HBV — zalecenia 2026", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC13559702/", sections: ["szczepienia pacjentów z zaawansowaną PChN", "monitorowanie anti-HBs"] },
   ],
   learningPoints: [
     "Fendrix nie jest ogólną szczepionką HBV dla każdego dorosłego — jego wskazanie dotyczy niewydolności nerek.",
