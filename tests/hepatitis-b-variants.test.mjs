@@ -55,6 +55,7 @@ test("HBVaxPro 40 is a separate dialysis and predialysis product pathway", () =>
   assert.equal(algorithm.productId, "hbvaxpro-eu-1-01-183-015");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("40 µg w 1 ml")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("przed dializą i dializowanych")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("anti-HBs jest poniżej 10")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dawką przypominającą po szczepieniu inną")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("6–12 miesięcy")));
