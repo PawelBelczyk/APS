@@ -24,7 +24,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
     productId: config.productId,
     vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : "Meningokoki ACWY",
     product: config.product,
-    version: "1.1.0",
+    version: "1.2.0",
     checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. U osób z najwyższym ryzykiem może być wskazane równoległe szczepienie MenB i MenACWY — ten algorytm obejmuje tylko serogrupę ${config.serogroup}. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
