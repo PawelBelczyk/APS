@@ -8,6 +8,7 @@ test("Euvax B 20 microgram adult pathway keeps adult dose and accelerated schedu
   assert.equal(algorithm.product, "Euvax B 20 µg");
   assert.equal(algorithm.productId, "euvax-b-20-3071");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("20 µg w 1 ml")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1 i 6 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 12 miesięcy")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("tiomersalu")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("4.–6. tygodniu")));
