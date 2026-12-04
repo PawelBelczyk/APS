@@ -12,8 +12,8 @@ export const hepatitisAVaccineAlgorithms: QualificationAlgorithm[] = [{
   productId: "havrix-adult-22429",
   vaccine: "WZW A",
   product: "Havrix Adult",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.1.0",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie przeciw WZW A u dorosłych i młodzieży od 16 lat. Wskazanie należy potwierdzić według oficjalnych zaleceń, ryzyka podróżnego, zawodowego lub indywidualnego. Nie jest to algorytm profilaktyki poekspozycyjnej.",
   questions: [
@@ -97,8 +97,8 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
   productId: "engerix-b-20-19604",
   vaccine: "WZW B",
   product: "Engerix B 20 µg",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.1.0",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie osób nieuodpornionych przeciw HBV. Algorytm dotyczy dorosłego produktu Engerix B 20 µg (1 ml). Nie prowadzi profilaktyki poekspozycyjnej; ekspozycja na HBV wymaga pilnej odrębnej oceny.",
   questions: [
@@ -191,8 +191,8 @@ export const twinrixAdultAlgorithm: QualificationAlgorithm = {
   productId: "twinrix-adult",
   vaccine: "WZW A + WZW B",
   product: "Twinrix Adult",
-  version: "1.0.0",
-  checkedAt: "2026-12-01",
+  version: "1.1.0",
+  checkedAt: "2026-12-04",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie wcześniej nieuodpornionych dorosłych przeciw WZW A i WZW B, gdy występuje narażenie na oba wirusy. Preparat skojarzony zawiera inaktywowany HAV i rekombinowany HBsAg. Nie jest przeznaczony do profilaktyki poekspozycyjnej, np. po zakłuciu igłą.",
   questions: [
