@@ -391,8 +391,8 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-12m-pneumo", answer: "no" },
           { questionId: "interval-8w-pneumo", answer: "yes" },
         ],
-        outcome: "proceed_to_full_assessment",
-        explanation: "U wybranych dorosłych w wieku 19–49 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR można rozważyć PCV20/PCV21 po co najmniej 8 tygodniach od PPSV23. Potwierdź dokładne daty i wskazanie.",
+        outcome: "defer_and_reassess",
+        explanation: "Po wcześniejszym PPSV23 zalecany odstęp przed PCV20/PCV21 wynosi co najmniej 12 miesięcy. Rekomendacja ekspercka MP z 22.07.2026 nie ustanawia wyjątku 8-tygodniowego dla tej sekwencji; nie przenoś skróconego odstępu z sekwencji po PCV13.",
         source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
       },
       {
@@ -428,7 +428,7 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-8w-pneumo", answer: "no" },
         ],
         outcome: "defer_and_reassess",
-        explanation: "Po PPSV23 nie upłynął minimalny odstęp 8 tygodni wymagany nawet w wybranej grupie wysokiego ryzyka przed PCV20/PCV21.",
+        explanation: "Po PPSV23 nie upłynął wymagany odstęp co najmniej 12 miesięcy przed PCV20/PCV21, również u osób z wybranym wysokim ryzykiem.",
         source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
       },
     );
@@ -474,8 +474,8 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-12m-pneumo", answer: "no" },
           { questionId: "interval-8w-pneumo", answer: "yes" },
         ],
-        outcome: "proceed_to_full_assessment",
-        explanation: "W wieku 19–49 lat z wybranym wysokim ryzykiem można rozważyć PCV13 jako polski substytut PCV15 po co najmniej 8 tygodniach od PPSV23. Potwierdź dokładne wskazanie i dostępność; preferowaną alternatywą pozostaje PCV20/PCV21.",
+        outcome: "defer_and_reassess",
+        explanation: "Po wcześniejszym PPSV23 zalecany odstęp przed PCV13 stosowaną jako substytut PCV15 wynosi co najmniej 12 miesięcy. Nie przenoś wyjątku 8-tygodniowego z sekwencji po PCV13.",
         source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
       },
       {
@@ -519,7 +519,7 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-8w-pneumo", answer: "no" },
         ],
         outcome: "defer_and_reassess",
-        explanation: "Nie upłynął minimalny odstęp 8 tygodni po PPSV23 wymagany przed rozważeniem PCV13 jako substytutu PCV15 w wybranej grupie wysokiego ryzyka.",
+        explanation: "Po PPSV23 nie upłynął wymagany odstęp co najmniej 12 miesięcy przed PCV13 stosowaną jako substytut PCV15, również u osób z wybranym wysokim ryzykiem.",
         source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
       },
     );
