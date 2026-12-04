@@ -24,8 +24,8 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
     productId: config.productId,
     vaccine: "WZW B",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-04",
     status: "draft_requires_pharmacist_review",
     indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych nieszczepionych lub wymagających uzupełnienia szczepienia przeciw WZW B. Nie obejmuje profilaktyki poekspozycyjnej po kontakcie z HBV.`,
     questions: [
@@ -88,7 +88,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         evidenceRequirement: "patient_reported_allowed" as const,
         text: "Czy występuje nadwrażliwość na lateks lub naturalną gumę?",
-        purpose: "Element zamknięcia fiolki HBVaxPro 40 może zawierać lateks i wywoływać reakcje alergiczne.",
+        purpose: "W zależności od prezentacji opakowania korek fiolki lub elementy ampułko-strzykawki mogą zawierać gumę z naturalnego suchego lateksu. Zweryfikuj konkretną postać produktu i dokumentację opakowania.",
       }] : []),
       {
         id: q("bleeding-risk"),
@@ -166,7 +166,7 @@ function buildHepatitisBVariant(config: HepatitisBProduct): QualificationAlgorit
         id: q("latex-allergy"),
         when: [{ questionId: q("latex-allergy"), answer: "yes" }],
         outcome: "medical_review" as const,
-        explanation: "HBVaxPro 40 może zawierać lateks w elemencie zamknięcia fiolki. Zweryfikuj konkretną prezentację opakowania i charakter reakcji przed podaniem.",
+        explanation: "Niektóre prezentacje HBVaxPro zawierają elementy z naturalnego suchego lateksu. Zweryfikuj konkretną postać opakowania i charakter reakcji przed podaniem; sama informacja o alergii wymaga oceny, nie oznacza automatycznie przeciwwskazania do każdej prezentacji.",
         source: "ChPL HBVaxPro 40 4.4 i informacje o opakowaniu.",
       }] : []),
       {
@@ -244,12 +244,14 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     notes: [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
-      "Euvax B może dokończyć cykl rozpoczęty Engerix B 10 µg w schemacie 0, 1, 6 miesięcy — sprawdź dokumentację.",
+      "Nie przenoś na Euvax B 20 µg danych o zamiennym dokańczaniu cyklu Engerix B 10 µg preparatem Euvax B 10 µg; ChPL opisuje te dane wyłącznie dla dawki 10 µg.",
+      "U pacjentów z zaawansowaną PChN lub dializowanych Kalendarz szczepień dorosłych NIZP PZH 2026 opisuje cztery dawki Euvax B w miesiącach 0, 1, 2 i 12; nie przenoś schematu Engerix B 0, 1, 2 i 6 na Euvax B.",
     ],
   }),
   buildHepatitisBVariant({
     id: "hepatitis-b-hbvaxpro-10-adults",
     product: "HBVaxPro 10 µg/ml",
+    latexRisk: true,
     productId: "hbvaxpro-eu-1-01-183-013",
     dose: "10 µg w 1 ml",
     schedule: "0, 1 i 6 miesięcy",
@@ -260,6 +262,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
       "HBVaxPro 10 µg/ml jest dawką dla dorosłych i młodzieży od 16 lat; nie myl go z HBVaxPro 5 µg/0,5 ml przeznaczonym dla dzieci.",
       "HBVaxPro może dokończyć cykl rozpoczęty inną szczepionką przeciw WZW B.",
       "ChPL wskazuje, że u osób z zaburzoną odpornością należy rozważyć dodatkową dawkę, jeśli anti-HBs jest poniżej 10 IU/l.",
+      "Przed podaniem osobie z alergią na lateks sprawdź konkretną prezentację HBVaxPro 10 µg: ChPL opisuje naturalny suchy lateks w korku fiolki oraz w elementach ampułko-strzykawki.",
     ],
   }),
   buildHepatitisBVariant({
