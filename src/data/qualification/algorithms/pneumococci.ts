@@ -639,6 +639,8 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
       "pneumo-no-prior-vaccine-19-49-risk",
       "pneumo-prior-ppsv23-interval-ok",
       "pneumo-ppsv23-short-interval",
+      "pneumo-ppsv23-repeat-under-3y",
+      "pneumo-ppsv23-repeat-after-3y",
     ],
     excludeRuleIds: ["pneumo-combined-history-after-5y", "pneumo-high-risk-requires-product-pathway"],
     excludeQuestionIds: ["interval-5y-pneumo", "high-risk-pneumo"],
