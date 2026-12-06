@@ -106,7 +106,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ["asplenia", "Brak śledziony / asplenia"],
     ["hematopoietic_transplant", "Przeszczepienie komórek krwiotwórczych"],
     ["cochlear_implant", "Implant ślimakowy"], ["csf_leak", "Wyciek płynu mózgowo-rdzeniowego"],
-    ["hpv_infection", "Zakażenie HPV"], ["active_herpes_zoster", "Aktywny półpasiec"],
+    ["hpv_infection", "Zakażenie HPV"], ["active_tuberculosis", "Czynna gruźlica"], ["active_herpes_zoster", "Aktywny półpasiec"],
     ["history_herpes_zoster", "Przebyte zachorowanie na półpasiec"],
     ["guillain_barre_syndrome", "Zespół Guillaina-Barrégo"],
     ["myocarditis_after_covid_vaccine", "Zapalenie mięśnia sercowego po szczepieniu przeciw COVID-19"],
