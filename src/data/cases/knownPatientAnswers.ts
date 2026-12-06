@@ -70,6 +70,7 @@ const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
   "tick-borne-encephalitis": ["tbe-encepur-egg-allergy", "tbe-fsme-egg-allergy", "tbe-severe-egg-allergy"],
   "priorix-mmr": ["egg-allergy", "neomycin"],
+  "yellow-fever-adults": ["stamaril-egg-allergy"],
 };
 
 function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string, ScreeningAnswer> {
@@ -114,15 +115,18 @@ function questionRequiresDocumentation(algorithmId: string, questionId: string):
 
 function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const answers: Record<string, ScreeningAnswer> = {};
-  const has = (codes: PatientConditionCode[], questionId: string) =>
-    facts.conditions.some((fact) =>
-      codes.includes(fact.value)
-      && fact.status !== "unknown"
-      && (fact.status === "documented"
-        || !isPneumococcalAlgorithm(algorithmId)
-          && fact.status === "patient_reported"
-          && !questionRequiresDocumentation(algorithmId, questionId)),
+  const getConditionAnswer = (codes: PatientConditionCode[], questionId: string): ScreeningAnswer | undefined => {
+    const matchingFacts = facts.conditions.filter((fact) => codes.includes(fact.value));
+    if (matchingFacts.length === 0) return undefined;
+    const documentedOrAllowed = matchingFacts.some((fact) =>
+      fact.status === "documented"
+      || fact.status === "patient_reported"
+        && !isPneumococcalAlgorithm(algorithmId)
+        && !questionRequiresDocumentation(algorithmId, questionId),
     );
+    if (documentedOrAllowed) return "yes";
+    return "unknown";
+  };
   const mappings: Array<[string, PatientConditionCode[]]> = [
     // Wskazanie do szczepienia u osób 19–49 lat obejmuje również
     // udokumentowane niedobory odporności, implant ślimakowy, wyciek PMR
@@ -145,8 +149,10 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["covid-severe-immunodeficiency", ["severe_immunodeficiency"]],
     ["priorix-confirmed-severe-immunodeficiency", ["severe_immunodeficiency"]],
     ["severe-immunodeficiency", ["severe_immunodeficiency"]],
+    ["varivax-immunosuppression-detail", [...immuneConditions, "severe_immunodeficiency", "hematologic_malignancy"]],
     ["hpv-existing-infection", ["hpv_infection"]],
     ["active-zoster", ["active_herpes_zoster"]],
+    ["varivax-active-tb", ["active_tuberculosis"]],
     ["past-zoster", ["history_herpes_zoster"]],
     ["guillain-barre-history", ["guillain_barre_syndrome"]],
     ["gb-history", ["guillain_barre_syndrome"]],
@@ -163,7 +169,8 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["contact-infant-pertussis", ["close_contact_with_infant"]],
   ];
   for (const [questionId, codes] of mappings) {
-    if (has(codes, questionId)) setAnswer(answers, algorithmId, questionId, "yes");
+    const mappedAnswer = getConditionAnswer(codes, questionId);
+    if (mappedAnswer) setAnswer(answers, algorithmId, questionId, mappedAnswer);
   }
 
   const pregnancy = facts.pregnancyWeek;
@@ -229,51 +236,70 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 }
 
 function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const relevantFacts = facts.allergies.filter((fact) => fact.status !== "unknown");
-  const allergies = relevantFacts.map((fact) => fact.value);
+  const relevantFacts = facts.allergies;
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = algorithmById.get(algorithmId);
+  const allergyAnswer = (questionId: string, matches: typeof relevantFacts): ScreeningAnswer | undefined => {
+    if (matches.length === 0) return undefined;
+    const usable = matches.some((fact) => fact.status === "documented"
+      || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId));
+    return usable ? "yes" : "unknown";
+  };
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
-  const eggAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
+  const eggAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
   );
-  const neomycinAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["neomycyna", "neomycin"]),
+  const eggAllergies = eggAllergyFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
+  const neomycinAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["neomycyna", "neomycin"]),
   );
+  const neomycinAllergies = neomycinAllergyFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
 
-  if (eggAllergies.length > 0) {
+  if (eggAllergyFacts.length > 0) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
       if (questionId === "neomycin" || questionId === "tbe-severe-egg-allergy") continue;
-      if (questionId === "egg-allergy" && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
-        setAnswer(answers, algorithmId, questionId, "unknown");
-      } else {
-        setAnswer(answers, algorithmId, questionId, "yes");
+      const mappedAnswer = allergyAnswer(questionId, eggAllergyFacts);
+      if (mappedAnswer) {
+        setAnswer(answers, algorithmId, questionId, mappedAnswer === "yes"
+          && questionId === "egg-allergy"
+          && eggAllergies.some((allergy) => !allergy.reaction?.trim()) ? "unknown" : mappedAnswer);
       }
     }
     if (algorithmId === "tick-borne-encephalitis"
-      && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+      && eggAllergyFacts.some((fact) => fact.status === "unknown" || !fact.value.reaction?.trim())) {
       setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "unknown");
     }
   }
 
   if (algorithmId === "tick-borne-encephalitis") {
-    const severeEggReaction = eggAllergies.some(severeReaction);
-    if (severeEggReaction) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "yes");
+    const severeEggFacts = eggAllergyFacts.filter((fact) => severeReaction(fact.value));
+    const severeEggAnswer = allergyAnswer("tbe-severe-egg-allergy", severeEggFacts);
+    if (severeEggAnswer) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", severeEggAnswer);
   }
 
-  if (neomycinAllergies.some(severeReaction)) {
-    setAnswer(answers, algorithmId, "neomycin", "yes");
-  } else if (neomycinAllergies.some((allergy) => !allergy.reaction?.trim())) {
-    setAnswer(answers, algorithmId, "neomycin", "unknown");
+  const latexAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["lateks", "latex", "guma naturalna", "kauczuk naturalny"]),
+  );
+  const latexAnswer = allergyAnswer("stamaril-latex-allergy", latexAllergyFacts);
+  if (latexAnswer) setAnswer(answers, algorithmId, "stamaril-latex-allergy", latexAnswer);
+
+  const neomycinAnswer = allergyAnswer("neomycin", neomycinAllergyFacts);
+  if (neomycinAnswer) {
+    const uncertainReaction = neomycinAllergies.some((allergy) => !allergy.reaction?.trim());
+    const severe = neomycinAllergies.some(severeReaction);
+    setAnswer(answers, algorithmId, "neomycin", severe ? neomycinAnswer : uncertainReaction ? "unknown" : neomycinAnswer);
+  }
+  for (const questionId of ["avaxim-neomycin-allergy", "varivax-neomycin-allergy"]) {
+    const mappedAnswer = allergyAnswer(questionId, neomycinAllergyFacts);
+    if (mappedAnswer) setAnswer(answers, algorithmId, questionId, mappedAnswer);
   }
 
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
   // jednoznacznym wskazaniu preparatu/składnika oraz ciężkiej reakcji.
   const productSpecificAllergyFacts = relevantFacts.filter((fact) =>
-    allergyMatches(fact.value, productTerms.filter(Boolean)),
+    allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
   );
-  const productSpecificAllergies = productSpecificAllergyFacts.map((fact) => fact.value);
   const documentedSevereProductAllergy = productSpecificAllergyFacts.some(
     (fact) => fact.status === "documented" && severeReaction(fact.value),
   );
@@ -286,13 +312,15 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
     // Deklaracja ciężkiej reakcji jest sygnałem do oceny, nie potwierdzonym
     // automatycznie przeciwwskazaniem opartym na dokumentacji.
     setAnswer(answers, algorithmId, "uncertain-allergy-history", "yes");
-  } else if (productSpecificAllergies.some((allergy) => !allergy.reaction?.trim())) {
+  } else if (productSpecificAllergyFacts.length > 0
+    && productSpecificAllergyFacts.every((fact) => fact.status === "unknown"
+      || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, "severe-allergy-to-product")
+      || !fact.value.reaction?.trim())) {
     setAnswer(answers, algorithmId, "severe-allergy-to-product", "unknown");
   }
 
-  const unclearRelevantAllergy = facts.allergies.some((fact) =>
-    (fact.status === "unknown" || !fact.value.reaction?.trim())
-    && allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
+  const unclearRelevantAllergy = productSpecificAllergyFacts.some((fact) =>
+    fact.status === "unknown" || !fact.value.reaction?.trim(),
   );
   if (unclearRelevantAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
 
@@ -300,7 +328,7 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
 }
 
 function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const medications = facts.medications.filter((fact) => fact.status !== "unknown");
+  const medications = facts.medications;
   const answers: Record<string, ScreeningAnswer> = {};
   const immunosuppressants = [
     "prednizon", "prednisolon", "metotreksat", "azatiopryna", "mykofenolan",
@@ -311,28 +339,32 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
     "warfaryna", "acenokumarol", "apiksaban", "rywaroksaban", "dabigatran",
     "edoksaban", "heparyna", "enoksaparyna", "nadroparyna",
   ];
+  const salicylates = [
+    "aspiryna", "kwas acetylosalicylowy", "acetylsalicylic acid", "salicylany", "salicylate",
+  ];
   const searchable = (fact: PatientFact<PatientMedicationFact>) =>
     normalized(`${fact.value.name} ${fact.value.activeIngredient ?? ""}`);
-  const isUsableForQuestion = (fact: PatientFact<PatientMedicationFact>, questionId: string) =>
-    fact.status === "documented"
-    || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId);
-  const takingImmunosuppressant = (questionId: string) => medications.some((fact) =>
-    isUsableForQuestion(fact, questionId)
-    && immunosuppressants.some((name) => searchable(fact).includes(normalized(name))),
-  );
-  const takingAnticoagulant = medications.some((fact) =>
-    isUsableForQuestion(fact, "bleeding-risk")
-    && anticoagulants.some((name) => searchable(fact).includes(normalized(name))),
-  );
+  const medicationAnswer = (names: string[], questionId: string): ScreeningAnswer | undefined => {
+    const matching = medications.filter((fact) => names.some((name) => searchable(fact).includes(normalized(name))));
+    if (matching.length === 0) return undefined;
+    const usable = matching.some((fact) => fact.status === "documented"
+      || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId));
+    return usable ? "yes" : "unknown";
+  };
 
   for (const id of [
     "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
     "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
-    "increased-zoster-risk",
+    "increased-zoster-risk", "covid-risk-group", "abrysvo-increased-risk", "increased-risk",
+    "varivax-immunosuppression-detail",
   ]) {
-    if (takingImmunosuppressant(id)) setAnswer(answers, algorithmId, id, "yes");
+    const answer = medicationAnswer(immunosuppressants, id);
+    if (answer) setAnswer(answers, algorithmId, id, answer);
   }
-  if (takingAnticoagulant) setAnswer(answers, algorithmId, "bleeding-risk", "yes");
+  const bleedingAnswer = medicationAnswer(anticoagulants, "bleeding-risk");
+  if (bleedingAnswer) setAnswer(answers, algorithmId, "bleeding-risk", bleedingAnswer);
+  const salicylateAnswer = medicationAnswer(salicylates, "varivax-salicylates");
+  if (salicylateAnswer) setAnswer(answers, algorithmId, "varivax-salicylates", salicylateAnswer);
   return answers;
 }
 
@@ -413,6 +445,18 @@ function mapVaccinationAnswers(
     "cervarix": ["hpv", "cervarix"],
     "shingrix": ["shingles", "herpes-zoster", "półpasiec", "polpasiec"],
     "abrysvo": ["rsv", "abrysvo"],
+    "varicella-varivax-adults": ["varivax", "varicella", "ospa wietrzna"],
+    "hepatitis-a-adults": ["havrix", "avaxim", "hepatitis-a", "wzw a"],
+    "hepatitis-a-avaxim-160-adults": ["avaxim", "havrix", "hepatitis-a", "wzw a"],
+    "hepatitis-b-adults": ["engerix", "fendrix", "hepatitis-b", "wzw b", "hbv"],
+    "hepatitis-b-fendrix-renal-adults": ["fendrix", "engerix", "hepatitis-b", "wzw b", "hbv"],
+    "twinrix-adult": ["twinrix", "havrix", "avaxim", "engerix", "fendrix", "hepatitis-a", "hepatitis-b", "wzw a", "wzw b"],
+    "typhoid-adults": ["typhim", "vivotif", "typhoid", "dur brzuszny"],
+    "typhoid-vivotif-adults": ["vivotif", "typhim", "typhoid", "dur brzuszny"],
+    "polio-dultavax-adults": ["dultavax", "td-ipv", "polio", "ipv", "opv"],
+    "polio-ipv-adults": ["imovax", "dultavax", "polio", "ipv", "opv"],
+    "td-adult-booster": ["clodivac", "td", "tdap", "dultavax", "boostrix", "adacel", "tetanus", "diphtheria", "błonica", "tężec"],
+    "yellow-fever-adults": ["stamaril", "yellow-fever", "yellow fever", "żółta gorączka"],
     "arexvy": ["rsv", "arexvy"],
     "tick-borne-encephalitis": ["kzm", "tick-borne-encephalitis", "encephalitis"],
     "priorix-mmr": ["mmr", "priorix"],
@@ -441,6 +485,25 @@ function mapVaccinationAnswers(
       }
     }
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "previous-dose", "no");
+    if (completeDocumentedHistory && algorithmId === "varicella-varivax-adults") {
+      setAnswer(answers, algorithmId, "varivax-prior-doses", "no");
+    }
+    const priorDoseQuestionByAlgorithm: Record<string, string> = {
+      "hepatitis-a-adults": "havrix-prior-doses",
+      "hepatitis-a-avaxim-160-adults": "avaxim-prior-doses",
+      "hepatitis-b-adults": "engerix-dose-history",
+      "hepatitis-b-fendrix-renal-adults": "fendrix-prior-doses",
+      "twinrix-adult": "twinrix-prior-vaccine",
+      "typhoid-adults": "typhim-prior-dose",
+      "typhoid-vivotif-adults": "vivotif-prior-dose",
+      "polio-dultavax-adults": "dultavax-dose-history",
+      "polio-ipv-adults": "imovax-dose-history",
+      "td-adult-booster": "clodivac-dose-history",
+      "yellow-fever-adults": "stamaril-prior-dose",
+    };
+    if (completeDocumentedHistory && priorDoseQuestionByAlgorithm[algorithmId]) {
+      setAnswer(answers, algorithmId, priorDoseQuestionByAlgorithm[algorithmId], "no");
+    }
     if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
       if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
     }
@@ -507,10 +570,9 @@ function mapVaccinationAnswers(
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
     for (const [questionId, productsForQuestion] of Object.entries(products)) {
-      const matchingRecords = relevant.filter((record) =>
-        record.status === "documented" && productsForQuestion.includes(record.productId),
-      );
-      if (matchingRecords.length > 0) setAnswer(answers, algorithmId, questionId, "yes");
+      const matchingRecords = relevant.filter((record) => productsForQuestion.includes(record.productId));
+      if (matchingRecords.some((record) => record.status === "documented")) setAnswer(answers, algorithmId, questionId, "yes");
+      else if (matchingRecords.length > 0) setAnswer(answers, algorithmId, questionId, "unknown");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
     const documentedPpsv23 = relevant.filter((record) =>
@@ -551,13 +613,16 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "hpv-previous-doses", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "hpv-previous-doses", "unknown");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "hpv-dose-records", "unknown");
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
     const documentedRelevant = relevant.filter((record) => record.status === "documented");
     const matchingProduct = documentedRelevant.some((record) => normalized(record.productId) === expectedProduct);
     const otherProduct = documentedRelevant.some((record) => normalized(record.productId) !== expectedProduct);
-    if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
+    if (relevant.some((record) => record.status !== "documented")) setAnswer(answers, algorithmId, "hpv-same-product", "unknown");
+    else if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
     else if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
   }
 
@@ -565,7 +630,34 @@ function mapVaccinationAnswers(
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "shingrix-dose-history", "yes");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "shingrix-dose-history", "no");
   }
-  if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
+  if (algorithmId === "varicella-varivax-adults") {
+    if (documented.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "varivax-prior-doses", "no");
+  }
+  const priorDoseQuestionByAlgorithm: Record<string, string> = {
+    "hepatitis-a-adults": "havrix-prior-doses",
+    "hepatitis-a-avaxim-160-adults": "avaxim-prior-doses",
+    "hepatitis-b-adults": "engerix-dose-history",
+    "hepatitis-b-fendrix-renal-adults": "fendrix-prior-doses",
+    "twinrix-adult": "twinrix-prior-vaccine",
+    "typhoid-adults": "typhim-prior-dose",
+    "typhoid-vivotif-adults": "vivotif-prior-dose",
+    "polio-dultavax-adults": "dultavax-dose-history",
+    "polio-ipv-adults": "imovax-dose-history",
+    "td-adult-booster": "clodivac-dose-history",
+    "yellow-fever-adults": "stamaril-prior-dose",
+  };
+  const priorDoseQuestion = priorDoseQuestionByAlgorithm[algorithmId];
+  if (priorDoseQuestion) {
+    if (documented.length > 0) setAnswer(answers, algorithmId, priorDoseQuestion, "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, priorDoseQuestion, "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, priorDoseQuestion, "no");
+  }
+  if (algorithmId === "abrysvo" || algorithmId === "arexvy") {
+    if (documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "previous-dose", "unknown");
+  }
 
   if (algorithmId === "abrysvo") {
     const recentTdap = records.some((record) =>
@@ -596,11 +688,17 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "tick-borne-encephalitis") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "tbe-dose-history", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-dose-history", "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-history", "no");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-records", "yes");
-    const knownProduct = relevant.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-dose-records", "unknown");
+    const identifiedProduct = relevant.filter((record) => record.status !== "unknown");
+    const knownProduct = identifiedProduct.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
     if (knownProduct) setAnswer(answers, algorithmId, "tbe-product", "yes");
-    if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
-    else if (relevant.some((record) => record.productId === "encepur")) setAnswer(answers, algorithmId, "tbe-fsme-product", "no");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-product", "unknown");
+    if (identifiedProduct.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
+    else if (identifiedProduct.some((record) => record.productId === "encepur")) setAnswer(answers, algorithmId, "tbe-fsme-product", "no");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-fsme-product", "unknown");
   }
 
   const exactDocumentedDates = documented

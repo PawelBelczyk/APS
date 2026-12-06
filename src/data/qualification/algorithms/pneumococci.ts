@@ -134,6 +134,13 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
           source: "PSO 2027 oraz specjalistyczne rekomendacje dla osób po HSCT",
         },
         {
+          id: "pneumo-post-transplant-unconfirmed",
+          when: [{ questionId: "transplant-pneumo", answer: "unknown" }],
+          outcome: "medical_review",
+          explanation: "W profilu znajduje się niepotwierdzona informacja o możliwym przeszczepieniu komórek krwiotwórczych albo nie można tego wykluczyć. Nie stosuj rutynowego schematu dla pozostałych dorosłych; przed wyborem schematu trzeba wyjaśnić historię z dokumentacją i zespołem transplantacyjnym/specjalistą.",
+          source: "PSO 2027 oraz specjalistyczne rekomendacje dla osób po HSCT",
+        },
+        {
           id: "pneumo-high-risk-requires-product-pathway",
           when: [{ questionId: "high-risk-pneumo", answer: "yes" }],
           outcome: "verify_eligibility",
