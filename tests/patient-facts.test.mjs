@@ -42,7 +42,7 @@ test("brak faktu nie oznacza ujemnej informacji o alergii lub chorobie", () => {
 });
 
 import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
-import { getVisibleAlgorithmQuestions } from "../src/data/qualificationAlgorithms.ts";
+import { getVisibleAlgorithmQuestions, evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
 import { requiresDocumentedEvidence } from "../src/data/qualification/types.ts";
 import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
 
@@ -1121,4 +1121,14 @@ test("udokumentowany czynnik ryzyka nadal wypełnia odpowiedź twierdzącą", ()
     },
   };
   assert.equal(getKnownPatientAnswers(profile)["covid-risk-group"], "yes");
+});
+
+test("niepotwierdzona deklaracja przeszczepienia HSCT kieruje do konsultacji, a nie do rutynowej ścieżki", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-055");
+  assert.ok(patient);
+  const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+  assert.ok(algorithm);
+  const answers = getKnownPatientAnswers(patient);
+  assert.equal(answers["transplant-pneumo"], "unknown");
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "medical_review");
 });
