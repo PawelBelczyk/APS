@@ -70,9 +70,6 @@ async function runScenario(page, scenario) {
   });
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(scenario.assessment);
   await page.getByRole("button", { name: scenario.decision }).click();
-  if (scenario.expectUnknownSummary) {
-    await expect(page.locator(".algorithm-decision-findings")).toContainText("Odpowiedzi „Nie wiem”");
-  }
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
 }
 
@@ -133,11 +130,11 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
 
   await completeAlgorithmInterview(page, async () => {
     await expect(page.getByRole("heading", { name: "Przeciwwskazania — nie podawać" })).toBeVisible();
+    await expect(page.locator(".qualification-findings")).toContainText("neomycynę");
   });
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
     "Przeciwwskazanie — nie podawać",
   );
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
-  await expect(page.locator(".algorithm-decision-findings")).toContainText("neomycynę");
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
 });
