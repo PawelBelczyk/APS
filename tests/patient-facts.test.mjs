@@ -1157,7 +1157,7 @@ test("Varivax wykrywa lek immunosupresyjny, ale wymaga dokumentacji przed oznacz
     status: "patient_reported",
     source: { kind: "patient_statement", description: "Pacjent zgłasza stosowanie prednizonu." },
   };
-  const reported = { ...patient, qualificationAlgorithmId: "varivax", facts: { ...patient.facts, medications: [medication] } };
+  const reported = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, medications: [medication] } };
   const documented = { ...reported, facts: { ...reported.facts, medications: [{ ...medication, status: "documented", source: { kind: "medical_record", description: "Lista leków." } }] } };
   assert.equal(getKnownPatientAnswers(reported)["varivax-immunosuppression-detail"], "unknown");
   assert.equal(getKnownPatientAnswers(documented)["varivax-immunosuppression-detail"], "yes");
@@ -1166,8 +1166,8 @@ test("Varivax wykrywa lek immunosupresyjny, ale wymaga dokumentacji przed oznacz
 test("Varivax mapuje czynną gruźlicę i salicylany z zachowaniem wymaganego poziomu dowodów", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-050");
   assert.ok(patient?.facts);
-  const activeTb = { ...patient, qualificationAlgorithmId: "varivax", facts: { ...patient.facts, conditions: [{ value: "active_tuberculosis", status: "documented", source: { kind: "medical_record", description: "Dokumentacja pulmonologiczna." } }] } };
-  const aspirinReported = { ...patient, qualificationAlgorithmId: "varivax", facts: { ...patient.facts, medications: [{ value: { name: "Aspiryna", activeIngredient: "kwas acetylosalicylowy" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza stosowanie aspiryny." } }] } };
+  const activeTb = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, conditions: [{ value: "active_tuberculosis", status: "documented", source: { kind: "medical_record", description: "Dokumentacja pulmonologiczna." } }] } };
+  const aspirinReported = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, medications: [{ value: { name: "Aspiryna", activeIngredient: "kwas acetylosalicylowy" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza stosowanie aspiryny." } }] } };
   const aspirinDocumented = { ...aspirinReported, facts: { ...aspirinReported.facts, medications: [{ ...aspirinReported.facts.medications[0], status: "documented", source: { kind: "medical_record", description: "Lista leków." } }] } };
   assert.equal(getKnownPatientAnswers(activeTb)["varivax-active-tb"], "yes");
   assert.equal(getKnownPatientAnswers(aspirinReported)["varivax-salicylates"], "unknown");
