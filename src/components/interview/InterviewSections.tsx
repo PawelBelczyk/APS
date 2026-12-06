@@ -213,6 +213,17 @@ type InterviewSummaryProps = {
 };
 export function InterviewSummary(props: InterviewSummaryProps) {
   const { answeredCount, confirmedCount, unknownCount, requiredQuestions, historyEntries, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, currentQuestion, onContinue } = props;
+  const matchedRules = algorithm.rules.filter((rule) => evaluation.matchedRuleIds.includes(rule.id));
+  const findingGroups: Array<{ outcome: AlgorithmEvaluation["outcome"]; label: string }> = [
+    { outcome: "do_not_vaccinate", label: "Przeciwwskazania — nie podawać" },
+    { outcome: "medical_review", label: "Wymagana konsultacja medyczna" },
+    { outcome: "defer_and_reassess", label: "Odroczenie i ponowna ocena" },
+    { outcome: "verify_eligibility", label: "Dodatkowa weryfikacja" },
+    { outcome: "proceed_to_full_assessment", label: "Warunki przejścia do pełnej oceny" },
+  ];
+  const unknownQuestionIds = evaluation.unansweredRequiredQuestions.filter((id) => answers[id] === "unknown");
+  const missingQuestionIds = evaluation.unansweredRequiredQuestions.filter((id) => answers[id] === undefined);
+  const questionText = (id: string) => algorithm.questions.find((question) => question.id === id)?.text ?? id;
   return (<>
 <div className="algorithm-progress">
         <span>ODPOWIEDZI ZEBRANE</span>
