@@ -7,7 +7,7 @@ import {
   type ScreeningAnswer,
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
-import type { PatientFacts, PatientBloodProductKind } from "../data/cases/patientFacts";
+import type { PatientFacts, PatientBloodProductKind, PatientBloodProductRoute } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 import { getInterviewHistoryEntries } from "./interview/interviewHistory";
 import { getPatientFactEvidence } from "../data/cases/patientFactEvidence";
@@ -29,9 +29,9 @@ type Props = {
     | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
     | { kind: "pregnancy"; week: number }
     | { kind: "illness"; description: string }
-    | { kind: "breastfeeding"; value: boolean }
+    | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
     | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
-    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose?: string; route?: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
     | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" }
   ) => void;
 };
@@ -53,11 +53,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [pregnancyWeek, setPregnancyWeek] = useState("28");
   const [illnessDescription, setIllnessDescription] = useState("");
   const [breastfeedingValue, setBreastfeedingValue] = useState("yes");
+  const [breastfedChildImmunodeficiencyValue, setBreastfedChildImmunodeficiencyValue] = useState("unknown");
+  const [breastfedChildEvidenceStatus, setBreastfedChildEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
   const [familyHistoryReported, setFamilyHistoryReported] = useState(true);
   const [familyEvidenceStatus, setFamilyEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
   const [familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed] = useState(false);
   const [bloodProductKind, setBloodProductKind] = useState<PatientBloodProductKind>("immunoglobulin");
   const [bloodProductName, setBloodProductName] = useState("");
+  const [bloodProductDose, setBloodProductDose] = useState("");
+  const [bloodProductRoute, setBloodProductRoute] = useState<PatientBloodProductRoute>("unknown");
   const [bloodProductDate, setBloodProductDate] = useState("");
   const [bloodProductDatePrecision, setBloodProductDatePrecision] = useState<"exact" | "approximate">("exact");
   const [bloodProductEvidenceStatus, setBloodProductEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
@@ -152,7 +156,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
     if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
     if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
-    if (kind === "breastfeeding") setBreastfeedingValue(facts.breastfeeding?.value ? "yes" : "no");
+    if (kind === "breastfeeding") {
+       setBreastfeedingValue(facts.breastfeeding?.value ? "yes" : "no");
+       const childFact = facts.breastfedChildImmunodeficiency;
+       setBreastfedChildImmunodeficiencyValue(childFact ? childFact.value ? "yes" : "no" : "unknown");
+       setBreastfedChildEvidenceStatus(childFact?.status === "documented" ? "documented" : "patient_reported");
+     }
     if (kind === "family-immunodeficiency") {
       setFamilyHistoryReported(facts.familyImmunodeficiencyHistory?.value.reported ?? false);
       setFamilyImmuneFunctionConfirmed(facts.familyImmunodeficiencyHistory?.value.patientImmuneFunctionConfirmed ?? false);
@@ -164,6 +173,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       if (record) {
         setBloodProductKind(record.kind);
         setBloodProductName(record.productName ?? "");
+        setBloodProductDose(record.dose ?? "");
+        setBloodProductRoute(record.route ?? "unknown");
         setBloodProductDate(record.date.value ?? "");
         setBloodProductDatePrecision(record.date.precision === "approximate" ? "approximate" : "exact");
         setBloodProductEvidenceStatus(record.status === "documented" ? "documented" : "patient_reported");
@@ -182,7 +193,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") updated.medications = updated.medications.filter((_, i) => i !== index);
     if (kind === "pregnancy") updated.pregnancyWeek = null;
     if (kind === "illness") updated.currentIllness = null;
-    if (kind === "breastfeeding") updated.breastfeeding = null;
+    if (kind === "breastfeeding") { updated.breastfeeding = null; updated.breastfedChildImmunodeficiency = null; }
     if (kind === "family-immunodeficiency") updated.familyImmunodeficiencyHistory = null;
     if (kind === "blood-product-history-status") updated.bloodProductHistory = {
       completeness: "unknown",
@@ -208,7 +219,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       if (factKind === "medication" && medicationName.trim()) updated.medications = updated.medications.map((item, i) => i === editingFact.index ? makeFact({ name: medicationName.trim(), activeIngredient: medicationIngredient.trim() || undefined, purpose: medicationPurpose.trim() || undefined }) : item);
       if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) updated.pregnancyWeek = makeFact(Number(pregnancyWeek));
       if (factKind === "illness" && illnessDescription.trim()) updated.currentIllness = makeFact(illnessDescription.trim());
-      if (factKind === "breastfeeding") updated.breastfeeding = makeFact(breastfeedingValue === "yes");
+      if (factKind === "breastfeeding") {
+         const isBreastfeeding = breastfeedingValue === "yes";
+         updated.breastfeeding = makeFact(isBreastfeeding);
+         updated.breastfedChildImmunodeficiency = isBreastfeeding && breastfedChildImmunodeficiencyValue !== "unknown"
+           ? breastfedChildEvidenceStatus === "documented"
+             ? { value: breastfedChildImmunodeficiencyValue === "yes", status: "documented", source: { kind: "medical_record", description: "Informacja o stanie odporności dziecka potwierdzona w dokumentacji medycznej." } }
+             : makeFact(breastfedChildImmunodeficiencyValue === "yes")
+           : null;
+       }
       if (factKind === "family-immunodeficiency") {
         const value = { reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed };
         updated.familyImmunodeficiencyHistory = familyEvidenceStatus === "documented"
@@ -227,6 +246,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         records[editingFact.index] = {
           kind: bloodProductKind,
           productName: bloodProductName.trim() || undefined,
+          dose: bloodProductDose.trim() || undefined,
+          route: bloodProductRoute,
           date,
           status: bloodProductEvidenceStatus,
           source: bloodProductEvidenceStatus === "documented"
@@ -258,11 +279,11 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     } else if (factKind === "illness" && illnessDescription.trim()) {
       onRecordPatientFact({ kind: "illness", description: illnessDescription.trim() });
     } else if (factKind === "breastfeeding") {
-      onRecordPatientFact({ kind: "breastfeeding", value: breastfeedingValue === "yes" });
+      onRecordPatientFact({ kind: "breastfeeding", value: breastfeedingValue === "yes", childImmunodeficiency: breastfeedingValue === "yes" && breastfedChildImmunodeficiencyValue !== "unknown" ? breastfedChildImmunodeficiencyValue === "yes" : null, childEvidenceStatus: breastfedChildEvidenceStatus });
     } else if (factKind === "family-immunodeficiency") {
       onRecordPatientFact({ kind: "family-immunodeficiency", reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed, evidenceStatus: familyEvidenceStatus });
     } else if (factKind === "blood-product") {
-      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), date: bloodProductDate, precision: bloodProductDatePrecision, evidenceStatus: bloodProductEvidenceStatus });
+      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), dose: bloodProductDose.trim(), route: bloodProductRoute, date: bloodProductDate, precision: bloodProductDatePrecision, evidenceStatus: bloodProductEvidenceStatus });
     } else if (factKind === "blood-product-history-status") {
       onRecordPatientFact({ kind: "blood-product-history-status", completeness: bloodProductHistoryCompleteness });
     } else return;
@@ -337,11 +358,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
             illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
             breastfeedingValue={breastfeedingValue} setBreastfeedingValue={setBreastfeedingValue}
+            breastfedChildImmunodeficiencyValue={breastfedChildImmunodeficiencyValue} setBreastfedChildImmunodeficiencyValue={setBreastfedChildImmunodeficiencyValue}
+            breastfedChildEvidenceStatus={breastfedChildEvidenceStatus} setBreastfedChildEvidenceStatus={setBreastfedChildEvidenceStatus}
             familyHistoryReported={familyHistoryReported} setFamilyHistoryReported={setFamilyHistoryReported}
             familyEvidenceStatus={familyEvidenceStatus} setFamilyEvidenceStatus={setFamilyEvidenceStatus}
             familyImmuneFunctionConfirmed={familyImmuneFunctionConfirmed} setFamilyImmuneFunctionConfirmed={setFamilyImmuneFunctionConfirmed}
             bloodProductKind={bloodProductKind} setBloodProductKind={(value) => setBloodProductKind(value as PatientBloodProductKind)}
             bloodProductName={bloodProductName} setBloodProductName={setBloodProductName}
+            bloodProductDose={bloodProductDose} setBloodProductDose={setBloodProductDose}
+            bloodProductRoute={bloodProductRoute} setBloodProductRoute={setBloodProductRoute}
             bloodProductDate={bloodProductDate} setBloodProductDate={setBloodProductDate}
             bloodProductDatePrecision={bloodProductDatePrecision} setBloodProductDatePrecision={setBloodProductDatePrecision}
             bloodProductEvidenceStatus={bloodProductEvidenceStatus} setBloodProductEvidenceStatus={setBloodProductEvidenceStatus}

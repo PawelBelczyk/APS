@@ -112,9 +112,13 @@ export type PatientBloodProductKind =
   | "varicella_zoster_immunoglobulin"
   | "other";
 
+export type PatientBloodProductRoute = "intravenous" | "intramuscular" | "subcutaneous" | "other" | "unknown";
+
 export type PatientBloodProductRecord = {
   kind: PatientBloodProductKind;
   productName?: string;
+  dose?: string;
+  route?: PatientBloodProductRoute;
   date: VaccinationDate;
   status: PatientFactStatus;
   source: PatientFactSource;
@@ -139,6 +143,8 @@ export type PatientFacts = {
   currentIllness: PatientFact<string> | null;
   /** Informacja o laktacji; null oznacza, że nie zebrano danych. */
   breastfeeding?: PatientFact<boolean> | null;
+  /** Stan odporności dziecka karmionego piersią — osobny fakt wymagany m.in. przez ChPL Priorix. */
+  breastfedChildImmunodeficiency?: PatientFact<boolean> | null;
   /** Wywiad rodzinny i potwierdzenie prawidłowej czynności odporności pacjenta. */
   familyImmunodeficiencyHistory?: PatientFact<PatientFamilyImmunodeficiencyHistory> | null;
   /** Oddzielna historia produktów krwiopochodnych — nie łączona z historią szczepień. */
@@ -172,6 +178,7 @@ export function createScenarioPatientFacts(input: {
   pregnancyWeek?: PatientFact<number> | null;
   currentIllness?: PatientFact<string> | null;
   breastfeeding?: PatientFact<boolean> | null;
+  breastfedChildImmunodeficiency?: PatientFact<boolean> | null;
   familyImmunodeficiencyHistory?: PatientFact<PatientFamilyImmunodeficiencyHistory> | null;
   bloodProducts?: PatientBloodProductRecord[];
   bloodProductHistoryCompleteness?: PatientBloodProductHistory["completeness"];
@@ -187,6 +194,7 @@ export function createScenarioPatientFacts(input: {
     pregnancyWeek: input.pregnancyWeek ?? null,
     currentIllness: input.currentIllness ?? null,
     breastfeeding: input.breastfeeding ?? null,
+    breastfedChildImmunodeficiency: input.breastfedChildImmunodeficiency ?? null,
     familyImmunodeficiencyHistory: input.familyImmunodeficiencyHistory ?? null,
     bloodProductHistory: {
       completeness: input.bloodProductHistoryCompleteness ?? "unknown",

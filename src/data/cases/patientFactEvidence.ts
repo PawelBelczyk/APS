@@ -25,6 +25,14 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
   if (/pregnancy|pregnant|gestational/.test(id) && facts.pregnancyWeek) add(`Ciąża: ${facts.pregnancyWeek.value}. tydzień`, facts.pregnancyWeek);
   if (/breastfeeding|lactation/.test(id) && facts.breastfeeding) {
     add(facts.breastfeeding.value ? "Karmienie piersią: tak" : "Karmienie piersią: nie", facts.breastfeeding);
+    if (/priorix-breastfeeding-risk/.test(id) && facts.breastfedChildImmunodeficiency) {
+      add(
+        facts.breastfedChildImmunodeficiency.value
+          ? "U karmionego dziecka zgłoszono niedobór odporności"
+          : "U karmionego dziecka nie zgłoszono niedoboru odporności",
+        facts.breastfedChildImmunodeficiency,
+      );
+    }
   }
   if (/family-immunodeficiency/.test(id) && facts.familyImmunodeficiencyHistory) {
     const history = facts.familyImmunodeficiencyHistory;
@@ -39,7 +47,7 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
     const history = facts.bloodProductHistory;
     if (history && history.records.length > 0) {
       history.records.forEach((record) => evidence.push({
-        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")} — ${record.date.description}${record.date.value ? ` (${record.date.value})` : ""}`,
+        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")}${record.dose ? `, dawka/objętość: ${record.dose}` : ""}${record.route ? `, droga: ${record.route === "intravenous" ? "dożylna" : record.route === "intramuscular" ? "domięśniowa" : record.route === "subcutaneous" ? "podskórna" : record.route === "other" ? "inna / nieustalona" : "nieustalona"}` : ""} — ${record.date.description}${record.date.value ? ` (${record.date.value})` : ""}`,
         status: record.status,
         source: record.source.description,
       }));

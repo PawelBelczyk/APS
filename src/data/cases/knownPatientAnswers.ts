@@ -381,9 +381,20 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   for (const questionId of [
     "pregnancy", "pregnancy-flu", "covid-pregnancy", "hpv-pregnancy",
     "pregnant", "pregnancy-arexvy", "pregnancy-shingrix",
-    "pregnancy-pertussis", "tbe-pregnancy",
+    "pregnancy-pertussis", "tbe-pregnancy", "fendrix-pregnancy",
   ]) {
     if (canUseFact(questionId)) setAnswer(answers, algorithmId, questionId, "yes");
+  }
+
+  const productSpecificPregnancyQuestionId = algorithmId + "-pregnancy";
+  const productSpecificPregnancyLactationQuestionId = algorithmId + "-pregnancy-lactation";
+  if (hasQuestion(algorithmId, productSpecificPregnancyLactationQuestionId)
+    && canUseFact(productSpecificPregnancyLactationQuestionId)) {
+    setAnswer(answers, algorithmId, productSpecificPregnancyLactationQuestionId, "yes");
+  }
+  if (hasQuestion(algorithmId, productSpecificPregnancyQuestionId)
+    && canUseFact(productSpecificPregnancyQuestionId)) {
+    setAnswer(answers, algorithmId, productSpecificPregnancyQuestionId, "yes");
   }
 
   const ranges: Array<[string, boolean]> = [
@@ -754,14 +765,19 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
   const answers: Record<string, ScreeningAnswer> = {};
   const fact = facts.breastfeeding;
   if (!fact) return answers;
-  const questionIds = [
+  const directQuestionIds = [
     "varivax-breastfeeding",
     "varilrix-breastfeeding",
     "mmrvaxpro-breastfeeding",
-    "priorix-breastfeeding-risk",
     "breastfeeding-arexvy",
+    "havrix-breastfeeding",
+    "twinrix-breastfeeding",
+    "vivotif-breastfeeding",
+    "stamaril-breastfeeding",
+    "avaxim-breastfeeding",
+    "tetana-breastfeeding",
   ];
-  for (const questionId of questionIds) {
+  for (const questionId of directQuestionIds) {
     if (fact.status === "unknown"
       || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, questionId)) {
       setAnswer(answers, algorithmId, questionId, "unknown");
@@ -769,9 +785,51 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
       setAnswer(answers, algorithmId, questionId, fact.value ? "yes" : "no");
     }
   }
+
+  // Niektóre algorytmy mają jedno pytanie łączące ciążę i laktację.
+  // Odpowiedź TAK wynika z dowolnego potwierdzonego czynnika; samo NIE dla laktacji
+  // nie wystarcza do odpowiedzi NIE, jeśli status ciąży pozostaje nieustalony.
+  const combinedQuestionIds = [
+    "tbe-pregnancy",
+    ...(algorithmId.startsWith("meningococcal-") ? [algorithmId + "-pregnancy"] : []),
+    ...(algorithmId === "hepatitis-b-fendrix-renal-adults" ? ["fendrix-pregnancy"] : []),
+    ...(algorithmId.startsWith("typhoid-") ? [algorithmId + "-pregnancy-lactation"] : []),
+  ];
+  for (const questionId of combinedQuestionIds) {
+    const pregnancy = facts.pregnancyWeek;
+    const pregnancyKnownPositive = Boolean(
+      pregnancy && pregnancy.status !== "unknown"
+      && (pregnancy.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId)),
+    );
+    const breastfeedingKnownPositive = fact.value
+      && fact.status !== "unknown"
+      && (fact.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId));
+    if (pregnancyKnownPositive || breastfeedingKnownPositive) {
+      setAnswer(answers, algorithmId, questionId, "yes");
+    } else if (fact.status === "unknown" || !fact.value || pregnancy?.status === "unknown") {
+      setAnswer(answers, algorithmId, questionId, "unknown");
+    }
+  }
+
+  // Priorix pyta nie tylko o laktację, ale o stan odporności karmionego dziecka.
+  // Nie wolno wyprowadzać tej odpowiedzi z samego faktu karmienia piersią.
+  const priorixQuestionId = "priorix-breastfeeding-risk";
+  if (fact.status === "unknown"
+    || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, priorixQuestionId)) {
+    setAnswer(answers, algorithmId, priorixQuestionId, "unknown");
+  } else if (!fact.value) {
+    setAnswer(answers, algorithmId, priorixQuestionId, "no");
+  } else {
+    const childFact = facts.breastfedChildImmunodeficiency;
+    if (!childFact || childFact.status === "unknown"
+      || childFact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, priorixQuestionId)) {
+      setAnswer(answers, algorithmId, priorixQuestionId, "unknown");
+    } else {
+      setAnswer(answers, algorithmId, priorixQuestionId, childFact.value ? "yes" : "no");
+    }
+  }
   return answers;
 }
-
 function mapFamilyImmunodeficiencyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const answers: Record<string, ScreeningAnswer> = {};
   const fact = facts.familyImmunodeficiencyHistory;

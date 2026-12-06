@@ -116,6 +116,8 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
     productKind: "immunoglobulin",
     evidenceStatus: "patient_reported",
     productName: "Privigen",
+    dose: "400 mg/kg",
+    route: "intravenous",
     date: "2026-10-01",
     precision: "exact",
   });
@@ -124,6 +126,8 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
     productKind: "plasma",
     evidenceStatus: "patient_reported",
     productName: "Osocze",
+    dose: "250 ml",
+    route: "intravenous",
     date: "",
     precision: "approximate",
   });
@@ -133,6 +137,8 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
   assert.equal(second.bloodProductHistory?.records[0].date.value, "2026-10-01");
   assert.equal(second.bloodProductHistory?.records[1].date.precision, "unknown");
   assert.equal(second.bloodProductHistory?.records[0].status, "patient_reported");
+  assert.equal(second.bloodProductHistory?.records[0].dose, "400 mg/kg");
+  assert.equal(second.bloodProductHistory?.records[0].route, "intravenous");
 });
 
 test("profil może oznaczyć produkt krwiopochodny i wywiad rodzinny jako potwierdzone dokumentacją", () => {
@@ -147,6 +153,8 @@ test("profil może oznaczyć produkt krwiopochodny i wywiad rodzinny jako potwie
     kind: "blood-product",
     productKind: "immunoglobulin",
     productName: "Privigen",
+    dose: "400 mg/kg",
+    route: "intravenous",
     date: "2026-10-01",
     precision: "exact",
     evidenceStatus: "documented",
@@ -174,4 +182,27 @@ test("kompletność historii produktów krwiopochodnych można zmienić bez usuw
 
   assert.equal(complete.bloodProductHistory?.completeness, "complete");
   assert.equal(complete.bloodProductHistory?.records.length, 1);
+});
+
+
+test("profil zapisuje odrębny status odporności karmionego dziecka wraz ze źródłem", () => {
+  const initial = createScenarioPatientFacts({ age: 30 });
+  const reported = addPatientReportedFact(initial, {
+    kind: "breastfeeding",
+    value: true,
+    childImmunodeficiency: true,
+    childEvidenceStatus: "patient_reported",
+  });
+  const documented = addPatientReportedFact(initial, {
+    kind: "breastfeeding",
+    value: true,
+    childImmunodeficiency: false,
+    childEvidenceStatus: "documented",
+  });
+
+  assert.equal(reported.breastfeeding?.value, true);
+  assert.equal(reported.breastfedChildImmunodeficiency?.value, true);
+  assert.equal(reported.breastfedChildImmunodeficiency?.status, "patient_reported");
+  assert.equal(documented.breastfedChildImmunodeficiency?.value, false);
+  assert.equal(documented.breastfedChildImmunodeficiency?.status, "documented");
 });

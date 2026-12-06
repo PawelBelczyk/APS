@@ -4,6 +4,7 @@ import {
   type PatientFacts,
   type PatientVaccinationRecord,
   type PatientBloodProductKind,
+  type PatientBloodProductRoute,
   type PatientBloodProductRecord,
   type VaccinationDate,
 } from "../../data/cases/patientFacts";
@@ -14,9 +15,9 @@ export type PatientProfileInput =
   | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
   | { kind: "pregnancy"; week: number }
   | { kind: "illness"; description: string }
-  | { kind: "breastfeeding"; value: boolean }
+  | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
   | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
-  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose?: string; route?: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
   | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" };
 
 const patientStatementSource =
@@ -80,6 +81,15 @@ export function addPatientReportedFact(
       return {
         ...currentFacts,
         breastfeeding: createPatientReportedFact(input.value, patientStatementSource),
+        breastfedChildImmunodeficiency: !input.value || input.childImmunodeficiency === null || input.childImmunodeficiency === undefined
+          ? null
+          : input.childEvidenceStatus === "documented"
+            ? {
+                value: input.childImmunodeficiency,
+                status: "documented",
+                source: { kind: "medical_record", description: "Informacja o stanie odporności dziecka potwierdzona w dokumentacji medycznej." },
+              }
+            : createPatientReportedFact(input.childImmunodeficiency, patientStatementSource),
       };
     case "family-immunodeficiency":
       return {
@@ -116,6 +126,8 @@ export function addPatientReportedFact(
       const record: PatientBloodProductRecord = {
         kind: input.productKind,
         productName: input.productName.trim() || undefined,
+        dose: input.dose?.trim() || undefined,
+        route: input.route ?? "unknown",
         date,
         status: input.evidenceStatus,
         source: input.evidenceStatus === "documented"
