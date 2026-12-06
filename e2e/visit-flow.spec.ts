@@ -132,7 +132,7 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
     await expect(page.getByRole("heading", { name: "Przeciwwskazania — nie podawać" })).toBeVisible();
   });
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
-    "Nie podawać — wyjaśnić przeciwwskazanie",
+    "Przeciwwskazanie — nie podawać",
   );
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
