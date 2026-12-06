@@ -647,3 +647,17 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .interview-tools-content>.training-context-disclosure{margin:0;border:0;background:transparent}
 .interview-tools-content>.training-context-disclosure .training-context-content{padding:0}
 .interview-tools-disclosure :focus-visible{outline:2px solid #c5d8c5;outline-offset:2px}
+
+/* Interview summary: distinguish confirmed answers, unknowns, and rule findings. */
+.algorithm-progress>small{display:block;margin-top:5px;color:#8b938b;font-size:9px;line-height:1.4}
+.qualification-findings{display:grid;gap:8px;margin:14px 0;padding-top:12px;border-top:1px solid #e9e5dd}
+.qualification-findings>strong{font-size:11px;color:#4f5c52}
+.qualification-finding{padding:9px 11px;border:1px solid #e8e5de;border-left:3px solid #9a9f99;border-radius:8px;background:#fff}
+.qualification-finding>small{display:block;color:#59665d;font-size:9px;font-weight:800;line-height:1.45}
+.qualification-finding>p,.qualification-finding>ul{margin:5px 0 0;color:#6f786f;font-size:10px;line-height:1.55}
+.qualification-finding>ul{padding-left:17px}
+.qualification-finding-do_not_vaccinate{border-left-color:#b94a43;background:#fff8f7}
+.qualification-finding-defer_and_reassess{border-left-color:#c58a27;background:#fffaf0}
+.qualification-finding-medical_review{border-left-color:#8b6aa8;background:#fbf8fd}
+.qualification-finding-verify_eligibility{border-left-color:#66869b;background:#f7fafc}
+.qualification-finding-proceed_to_full_assessment{border-left-color:#66836c;background:#f8fbf8}

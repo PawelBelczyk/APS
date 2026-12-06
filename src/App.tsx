@@ -2,6 +2,7 @@ import { useState } from "react";
 import { patients } from "./data/patients";
 import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import QualificationInterview from "./components/QualificationInterview";
+import { getInterviewResponseText } from "./components/interview/interviewHistory";
 import TrainingHome from "./components/TrainingHome";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
@@ -107,8 +108,7 @@ export default function App() {
           answers={algorithmAnswers}
           onAnswer={(questionId, answer, clearIds) => {
             const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const response = patient.patientResponses?.[questionId]?.response
-              ?? "Informacja została zapisana podczas rozmowy; szczegóły wymagają doprecyzowania.";
+            const response = getInterviewResponseText(answer, patient.patientResponses?.[questionId]);
             const retainedInterviewAnswers = (currentFacts.interviewAnswers ?? [])
               .filter((fact) => fact.questionId !== questionId && !clearIds.includes(fact.questionId));
             const updatedFacts: PatientFacts = {

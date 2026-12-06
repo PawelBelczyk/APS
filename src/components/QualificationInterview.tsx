@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   getDependentQuestionIds,
   getVisibleAlgorithmQuestions,
@@ -9,7 +9,8 @@ import {
 import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
-import { getInterviewHistoryIds } from "./interview/interviewHistory";
+import { getInterviewHistoryEntries } from "./interview/interviewHistory";
+import { getPatientFactEvidence } from "../data/cases/patientFactEvidence";
 import { InterviewQuestion, InterviewSummary, PatientFactEditor, VaccinationHistory } from "./interview/InterviewSections";
 
 type Props = {
@@ -30,83 +31,6 @@ type Props = {
     | { kind: "illness"; description: string }
   ) => void;
 };
-
-function getQuestionRecordEvidence(questionId: string, patient: PatientCase) {
-  const facts = patient.facts;
-  if (!facts) return [];
-
-  if (questionId === "adult-19-plus" || questionId === "age-50-plus-pneumo") {
-    return [{
-      label: `Wiek w scenariuszu: ${facts.age.value} lat`,
-      status: facts.age.status,
-      source: facts.age.source.description,
-    }];
-  }
-
-  if (questionId === "risk-factor-pneumo") {
-    return facts.conditions.map((fact) => ({
-      label: `Rozpoznanie / czynnik: ${fact.value.replaceAll("_", " ")}`,
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "high-risk-pneumo") {
-    const relevant = ["immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak"];
-    return facts.conditions.filter((fact) => relevant.includes(fact.value)).map((fact) => ({
-      label: `Czynnik wysokiego ryzyka: ${fact.value.replaceAll("_", " ")}`,
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "transplant-pneumo") {
-    return facts.conditions.filter((fact) => fact.value === "hematopoietic_transplant").map((fact) => ({
-      label: "Przeszczepienie komórek krwiotwórczych",
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "any-pneumo-vaccine" || questionId.startsWith("prior-") || questionId.startsWith("interval-")) {
-    const productIds: Record<string, string[]> = {
-      "prior-pcv13": ["pcv13"],
-      "prior-pcv15": ["pcv15"],
-      "prior-ppsv23": ["ppsv23"],
-      "prior-pcv20-21": ["pcv20", "pcv21"],
-      "prior-pcv10-or-other": ["pcv10", "pcv7", "other"],
-    };
-    const records = questionId === "any-pneumo-vaccine" || questionId.startsWith("interval-")
-      ? facts.vaccinationHistory.records
-      : facts.vaccinationHistory.records.filter((record) => (productIds[questionId] ?? []).includes(record.productId));
-
-    return [
-      ...records.map((record) => ({
-        label: `${record.productName} — ${record.date.description || "data nieustalona"}`,
-        status: record.status,
-        source: record.source.description,
-      })),
-      ...(records.length === 0 ? [{
-        label: `Brak pasujących wpisów; kompletność historii: ${facts.vaccinationHistory.completeness}`,
-        status: "unknown" as const,
-        source: "Brak wpisu nie potwierdza, że szczepienia nie było.",
-      }] : []),
-    ];
-  }
-
-  if (questionId === "pneumo-documentation") {
-    return [{
-      label: `Kompletność historii szczepień: ${facts.vaccinationHistory.completeness}`,
-      status: "unknown" as const,
-      source: `Dostępne wpisy: ${facts.vaccinationHistory.records.length}. Oceń, czy dokumentacja wystarcza do konkretnej decyzji.`,
-    }];
-  }
-
-  return [];
-}
-
-
-
 
 function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact, onUpdatePatientFacts }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
@@ -130,6 +54,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const requiredQuestions = visibleQuestions.filter((question) => question.required !== false);
   const answeredCount = requiredQuestions.filter((question) => answers[question.id] !== undefined).length;
+  const confirmedCount = requiredQuestions.filter((question) => answers[question.id] === "yes" || answers[question.id] === "no").length;
+  const unknownCount = requiredQuestions.filter((question) => answers[question.id] === "unknown").length;
   const nextQuestion = requiredQuestions.find((question) => answers[question.id] === undefined);
   const selectedQuestion = selectedQuestionId
     ? visibleQuestions.find((question) => question.id === selectedQuestionId) ?? null
@@ -137,15 +63,23 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const currentQuestion = selectedQuestion ?? nextQuestion;
   const patientResponse = currentQuestion
     ? patient.patientResponses?.[currentQuestion.id] ?? {
-        answer: "unknown" as const,
-        response: "Nie mam teraz tej informacji. Musimy sprawdzić dokumentację.",
+        answer: answers[currentQuestion.id] === "yes" || answers[currentQuestion.id] === "no"
+          ? answers[currentQuestion.id]
+          : "unknown" as const,
+        response: answers[currentQuestion.id] === "yes" || answers[currentQuestion.id] === "no"
+          ? "Ta odpowiedź została wstępnie uzupełniona z profilu pacjenta lub danych scenariusza. Sprawdź źródło i aktualność przed jej potwierdzeniem."
+          : "Nie mam teraz tej informacji. Musimy sprawdzić dokumentację.",
       }
     : null;
-  const questionEvidence = currentQuestion && algorithm.id === "pneumococci-adults"
-    ? getQuestionRecordEvidence(currentQuestion.id, patient)
+  const questionEvidence = currentQuestion
+    ? getPatientFactEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
-  const historyIds = getInterviewHistoryIds(visibleQuestions, answers);
+
+  useEffect(() => {
+    if (hasUnknown) setHistoryOpen(true);
+  }, [hasUnknown]);
+  const historyEntries = getInterviewHistoryEntries(visibleQuestions, answers, patient.facts?.interviewAnswers ?? []);
 
   function saveInformation(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
@@ -176,7 +110,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ["asplenia", "Brak śledziony / asplenia"],
     ["hematopoietic_transplant", "Przeszczepienie komórek krwiotwórczych"],
     ["cochlear_implant", "Implant ślimakowy"], ["csf_leak", "Wyciek płynu mózgowo-rdzeniowego"],
-    ["hpv_infection", "Zakażenie HPV"], ["active_herpes_zoster", "Aktywny półpasiec"],
+    ["hpv_infection", "Zakażenie HPV"], ["active_tuberculosis", "Czynna gruźlica"], ["active_herpes_zoster", "Aktywny półpasiec"],
     ["history_herpes_zoster", "Przebyte zachorowanie na półpasiec"],
     ["guillain_barre_syndrome", "Zespół Guillaina-Barrégo"],
     ["myocarditis_after_covid_vaccine", "Zapalenie mięśnia sercowego po szczepieniu przeciw COVID-19"],
@@ -327,7 +261,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       </details>
 
       <InterviewSummary
-        answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
+        answeredCount={answeredCount} confirmedCount={confirmedCount} unknownCount={unknownCount} requiredQuestions={requiredQuestions} historyEntries={historyEntries}
         historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} visibleQuestions={visibleQuestions}
         answers={answers} patient={patient} editInformation={editInformation}
         allAnswered={allAnswered} isEditing={isEditing} hasUnknown={hasUnknown}
