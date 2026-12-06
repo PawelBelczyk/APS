@@ -100,11 +100,11 @@ export function validateQualificationAlgorithm(
       while (current?.showWhen) {
         const parentId = current.showWhen.questionId;
         const guardedAnswer = conditionsByQuestion.get(parentId);
-        if (guardedAnswer !== current.showWhen.answer) {
+        if (guardedAnswer !== undefined && guardedAnswer !== current.showWhen.answer) {
           issues.push({
-            code: "rule-condition-missing-visibility-guard",
+            code: "rule-condition-conflicts-with-visibility",
             path: `${path}.when[${conditionIndex}]`,
-            message: `Warunek dla pytania ${condition.questionId} wymaga widocznego pytania nadrzędnego ${parentId} = ${current.showWhen.answer}.`,
+            message: `Warunek reguły jest sprzeczny z widocznością pytania ${condition.questionId}: ${parentId} musi mieć odpowiedź ${current.showWhen.answer}.`,
           });
           break;
         }
