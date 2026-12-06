@@ -52,6 +52,7 @@ test("puste fakty nie tworzą ujemnych odpowiedzi, a historia szczepień zachowu
   assert.ok(patient?.facts);
   const profile = { ...patient, facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [{ productId: "pcv20", productName: "Prevenar 20", vaccine: "pneumococci", date: { value: null, precision: "unknown", description: "Data nieustalona" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent pamięta szczepienie." } }] } } };
   const evidence = getPatientFactEvidence("previous-dose", profile);
+  assert.equal(getPatientFactEvidence("hpv-same-product", profile)[0].source, "Pacjent pamięta szczepienie.");
   assert.equal(evidence.length, 1);
   assert.equal(evidence[0].status, "patient_reported");
   assert.equal(evidence[0].source, "Pacjent pamięta szczepienie.");
