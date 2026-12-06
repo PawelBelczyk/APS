@@ -103,17 +103,20 @@ test("wszystkie algorytmy z rejestru przechodzą kontrolę strukturalną", () =>
   assert.deepEqual(failures, [], JSON.stringify(failures, null, 2));
 });
 
-test("wykrywa regułę odwołującą się do pytania warunkowego bez warunku widoczności", () => {
+test("wykrywa warunek reguły sprzeczny z warunkiem widoczności pytania", () => {
   const value = fixture();
   value.rules = [{
-    id: "child-only",
-    when: [{ questionId: "child", answer: "yes" }],
+    id: "child-hidden",
+    when: [
+      { questionId: "root", answer: "no" },
+      { questionId: "child", answer: "yes" },
+    ],
     outcome: "verify_eligibility",
     explanation: "Verify.",
     source: "Test source",
   }];
   assert.ok(validateQualificationAlgorithm(value).some(
-    (issue) => issue.code === "rule-condition-missing-visibility-guard",
+    (issue) => issue.code === "rule-condition-conflicts-with-visibility",
   ));
 });
 
