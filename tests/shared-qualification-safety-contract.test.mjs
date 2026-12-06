@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { commonQuestions, commonRules, liveVaccineSafetyQuestions, liveVaccineSafetyRules } from "../src/data/qualification/shared.ts";
-import { evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
+import { evaluateAlgorithm, qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
 
 const question = (id) => commonQuestions.find((item) => item.id === id);
 
@@ -56,4 +56,29 @@ test("wynik silnika nie zależy od kolejności reguł", () => {
   assert.equal(forward.outcome, "do_not_vaccinate");
   assert.equal(reverse.outcome, "do_not_vaccinate");
   assert.deepEqual([...forward.matchedRuleIds].sort(), [...reverse.matchedRuleIds].sort());
+});
+
+
+test("każdy algorytm importujący krytyczne pytanie wspólne ma jawną regułę odpowiedzi TAK", () => {
+  const criticalQuestionIds = [
+    "acute-severe-illness",
+    "severe-allergy-to-product",
+    "uncertain-allergy-history",
+    "bleeding-risk",
+    "blood-products",
+    "recent-live-vaccine",
+  ];
+  const omissions = [];
+
+  for (const algorithm of qualificationAlgorithms) {
+    for (const questionId of criticalQuestionIds) {
+      if (!algorithm.questions.some((item) => item.id === questionId)) continue;
+      const hasRule = algorithm.rules.some((rule) =>
+        rule.when.some((condition) => condition.questionId === questionId && condition.answer === "yes"),
+      );
+      if (!hasRule) omissions.push(`${algorithm.product} (${algorithm.id}): ${questionId}`);
+    }
+  }
+
+  assert.deepEqual(omissions, [], `Brak jawnych reguł dla pytań wspólnych:\\n${omissions.join("\\n")}`);
 });
