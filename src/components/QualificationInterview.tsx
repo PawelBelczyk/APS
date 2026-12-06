@@ -10,6 +10,7 @@ import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 import { getInterviewHistoryEntries } from "./interview/interviewHistory";
+import { getPatientFactEvidence } from "../data/cases/patientFactEvidence";
 import { InterviewQuestion, InterviewSummary, PatientFactEditor, VaccinationHistory } from "./interview/InterviewSections";
 
 type Props = {
@@ -30,83 +31,6 @@ type Props = {
     | { kind: "illness"; description: string }
   ) => void;
 };
-
-function getQuestionRecordEvidence(questionId: string, patient: PatientCase) {
-  const facts = patient.facts;
-  if (!facts) return [];
-
-  if (questionId === "adult-19-plus" || questionId === "age-50-plus-pneumo") {
-    return [{
-      label: `Wiek w scenariuszu: ${facts.age.value} lat`,
-      status: facts.age.status,
-      source: facts.age.source.description,
-    }];
-  }
-
-  if (questionId === "risk-factor-pneumo") {
-    return facts.conditions.map((fact) => ({
-      label: `Rozpoznanie / czynnik: ${fact.value.replaceAll("_", " ")}`,
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "high-risk-pneumo") {
-    const relevant = ["immunodeficiency", "immunosuppressive_treatment", "cochlear_implant", "csf_leak"];
-    return facts.conditions.filter((fact) => relevant.includes(fact.value)).map((fact) => ({
-      label: `Czynnik wysokiego ryzyka: ${fact.value.replaceAll("_", " ")}`,
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "transplant-pneumo") {
-    return facts.conditions.filter((fact) => fact.value === "hematopoietic_transplant").map((fact) => ({
-      label: "Przeszczepienie komórek krwiotwórczych",
-      status: fact.status,
-      source: fact.source.description,
-    }));
-  }
-
-  if (questionId === "any-pneumo-vaccine" || questionId.startsWith("prior-") || questionId.startsWith("interval-")) {
-    const productIds: Record<string, string[]> = {
-      "prior-pcv13": ["pcv13"],
-      "prior-pcv15": ["pcv15"],
-      "prior-ppsv23": ["ppsv23"],
-      "prior-pcv20-21": ["pcv20", "pcv21"],
-      "prior-pcv10-or-other": ["pcv10", "pcv7", "other"],
-    };
-    const records = questionId === "any-pneumo-vaccine" || questionId.startsWith("interval-")
-      ? facts.vaccinationHistory.records
-      : facts.vaccinationHistory.records.filter((record) => (productIds[questionId] ?? []).includes(record.productId));
-
-    return [
-      ...records.map((record) => ({
-        label: `${record.productName} — ${record.date.description || "data nieustalona"}`,
-        status: record.status,
-        source: record.source.description,
-      })),
-      ...(records.length === 0 ? [{
-        label: `Brak pasujących wpisów; kompletność historii: ${facts.vaccinationHistory.completeness}`,
-        status: "unknown" as const,
-        source: "Brak wpisu nie potwierdza, że szczepienia nie było.",
-      }] : []),
-    ];
-  }
-
-  if (questionId === "pneumo-documentation") {
-    return [{
-      label: `Kompletność historii szczepień: ${facts.vaccinationHistory.completeness}`,
-      status: "unknown" as const,
-      source: `Dostępne wpisy: ${facts.vaccinationHistory.records.length}. Oceń, czy dokumentacja wystarcza do konkretnej decyzji.`,
-    }];
-  }
-
-  return [];
-}
-
-
-
 
 function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluation, allAnswered, onContinue, onRecordVaccination, onRecordPatientFact, onUpdatePatientFacts }: Props) {
   const [selectedQuestionId, setSelectedQuestionId] = useState<string | null>(null);
@@ -147,8 +71,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
           : "Nie mam teraz tej informacji. Musimy sprawdzić dokumentację.",
       }
     : null;
-  const questionEvidence = currentQuestion && algorithm.id === "pneumococci-adults"
-    ? getQuestionRecordEvidence(currentQuestion.id, patient)
+  const questionEvidence = currentQuestion
+    ? getPatientFactEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
   const historyEntries = getInterviewHistoryEntries(visibleQuestions, answers, patient.facts?.interviewAnswers ?? []);
