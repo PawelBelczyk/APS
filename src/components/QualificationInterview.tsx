@@ -336,11 +336,14 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
             breastfeedingValue={breastfeedingValue} setBreastfeedingValue={setBreastfeedingValue}
             familyHistoryReported={familyHistoryReported} setFamilyHistoryReported={setFamilyHistoryReported}
+            familyEvidenceStatus={familyEvidenceStatus} setFamilyEvidenceStatus={setFamilyEvidenceStatus}
             familyImmuneFunctionConfirmed={familyImmuneFunctionConfirmed} setFamilyImmuneFunctionConfirmed={setFamilyImmuneFunctionConfirmed}
             bloodProductKind={bloodProductKind} setBloodProductKind={(value) => setBloodProductKind(value as PatientBloodProductKind)}
             bloodProductName={bloodProductName} setBloodProductName={setBloodProductName}
             bloodProductDate={bloodProductDate} setBloodProductDate={setBloodProductDate}
             bloodProductDatePrecision={bloodProductDatePrecision} setBloodProductDatePrecision={setBloodProductDatePrecision}
+            bloodProductEvidenceStatus={bloodProductEvidenceStatus} setBloodProductEvidenceStatus={setBloodProductEvidenceStatus}
+            bloodProductHistoryCompleteness={bloodProductHistoryCompleteness} setBloodProductHistoryCompleteness={setBloodProductHistoryCompleteness}
             conditionOptions={conditionOptions} onSave={savePatientFact}
             onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
           />
