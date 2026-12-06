@@ -43,7 +43,8 @@ test("wywiad pokazuje źródła odpowiednich faktów pacjenta także poza algory
   assert.equal(getPatientFactEvidence("immunosuppression-flu", profile)[0].source, "Lista leków.");
   assert.equal(getPatientFactEvidence("pregnancy-flu", profile)[0].status, "patient_reported");
   assert.equal(getPatientFactEvidence("acute-severe-illness", profile)[0].label, "Aktualny stan: Gorączka od wczoraj");
-  assert.equal(getPatientFactEvidence("covid-risk-group", profile)[0].source, "Historia chorób.");
+  assert.ok(getPatientFactEvidence("covid-risk-group", profile).some((item) => item.source === "Historia chorób."));
+  assert.ok(getPatientFactEvidence("covid-risk-group", profile).some((item) => item.source === "Lista leków."));
 });
 
 test("puste fakty nie tworzą ujemnych odpowiedzi, a historia szczepień zachowuje poziom potwierdzenia", () => {
