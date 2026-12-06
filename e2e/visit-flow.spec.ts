@@ -210,8 +210,11 @@ test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez u
 
   await page.getByLabel("Co chcesz zapisać?").selectOption("breastfeeding");
   await page.getByLabel("Czy pacjentka karmi piersią?").selectOption("yes");
+  await page.getByLabel("Czy u karmionego dziecka występuje potwierdzony lub podejrzewany niedobór odporności?").selectOption("yes");
+  await page.getByLabel("Źródło informacji o stanie dziecka").selectOption("patient_reported");
   await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
   await expect(page.locator(".patient-record-panel")).toContainText("Karmienie piersią: tak");
+  await expect(page.locator(".patient-record-panel")).toContainText("Stan odporności karmionego dziecka: niedobór zgłoszony / potwierdzony");
   await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjentki");
 
   await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product");
