@@ -1237,5 +1237,7 @@ test("historia szczepień uzupełnia produktowe pytania o dawki w pozostałych a
   for (const [algorithmId, questionId, productId, vaccine] of cases) {
     const profile = { ...patient, qualificationAlgorithmId: algorithmId, facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [{ productId, productName: productId, vaccine, date: { value: null, precision: "unknown", description: "Data nieustalona" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza wcześniejsze szczepienie." } }] } } };
     assert.equal(getKnownPatientAnswers(profile)[questionId], "unknown", `${algorithmId} / ${questionId}`);
+    const completeHistory = { ...patient, qualificationAlgorithmId: algorithmId, facts: { ...patient.facts, vaccinationHistory: { completeness: "complete", records: [] } } };
+    assert.equal(getKnownPatientAnswers(completeHistory)[questionId], "no", `${algorithmId} / ${questionId} complete history`);
   }
 });
