@@ -83,6 +83,34 @@ export function validateQualificationAlgorithm(
 
   algorithm.rules.forEach((rule, index) => {
     const path = `rules[${index}]`;
+    const conditionsByQuestion = new Map(rule.when.map((condition) => [condition.questionId, condition.answer]));
+    const seenConditions = new Map<string, ScreeningAnswer>();
+    rule.when.forEach((condition, conditionIndex) => {
+      const previous = seenConditions.get(condition.questionId);
+      if (previous && previous !== condition.answer) {
+        issues.push({
+          code: "contradictory-rule-conditions",
+          path: `${path}.when[${conditionIndex}]`,
+          message: `Reguła wymaga sprzecznych odpowiedzi dla pytania ${condition.questionId}.`,
+        });
+      }
+      seenConditions.set(condition.questionId, condition.answer);
+
+      let current = questions.get(condition.questionId);
+      while (current?.showWhen) {
+        const parentId = current.showWhen.questionId;
+        const guardedAnswer = conditionsByQuestion.get(parentId);
+        if (guardedAnswer !== current.showWhen.answer) {
+          issues.push({
+            code: "rule-condition-missing-visibility-guard",
+            path: `${path}.when[${conditionIndex}]`,
+            message: `Warunek dla pytania ${condition.questionId} wymaga widocznego pytania nadrzędnego ${parentId} = ${current.showWhen.answer}.`,
+          });
+          break;
+        }
+        current = questions.get(parentId);
+      }
+    });
     if (ruleIds.has(rule.id)) {
       issues.push({ code: "duplicate-rule-id", path: `${path}.id`, message: `Powtórzony identyfikator reguły: ${rule.id}.` });
     }
