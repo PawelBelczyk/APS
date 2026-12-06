@@ -638,8 +638,8 @@ test("deklaracja pacjenta nie zastępuje dokumentacji, gdy cel pytania wyraźnie
     },
   };
   const answers = getKnownPatientAnswers(reportedRisk);
-  assert.equal(answers["risk-factor-pneumo"], undefined);
-  assert.equal(answers["high-risk-pneumo"], undefined);
+  assert.equal(answers["risk-factor-pneumo"], "unknown");
+  assert.equal(answers["high-risk-pneumo"], "unknown");
 });
 
 test("deklarowana alergia na jajo jest wykorzystywana, ale brak opisu reakcji nie rozstrzyga pytania o ciężką alergię", () => {
