@@ -749,13 +749,124 @@ function mapVaccinationAnswers(
   return answers;
 }
 
+
+function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
+  const answers: Record<string, ScreeningAnswer> = {};
+  const fact = facts.breastfeeding;
+  if (!fact) return answers;
+  const questionIds = [
+    "varivax-breastfeeding",
+    "varilrix-breastfeeding",
+    "mmrvaxpro-breastfeeding",
+    "priorix-breastfeeding-risk",
+    "breastfeeding-arexvy",
+  ];
+  for (const questionId of questionIds) {
+    if (fact.status === "unknown"
+      || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, questionId)) {
+      setAnswer(answers, algorithmId, questionId, "unknown");
+    } else {
+      setAnswer(answers, algorithmId, questionId, fact.value ? "yes" : "no");
+    }
+  }
+  return answers;
+}
+
+function mapFamilyImmunodeficiencyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
+  const answers: Record<string, ScreeningAnswer> = {};
+  const fact = facts.familyImmunodeficiencyHistory;
+  if (!fact) return answers;
+  const questionIds = ["varivax-family-immunodeficiency", "mmrvaxpro-family-immunodeficiency"];
+  const reportedRisk = fact.value.reported && !fact.value.patientImmuneFunctionConfirmed;
+  for (const questionId of questionIds) {
+    if (fact.status === "unknown"
+      || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, questionId)) {
+      setAnswer(answers, algorithmId, questionId, "unknown");
+    } else {
+      setAnswer(answers, algorithmId, questionId, reportedRisk ? "yes" : "no");
+    }
+  }
+  return answers;
+}
+
+function mapBloodProductAnswers(
+  facts: PatientFacts,
+  algorithmId: string,
+  today: Date,
+): Record<string, ScreeningAnswer> {
+  const answers: Record<string, ScreeningAnswer> = {};
+  const history = facts.bloodProductHistory;
+  if (!history) return answers;
+  const records = history.records;
+  const validDate = (value: string | null) => {
+    if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+    const parsed = new Date(`${value}T00:00:00Z`);
+    return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value
+      && parsed.getTime() <= Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+  };
+  const withinMonths = (record: typeof records[number], months: number) =>
+    record.date.precision === "exact" && validDate(record.date.value)
+      && !hasElapsedCalendarMonths(record.date.value!, months, today);
+  const elapsedBetween = (record: typeof records[number], min: number, max: number) =>
+    record.date.precision === "exact" && validDate(record.date.value)
+      && hasElapsedCalendarMonths(record.date.value!, min, today)
+      && !hasElapsedCalendarMonths(record.date.value!, max, today);
+  const bloodOrPlasma = ["whole_blood", "red_cells", "plasma", "platelets"];
+  const immunoglobulins = ["immunoglobulin", "varicella_zoster_immunoglobulin"];
+  const allRelevant = (kinds: string[]) => records.filter((record) => kinds.includes(record.kind));
+  const hasUnclassifiedProduct = records.some((record) => record.kind === "other");
+  const answerFor = (
+    questionId: string,
+    matching: typeof records,
+    matchesWindow: (record: typeof records[number]) => boolean,
+  ) => {
+    if (matching.length === 0) {
+      if (hasUnclassifiedProduct) setAnswer(answers, algorithmId, questionId, "unknown");
+      else if (history.completeness === "complete") setAnswer(answers, algorithmId, questionId, "no");
+      return;
+    }
+    const inWindow = matching.filter(matchesWindow);
+    if (inWindow.some((record) => record.status === "documented")) {
+      setAnswer(answers, algorithmId, questionId, "yes");
+      return;
+    }
+    if (inWindow.length > 0) {
+      setAnswer(answers, algorithmId, questionId, "unknown");
+      return;
+    }
+    const uncertainDates = matching.some((record) => record.date.precision !== "exact" || !validDate(record.date.value));
+    const unverifiedEvidence = matching.some((record) => record.status !== "documented");
+    if (uncertainDates || unverifiedEvidence || hasUnclassifiedProduct || history.completeness !== "complete") {
+      setAnswer(answers, algorithmId, questionId, "unknown");
+    } else {
+      setAnswer(answers, algorithmId, questionId, "no");
+    }
+  };
+
+  const allBloodProducts = allRelevant([...bloodOrPlasma, ...immunoglobulins]);
+  answerFor("blood-products", allBloodProducts, (record) =>
+    withinMonths(record, 11));
+
+  answerFor("priorix-blood-products-under-3m", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
+    (record) => withinMonths(record, 3));
+  answerFor("priorix-human-immunoglobulin-3to11m", allRelevant(immunoglobulins),
+    (record) => elapsedBetween(record, 3, 11));
+  answerFor("mmrvaxpro-blood-products", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
+    (record) => withinMonths(record, 3));
+  answerFor("varivax-blood-products", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
+    (record) => withinMonths(record, 5));
+  answerFor("varilrix-blood-products-detail", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
+    (record) => withinMonths(record, 3));
+  return answers;
+}
+
 /**
  * Mapuje fakty profilu na pytania konkretnego algorytmu.
  * Uzupełnia tylko jawnie powiązane pytania; nie wyprowadza odpowiedzi przeczących
  * z braku danych, nie utożsamia deklaracji z dokumentacją i ignoruje pytania
  * spoza aktywnego algorytmu.
  */
-export function getKnownPatientAnswers(patient: PatientCase): Record<string, ScreeningAnswer> {
+export function getKnownPatientAnswers(patient: PatientCase, today = new Date()): Record<string, ScreeningAnswer> {
   const algorithmId = patient.qualificationAlgorithmId ?? "";
   const answers = mapAgeAnswers(patient, algorithmId);
   const facts = patient.facts;
@@ -767,6 +878,9 @@ export function getKnownPatientAnswers(patient: PatientCase): Record<string, Scr
   Object.assign(answers, mapPregnancyAnswers(facts, algorithmId));
   Object.assign(answers, mapCurrentIllnessAnswers(facts, algorithmId));
   Object.assign(answers, mapVaccinationAnswers(facts, algorithmId));
+  Object.assign(answers, mapBreastfeedingAnswers(facts, algorithmId));
+  Object.assign(answers, mapFamilyImmunodeficiencyAnswers(facts, algorithmId));
+  Object.assign(answers, mapBloodProductAnswers(facts, algorithmId, today));
 
   // Odpowiedzi zapisane w rozmowie mają pierwszeństwo, ale tylko jeśli należą
   // do aktywnego algorytmu. Nie przenosimy odpowiedzi między różnymi ścieżkami.

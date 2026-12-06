@@ -103,6 +103,33 @@ export type VaccinationHistory = {
   records: PatientVaccinationRecord[];
 };
 
+export type PatientBloodProductKind =
+  | "whole_blood"
+  | "red_cells"
+  | "plasma"
+  | "platelets"
+  | "immunoglobulin"
+  | "varicella_zoster_immunoglobulin"
+  | "other";
+
+export type PatientBloodProductRecord = {
+  kind: PatientBloodProductKind;
+  productName?: string;
+  date: VaccinationDate;
+  status: PatientFactStatus;
+  source: PatientFactSource;
+};
+
+export type PatientBloodProductHistory = {
+  completeness: "complete" | "partial" | "unknown";
+  records: PatientBloodProductRecord[];
+};
+
+export type PatientFamilyImmunodeficiencyHistory = {
+  reported: boolean;
+  patientImmuneFunctionConfirmed: boolean;
+};
+
 export type PatientFacts = {
   age: PatientFact<number>;
   conditions: PatientFact<PatientConditionCode>[];
@@ -110,6 +137,12 @@ export type PatientFacts = {
   medications: PatientFact<PatientMedicationFact>[];
   pregnancyWeek: PatientFact<number> | null;
   currentIllness: PatientFact<string> | null;
+  /** Informacja o laktacji; null oznacza, że nie zebrano danych. */
+  breastfeeding?: PatientFact<boolean> | null;
+  /** Wywiad rodzinny i potwierdzenie prawidłowej czynności odporności pacjenta. */
+  familyImmunodeficiencyHistory?: PatientFact<PatientFamilyImmunodeficiencyHistory> | null;
+  /** Oddzielna historia produktów krwiopochodnych — nie łączona z historią szczepień. */
+  bloodProductHistory?: PatientBloodProductHistory;
   vaccinationHistory: VaccinationHistory;
   /** Odpowiedzi z rozmów zapisane dla danego pacjenta, niezależnie od algorytmu. */
   interviewAnswers?: PatientInterviewFact[];
@@ -138,6 +171,10 @@ export function createScenarioPatientFacts(input: {
   medications?: PatientFact<PatientMedicationFact>[];
   pregnancyWeek?: PatientFact<number> | null;
   currentIllness?: PatientFact<string> | null;
+  breastfeeding?: PatientFact<boolean> | null;
+  familyImmunodeficiencyHistory?: PatientFact<PatientFamilyImmunodeficiencyHistory> | null;
+  bloodProducts?: PatientBloodProductRecord[];
+  bloodProductHistoryCompleteness?: PatientBloodProductHistory["completeness"];
   vaccinations?: PatientVaccinationRecord[];
   vaccinationHistoryCompleteness?: VaccinationHistory["completeness"];
   interviewAnswers?: PatientInterviewFact[];
@@ -149,6 +186,12 @@ export function createScenarioPatientFacts(input: {
     medications: input.medications ?? [],
     pregnancyWeek: input.pregnancyWeek ?? null,
     currentIllness: input.currentIllness ?? null,
+    breastfeeding: input.breastfeeding ?? null,
+    familyImmunodeficiencyHistory: input.familyImmunodeficiencyHistory ?? null,
+    bloodProductHistory: {
+      completeness: input.bloodProductHistoryCompleteness ?? "unknown",
+      records: input.bloodProducts ?? [],
+    },
     vaccinationHistory: {
       completeness: input.vaccinationHistoryCompleteness ?? "unknown",
       records: input.vaccinations ?? [],

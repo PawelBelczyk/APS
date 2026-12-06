@@ -10,7 +10,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
+type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status";
 type Evidence = { label: string; status: "documented" | "patient_reported" | "unknown"; source: string };
 function getEvidenceStatusLabel(status: Evidence["status"]) {
   if (status === "documented") return "Udokumentowane w scenariuszu";
@@ -89,10 +89,20 @@ type PatientFactEditorProps = {
   allergyReaction: string; setAllergyReaction: (value: string) => void; medicationName: string; setMedicationName: (value: string) => void;
   medicationIngredient: string; setMedicationIngredient: (value: string) => void; medicationPurpose: string; setMedicationPurpose: (value: string) => void;
   pregnancyWeek: string; setPregnancyWeek: (value: string) => void; illnessDescription: string; setIllnessDescription: (value: string) => void;
+  breastfeedingValue: string; setBreastfeedingValue: (value: string) => void;
+  familyHistoryReported: boolean; setFamilyHistoryReported: (value: boolean) => void;
+  familyEvidenceStatus: "patient_reported" | "documented"; setFamilyEvidenceStatus: (value: "patient_reported" | "documented") => void;
+  familyImmuneFunctionConfirmed: boolean; setFamilyImmuneFunctionConfirmed: (value: boolean) => void;
+  bloodProductKind: string; setBloodProductKind: (value: string) => void;
+  bloodProductName: string; setBloodProductName: (value: string) => void;
+  bloodProductDate: string; setBloodProductDate: (value: string) => void;
+  bloodProductDatePrecision: "exact" | "approximate"; setBloodProductDatePrecision: (value: "exact" | "approximate") => void;
+  bloodProductEvidenceStatus: "patient_reported" | "documented"; setBloodProductEvidenceStatus: (value: "patient_reported" | "documented") => void;
+  bloodProductHistoryCompleteness: "complete" | "partial" | "unknown"; setBloodProductHistoryCompleteness: (value: "complete" | "partial" | "unknown") => void;
   conditionOptions: string[][]; onSave: () => void; onCancelEdit: () => void;
 };
 export function PatientFactEditor(props: PatientFactEditorProps) {
-  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, conditionOptions, onSave, onCancelEdit } = props;
+  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, breastfeedingValue, setBreastfeedingValue, familyHistoryReported, setFamilyHistoryReported, familyEvidenceStatus, setFamilyEvidenceStatus, familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed, bloodProductKind, setBloodProductKind, bloodProductName, setBloodProductName, bloodProductDate, setBloodProductDate, bloodProductDatePrecision, setBloodProductDatePrecision, bloodProductEvidenceStatus, setBloodProductEvidenceStatus, bloodProductHistoryCompleteness, setBloodProductHistoryCompleteness, conditionOptions, onSave, onCancelEdit } = props;
   return (
 <details className="pneumo-dialogue-history patient-fact-capture">
         <summary><span>Dodaj szczegół do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
@@ -106,6 +116,10 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
               <option value="medication">Przyjmowany lek</option>
               <option value="pregnancy">Ciąża — tydzień</option>
               <option value="illness">Aktualna choroba / infekcja</option>
+              <option value="breastfeeding">Karmienie piersią</option>
+              <option value="family-immunodeficiency">Rodzinny wywiad niedoboru odporności</option>
+              <option value="blood-product">Transfuzja / produkt krwiopochodny</option>
+              <option value="blood-product-history-status">Kompletność historii produktów krwiopochodnych</option>
             </select>
           </label>
           {factKind === "condition" && <>
@@ -127,8 +141,26 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
           </>}
           {factKind === "pregnancy" && <label className="interview-fact-field"><span>Tydzień ciąży</span><input type="number" min="1" max="42" value={pregnancyWeek} onChange={(event) => { setPregnancyWeek(event.target.value); setFactSaved(false); }} /></label>}
           {factKind === "illness" && <label className="interview-fact-field"><span>Co dolega pacjentowi?</span><input value={illnessDescription} onChange={(event) => { setIllnessDescription(event.target.value); setFactSaved(false); }} placeholder="Np. gorączka 38,5°C i dreszcze" /></label>}
+          {factKind === "breastfeeding" && <label className="interview-fact-field"><span>Czy pacjentka karmi piersią?</span><select value={breastfeedingValue} onChange={(event) => { setBreastfeedingValue(event.target.value); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>}
+          {factKind === "family-immunodeficiency" && <>
+            <label className="interview-fact-field"><span>Czy w rodzinie występował wrodzony lub dziedziczny niedobór odporności?</span><select value={familyHistoryReported ? "yes" : "no"} onChange={(event) => { setFamilyHistoryReported(event.target.value === "yes"); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+            <label className="interview-fact-field"><span>Czy prawidłowa czynność układu odpornościowego pacjenta została potwierdzona?</span><select value={familyImmuneFunctionConfirmed ? "yes" : "no"} onChange={(event) => { setFamilyImmuneFunctionConfirmed(event.target.value === "yes"); setFactSaved(false); }}><option value="no">Nie / niepotwierdzona</option><option value="yes">Tak, potwierdzona</option></select></label>
+            <label className="interview-fact-field"><span>Źródło informacji</span><select value={familyEvidenceStatus} onChange={(event) => { setFamilyEvidenceStatus(event.target.value as "patient_reported" | "documented"); setFactSaved(false); }}><option value="patient_reported">Deklaracja pacjenta</option><option value="documented">Potwierdzone w dokumentacji</option></select></label>
+            <small>Sama deklaracja nie potwierdza prawidłowej czynności układu odpornościowego.</small>
+          </>}
+          {factKind === "blood-product" && <>
+            <label className="interview-fact-field"><span>Rodzaj produktu</span><select value={bloodProductKind} onChange={(event) => { setBloodProductKind(event.target.value); setFactSaved(false); }}>
+              <option value="whole_blood">Krew pełna</option><option value="red_cells">Koncentrat krwinek czerwonych</option><option value="plasma">Osocze</option><option value="platelets">Płytki krwi</option><option value="immunoglobulin">Immunoglobulina</option><option value="varicella_zoster_immunoglobulin">Immunoglobulina anty-VZV (VZIG)</option><option value="other">Inny / nieustalony produkt</option>
+            </select></label>
+            <label className="interview-fact-field"><span>Nazwa preparatu (jeśli znana)</span><input value={bloodProductName} onChange={(event) => { setBloodProductName(event.target.value); setFactSaved(false); }} placeholder="Np. Octagam, Privigen" /></label>
+            <label className="interview-fact-field"><span>Data podania</span><input type="date" value={bloodProductDate} onChange={(event) => { setBloodProductDate(event.target.value); setFactSaved(false); }} /></label>
+            <label className="interview-fact-field"><span>Dokładność daty</span><select value={bloodProductDatePrecision} onChange={(event) => { setBloodProductDatePrecision(event.target.value as "exact" | "approximate"); setFactSaved(false); }}><option value="exact">Dokładna</option><option value="approximate">Przybliżona</option></select></label>
+            <label className="interview-fact-field"><span>Źródło informacji</span><select value={bloodProductEvidenceStatus} onChange={(event) => { setBloodProductEvidenceStatus(event.target.value as "patient_reported" | "documented"); setFactSaved(false); }}><option value="patient_reported">Deklaracja pacjenta</option><option value="documented">Potwierdzone w dokumentacji</option></select></label>
+            <small>Bez dokładnej daty algorytm nie wyliczy bezpiecznego odstępu. Deklaracja pacjenta nie zastępuje dokumentacji produktu i dawki.</small>
+          </>}
+          {factKind === "blood-product-history-status" && <label className="interview-fact-field"><span>Czy historia produktów krwiopochodnych została sprawdzona?</span><select value={bloodProductHistoryCompleteness} onChange={(event) => { setBloodProductHistoryCompleteness(event.target.value as "complete" | "partial" | "unknown"); setFactSaved(false); }}><option value="unknown">Nieustalona</option><option value="partial">Częściowa</option><option value="complete">Tak, kompletna historia została sprawdzona</option></select></label>}
           <button type="button" className="game-primary" onClick={onSave}>{editingFact ? "Zapisz zmiany" : "Zapisz w profilu pacjenta"}</button>{editingFact && <button type="button" className="algorithm-back" onClick={onCancelEdit}>Anuluj edycję</button>}
-          {factSaved && <small role="status">Zapisano. Informacja została oznaczona jako deklaracja pacjenta i uwzględniona w ponownej ocenie dostępnych danych.</small>}
+          {factSaved && <small role="status">Zapisano. Zachowano źródło, status potwierdzenia i zakres kompletności historii; dane zostaną uwzględnione w ponownej ocenie.</small>}
         </div>
       </details>
   );

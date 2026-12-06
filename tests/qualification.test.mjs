@@ -248,6 +248,10 @@ test("routing przypadków wskazuje właściwe rodziny algorytmów", () => {
     "patient-020": "gardasil-9",
     "patient-021": "shingrix",
     "patient-022": "priorix-mmr",
+    "patient-024": "hepatitis-a-avaxim-160-adults",
+    "patient-026": "varicella-varivax-adults",
+    "patient-031": "yellow-fever-adults",
+    "patient-060": "hepatitis-b-hbvaxpro-10-adults",
     "patient-025": "arexvy",
     "patient-032": "pneumococci-adults",
     "patient-052": "pneumococci-prevenar20-adults",
@@ -294,6 +298,10 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
     "patient-020": "need_more_information",
     "patient-021": "proceed",
     "patient-022": "defer",
+    "patient-024": "need_more_information",
+    "patient-026": "need_more_information",
+    "patient-031": "need_more_information",
+    "patient-060": "need_more_information",
     "patient-025": "proceed",
     "patient-033": "need_more_information",
     "patient-034": "need_more_information",
@@ -1836,4 +1844,18 @@ test("ogólny algorytm pneumokokowy kieruje historię i wysokie ryzyko do ście�
     "high-risk-pneumo": "yes",
   };
   assert.equal(evaluateAlgorithm(algorithm, highRisk).outcome, "verify_eligibility");
+});
+
+test("nowe przypadki pełnych wizyt mają odpowiedź pacjenta dla każdego pytania algorytmu", () => {
+  const cases = ["patient-024", "patient-026", "patient-031", "patient-060"];
+  for (const id of cases) {
+    const patient = patients.find((item) => item.id === id);
+    assert.ok(patient?.qualificationAlgorithmId, id + ": brak algorytmu");
+    assert.ok(patient.patientResponses, id + ": brak odpowiedzi pacjenta");
+    const algorithm = qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId);
+    assert.ok(algorithm, id + ": brak algorytmu w rejestrze");
+    for (const question of algorithm.questions) {
+      assert.ok(patient.patientResponses[question.id], id + ": brak odpowiedzi dla " + question.id);
+    }
+  }
 });

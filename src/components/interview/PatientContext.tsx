@@ -1,7 +1,7 @@
 import type { PatientCase } from "../../data/cases/shared";
 import type { QualificationAlgorithm } from "../../data/qualificationAlgorithms";
 
-type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
+type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status";
 
 type Props = {
   patient: PatientCase;
@@ -25,9 +25,10 @@ export function PatientContextSummary({ patient }: Pick<Props, "patient">) {
       <div><span>Leki</span><strong>{patient.facts.medications.length}</strong><small>{patient.facts.medications.length ? patient.facts.medications.slice(0,2).map((fact) => fact.value.name).join(" · ") : "Brak wpisów"}</small></div>
       <div><span>Szczepienia</span><strong>{patient.facts.vaccinationHistory.records.length}</strong><small>{patient.facts.vaccinationHistory.completeness === "complete" ? "Historia kompletna w scenariuszu" : patient.facts.vaccinationHistory.completeness === "partial" ? "Historia częściowa" : "Historia nieustalona"}</small></div>
     </div>
-    {(patient.facts.pregnancyWeek || patient.facts.currentIllness) && <div className="patient-context-alerts">
+    {(patient.facts.pregnancyWeek || patient.facts.currentIllness || patient.facts.breastfeeding?.value) && <div className="patient-context-alerts">
       {patient.facts.pregnancyWeek && <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>}
       {patient.facts.currentIllness && <span>Aktualne dolegliwości: {patient.facts.currentIllness.value}</span>}
+      {patient.facts.breastfeeding?.value && <span>Karmienie piersią</span>}
     </div>}
     <small className="patient-context-footnote">Wpisy mogą pochodzić z dokumentacji lub deklaracji pacjenta. Puste pole nie oznacza wykluczenia danego czynnika.</small>
   </section>
@@ -74,6 +75,36 @@ export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFac
           <span>Ciąża: {patient.facts.pregnancyWeek.value}. tydzień</span>
           <small>{patient.facts.pregnancyWeek.status === "documented" ? "Dane udokumentowane" : "Podane przez pacjentkę — do potwierdzenia"}</small><div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("pregnancy", 0)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("pregnancy", 0)}>Usuń</button></div>
         </article>
+      )}
+      {patient.facts.breastfeeding && (
+        <article className="pneumo-history-item">
+          <span>Karmienie piersią: {patient.facts.breastfeeding.value ? "tak" : "nie"}</span>
+          <small>{patient.facts.breastfeeding.status === "documented" ? "Dane udokumentowane" : patient.facts.breastfeeding.status === "patient_reported" ? "Deklaracja pacjentki — do potwierdzenia" : "Niepotwierdzone"}</small>
+          <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("breastfeeding", 0)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("breastfeeding", 0)}>Usuń</button></div>
+        </article>
+      )}
+      {patient.facts.familyImmunodeficiencyHistory && (
+        <article className="pneumo-history-item">
+          <span>Rodzinny wywiad niedoboru odporności: {patient.facts.familyImmunodeficiencyHistory.value.reported ? "tak" : "nie"}</span>
+          <p>Prawidłowa czynność odporności pacjenta: {patient.facts.familyImmunodeficiencyHistory.value.patientImmuneFunctionConfirmed ? "potwierdzona" : "niepotwierdzona"}</p>
+          <small>{patient.facts.familyImmunodeficiencyHistory.status === "documented" ? "Dane udokumentowane" : "Deklaracja pacjenta — wymaga potwierdzenia"}</small>
+          <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("family-immunodeficiency", 0)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("family-immunodeficiency", 0)}>Usuń</button></div>
+        </article>
+      )}
+      {patient.facts.bloodProductHistory && (
+        <>
+          <strong>Produkty krwiopochodne</strong>
+          {patient.facts.bloodProductHistory.records.map((record, index) => (
+            <article className="pneumo-history-item" key={"blood-product-" + index}>
+              <span>{record.productName || record.kind.replaceAll("_", " ")}</span>
+              <p>{record.date.description}{record.date.value ? ` (${record.date.value})` : ""}</p>
+              <small>{record.status === "documented" ? "Wpis udokumentowany" : record.status === "patient_reported" ? "Deklaracja pacjenta — do potwierdzenia" : "Status nieznany"}</small>
+              <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("blood-product", index)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("blood-product", index)}>Usuń</button></div>
+            </article>
+          ))}
+          <small>Kompletność historii produktów krwiopochodnych: {patient.facts.bloodProductHistory.completeness === "complete" ? "sprawdzona" : patient.facts.bloodProductHistory.completeness === "partial" ? "częściowa" : "nieustalona"}.</small>
+          <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("blood-product-history-status", 0)}>Zmień kompletność historii</button></div>
+        </>
       )}
       {patient.facts.currentIllness && (
         <article className="pneumo-history-item">

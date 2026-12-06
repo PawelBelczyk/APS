@@ -97,6 +97,66 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       assessment: "Wymagana dodatkowa weryfikacja",
       decision: /Wstrzymuję dalsze czynności/,
     },
+    {
+      name: "HPV — niepełna dokumentacja cyklu wymaga weryfikacji",
+      patientId: "patient-020",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "KZM — brak danych o wcześniejszych dawkach",
+      patientId: "patient-017",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "Priorix — planowanie ciąży po szczepieniu żywym",
+      patientId: "patient-022",
+      assessment: "Odroczyć i ponownie ocenić",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "RSV — Abrysvo, pacjentka w grupie wskazań",
+      patientId: "patient-056",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
+    {
+      name: "RSV — Arexvy, pacjent w grupie wskazań",
+      patientId: "patient-025",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
+    {
+      name: "półpasiec — Shingrix, pacjent spełnia przesiewowe kryteria",
+      patientId: "patient-021",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
+    {
+      name: "Varivax — niepewna historia ospy i szczepień",
+      patientId: "patient-026",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "Stamaril — zgłaszana alergia na jajo bez dokumentacji wymaga weryfikacji",
+      patientId: "patient-031",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "Avaxim — nieustalona historia dawek WZW A",
+      patientId: "patient-024",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "HBVaxPro — brak dokumentacji dawek i serologii WZW B",
+      patientId: "patient-060",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
   ];
 
   for (const scenario of scenarios) {
@@ -125,4 +185,43 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   );
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
+});
+
+
+test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez udawania dokumentacji", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#training-patient").selectOption("patient-022");
+  await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
+
+  await page.locator(".interview-tools-disclosure > summary").click();
+  await page.locator(".patient-fact-capture > summary").click();
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("breastfeeding");
+  await page.getByLabel("Czy pacjentka karmi piersią?").selectOption("yes");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Karmienie piersią: tak");
+  await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjentki");
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product");
+  await page.getByLabel("Rodzaj produktu").selectOption("immunoglobulin");
+  await page.getByLabel("Nazwa preparatu (jeśli znana)").fill("Privigen");
+  await page.getByLabel("Data podania").fill("2026-10-01");
+  await page.getByLabel("Dokładność daty").selectOption("exact");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+
+  await expect(page.locator(".patient-record-panel")).toContainText("Privigen");
+  await expect(page.locator(".patient-record-panel")).toContainText("2026-10-01");
+  await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjenta — do potwierdzenia");
+
+  await page.getByLabel("Źródło informacji").selectOption("documented");
+  await page.getByLabel("Nazwa preparatu (jeśli znana)").fill("Octagam");
+  await page.getByLabel("Data podania").fill("2026-09-15");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Octagam");
+  await expect(page.locator(".patient-record-panel")).toContainText("Wpis udokumentowany");
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product-history-status");
+  await page.getByLabel("Czy historia produktów krwiopochodnych została sprawdzona?").selectOption("complete");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Kompletność historii produktów krwiopochodnych: sprawdzona.");
 });

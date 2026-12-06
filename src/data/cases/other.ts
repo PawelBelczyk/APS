@@ -1,5 +1,6 @@
 import type { PatientCase, PatientInterviewResponse } from "./shared";
 import { makeExpandedCase } from "./shared";
+import { qualificationAlgorithms } from "../qualificationAlgorithms";
 
 export const otherPatients: PatientCase[] = [
   makeExpandedCase({
@@ -186,6 +187,90 @@ export const otherPatients: PatientCase[] = [
       learningPoints: ["Szczepionka przeciw żółtej gorączce jest żywa atenuowana.", "Wymaga szczególnie starannej oceny przeciwwskazań i ryzyka podróżnego.", "Zweryfikuj, czy punkt ma wymagane uprawnienia do realizacji szczepienia i wydania międzynarodowego świadectwa."]
     })
 ];
+
+
+function buildAlgorithmResponses(
+  algorithmId: string,
+  overrides: Record<string, PatientInterviewResponse>,
+): Record<string, PatientInterviewResponse> {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === algorithmId);
+  if (!algorithm) throw new Error("Missing qualification algorithm: " + algorithmId);
+  return Object.fromEntries(algorithm.questions.map((question) => [
+    question.id,
+    overrides[question.id] ?? {
+      answer: "no",
+      response: "Nie zgłaszam tego problemu ani czynnika ryzyka.",
+    },
+  ]));
+}
+
+const varivaxCase = otherPatients.find((patient) => patient.id === "patient-026");
+if (varivaxCase) {
+  varivaxCase.qualificationAlgorithmId = "varicella-varivax-adults";
+  varivaxCase.expectedOutcome = "need_more_information";
+  varivaxCase.patientResponses = buildAlgorithmResponses("varicella-varivax-adults", {
+    "varivax-adult-18-plus": { answer: "yes", response: "Mam 29 lat." },
+    "varivax-indication": { answer: "yes", response: "Mam kontakt zawodowy z małymi dziećmi i chcę ustalić ochronę." },
+    "varivax-prior-doses": { answer: "unknown", response: "Nie pamiętam, czy chorowałam na ospę ani czy byłam szczepiona." },
+  });
+}
+
+const stamarilCase = otherPatients.find((patient) => patient.id === "patient-031");
+if (stamarilCase) {
+  stamarilCase.qualificationAlgorithmId = "yellow-fever-adults";
+  stamarilCase.expectedOutcome = "need_more_information";
+  stamarilCase.patientResponses = buildAlgorithmResponses("yellow-fever-adults", {
+    "stamaril-adult-18-plus": { answer: "yes", response: "Mam 51 lat." },
+    "stamaril-indication": { answer: "yes", response: "Wyjeżdżam do regionu, w którym występuje ryzyko żółtej gorączki." },
+    "stamaril-site-verification": { answer: "yes", response: "Punkt ma potwierdzone uprawnienia i procedurę certyfikacji." },
+    "stamaril-egg-allergy": { answer: "unknown", response: "Zgłaszam alergię na białko jaja, ale nie mam dokumentacji i nie znam dokładnego charakteru reakcji. Proszę zweryfikować, czy jest to potwierdzona nadwrażliwość na jaja lub białka kurze." },
+  });
+}
+
+const avaximCase = otherPatients.find((patient) => patient.id === "patient-024");
+if (avaximCase) {
+  avaximCase.qualificationAlgorithmId = "hepatitis-a-avaxim-160-adults";
+  avaximCase.expectedOutcome = "need_more_information";
+  avaximCase.patientResponses = buildAlgorithmResponses("hepatitis-a-avaxim-160-adults", {
+    "avaxim-adult-18-plus": { answer: "yes", response: "Mam 38 lat." },
+    "avaxim-indication": { answer: "yes", response: "Wyjeżdżam za trzy miesiące do regionu o zwiększonym ryzyku WZW A." },
+    "avaxim-prior-doses": { answer: "unknown", response: "Nie pamiętam wcześniejszych szczepień i nie mam dokumentacji." },
+    "avaxim-serology": { answer: "unknown", response: "Nie mam wyniku anty-HAV IgG." },
+  });
+}
+
+const hepatitisBCase = makeExpandedCase({
+  id: "patient-060",
+  name: "Michał Nowicki",
+  age: 42,
+  vaccine: "Szczepienie przeciw WZW B — HBVaxPro 10 µg",
+  qualificationAlgorithmId: "hepatitis-b-hbvaxpro-10-adults",
+  expectedOutcome: "need_more_information",
+  questionnaireId: "general",
+  questionnaireTitle: "Kwestionariusz kwalifikacji — WZW B",
+  intro: "Chciałbym uzupełnić szczepienie przeciw WZW B przed planowanym zabiegiem. Nie pamiętam wcześniejszych dawek.",
+  health: "Czuję się dobrze.",
+  fever: "Nie, nie mam gorączki ani ostrej infekcji.",
+  allergy: "Nie znam alergii na składniki szczepionek.",
+  severe: "Nie wystąpiła ciężka reakcja alergiczna po szczepieniu.",
+  chronic: "Nie choruję przewlekle i nie przyjmuję leków immunosupresyjnych.",
+  bleeding: "Nie mam zaburzeń krzepnięcia ani nie przyjmuję leków przeciwkrzepliwych.",
+  previous: "Nie pamiętam, czy otrzymałem wcześniejsze dawki WZW B. Nie mam dokumentacji.",
+  recent: "Nie szczepiłem się ostatnio.",
+  special: "Przed zabiegiem chcę uzupełnić ochronę. Brak dokumentacji wcześniejszych dawek i wyników serologii.",
+  learningPoints: [
+    "Nie rozpoczynaj cyklu od nowa bez odtworzenia historii szczepień.",
+    "Wyniki HBsAg, anti-HBc i anti-HBs mogą zmienić dalsze postępowanie.",
+    "Dobierz produkt i schemat zgodnie z ChPL.",
+  ],
+});
+hepatitisBCase.patientResponses = buildAlgorithmResponses("hepatitis-b-hbvaxpro-10-adults", {
+  "hepatitis-b-hbvaxpro-10-adults-adult-18-plus": { answer: "yes", response: "Mam 42 lata." },
+  "hepatitis-b-hbvaxpro-10-adults-indication": { answer: "yes", response: "Chcę uzupełnić ochronę przed planowanym zabiegiem." },
+  "hepatitis-b-hbvaxpro-10-adults-dose-history": { answer: "unknown", response: "Nie pamiętam wcześniejszych dawek i nie mam dokumentacji." },
+  "hepatitis-b-hbvaxpro-10-adults-serology": { answer: "unknown", response: "Nie mam wyników HBsAg, anti-HBc ani anti-HBs." },
+});
+otherPatients.push(hepatitisBCase);
 
 
 const shinglesDialogue: Record<string, PatientInterviewResponse> = {
