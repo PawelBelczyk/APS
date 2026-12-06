@@ -3,11 +3,11 @@ import type { AlgorithmQuestion, AlgorithmRule } from "./types";
 const commonQuestions: AlgorithmQuestion[] = [
   {
     id: "acute-severe-illness", evidenceRequirement: "patient_reported_allowed",
-    text: "Czy występuje obecnie ostra choroba z gorączką lub istotnym pogorszeniem stanu ogólnego?",
-    purpose: "Ostra choroba z gorączką może wymagać odroczenia; łagodna infekcja bez istotnych objawów nie jest automatycznie powodem odroczenia.",
+    text: "Czy obecnie występuje umiarkowana lub ciężka ostra choroba albo istotne pogorszenie stanu ogólnego?",
+    purpose: "Odpowiedź TAK uruchamia odroczenie i ponowną ocenę. Łagodna infekcja lub niewielka gorączka bez istotnego pogorszenia stanu ogólnego nie powinny być automatycznie traktowane jako przeszkoda; oceń konkretny produkt i pacjenta.",
   },
   {
-    id: "severe-allergy-to-product", evidenceRequirement: "documented",
+    id: "severe-allergy-to-product", evidenceRequirement: "patient_reported_allowed",
     text: "Czy po wcześniejszej dawce tego preparatu lub jego składniku wystąpiła ciężka reakcja nadwrażliwości?",
     purpose: "Ustal nazwę preparatu, składnik, objawy, czas wystąpienia, leczenie i dokumentację.",
   },
@@ -37,10 +37,17 @@ const commonRules: AlgorithmRule[] = [
     source: "ChPL konkretnego produktu, punkt 4.4",
   },
   {
+    id: "bleeding-risk-needs-route-review",
+    when: [{ questionId: "bleeding-risk", answer: "yes" }],
+    outcome: "verify_eligibility",
+    explanation: "Ustal, czy chodzi o małopłytkowość, skazę krwotoczną czy leczenie przeciwkrzepliwe. Przed podaniem zweryfikuj drogę podania i środki ostrożności w ChPL konkretnego produktu. Samo zgłoszenie nie jest uniwersalnym przeciwwskazaniem do szczepienia.",
+    source: "ChPL konkretnego produktu, punkty 4.2 i 4.4; indywidualna ocena ryzyka krwawienia",
+  },
+  {
     id: "known-severe-product-hypersensitivity",
     when: [{ questionId: "severe-allergy-to-product", answer: "yes" }],
     outcome: "medical_review",
-    explanation: "Nie podawaj tego preparatu w aptece. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem do jego podania (ChPL, punkt 4.3). Skieruj pacjenta do lekarza POZ z dokumentacją reakcji. Lekarz ocenia możliwość dalszego szczepienia, w tym dobór innego preparatu i odpowiednie warunki podania; konsultacja nie znosi automatycznie przeciwwskazania do preparatu, który wywołał reakcję.",
+    explanation: "Zgłoszona ciężka reakcja po tym preparacie lub podejrzenie nadwrażliwości na jego składnik oznacza: wstrzymaj podanie w aptece do czasu wyjaśnienia, nawet jeśli pacjent nie ma dokumentacji. Ustal objawy, czas wystąpienia, leczenie, nazwę produktu i podejrzany składnik. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem do podania tego konkretnego produktu (ChPL, punkt 4.3). Nie traktuj braku dokumentacji jako braku reakcji ani nie zakładaj, że konsultacja automatycznie znosi przeciwwskazanie.",
     source: "ChPL konkretnego produktu, punkty 4.3–4.4; dalsze postępowanie wymaga oceny lekarskiej",
   },
   {
@@ -68,4 +75,5 @@ export const liveVaccineSafetyRules: AlgorithmRule[] = [
   { id: "live-vaccine-pregnancy", when: [{ questionId: "pregnancy", answer: "yes" }], outcome: "medical_review", explanation: "Ciąża może być przeciwwskazaniem do konkretnej żywej szczepionki. Zatrzymaj decyzję i sprawdź, czy aktualna ChPL danego produktu wymienia ciążę jako przeciwwskazanie; nie przenoś tej reguły automatycznie na wszystkie produkty.", source: "ChPL konkretnej żywej szczepionki, punkty 4.3 i 4.6" },
   { id: "live-vaccine-severe-immunodeficiency", when: [{ questionId: "severe-immunodeficiency", answer: "yes" }], outcome: "medical_review", explanation: "Wstrzymaj decyzję i ustal dokładny rodzaj niedoboru odporności lub immunosupresji. Znaczenie i zakres przeciwwskazania zależą od produktu oraz sytuacji klinicznej.", source: "ChPL konkretnej żywej szczepionki, punkty 4.3–4.4" },
   { id: "live-vaccine-blood-products", when: [{ questionId: "blood-products", answer: "yes" }], outcome: "verify_eligibility", explanation: "Ustal rodzaj preparatu krwi/immunoglobuliny i datę podania. Zweryfikuj wymagany odstęp w ChPL konkretnej szczepionki; zastosuj regułę produktową, jeśli określa odroczenie lub konsultację.", source: "ChPL konkretnej żywej szczepionki, punkt 4.5" },
+  { id: "live-vaccine-recent-live-vaccine", when: [{ questionId: "recent-live-vaccine", answer: "yes" }], outcome: "verify_eligibility", explanation: "Wstrzymaj decyzję do czasu ustalenia nazwy poprzedniej szczepionki żywej, daty i drogi podania. Zweryfikuj wymagany odstęp oraz możliwość podania tego samego dnia w ChPL obu produktów. Nie stosuj jednego odstępu jako reguły uniwersalnej.", source: "ChPL obu konkretnych szczepionek, punkty 4.4–4.5; właściwe zalecenia krajowe" },
 ];
