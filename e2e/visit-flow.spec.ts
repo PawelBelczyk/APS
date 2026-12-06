@@ -60,6 +60,9 @@ async function runScenario(page, scenario) {
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
   await completeAlgorithmInterview(page);
 
+  if (scenario.expectedFindingGroup) {
+    await expect(page.getByRole("heading", { name: scenario.expectedFindingGroup })).toBeVisible();
+  }
   if (scenario.expectUnknownSummary) {
     await expect(page.getByText("Odpowiedzi „Nie wiem” — informacja nie została potwierdzona")).toBeVisible();
     await expect(page.getByText("Brak odpowiedzi — wymagane przed zakończeniem wywiadu")).toHaveCount(0);
@@ -80,6 +83,7 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
     {
       name: "ciężka reakcja po wcześniejszym szczepieniu — konsultacja",
       patientId: "patient-004",
+      expectedFindingGroup: "Wymagana konsultacja medyczna",
       assessment: "Wymagana konsultacja medyczna",
       decision: /Kieruję na konsultację/,
     },
@@ -124,6 +128,7 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   await expect(page.getByRole("status")).toContainText("Zapisano");
 
   await completeAlgorithmInterview(page);
+  await expect(page.getByRole("heading", { name: "Przeciwwskazania — nie podawać" })).toBeVisible();
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
     "Nie podawać — wyjaśnić przeciwwskazanie",
   );
