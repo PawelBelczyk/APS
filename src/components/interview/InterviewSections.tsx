@@ -10,7 +10,7 @@ const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
   proceed_to_full_assessment: "Można przejść do pełnej oceny",
 };
 
-type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness";
+type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product";
 type Evidence = { label: string; status: "documented" | "patient_reported" | "unknown"; source: string };
 function getEvidenceStatusLabel(status: Evidence["status"]) {
   if (status === "documented") return "Udokumentowane w scenariuszu";
@@ -89,10 +89,17 @@ type PatientFactEditorProps = {
   allergyReaction: string; setAllergyReaction: (value: string) => void; medicationName: string; setMedicationName: (value: string) => void;
   medicationIngredient: string; setMedicationIngredient: (value: string) => void; medicationPurpose: string; setMedicationPurpose: (value: string) => void;
   pregnancyWeek: string; setPregnancyWeek: (value: string) => void; illnessDescription: string; setIllnessDescription: (value: string) => void;
+  breastfeedingValue: string; setBreastfeedingValue: (value: string) => void;
+  familyHistoryReported: boolean; setFamilyHistoryReported: (value: boolean) => void;
+  familyImmuneFunctionConfirmed: boolean; setFamilyImmuneFunctionConfirmed: (value: boolean) => void;
+  bloodProductKind: string; setBloodProductKind: (value: string) => void;
+  bloodProductName: string; setBloodProductName: (value: string) => void;
+  bloodProductDate: string; setBloodProductDate: (value: string) => void;
+  bloodProductDatePrecision: "exact" | "approximate"; setBloodProductDatePrecision: (value: "exact" | "approximate") => void;
   conditionOptions: string[][]; onSave: () => void; onCancelEdit: () => void;
 };
 export function PatientFactEditor(props: PatientFactEditorProps) {
-  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, conditionOptions, onSave, onCancelEdit } = props;
+  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, breastfeedingValue, setBreastfeedingValue, familyHistoryReported, setFamilyHistoryReported, familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed, bloodProductKind, setBloodProductKind, bloodProductName, setBloodProductName, bloodProductDate, setBloodProductDate, bloodProductDatePrecision, setBloodProductDatePrecision, conditionOptions, onSave, onCancelEdit } = props;
   return (
 <details className="pneumo-dialogue-history patient-fact-capture">
         <summary><span>Dodaj szczegół do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
@@ -106,6 +113,9 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
               <option value="medication">Przyjmowany lek</option>
               <option value="pregnancy">Ciąża — tydzień</option>
               <option value="illness">Aktualna choroba / infekcja</option>
+              <option value="breastfeeding">Karmienie piersią</option>
+              <option value="family-immunodeficiency">Rodzinny wywiad niedoboru odporności</option>
+              <option value="blood-product">Transfuzja / produkt krwiopochodny</option>
             </select>
           </label>
           {factKind === "condition" && <>
