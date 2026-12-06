@@ -90,6 +90,8 @@ type PatientFactEditorProps = {
   medicationIngredient: string; setMedicationIngredient: (value: string) => void; medicationPurpose: string; setMedicationPurpose: (value: string) => void;
   pregnancyWeek: string; setPregnancyWeek: (value: string) => void; illnessDescription: string; setIllnessDescription: (value: string) => void;
   breastfeedingValue: string; setBreastfeedingValue: (value: string) => void;
+  breastfedChildImmunodeficiencyValue: string; setBreastfedChildImmunodeficiencyValue: (value: string) => void;
+  breastfedChildEvidenceStatus: "patient_reported" | "documented"; setBreastfedChildEvidenceStatus: (value: "patient_reported" | "documented") => void;
   familyHistoryReported: boolean; setFamilyHistoryReported: (value: boolean) => void;
   familyEvidenceStatus: "patient_reported" | "documented"; setFamilyEvidenceStatus: (value: "patient_reported" | "documented") => void;
   familyImmuneFunctionConfirmed: boolean; setFamilyImmuneFunctionConfirmed: (value: boolean) => void;
@@ -102,7 +104,7 @@ type PatientFactEditorProps = {
   conditionOptions: string[][]; onSave: () => void; onCancelEdit: () => void;
 };
 export function PatientFactEditor(props: PatientFactEditorProps) {
-  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, breastfeedingValue, setBreastfeedingValue, familyHistoryReported, setFamilyHistoryReported, familyEvidenceStatus, setFamilyEvidenceStatus, familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed, bloodProductKind, setBloodProductKind, bloodProductName, setBloodProductName, bloodProductDate, setBloodProductDate, bloodProductDatePrecision, setBloodProductDatePrecision, bloodProductEvidenceStatus, setBloodProductEvidenceStatus, bloodProductHistoryCompleteness, setBloodProductHistoryCompleteness, conditionOptions, onSave, onCancelEdit } = props;
+  const { editingFact, factKind, setFactKind, factSaved, setFactSaved, conditionCode, setConditionCode, allergen, setAllergen, allergyReaction, setAllergyReaction, medicationName, setMedicationName, medicationIngredient, setMedicationIngredient, medicationPurpose, setMedicationPurpose, pregnancyWeek, setPregnancyWeek, illnessDescription, setIllnessDescription, breastfeedingValue, setBreastfeedingValue, breastfedChildImmunodeficiencyValue, setBreastfedChildImmunodeficiencyValue, breastfedChildEvidenceStatus, setBreastfedChildEvidenceStatus, familyHistoryReported, setFamilyHistoryReported, familyEvidenceStatus, setFamilyEvidenceStatus, familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed, bloodProductKind, setBloodProductKind, bloodProductName, setBloodProductName, bloodProductDate, setBloodProductDate, bloodProductDatePrecision, setBloodProductDatePrecision, bloodProductEvidenceStatus, setBloodProductEvidenceStatus, bloodProductHistoryCompleteness, setBloodProductHistoryCompleteness, conditionOptions, onSave, onCancelEdit } = props;
   return (
 <details className="pneumo-dialogue-history patient-fact-capture">
         <summary><span>Dodaj szczegół do profilu pacjenta</span><i aria-hidden="true">⌄</i></summary>
@@ -141,7 +143,14 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
           </>}
           {factKind === "pregnancy" && <label className="interview-fact-field"><span>Tydzień ciąży</span><input type="number" min="1" max="42" value={pregnancyWeek} onChange={(event) => { setPregnancyWeek(event.target.value); setFactSaved(false); }} /></label>}
           {factKind === "illness" && <label className="interview-fact-field"><span>Co dolega pacjentowi?</span><input value={illnessDescription} onChange={(event) => { setIllnessDescription(event.target.value); setFactSaved(false); }} placeholder="Np. gorączka 38,5°C i dreszcze" /></label>}
-          {factKind === "breastfeeding" && <label className="interview-fact-field"><span>Czy pacjentka karmi piersią?</span><select value={breastfeedingValue} onChange={(event) => { setBreastfeedingValue(event.target.value); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>}
+          {factKind === "breastfeeding" && <>
+             <label className="interview-fact-field"><span>Czy pacjentka karmi piersią?</span><select value={breastfeedingValue} onChange={(event) => { setBreastfeedingValue(event.target.value); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+             {breastfeedingValue === "yes" && <>
+               <label className="interview-fact-field"><span>Czy u karmionego dziecka występuje potwierdzony lub podejrzewany niedobór odporności?</span><select value={breastfedChildImmunodeficiencyValue} onChange={(event) => { setBreastfedChildImmunodeficiencyValue(event.target.value); setFactSaved(false); }}><option value="unknown">Nie ustalono</option><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+               {breastfedChildImmunodeficiencyValue !== "unknown" && <label className="interview-fact-field"><span>Źródło informacji o stanie dziecka</span><select value={breastfedChildEvidenceStatus} onChange={(event) => { setBreastfedChildEvidenceStatus(event.target.value as "patient_reported" | "documented"); setFactSaved(false); }}><option value="patient_reported">Deklaracja pacjentki</option><option value="documented">Potwierdzone w dokumentacji</option></select></label>}
+               <small>To odrębna informacja od samego karmienia piersią. Dla pytania Priorix wymagana jest weryfikacja dokumentacji dziecka.</small>
+             </>}
+           </>}
           {factKind === "family-immunodeficiency" && <>
             <label className="interview-fact-field"><span>Czy w rodzinie występował wrodzony lub dziedziczny niedobór odporności?</span><select value={familyHistoryReported ? "yes" : "no"} onChange={(event) => { setFamilyHistoryReported(event.target.value === "yes"); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>
             <label className="interview-fact-field"><span>Czy prawidłowa czynność układu odpornościowego pacjenta została potwierdzona?</span><select value={familyImmuneFunctionConfirmed ? "yes" : "no"} onChange={(event) => { setFamilyImmuneFunctionConfirmed(event.target.value === "yes"); setFactSaved(false); }}><option value="no">Nie / niepotwierdzona</option><option value="yes">Tak, potwierdzona</option></select></label>
