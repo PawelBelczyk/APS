@@ -197,6 +197,27 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       if (factKind === "medication" && medicationName.trim()) updated.medications = updated.medications.map((item, i) => i === editingFact.index ? makeFact({ name: medicationName.trim(), activeIngredient: medicationIngredient.trim() || undefined, purpose: medicationPurpose.trim() || undefined }) : item);
       if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) updated.pregnancyWeek = makeFact(Number(pregnancyWeek));
       if (factKind === "illness" && illnessDescription.trim()) updated.currentIllness = makeFact(illnessDescription.trim());
+      if (factKind === "breastfeeding") updated.breastfeeding = makeFact(breastfeedingValue === "yes");
+      if (factKind === "family-immunodeficiency") updated.familyImmunodeficiencyHistory = makeFact({
+        reported: familyHistoryReported,
+        patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed,
+      });
+      if (factKind === "blood-product") {
+        const records = [...(updated.bloodProductHistory?.records ?? [])];
+        const date = {
+          value: bloodProductDate || null,
+          precision: bloodProductDate ? bloodProductDatePrecision : "unknown" as const,
+          description: bloodProductDate ? "Data skorygowana podczas rozmowy." : "Data nieustalona.",
+        };
+        records[editingFact.index] = {
+          kind: bloodProductKind,
+          productName: bloodProductName.trim() || undefined,
+          date,
+          status: "patient_reported",
+          source,
+        };
+        updated.bloodProductHistory = { completeness: updated.bloodProductHistory?.completeness ?? "partial", records };
+      }
       onUpdatePatientFacts(updated);
       setEditingFact(null);
       setFactSaved(true);
@@ -213,6 +234,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       onRecordPatientFact({ kind: "pregnancy", week: Number(pregnancyWeek) });
     } else if (factKind === "illness" && illnessDescription.trim()) {
       onRecordPatientFact({ kind: "illness", description: illnessDescription.trim() });
+    } else if (factKind === "breastfeeding") {
+      onRecordPatientFact({ kind: "breastfeeding", value: breastfeedingValue === "yes" });
+    } else if (factKind === "family-immunodeficiency") {
+      onRecordPatientFact({ kind: "family-immunodeficiency", reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed });
+    } else if (factKind === "blood-product") {
+      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), date: bloodProductDate, precision: bloodProductDatePrecision });
     } else return;
     setFactSaved(true);
   }
