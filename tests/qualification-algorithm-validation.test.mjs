@@ -102,3 +102,32 @@ test("wszystkie algorytmy z rejestru przechodzą kontrolę strukturalną", () =>
   );
   assert.deepEqual(failures, [], JSON.stringify(failures, null, 2));
 });
+
+test("wykrywa regułę odwołującą się do pytania warunkowego bez warunku widoczności", () => {
+  const value = fixture();
+  value.rules = [{
+    id: "child-only",
+    when: [{ questionId: "child", answer: "yes" }],
+    outcome: "verify_eligibility",
+    explanation: "Verify.",
+    source: "Test source",
+  }];
+  assert.ok(validateQualificationAlgorithm(value).some(
+    (issue) => issue.code === "rule-condition-missing-visibility-guard",
+  ));
+});
+
+test("akceptuje regułę z pełnym łańcuchem zależności", () => {
+  const value = fixture();
+  value.rules = [{
+    id: "child-with-parent",
+    when: [
+      { questionId: "root", answer: "yes" },
+      { questionId: "child", answer: "yes" },
+    ],
+    outcome: "verify_eligibility",
+    explanation: "Verify.",
+    source: "Test source",
+  }];
+  assert.deepEqual(validateQualificationAlgorithm(value), []);
+});
