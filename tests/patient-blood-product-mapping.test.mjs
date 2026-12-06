@@ -125,3 +125,33 @@ test("odpowiedź o immunoglobulinie w okresie 3–11 miesięcy jest mapowana odd
   assert.equal(answers["priorix-blood-products-under-3m"], "no");
   assert.equal(answers["priorix-human-immunoglobulin-3to11m"], "yes");
 });
+
+test("kompletna sprawdzona historia bez produktów krwiopochodnych pozwala ustalić odpowiedź nie", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "no");
+});
+
+test("nieustalony rodzaj produktu nie jest automatycznie uznawany za brak ekspozycji", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("other", "2026-10-01")],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "unknown");
+});
+
+test("przybliżona data produktu w pobliżu granicy odstępu pozostaje nieustalona", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [{
+      ...bloodRecord("immunoglobulin", "2026-10-01"),
+      date: { value: "2026-10-01", precision: "approximate", description: "Przybliżona data." },
+    }],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "unknown");
+});
