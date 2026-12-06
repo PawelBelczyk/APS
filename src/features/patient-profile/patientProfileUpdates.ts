@@ -3,6 +3,8 @@ import {
   type PatientConditionCode,
   type PatientFacts,
   type PatientVaccinationRecord,
+  type PatientBloodProductKind,
+  type PatientBloodProductRecord,
   type VaccinationDate,
 } from "../../data/cases/patientFacts";
 
@@ -11,7 +13,10 @@ export type PatientProfileInput =
   | { kind: "allergy"; allergen: string; reaction: string }
   | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
   | { kind: "pregnancy"; week: number }
-  | { kind: "illness"; description: string };
+  | { kind: "illness"; description: string }
+  | { kind: "breastfeeding"; value: boolean }
+  | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean }
+  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate" };
 
 const patientStatementSource =
   "Informacja przekazana przez pacjenta podczas rozmowy w symulacji.";
@@ -70,6 +75,43 @@ export function addPatientReportedFact(
         ...currentFacts,
         currentIllness: createPatientReportedFact(input.description, patientStatementSource),
       };
+    case "breastfeeding":
+      return {
+        ...currentFacts,
+        breastfeeding: createPatientReportedFact(input.value, patientStatementSource),
+      };
+    case "family-immunodeficiency":
+      return {
+        ...currentFacts,
+        familyImmunodeficiencyHistory: createPatientReportedFact({
+          reported: input.reported,
+          patientImmuneFunctionConfirmed: input.patientImmuneFunctionConfirmed,
+        }, patientStatementSource),
+      };
+    case "blood-product": {
+      const date: VaccinationDate = {
+        value: input.date || null,
+        precision: input.date ? input.precision : "unknown",
+        description: input.date
+          ? input.precision === "exact" ? "Data podana podczas rozmowy." : "Przybliżona data podana podczas rozmowy."
+          : "Pacjent nie pamięta daty podania.",
+      };
+      const record: PatientBloodProductRecord = {
+        kind: input.productKind,
+        productName: input.productName.trim() || undefined,
+        date,
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: patientStatementSource },
+      };
+      const history = currentFacts.bloodProductHistory ?? { completeness: "unknown" as const, records: [] };
+      return {
+        ...currentFacts,
+        bloodProductHistory: {
+          completeness: history.completeness === "unknown" ? "partial" : history.completeness,
+          records: [...history.records, record],
+        },
+      };
+    }
   }
 }
 
