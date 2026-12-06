@@ -60,6 +60,10 @@ async function runScenario(page, scenario) {
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
   await completeAlgorithmInterview(page);
 
+  if (scenario.expectUnknownSummary) {
+    await expect(page.getByText("Odpowiedzi „Nie wiem” — informacja nie została potwierdzona")).toBeVisible();
+    await expect(page.getByText("Brak odpowiedzi — wymagane przed zakończeniem wywiadu")).toHaveCount(0);
+  }
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(scenario.assessment);
   await page.getByRole("button", { name: scenario.decision }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
