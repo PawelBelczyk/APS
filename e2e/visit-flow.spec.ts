@@ -188,4 +188,16 @@ test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez u
   await expect(page.locator(".patient-record-panel")).toContainText("Privigen");
   await expect(page.locator(".patient-record-panel")).toContainText("2026-10-01");
   await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjenta — do potwierdzenia");
+
+  await page.getByLabel("Źródło informacji").selectOption("documented");
+  await page.getByLabel("Nazwa preparatu (jeśli znana)").fill("Octagam");
+  await page.getByLabel("Data podania").fill("2026-09-15");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Octagam");
+  await expect(page.locator(".patient-record-panel")).toContainText("Wpis udokumentowany");
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product-history-status");
+  await page.getByLabel("Czy historia produktów krwiopochodnych została sprawdzona?").selectOption("complete");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Kompletność historii produktów krwiopochodnych: sprawdzona.");
 });
