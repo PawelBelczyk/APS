@@ -173,6 +173,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       if (record) {
         setBloodProductKind(record.kind);
         setBloodProductName(record.productName ?? "");
+        setBloodProductDose(record.dose ?? "");
+        setBloodProductRoute(record.route ?? "unknown");
         setBloodProductDate(record.date.value ?? "");
         setBloodProductDatePrecision(record.date.precision === "approximate" ? "approximate" : "exact");
         setBloodProductEvidenceStatus(record.status === "documented" ? "documented" : "patient_reported");
@@ -363,6 +365,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             familyImmuneFunctionConfirmed={familyImmuneFunctionConfirmed} setFamilyImmuneFunctionConfirmed={setFamilyImmuneFunctionConfirmed}
             bloodProductKind={bloodProductKind} setBloodProductKind={(value) => setBloodProductKind(value as PatientBloodProductKind)}
             bloodProductName={bloodProductName} setBloodProductName={setBloodProductName}
+            bloodProductDose={bloodProductDose} setBloodProductDose={setBloodProductDose}
+            bloodProductRoute={bloodProductRoute} setBloodProductRoute={setBloodProductRoute}
             bloodProductDate={bloodProductDate} setBloodProductDate={setBloodProductDate}
             bloodProductDatePrecision={bloodProductDatePrecision} setBloodProductDatePrecision={setBloodProductDatePrecision}
             bloodProductEvidenceStatus={bloodProductEvidenceStatus} setBloodProductEvidenceStatus={setBloodProductEvidenceStatus}
