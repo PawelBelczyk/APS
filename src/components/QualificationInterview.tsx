@@ -43,7 +43,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [vaccineDate, setVaccineDate] = useState("");
   const [vaccineDatePrecision, setVaccineDatePrecision] = useState<"exact" | "approximate">("approximate");
   const [vaccinationSaved, setVaccinationSaved] = useState(false);
-  const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product">("condition");
+  const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status">("condition");
   const [conditionCode, setConditionCode] = useState("diabetes");
   const [allergen, setAllergen] = useState("");
   const [allergyReaction, setAllergyReaction] = useState("");
