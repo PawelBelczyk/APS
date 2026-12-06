@@ -9,7 +9,7 @@ import {
 import type { PatientCase } from "../data/cases/shared";
 import type { PatientFacts } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
-import { getInterviewHistoryIds } from "./interview/interviewHistory";
+import { getInterviewHistoryEntries } from "./interview/interviewHistory";
 import { InterviewQuestion, InterviewSummary, PatientFactEditor, VaccinationHistory } from "./interview/InterviewSections";
 
 type Props = {
@@ -130,6 +130,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const requiredQuestions = visibleQuestions.filter((question) => question.required !== false);
   const answeredCount = requiredQuestions.filter((question) => answers[question.id] !== undefined).length;
+  const confirmedCount = requiredQuestions.filter((question) => answers[question.id] === "yes" || answers[question.id] === "no").length;
+  const unknownCount = requiredQuestions.filter((question) => answers[question.id] === "unknown").length;
   const nextQuestion = requiredQuestions.find((question) => answers[question.id] === undefined);
   const selectedQuestion = selectedQuestionId
     ? visibleQuestions.find((question) => question.id === selectedQuestionId) ?? null
@@ -145,7 +147,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ? getQuestionRecordEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
-  const historyIds = getInterviewHistoryIds(visibleQuestions, answers);
+  const historyEntries = getInterviewHistoryEntries(visibleQuestions, answers, patient.facts?.interviewAnswers ?? []);
 
   function saveInformation(answer: ScreeningAnswer) {
     if (!currentQuestion) return;
@@ -327,7 +329,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       </details>
 
       <InterviewSummary
-        answeredCount={answeredCount} requiredQuestions={requiredQuestions} historyIds={historyIds}
+        answeredCount={answeredCount} confirmedCount={confirmedCount} unknownCount={unknownCount} requiredQuestions={requiredQuestions} historyEntries={historyEntries}
         historyOpen={historyOpen} setHistoryOpen={setHistoryOpen} visibleQuestions={visibleQuestions}
         answers={answers} patient={patient} editInformation={editInformation}
         allAnswered={allAnswered} isEditing={isEditing} hasUnknown={hasUnknown}
