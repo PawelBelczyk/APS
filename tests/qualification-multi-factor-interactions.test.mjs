@@ -72,7 +72,7 @@ test("każda para współwystępujących reguł zachowuje oba ustalenia i ten sa
 
         assert.ok(
           forward.matchedRuleIds.includes(firstRule.id),
-          `${algorithm.id}: nie dopasowano ${firstRule.id} + ${secondRule.id}; answers=${JSON.stringify(answers)}; visible=${JSON.stringify([...getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id)])}`,
+          `${algorithm.id}: nie dopasowano ${firstRule.id} + ${secondRule.id}; answers=${JSON.stringify(answers)}; visible=${JSON.stringify([...getVisibleAlgorithmQuestions(algorithm, answers).map((question) => question.id)])}; matched=${JSON.stringify(forward.matchedRuleIds)}`,
         );
         assert.ok(
           forward.matchedRuleIds.includes(secondRule.id),
