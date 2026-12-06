@@ -386,6 +386,12 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
     if (canUseFact(questionId)) setAnswer(answers, algorithmId, questionId, "yes");
   }
 
+  const productSpecificPregnancyQuestionId = algorithmId + "-pregnancy";
+  if (hasQuestion(algorithmId, productSpecificPregnancyQuestionId)
+    && canUseFact(productSpecificPregnancyQuestionId)) {
+    setAnswer(answers, algorithmId, productSpecificPregnancyQuestionId, "yes");
+  }
+
   const ranges: Array<[string, boolean]> = [
     ["gestational-week", pregnancy.value >= 24 && pregnancy.value <= 36],
     ["pregnancy-week-27-36-pertussis", pregnancy.value >= 27 && pregnancy.value <= 36],
