@@ -112,9 +112,13 @@ export type PatientBloodProductKind =
   | "varicella_zoster_immunoglobulin"
   | "other";
 
+export type PatientBloodProductRoute = "intravenous" | "intramuscular" | "subcutaneous" | "other" | "unknown";
+
 export type PatientBloodProductRecord = {
   kind: PatientBloodProductKind;
   productName?: string;
+  dose?: string;
+  route?: PatientBloodProductRoute;
   date: VaccinationDate;
   status: PatientFactStatus;
   source: PatientFactSource;
