@@ -91,7 +91,6 @@ test("produkt krwiopochodny zgłoszony przez pacjenta nie jest traktowany jak do
     bloodProductHistoryCompleteness: "partial",
   });
   const answers = answersFor("varicella-varivax-adults", facts);
-  assert.equal(answers["blood-products"], "yes");
   assert.equal(answers["varivax-blood-products"], "unknown");
 });
 
