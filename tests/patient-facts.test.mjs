@@ -58,8 +58,8 @@ test("deklaracja pacjenta nie jest automatycznie traktowana jako potwierdzony fa
   const patient = pneumococciPatients.find((item) => item.id === "patient-055");
   assert.ok(patient);
   const answers = getKnownPatientAnswers(patient);
-  assert.equal(answers["transplant-pneumo"], undefined);
-  assert.equal(answers["high-risk-pneumo"], undefined);
+  assert.equal(answers["transplant-pneumo"], "unknown");
+  assert.equal(answers["high-risk-pneumo"], "unknown");
 });
 
 test("niekompletna lub mieszana historia nie generuje automatycznych odpowiedzi przeczących", () => {
@@ -1047,4 +1047,78 @@ test("produktowa ścieżka PPSV23 mapuje liczbę dawek i odstęp 3-letni z kompl
   const answers = getKnownPatientAnswers(ppsv23Patient);
   assert.equal(answers["prior-ppsv23"], "yes");
   assert.equal(answers["pneumo-interval-3y"], "yes");
+});
+
+test("deklaracja czynnika ryzyka wymagającego dokumentacji zostaje zachowana jako nieustalona", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "pneumococci-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "immunodeficiency",
+        status: "patient_reported",
+        source: { kind: "patient_statement", description: "Pacjent zgłasza niedobór odporności." },
+      }],
+    },
+  };
+  const answers = getKnownPatientAnswers(profile);
+  assert.equal(answers["risk-factor-pneumo"], "unknown");
+  assert.equal(answers["high-risk-pneumo"], "unknown");
+});
+
+test("fakt alergii oznaczony jako unknown nie znika z mapowania wywiadu", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      allergies: [{
+        value: { allergen: "białko jaja", reaction: "anafilaksja" },
+        status: "unknown",
+        source: { kind: "other", description: "Wpis bez potwierdzonego statusu." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(profile)["egg-allergy-flu"], "unknown");
+});
+
+test("lek o niepewnym statusie nie jest pomijany ani uznawany za potwierdzone leczenie", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "influenza-adults",
+    facts: {
+      ...patient.facts,
+      medications: [{
+        value: { name: "Prednizon", activeIngredient: "prednizon" },
+        status: "unknown",
+        source: { kind: "other", description: "Wpis leku bez potwierdzonego statusu." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(profile)["immunosuppression-flu"], "unknown");
+});
+
+test("udokumentowany czynnik ryzyka nadal wypełnia odpowiedź twierdzącą", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const profile = {
+    ...patient,
+    qualificationAlgorithmId: "covid19-adults",
+    facts: {
+      ...patient.facts,
+      conditions: [{
+        value: "diabetes",
+        status: "documented",
+        source: { kind: "medical_record", description: "Rozpoznanie w dokumentacji." },
+      }],
+    },
+  };
+  assert.equal(getKnownPatientAnswers(profile)["covid-risk-group"], "yes");
 });
