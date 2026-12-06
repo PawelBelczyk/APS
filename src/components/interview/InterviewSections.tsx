@@ -160,7 +160,7 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
           </>}
           {factKind === "blood-product-history-status" && <label className="interview-fact-field"><span>Czy historia produktów krwiopochodnych została sprawdzona?</span><select value={bloodProductHistoryCompleteness} onChange={(event) => { setBloodProductHistoryCompleteness(event.target.value as "complete" | "partial" | "unknown"); setFactSaved(false); }}><option value="unknown">Nieustalona</option><option value="partial">Częściowa</option><option value="complete">Tak, kompletna historia została sprawdzona</option></select></label>}
           <button type="button" className="game-primary" onClick={onSave}>{editingFact ? "Zapisz zmiany" : "Zapisz w profilu pacjenta"}</button>{editingFact && <button type="button" className="algorithm-back" onClick={onCancelEdit}>Anuluj edycję</button>}
-          {factSaved && <small role="status">Zapisano. Informacja została oznaczona jako deklaracja pacjenta i uwzględniona w ponownej ocenie dostępnych danych.</small>}
+          {factSaved && <small role="status">Zapisano. Zachowano źródło, status potwierdzenia i zakres kompletności historii; dane zostaną uwzględnione w ponownej ocenie.</small>}
         </div>
       </details>
   );
