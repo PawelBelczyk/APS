@@ -234,8 +234,6 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 
 function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const relevantFacts = facts.allergies;
-  const usableFacts = relevantFacts.filter((fact) => fact.status !== "unknown");
-  const allergies = usableFacts.map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = algorithmById.get(algorithmId);
   const allergyAnswer = (questionId: string, matches: typeof relevantFacts): ScreeningAnswer | undefined => {
@@ -254,7 +252,7 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   );
   const neomycinAllergies = neomycinAllergyFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
 
-  if (eggAllergies.length > 0) {
+  if (eggAllergyFacts.length > 0) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
       if (questionId === "neomycin" || questionId === "tbe-severe-egg-allergy") continue;
       const mappedAnswer = allergyAnswer(questionId, eggAllergyFacts);
@@ -271,8 +269,9 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   }
 
   if (algorithmId === "tick-borne-encephalitis") {
-    const severeEggReaction = eggAllergies.some(severeReaction);
-    if (severeEggReaction) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "yes");
+    const severeEggFacts = eggAllergyFacts.filter((fact) => severeReaction(fact.value));
+    const severeEggAnswer = allergyAnswer("tbe-severe-egg-allergy", severeEggFacts);
+    if (severeEggAnswer) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", severeEggAnswer);
   }
 
   const neomycinAnswer = allergyAnswer("neomycin", neomycinAllergyFacts);
@@ -288,7 +287,6 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
   const productSpecificAllergyFacts = relevantFacts.filter((fact) =>
     allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
   );
-  const productSpecificAllergies = productSpecificAllergyFacts.map((fact) => fact.value);
   const documentedSevereProductAllergy = productSpecificAllergyFacts.some(
     (fact) => fact.status === "documented" && severeReaction(fact.value),
   );
