@@ -318,6 +318,7 @@ export function InterviewSummary(props: InterviewSummaryProps) {
                     {groupRules.map((rule) => (
                       <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
                         <p>{rule.explanation}</p>
+                        <small className="qualification-finding-source">Źródło: {rule.source}</small>
                       </article>
                     ))}
                   </div>
