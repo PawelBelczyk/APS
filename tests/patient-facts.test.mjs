@@ -1241,3 +1241,20 @@ test("historia szczepień uzupełnia produktowe pytania o dawki w pozostałych a
     assert.equal(getKnownPatientAnswers(completeHistory)[questionId], "no", `${algorithmId} / ${questionId} complete history`);
   }
 });
+
+test("niepotwierdzona historia pneumokokowa, HPV i KZM nie jest pomijana ani uznawana za udokumentowaną", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const record = (productId, vaccine) => ({ productId, productName: productId, vaccine, date: { value: null, precision: "unknown", description: "Data nieustalona" }, status: "patient_reported", source: { kind: "patient_statement", description: "Deklaracja pacjenta." } });
+  const pneumo = { ...patient, qualificationAlgorithmId: "pneumococci-adults", facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [record("pcv20", "pneumococci")] } } };
+  const hpv = { ...patient, qualificationAlgorithmId: "gardasil-9", facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [record("gardasil-9", "hpv")] } } };
+  const tbe = { ...patient, qualificationAlgorithmId: "tick-borne-encephalitis", facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [record("fsme-immun", "tick-borne-encephalitis")] } } };
+  assert.equal(getKnownPatientAnswers(pneumo)["prior-pcv20"], "unknown");
+  assert.equal(getKnownPatientAnswers(hpv)["hpv-previous-doses"], "yes");
+  assert.equal(getKnownPatientAnswers(hpv)["hpv-dose-records"], "unknown");
+  assert.equal(getKnownPatientAnswers(hpv)["hpv-same-product"], "unknown");
+  assert.equal(getKnownPatientAnswers(tbe)["tbe-dose-history"], "yes");
+  assert.equal(getKnownPatientAnswers(tbe)["tbe-dose-records"], "unknown");
+  assert.equal(getKnownPatientAnswers(tbe)["tbe-product"], "yes");
+  assert.equal(getKnownPatientAnswers(tbe)["tbe-fsme-product"], "yes");
+});
