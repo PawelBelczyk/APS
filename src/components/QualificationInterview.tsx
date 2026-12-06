@@ -7,7 +7,7 @@ import {
   type ScreeningAnswer,
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
-import type { PatientFacts, PatientBloodProductKind } from "../data/cases/patientFacts";
+import type { PatientFacts, PatientBloodProductKind, PatientBloodProductRoute } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 import { getInterviewHistoryEntries } from "./interview/interviewHistory";
 import { getPatientFactEvidence } from "../data/cases/patientFactEvidence";
@@ -31,7 +31,7 @@ type Props = {
     | { kind: "illness"; description: string }
     | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
     | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
-    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose: string; route: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
     | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" }
   ) => void;
 };
@@ -60,6 +60,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed] = useState(false);
   const [bloodProductKind, setBloodProductKind] = useState<PatientBloodProductKind>("immunoglobulin");
   const [bloodProductName, setBloodProductName] = useState("");
+  const [bloodProductDose, setBloodProductDose] = useState("");
+  const [bloodProductRoute, setBloodProductRoute] = useState<PatientBloodProductRoute>("unknown");
   const [bloodProductDate, setBloodProductDate] = useState("");
   const [bloodProductDatePrecision, setBloodProductDatePrecision] = useState<"exact" | "approximate">("exact");
   const [bloodProductEvidenceStatus, setBloodProductEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
@@ -242,6 +244,8 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         records[editingFact.index] = {
           kind: bloodProductKind,
           productName: bloodProductName.trim() || undefined,
+          dose: bloodProductDose.trim() || undefined,
+          route: bloodProductRoute,
           date,
           status: bloodProductEvidenceStatus,
           source: bloodProductEvidenceStatus === "documented"
@@ -277,7 +281,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     } else if (factKind === "family-immunodeficiency") {
       onRecordPatientFact({ kind: "family-immunodeficiency", reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed, evidenceStatus: familyEvidenceStatus });
     } else if (factKind === "blood-product") {
-      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), date: bloodProductDate, precision: bloodProductDatePrecision, evidenceStatus: bloodProductEvidenceStatus });
+      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), dose: bloodProductDose.trim(), route: bloodProductRoute, date: bloodProductDate, precision: bloodProductDatePrecision, evidenceStatus: bloodProductEvidenceStatus });
     } else if (factKind === "blood-product-history-status") {
       onRecordPatientFact({ kind: "blood-product-history-status", completeness: bloodProductHistoryCompleteness });
     } else return;
