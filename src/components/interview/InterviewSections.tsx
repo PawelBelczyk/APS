@@ -266,9 +266,17 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           {evaluation.outcome === "proceed_to_full_assessment" && (
             <p className="algorithm-safety-note"><strong>Ważne:</strong> to nie jest zgoda na podanie szczepionki. Przed podaniem zakończ pełną kwalifikację, zweryfikuj aktualną ChPL, przeciwwskazania, ostrzeżenia, historię szczepień i wymagane dane pacjenta.</p>
           )}
-          {(matchedRules.length > 0 || evaluation.unansweredRequiredQuestions.length > 0) && (
+          {(matchedRules.length > 0 || evaluation.unansweredRequiredQuestions.length > 0 || evaluation.outcome !== "proceed_to_full_assessment") && (
             <section className="qualification-findings" aria-label="Szczegółowe ustalenia">
               <strong>Ustalenia wymagające uwzględnienia</strong>
+              {matchedRules.length === 0 && (
+                <div className="qualification-finding-group">
+                  <h4>{findingGroups.find((group) => group.outcome === evaluation.outcome)?.label ?? outcomeLabels[evaluation.outcome]}</h4>
+                  <article className={"qualification-finding qualification-finding-" + evaluation.outcome}>
+                    <p>{evaluation.explanation}</p>
+                  </article>
+                </div>
+              )}
               {findingGroups.map((group) => {
                 const groupRules = matchedRules.filter((rule) => rule.outcome === group.outcome);
                 if (groupRules.length === 0) return null;
