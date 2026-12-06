@@ -220,12 +220,16 @@ test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez u
   await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product");
   await page.getByLabel("Rodzaj produktu").selectOption("immunoglobulin");
   await page.getByLabel("Nazwa preparatu (jeśli znana)").fill("Privigen");
+  await page.getByLabel("Dawka / objętość (jeśli znana)").fill("400 mg/kg");
+  await page.getByLabel("Droga podania").selectOption("intravenous");
   await page.getByLabel("Data podania").fill("2026-10-01");
   await page.getByLabel("Dokładność daty").selectOption("exact");
   await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
 
   await expect(page.locator(".patient-record-panel")).toContainText("Privigen");
   await expect(page.locator(".patient-record-panel")).toContainText("2026-10-01");
+  await expect(page.locator(".patient-record-panel")).toContainText("400 mg/kg");
+  await expect(page.locator(".patient-record-panel")).toContainText("dożylna");
   await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjenta — do potwierdzenia");
 
   await page.getByLabel("Źródło informacji").selectOption("documented");
