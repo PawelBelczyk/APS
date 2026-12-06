@@ -260,6 +260,7 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
       const mappedAnswer = allergyAnswer(questionId, eggAllergyFacts);
       if (mappedAnswer) {
         setAnswer(answers, algorithmId, questionId, mappedAnswer === "yes"
+          && questionId === "egg-allergy"
           && eggAllergies.some((allergy) => !allergy.reaction?.trim()) ? "unknown" : mappedAnswer);
       }
     }
