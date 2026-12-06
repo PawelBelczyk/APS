@@ -24,7 +24,7 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
   }
   if (/pregnancy|pregnant|gestational/.test(id) && facts.pregnancyWeek) add(`Ciąża: ${facts.pregnancyWeek.value}. tydzień`, facts.pregnancyWeek);
   if (/acute|illness|fever|infection/.test(id) && facts.currentIllness) add(`Aktualny stan: ${facts.currentIllness.value}`, facts.currentIllness);
-  if (/risk|immun|transplant|zoster|guillain|myocarditis|bleeding|neuro|healthcare|long-term|postpartum|contact-infant|hpv-existing/.test(id)) {
+  if (/risk|immun|transplant|zoster|guillain|myocarditis|bleeding|neuro|healthcare|long-term|postpartum|contact-infant|hpv-existing|active-/.test(id)) {
     facts.conditions.forEach((fact) => add(`Rozpoznanie / czynnik: ${fact.value.replaceAll("_", " ")}`, fact));
   }
   if (/vaccine|vaccination|dose|previous|prior-|history|series|interval/.test(id)) {
