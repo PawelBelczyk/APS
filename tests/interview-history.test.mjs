@@ -57,3 +57,11 @@ test("puste fakty nie tworzą ujemnych odpowiedzi, a historia szczepień zachowu
   assert.equal(evidence[0].source, "Pacjent pamięta szczepienie.");
   assert.equal(getPatientFactEvidence("egg-allergy-flu", { ...patient, facts: { ...patient.facts, allergies: [] } }).length, 0);
 });
+
+test("historia nie przypisuje cytatu pacjenta do odpowiedzi innej niż scenariuszowa", async () => {
+  const { getInterviewResponseText } = await import("../src/components/interview/interviewHistory.ts");
+  const scripted = { answer: "yes", response: "Tak, choruję na cukrzycę." };
+  assert.equal(getInterviewResponseText("yes", scripted), "Tak, choruję na cukrzycę.");
+  assert.match(getInterviewResponseText("no", scripted), /odpowiedź: Nie/);
+  assert.match(getInterviewResponseText("unknown", scripted), /odpowiedź: Nieustalone/);
+});
