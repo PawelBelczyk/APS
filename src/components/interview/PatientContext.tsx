@@ -99,6 +99,7 @@ export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFac
             <article className="pneumo-history-item" key={"blood-product-" + index}>
               <span>{record.productName || record.kind.replaceAll("_", " ")}</span>
               <p>{record.date.description}{record.date.value ? ` (${record.date.value})` : ""}</p>
+              {(record.dose || record.route) && <p>{record.dose ? `Dawka / objętość: ${record.dose}. ` : ""}Droga: {record.route === "intravenous" ? "dożylna" : record.route === "intramuscular" ? "domięśniowa" : record.route === "subcutaneous" ? "podskórna" : record.route === "other" ? "inna / nieustalona" : "nieustalona"}.</p>}
               <small>{record.status === "documented" ? "Wpis udokumentowany" : record.status === "patient_reported" ? "Deklaracja pacjenta — do potwierdzenia" : "Status nieznany"}</small>
               <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("blood-product", index)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("blood-product", index)}>Usuń</button></div>
             </article>
