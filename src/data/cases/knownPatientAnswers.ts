@@ -114,15 +114,18 @@ function questionRequiresDocumentation(algorithmId: string, questionId: string):
 
 function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const answers: Record<string, ScreeningAnswer> = {};
-  const has = (codes: PatientConditionCode[], questionId: string) =>
-    facts.conditions.some((fact) =>
-      codes.includes(fact.value)
-      && fact.status !== "unknown"
-      && (fact.status === "documented"
-        || !isPneumococcalAlgorithm(algorithmId)
-          && fact.status === "patient_reported"
-          && !questionRequiresDocumentation(algorithmId, questionId)),
+  const getConditionAnswer = (codes: PatientConditionCode[], questionId: string): ScreeningAnswer | undefined => {
+    const matchingFacts = facts.conditions.filter((fact) => codes.includes(fact.value));
+    if (matchingFacts.length === 0) return undefined;
+    const documentedOrAllowed = matchingFacts.some((fact) =>
+      fact.status === "documented"
+      || fact.status === "patient_reported"
+        && !isPneumococcalAlgorithm(algorithmId)
+        && !questionRequiresDocumentation(algorithmId, questionId),
     );
+    if (documentedOrAllowed) return "yes";
+    return "unknown";
+  };
   const mappings: Array<[string, PatientConditionCode[]]> = [
     // Wskazanie do szczepienia u osób 19–49 lat obejmuje również
     // udokumentowane niedobory odporności, implant ślimakowy, wyciek PMR
@@ -163,7 +166,8 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["contact-infant-pertussis", ["close_contact_with_infant"]],
   ];
   for (const [questionId, codes] of mappings) {
-    if (has(codes, questionId)) setAnswer(answers, algorithmId, questionId, "yes");
+    const mappedAnswer = getConditionAnswer(codes, questionId);
+    if (mappedAnswer) setAnswer(answers, algorithmId, questionId, mappedAnswer);
   }
 
   const pregnancy = facts.pregnancyWeek;
@@ -229,29 +233,38 @@ function severeReaction(allergy: PatientAllergyFact): boolean {
 }
 
 function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const relevantFacts = facts.allergies.filter((fact) => fact.status !== "unknown");
-  const allergies = relevantFacts.map((fact) => fact.value);
+  const relevantFacts = facts.allergies;
+  const usableFacts = relevantFacts.filter((fact) => fact.status !== "unknown");
+  const allergies = usableFacts.map((fact) => fact.value);
   const answers: Record<string, ScreeningAnswer> = {};
   const algorithm = algorithmById.get(algorithmId);
+  const allergyAnswer = (questionId: string, matches: typeof relevantFacts): ScreeningAnswer | undefined => {
+    if (matches.length === 0) return undefined;
+    const usable = matches.some((fact) => fact.status === "documented"
+      || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId));
+    return usable ? "yes" : "unknown";
+  };
   const productTerms = algorithm ? [algorithm.product, algorithm.productId, algorithm.vaccine] : [];
-  const eggAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
+  const eggAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["jajo", "jaja", "białko jaja", "albumina jaja", "egg", "ovalbumin"]),
   );
-  const neomycinAllergies = allergies.filter((allergy) =>
-    allergyMatches(allergy, ["neomycyna", "neomycin"]),
+  const eggAllergies = eggAllergyFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
+  const neomycinAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["neomycyna", "neomycin"]),
   );
+  const neomycinAllergies = neomycinAllergyFacts.filter((fact) => fact.status !== "unknown").map((fact) => fact.value);
 
   if (eggAllergies.length > 0) {
     for (const questionId of allergyQuestions[algorithmId] ?? []) {
       if (questionId === "neomycin" || questionId === "tbe-severe-egg-allergy") continue;
-      if (questionId === "egg-allergy" && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
-        setAnswer(answers, algorithmId, questionId, "unknown");
-      } else {
-        setAnswer(answers, algorithmId, questionId, "yes");
+      const mappedAnswer = allergyAnswer(questionId, eggAllergyFacts);
+      if (mappedAnswer) {
+        setAnswer(answers, algorithmId, questionId, mappedAnswer === "yes"
+          && eggAllergies.some((allergy) => !allergy.reaction?.trim()) ? "unknown" : mappedAnswer);
       }
     }
     if (algorithmId === "tick-borne-encephalitis"
-      && eggAllergies.some((allergy) => !allergy.reaction?.trim())) {
+      && eggAllergyFacts.some((fact) => fact.status === "unknown" || !fact.value.reaction?.trim())) {
       setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "unknown");
     }
   }
@@ -261,17 +274,18 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
     if (severeEggReaction) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", "yes");
   }
 
-  if (neomycinAllergies.some(severeReaction)) {
-    setAnswer(answers, algorithmId, "neomycin", "yes");
-  } else if (neomycinAllergies.some((allergy) => !allergy.reaction?.trim())) {
-    setAnswer(answers, algorithmId, "neomycin", "unknown");
+  const neomycinAnswer = allergyAnswer("neomycin", neomycinAllergyFacts);
+  if (neomycinAnswer) {
+    const uncertainReaction = neomycinAllergies.some((allergy) => !allergy.reaction?.trim());
+    const severe = neomycinAllergies.some(severeReaction);
+    setAnswer(answers, algorithmId, "neomycin", severe ? neomycinAnswer : uncertainReaction ? "unknown" : neomycinAnswer);
   }
 
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
   // jednoznacznym wskazaniu preparatu/składnika oraz ciężkiej reakcji.
   const productSpecificAllergyFacts = relevantFacts.filter((fact) =>
-    allergyMatches(fact.value, productTerms.filter(Boolean)),
+    allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
   );
   const productSpecificAllergies = productSpecificAllergyFacts.map((fact) => fact.value);
   const documentedSevereProductAllergy = productSpecificAllergyFacts.some(
@@ -286,13 +300,15 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
     // Deklaracja ciężkiej reakcji jest sygnałem do oceny, nie potwierdzonym
     // automatycznie przeciwwskazaniem opartym na dokumentacji.
     setAnswer(answers, algorithmId, "uncertain-allergy-history", "yes");
-  } else if (productSpecificAllergies.some((allergy) => !allergy.reaction?.trim())) {
+  } else if (productSpecificAllergyFacts.length > 0
+    && productSpecificAllergyFacts.every((fact) => fact.status === "unknown"
+      || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, "severe-allergy-to-product")
+      || !fact.value.reaction?.trim())) {
     setAnswer(answers, algorithmId, "severe-allergy-to-product", "unknown");
   }
 
-  const unclearRelevantAllergy = facts.allergies.some((fact) =>
-    (fact.status === "unknown" || !fact.value.reaction?.trim())
-    && allergyMatches(fact.value, [...productTerms.filter(Boolean), "szczepionka"]),
+  const unclearRelevantAllergy = productSpecificAllergyFacts.some((fact) =>
+    fact.status === "unknown" || !fact.value.reaction?.trim(),
   );
   if (unclearRelevantAllergy) setAnswer(answers, algorithmId, "uncertain-allergy-history", "unknown");
 
@@ -300,7 +316,7 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
 }
 
 function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
-  const medications = facts.medications.filter((fact) => fact.status !== "unknown");
+  const medications = facts.medications;
   const answers: Record<string, ScreeningAnswer> = {};
   const immunosuppressants = [
     "prednizon", "prednisolon", "metotreksat", "azatiopryna", "mykofenolan",
@@ -313,26 +329,24 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
   ];
   const searchable = (fact: PatientFact<PatientMedicationFact>) =>
     normalized(`${fact.value.name} ${fact.value.activeIngredient ?? ""}`);
-  const isUsableForQuestion = (fact: PatientFact<PatientMedicationFact>, questionId: string) =>
-    fact.status === "documented"
-    || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId);
-  const takingImmunosuppressant = (questionId: string) => medications.some((fact) =>
-    isUsableForQuestion(fact, questionId)
-    && immunosuppressants.some((name) => searchable(fact).includes(normalized(name))),
-  );
-  const takingAnticoagulant = medications.some((fact) =>
-    isUsableForQuestion(fact, "bleeding-risk")
-    && anticoagulants.some((name) => searchable(fact).includes(normalized(name))),
-  );
+  const medicationAnswer = (names: string[], questionId: string): ScreeningAnswer | undefined => {
+    const matching = medications.filter((fact) => names.some((name) => searchable(fact).includes(normalized(name))));
+    if (matching.length === 0) return undefined;
+    const usable = matching.some((fact) => fact.status === "documented"
+      || fact.status === "patient_reported" && !questionRequiresDocumentation(algorithmId, questionId));
+    return usable ? "yes" : "unknown";
+  };
 
   for (const id of [
     "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
     "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
     "increased-zoster-risk",
   ]) {
-    if (takingImmunosuppressant(id)) setAnswer(answers, algorithmId, id, "yes");
+    const answer = medicationAnswer(immunosuppressants, id);
+    if (answer) setAnswer(answers, algorithmId, id, answer);
   }
-  if (takingAnticoagulant) setAnswer(answers, algorithmId, "bleeding-risk", "yes");
+  const bleedingAnswer = medicationAnswer(anticoagulants, "bleeding-risk");
+  if (bleedingAnswer) setAnswer(answers, algorithmId, "bleeding-risk", bleedingAnswer);
   return answers;
 }
 
