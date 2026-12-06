@@ -108,7 +108,9 @@ export function addPatientReportedFact(
         value: input.date || null,
         precision: input.date ? input.precision : "unknown",
         description: input.date
-          ? input.precision === "exact" ? "Data podana podczas rozmowy." : "Przybliżona data podana podczas rozmowy."
+          ? input.evidenceStatus === "documented"
+            ? input.precision === "exact" ? "Data potwierdzona w dokumentacji." : "Przybliżona data potwierdzona w dokumentacji."
+            : input.precision === "exact" ? "Data podana podczas rozmowy." : "Przybliżona data podana podczas rozmowy."
           : "Pacjent nie pamięta daty podania.",
       };
       const record: PatientBloodProductRecord = {
