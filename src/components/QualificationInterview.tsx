@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   getDependentQuestionIds,
   getVisibleAlgorithmQuestions,
@@ -75,6 +75,10 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ? getPatientFactEvidence(currentQuestion.id, patient)
     : [];
   const hasUnknown = visibleQuestions.some((question) => answers[question.id] === "unknown");
+
+  useEffect(() => {
+    if (hasUnknown) setHistoryOpen(true);
+  }, [hasUnknown]);
   const historyEntries = getInterviewHistoryEntries(visibleQuestions, answers, patient.facts?.interviewAnswers ?? []);
 
   function saveInformation(answer: ScreeningAnswer) {
