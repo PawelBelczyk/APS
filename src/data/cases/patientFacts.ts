@@ -33,6 +33,7 @@ export type PatientConditionCode =
   | "alcohol_use_disorder"
   | "severe_immunodeficiency"
   | "hpv_infection"
+  | "active_tuberculosis"
   | "active_herpes_zoster"
   | "history_herpes_zoster"
   | "guillain_barre_syndrome"
