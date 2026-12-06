@@ -224,6 +224,7 @@ test("laktacja jest mapowana także w Stamaril i pytaniach łączących ciążę
   assert.equal(answersFor("yellow-fever-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["stamaril-breastfeeding"], "yes");
   assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, breastfeeding }))["tbe-pregnancy"], "yes");
   assert.equal(answersFor("meningococcal-b-bexsero-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["meningococcal-b-bexsero-adults-pregnancy"], "yes");
+  assert.equal(answersFor("meningococcal-b-bexsero-adults", createScenarioPatientFacts({ age: 30, pregnancyWeek: pregnancy }))["meningococcal-b-bexsero-adults-pregnancy"], "yes");
   assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, pregnancyWeek: pregnancy, breastfeeding: noBreastfeeding }))["tbe-pregnancy"], "yes");
   assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, breastfeeding: noBreastfeeding }))["tbe-pregnancy"], "unknown");
 });
