@@ -845,18 +845,18 @@ function mapBloodProductAnswers(
 
   const allBloodProducts = allRelevant([...bloodOrPlasma, ...immunoglobulins]);
   answerFor("blood-products", allBloodProducts, (record) =>
-    withinMonths(record, 11) || record.date.precision !== "exact" || !validDate(record.date.value));
+    withinMonths(record, 11));
 
   answerFor("priorix-blood-products-under-3m", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
-    (record) => withinMonths(record, 3) || record.date.precision !== "exact" || !validDate(record.date.value));
+    (record) => withinMonths(record, 3));
   answerFor("priorix-human-immunoglobulin-3to11m", allRelevant(immunoglobulins),
-    (record) => elapsedBetween(record, 3, 11) || record.date.precision !== "exact" || !validDate(record.date.value));
+    (record) => elapsedBetween(record, 3, 11));
   answerFor("mmrvaxpro-blood-products", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
-    (record) => withinMonths(record, 3) || record.date.precision !== "exact" || !validDate(record.date.value));
+    (record) => withinMonths(record, 3));
   answerFor("varivax-blood-products", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
-    (record) => withinMonths(record, 5) || record.date.precision !== "exact" || !validDate(record.date.value));
+    (record) => withinMonths(record, 5));
   answerFor("varilrix-blood-products-detail", allRelevant([...bloodOrPlasma, ...immunoglobulins]),
-    (record) => withinMonths(record, 3) || record.date.precision !== "exact" || !validDate(record.date.value));
+    (record) => withinMonths(record, 3));
   return answers;
 }
 
