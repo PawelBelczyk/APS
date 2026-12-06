@@ -762,6 +762,7 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
     "havrix-breastfeeding",
     "twinrix-breastfeeding",
     "vivotif-breastfeeding",
+    "stamaril-breastfeeding",
   ];
   for (const questionId of directQuestionIds) {
     if (fact.status === "unknown"
@@ -769,6 +770,29 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
       setAnswer(answers, algorithmId, questionId, "unknown");
     } else {
       setAnswer(answers, algorithmId, questionId, fact.value ? "yes" : "no");
+    }
+  }
+
+  // Niektóre algorytmy mają jedno pytanie łączące ciążę i laktację.
+  // Odpowiedź TAK wynika z dowolnego potwierdzonego czynnika; samo NIE dla laktacji
+  // nie wystarcza do odpowiedzi NIE, jeśli status ciąży pozostaje nieustalony.
+  const combinedQuestionIds = [
+    "tbe-pregnancy",
+    ...(algorithmId.startsWith("meningococcal-") ? [algorithmId + "-pregnancy"] : []),
+  ];
+  for (const questionId of combinedQuestionIds) {
+    const pregnancy = facts.pregnancyWeek;
+    const pregnancyKnownPositive = Boolean(
+      pregnancy && pregnancy.status !== "unknown"
+      && (pregnancy.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId)),
+    );
+    const breastfeedingKnownPositive = fact.value
+      && fact.status !== "unknown"
+      && (fact.status === "documented" || !questionRequiresDocumentation(algorithmId, questionId));
+    if (pregnancyKnownPositive || breastfeedingKnownPositive) {
+      setAnswer(answers, algorithmId, questionId, "yes");
+    } else if (fact.status === "unknown" || !fact.value || pregnancy?.status === "unknown") {
+      setAnswer(answers, algorithmId, questionId, "unknown");
     }
   }
 
