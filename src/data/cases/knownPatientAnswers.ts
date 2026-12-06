@@ -70,6 +70,7 @@ const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
   "tick-borne-encephalitis": ["tbe-encepur-egg-allergy", "tbe-fsme-egg-allergy", "tbe-severe-egg-allergy"],
   "priorix-mmr": ["egg-allergy", "neomycin"],
+  "yellow-fever": ["stamaril-egg-allergy"],
 };
 
 function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string, ScreeningAnswer> {
@@ -276,14 +277,22 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
     if (severeEggAnswer) setAnswer(answers, algorithmId, "tbe-severe-egg-allergy", severeEggAnswer);
   }
 
+  const latexAllergyFacts = relevantFacts.filter((fact) =>
+    allergyMatches(fact.value, ["lateks", "latex", "guma naturalna", "kauczuk naturalny"]),
+  );
+  const latexAnswer = allergyAnswer("stamaril-latex-allergy", latexAllergyFacts);
+  if (latexAnswer) setAnswer(answers, algorithmId, "stamaril-latex-allergy", latexAnswer);
+
   const neomycinAnswer = allergyAnswer("neomycin", neomycinAllergyFacts);
   if (neomycinAnswer) {
     const uncertainReaction = neomycinAllergies.some((allergy) => !allergy.reaction?.trim());
     const severe = neomycinAllergies.some(severeReaction);
     setAnswer(answers, algorithmId, "neomycin", severe ? neomycinAnswer : uncertainReaction ? "unknown" : neomycinAnswer);
   }
-  const varivaxNeomycinAnswer = allergyAnswer("varivax-neomycin-allergy", neomycinAllergyFacts);
-  if (varivaxNeomycinAnswer) setAnswer(answers, algorithmId, "varivax-neomycin-allergy", varivaxNeomycinAnswer);
+  for (const questionId of ["avaxim-neomycin-allergy", "varivax-neomycin-allergy"]) {
+    const mappedAnswer = allergyAnswer(questionId, neomycinAllergyFacts);
+    if (mappedAnswer) setAnswer(answers, algorithmId, questionId, mappedAnswer);
+  }
 
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
