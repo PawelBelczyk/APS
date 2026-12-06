@@ -226,8 +226,10 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
           kind: bloodProductKind,
           productName: bloodProductName.trim() || undefined,
           date,
-          status: "patient_reported",
-          source,
+          status: bloodProductEvidenceStatus,
+          source: bloodProductEvidenceStatus === "documented"
+            ? { kind: "medical_record", description: "Produkt i data potwierdzone w dokumentacji medycznej." }
+            : source,
         };
         updated.bloodProductHistory = { completeness: updated.bloodProductHistory?.completeness ?? "partial", records };
       }
