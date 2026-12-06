@@ -133,6 +133,30 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       assessment: "Można przejść do pełnej oceny",
       decision: /Kontynuuję kwalifikację do szczepienia/,
     },
+    {
+      name: "Varivax — niepewna historia ospy i szczepień",
+      patientId: "patient-026",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "Stamaril — alergia na białko jaja wymaga konsultacji",
+      patientId: "patient-031",
+      assessment: "Wymagana konsultacja medyczna",
+      decision: /Kieruję na konsultację/,
+    },
+    {
+      name: "Avaxim — nieustalona historia dawek WZW A",
+      patientId: "patient-024",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "HBVaxPro — brak dokumentacji dawek i serologii WZW B",
+      patientId: "patient-060",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
   ];
 
   for (const scenario of scenarios) {
