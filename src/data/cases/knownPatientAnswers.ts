@@ -454,7 +454,7 @@ function mapVaccinationAnswers(
     "typhoid-adults": ["typhim", "vivotif", "typhoid", "dur brzuszny"],
     "typhoid-vivotif-adults": ["vivotif", "typhim", "typhoid", "dur brzuszny"],
     "polio-dultavax-adults": ["dultavax", "td-ipv", "polio", "ipv", "opv"],
-    "polio-imovax-adults": ["imovax", "dultavax", "polio", "ipv", "opv"],
+    "polio-ipv-adults": ["imovax", "dultavax", "polio", "ipv", "opv"],
     "td-adult-booster": ["clodivac", "td", "tdap", "dultavax", "boostrix", "adacel", "tetanus", "diphtheria", "błonica", "tężec"],
     "yellow-fever-adults": ["stamaril", "yellow-fever", "yellow fever", "żółta gorączka"],
     "arexvy": ["rsv", "arexvy"],
@@ -497,7 +497,7 @@ function mapVaccinationAnswers(
       "typhoid-adults": "typhim-prior-dose",
       "typhoid-vivotif-adults": "vivotif-prior-dose",
       "polio-dultavax-adults": "dultavax-dose-history",
-      "polio-imovax-adults": "imovax-dose-history",
+      "polio-ipv-adults": "imovax-dose-history",
       "td-adult-booster": "clodivac-dose-history",
       "yellow-fever-adults": "stamaril-prior-dose",
     };
@@ -642,7 +642,7 @@ function mapVaccinationAnswers(
     "typhoid-adults": "typhim-prior-dose",
     "typhoid-vivotif-adults": "vivotif-prior-dose",
     "polio-dultavax-adults": "dultavax-dose-history",
-    "polio-imovax-adults": "imovax-dose-history",
+    "polio-ipv-adults": "imovax-dose-history",
     "td-adult-booster": "clodivac-dose-history",
     "yellow-fever-adults": "stamaril-prior-dose",
   };
