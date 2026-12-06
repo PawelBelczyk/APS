@@ -80,6 +80,7 @@ export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFac
         <article className="pneumo-history-item">
           <span>Karmienie piersią: {patient.facts.breastfeeding.value ? "tak" : "nie"}</span>
           <small>{patient.facts.breastfeeding.status === "documented" ? "Dane udokumentowane" : patient.facts.breastfeeding.status === "patient_reported" ? "Deklaracja pacjentki — do potwierdzenia" : "Niepotwierdzone"}</small>
+          {patient.facts.breastfeeding.value && <p>Stan odporności karmionego dziecka: {patient.facts.breastfedChildImmunodeficiency ? patient.facts.breastfedChildImmunodeficiency.value ? "niedobór zgłoszony / potwierdzony" : "niedobór niezgłoszony" : "nieustalony"}{patient.facts.breastfedChildImmunodeficiency ? ` (${patient.facts.breastfedChildImmunodeficiency.status === "documented" ? "dokumentacja" : "deklaracja pacjentki"})` : ""}</p>}
           <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("breastfeeding", 0)}>Edytuj</button><button type="button" onClick={() => onRemoveFact("breastfeeding", 0)}>Usuń</button></div>
         </article>
       )}
