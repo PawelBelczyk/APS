@@ -97,7 +97,9 @@ export function validateQualificationAlgorithm(
       seenConditions.set(condition.questionId, condition.answer);
 
       let current = questions.get(condition.questionId);
-      while (current?.showWhen) {
+      const dependencyPath = new Set<string>();
+      while (current?.showWhen && !dependencyPath.has(current.id)) {
+        dependencyPath.add(current.id);
         const parentId = current.showWhen.questionId;
         const guardedAnswer = conditionsByQuestion.get(parentId);
         if (guardedAnswer !== undefined && guardedAnswer !== current.showWhen.answer) {
