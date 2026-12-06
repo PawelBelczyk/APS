@@ -209,10 +209,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
       if (factKind === "pregnancy" && Number(pregnancyWeek) >= 1 && Number(pregnancyWeek) <= 42) updated.pregnancyWeek = makeFact(Number(pregnancyWeek));
       if (factKind === "illness" && illnessDescription.trim()) updated.currentIllness = makeFact(illnessDescription.trim());
       if (factKind === "breastfeeding") updated.breastfeeding = makeFact(breastfeedingValue === "yes");
-      if (factKind === "family-immunodeficiency") updated.familyImmunodeficiencyHistory = makeFact({
-        reported: familyHistoryReported,
-        patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed,
-      });
+      if (factKind === "family-immunodeficiency") {
+        const value = { reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed };
+        updated.familyImmunodeficiencyHistory = familyEvidenceStatus === "documented"
+          ? { value, status: "documented", source: { kind: "medical_record", description: "Informacja potwierdzona w dokumentacji medycznej." } }
+          : makeFact(value);
+      }
       if (factKind === "blood-product") {
         const records = [...(updated.bloodProductHistory?.records ?? [])];
         const date = {
