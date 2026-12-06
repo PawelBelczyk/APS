@@ -1189,7 +1189,7 @@ test("Stamaril rozróżnia potwierdzoną alergię na jajo od deklaracji oraz uwz
   assert.ok(patient?.facts);
   const egg = { value: { allergen: "białko jaja", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza anafilaksję po jaju." } };
   const latex = { value: { allergen: "lateks", reaction: "pokrzywka" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza reakcję na lateks." } };
-  const reported = { ...patient, qualificationAlgorithmId: "yellow-fever", facts: { ...patient.facts, allergies: [egg, latex] } };
+  const reported = { ...patient, qualificationAlgorithmId: "yellow-fever-adults", facts: { ...patient.facts, allergies: [egg, latex] } };
   const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...egg, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }, latex] } };
   assert.equal(getKnownPatientAnswers(reported)["stamaril-egg-allergy"], "unknown");
   assert.equal(getKnownPatientAnswers(reported)["stamaril-latex-allergy"], "yes");
@@ -1200,7 +1200,7 @@ test("Avaxim mapuje neomycynę, ale deklaracja pacjenta nie zastępuje wymaganeg
   const patient = pneumococciPatients.find((item) => item.id === "patient-050");
   assert.ok(patient?.facts);
   const allergy = { value: { allergen: "neomycyna", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza reakcję na neomycynę." } };
-  const reported = { ...patient, qualificationAlgorithmId: "avaxim", facts: { ...patient.facts, allergies: [allergy] } };
+  const reported = { ...patient, qualificationAlgorithmId: "hepatitis-a-avaxim-160-adults", facts: { ...patient.facts, allergies: [allergy] } };
   const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...allergy, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }] } };
   assert.equal(getKnownPatientAnswers(reported)["avaxim-neomycin-allergy"], "unknown");
   assert.equal(getKnownPatientAnswers(documented)["avaxim-neomycin-allergy"], "yes");
@@ -1230,7 +1230,7 @@ test("historia szczepień uzupełnia produktowe pytania o dawki w pozostałych a
     ["typhoid-adults", "typhim-prior-dose", "typhim-vi", "typhoid"],
     ["typhoid-vivotif-adults", "vivotif-prior-dose", "vivotif", "typhoid"],
     ["polio-dultavax-adults", "dultavax-dose-history", "dultavax", "polio"],
-    ["polio-imovax-adults", "imovax-dose-history", "imovax-polio", "polio"],
+    ["polio-ipv-adults", "imovax-dose-history", "imovax-polio", "polio"],
     ["td-adult-booster", "clodivac-dose-history", "clodivac", "diphtheria-tetanus"],
     ["yellow-fever-adults", "stamaril-prior-dose", "stamaril", "yellow-fever"],
   ];
