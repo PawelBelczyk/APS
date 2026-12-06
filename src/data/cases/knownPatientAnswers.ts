@@ -282,6 +282,8 @@ function mapAllergyAnswers(facts: PatientFacts, algorithmId: string): Record<str
     const severe = neomycinAllergies.some(severeReaction);
     setAnswer(answers, algorithmId, "neomycin", severe ? neomycinAnswer : uncertainReaction ? "unknown" : neomycinAnswer);
   }
+  const varivaxNeomycinAnswer = allergyAnswer("varivax-neomycin-allergy", neomycinAllergyFacts);
+  if (varivaxNeomycinAnswer) setAnswer(answers, algorithmId, "varivax-neomycin-allergy", varivaxNeomycinAnswer);
 
   // Alergia na dowolny lek (np. penicylinę) nie oznacza alergii na szczepionkę.
   // Pytanie o ciężką reakcję po konkretnym preparacie uzupełniamy tylko przy
