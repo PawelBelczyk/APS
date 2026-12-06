@@ -3,11 +3,11 @@ import type { AlgorithmQuestion, AlgorithmRule } from "./types";
 const commonQuestions: AlgorithmQuestion[] = [
   {
     id: "acute-severe-illness", evidenceRequirement: "patient_reported_allowed",
-    text: "Czy występuje obecnie ostra choroba z gorączką lub istotnym pogorszeniem stanu ogólnego?",
-    purpose: "Ostra choroba z gorączką może wymagać odroczenia; łagodna infekcja bez istotnych objawów nie jest automatycznie powodem odroczenia.",
+    text: "Czy obecnie występuje umiarkowana lub ciężka ostra choroba albo istotne pogorszenie stanu ogólnego?",
+    purpose: "Odpowiedź TAK uruchamia odroczenie i ponowną ocenę. Łagodna infekcja lub niewielka gorączka bez istotnego pogorszenia stanu ogólnego nie powinny być automatycznie traktowane jako przeszkoda; oceń konkretny produkt i pacjenta.",
   },
   {
-    id: "severe-allergy-to-product", evidenceRequirement: "documented",
+    id: "severe-allergy-to-product", evidenceRequirement: "patient_reported_allowed",
     text: "Czy po wcześniejszej dawce tego preparatu lub jego składniku wystąpiła ciężka reakcja nadwrażliwości?",
     purpose: "Ustal nazwę preparatu, składnik, objawy, czas wystąpienia, leczenie i dokumentację.",
   },
@@ -40,7 +40,7 @@ const commonRules: AlgorithmRule[] = [
     id: "known-severe-product-hypersensitivity",
     when: [{ questionId: "severe-allergy-to-product", answer: "yes" }],
     outcome: "medical_review",
-    explanation: "Nie podawaj tego preparatu w aptece. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem do jego podania (ChPL, punkt 4.3). Skieruj pacjenta do lekarza POZ z dokumentacją reakcji. Lekarz ocenia możliwość dalszego szczepienia, w tym dobór innego preparatu i odpowiednie warunki podania; konsultacja nie znosi automatycznie przeciwwskazania do preparatu, który wywołał reakcję.",
+    explanation: "Zgłoszona ciężka reakcja po tym preparacie lub podejrzenie nadwrażliwości na jego składnik oznacza: wstrzymaj podanie w aptece do czasu wyjaśnienia, nawet jeśli pacjent nie ma dokumentacji. Ustal objawy, czas wystąpienia, leczenie, nazwę produktu i podejrzany składnik. Potwierdzona nadwrażliwość na substancję czynną lub składnik wymieniony w ChPL jest przeciwwskazaniem do podania tego konkretnego produktu (ChPL, punkt 4.3). Nie traktuj braku dokumentacji jako braku reakcji ani nie zakładaj, że konsultacja automatycznie znosi przeciwwskazanie.",
     source: "ChPL konkretnego produktu, punkty 4.3–4.4; dalsze postępowanie wymaga oceny lekarskiej",
   },
   {
