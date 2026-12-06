@@ -13,6 +13,8 @@ test("Avaxim 160 U is registered as a separate adult HAV product pathway", () =>
   assert.ok(!algorithm.alwaysVerify.some((item) => item.includes("do 5 lat")));
   assert.ok(algorithm.questions.some((item) => item.id === "avaxim-pku"));
   assert.ok(algorithm.questions.some((item) => item.id === "avaxim-neomycin-allergy"));
+  assert.equal(algorithm.questions.find((item) => item.id === "avaxim-neomycin-allergy").evidenceRequirement, "patient_reported_allowed");
+  assert.ok(algorithm.questions.some((item) => item.id === "avaxim-acute-infection"));
 });
 
 test("Avaxim screening escalates its product-specific risks", () => {
@@ -20,6 +22,7 @@ test("Avaxim screening escalates its product-specific risks", () => {
   const cases = [
     ["avaxim-adult-18-plus", "no", "medical_review"],
     ["avaxim-indication", "no", "verify_eligibility"],
+    ["avaxim-acute-infection", "yes", "defer_and_reassess"],
     ["avaxim-prior-doses", "yes", "verify_eligibility"],
     ["avaxim-immunocompromise", "yes", "medical_review"],
     ["avaxim-liver-disease", "yes", "medical_review"],
@@ -33,4 +36,14 @@ test("Avaxim screening escalates its product-specific risks", () => {
     const result = evaluateAlgorithm(algorithm, { [questionId]: answer });
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
+});
+
+
+test("Avaxim does not treat all prior HAV products as an identical product schedule", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-a-avaxim-160-adults");
+  const priorDoseQuestion = algorithm.questions.find((item) => item.id === "avaxim-prior-doses");
+  const priorDoseRule = algorithm.rules.find((item) => item.id === "avaxim-prior-doses");
+  assert.match(priorDoseQuestion.purpose, /rodzaj szczepienia/);
+  assert.match(priorDoseRule.explanation, /szczepionce skojarzonej WZW A \+ dur brzuszny/);
+  assert.match(priorDoseRule.explanation, /Dla innych preparatów sprawdź właściwą ChPL/);
 });
