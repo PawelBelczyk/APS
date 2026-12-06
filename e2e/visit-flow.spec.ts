@@ -62,6 +62,7 @@ async function runScenario(page, scenario) {
   await completeAlgorithmInterview(page, async () => {
     if (scenario.expectedFindingGroup) {
       await expect(page.getByRole("heading", { name: scenario.expectedFindingGroup })).toBeVisible();
+      await expect(page.locator(".qualification-findings")).toContainText("Źródło:");
     }
     if (scenario.expectUnknownSummary) {
       await expect(page.getByText("Odpowiedzi „Nie wiem” — informacja nie została potwierdzona")).toBeVisible();

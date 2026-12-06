@@ -160,7 +160,7 @@ export default function App() {
           {algorithmEvaluation.matchedRuleIds.length > 0 && <section className="algorithm-decision-findings" aria-label="Dopasowane reguły kwalifikacji">
             <strong>Szczegółowe ustalenia</strong>
             <ul>{algorithmEvaluation.matchedRuleIds.map((ruleId) => activeAlgorithm.rules.find((rule) => rule.id === ruleId)).filter(Boolean).map((rule) => (
-              <li key={rule!.id}><strong>{rule!.outcome === "do_not_vaccinate" ? "Przeciwwskazanie" : rule!.outcome === "medical_review" ? "Konsultacja" : rule!.outcome === "defer_and_reassess" ? "Odroczenie" : rule!.outcome === "verify_eligibility" ? "Weryfikacja" : "Pełna ocena"}</strong> — {rule!.explanation}</li>
+              <li key={rule!.id}><strong>{rule!.outcome === "do_not_vaccinate" ? "Przeciwwskazanie" : rule!.outcome === "medical_review" ? "Konsultacja" : rule!.outcome === "defer_and_reassess" ? "Odroczenie" : rule!.outcome === "verify_eligibility" ? "Weryfikacja" : "Pełna ocena"}</strong> — {rule!.explanation}<small className="qualification-finding-source">Źródło: {rule!.source}</small></li>
             ))}</ul>
           </section>}
           {algorithmEvaluation.unansweredRequiredQuestions.length > 0 && <section className="algorithm-decision-findings" aria-label="Nieustalone informacje">
