@@ -1183,3 +1183,25 @@ test("alergia na neomycynę jest mapowana do pytania Varivax z zachowaniem wymog
   assert.equal(getKnownPatientAnswers(reported)["varivax-neomycin-allergy"], "unknown");
   assert.equal(getKnownPatientAnswers(documented)["varivax-neomycin-allergy"], "yes");
 });
+
+test("Stamaril rozróżnia potwierdzoną alergię na jajo od deklaracji oraz uwzględnia lateks", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const egg = { value: { allergen: "białko jaja", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza anafilaksję po jaju." } };
+  const latex = { value: { allergen: "lateks", reaction: "pokrzywka" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza reakcję na lateks." } };
+  const reported = { ...patient, qualificationAlgorithmId: "yellow-fever", facts: { ...patient.facts, allergies: [egg, latex] } };
+  const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...egg, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }, latex] } };
+  assert.equal(getKnownPatientAnswers(reported)["stamaril-egg-allergy"], "unknown");
+  assert.equal(getKnownPatientAnswers(reported)["stamaril-latex-allergy"], "yes");
+  assert.equal(getKnownPatientAnswers(documented)["stamaril-egg-allergy"], "yes");
+});
+
+test("Avaxim mapuje neomycynę, ale deklaracja pacjenta nie zastępuje wymaganego potwierdzenia", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const allergy = { value: { allergen: "neomycyna", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza reakcję na neomycynę." } };
+  const reported = { ...patient, qualificationAlgorithmId: "avaxim", facts: { ...patient.facts, allergies: [allergy] } };
+  const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...allergy, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }] } };
+  assert.equal(getKnownPatientAnswers(reported)["avaxim-neomycin-allergy"], "unknown");
+  assert.equal(getKnownPatientAnswers(documented)["avaxim-neomycin-allergy"], "yes");
+});
