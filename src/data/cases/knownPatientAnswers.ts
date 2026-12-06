@@ -148,6 +148,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["covid-severe-immunodeficiency", ["severe_immunodeficiency"]],
     ["priorix-confirmed-severe-immunodeficiency", ["severe_immunodeficiency"]],
     ["severe-immunodeficiency", ["severe_immunodeficiency"]],
+    ["varivax-immunosuppression-detail", [...immuneConditions, "severe_immunodeficiency", "hematologic_malignancy"]],
     ["hpv-existing-infection", ["hpv_infection"]],
     ["active-zoster", ["active_herpes_zoster"]],
     ["past-zoster", ["history_herpes_zoster"]],
@@ -340,6 +341,7 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
     "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
     "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
     "increased-zoster-risk", "covid-risk-group", "abrysvo-increased-risk", "increased-risk",
+    "varivax-immunosuppression-detail",
   ]) {
     const answer = medicationAnswer(immunosuppressants, id);
     if (answer) setAnswer(answers, algorithmId, id, answer);
