@@ -570,10 +570,9 @@ function mapVaccinationAnswers(
     };
     setAnswer(answers, algorithmId, "any-pneumo-vaccine", hasAnyKnownDose ? "yes" : completeDocumentedHistory ? "no" : "unknown");
     for (const [questionId, productsForQuestion] of Object.entries(products)) {
-      const matchingRecords = relevant.filter((record) =>
-        record.status === "documented" && productsForQuestion.includes(record.productId),
-      );
-      if (matchingRecords.length > 0) setAnswer(answers, algorithmId, questionId, "yes");
+      const matchingRecords = relevant.filter((record) => productsForQuestion.includes(record.productId));
+      if (matchingRecords.some((record) => record.status === "documented")) setAnswer(answers, algorithmId, questionId, "yes");
+      else if (matchingRecords.length > 0) setAnswer(answers, algorithmId, questionId, "unknown");
       else if (completeDocumentedHistory) setAnswer(answers, algorithmId, questionId, "no");
     }
     const documentedPpsv23 = relevant.filter((record) =>
@@ -614,13 +613,16 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "hpv-previous-doses", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "hpv-previous-doses", "unknown");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-dose-records", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "hpv-dose-records", "unknown");
     const expectedProduct = algorithmId === "gardasil-9" ? "gardasil-9" : "cervarix";
     const documentedRelevant = relevant.filter((record) => record.status === "documented");
     const matchingProduct = documentedRelevant.some((record) => normalized(record.productId) === expectedProduct);
     const otherProduct = documentedRelevant.some((record) => normalized(record.productId) !== expectedProduct);
-    if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
+    if (relevant.some((record) => record.status !== "documented")) setAnswer(answers, algorithmId, "hpv-same-product", "unknown");
+    else if (otherProduct) setAnswer(answers, algorithmId, "hpv-same-product", "no");
     else if (matchingProduct) setAnswer(answers, algorithmId, "hpv-same-product", "yes");
   }
 
@@ -683,11 +685,17 @@ function mapVaccinationAnswers(
 
   if (algorithmId === "tick-borne-encephalitis") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "tbe-dose-history", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-dose-history", "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-history", "no");
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "tbe-dose-records", "yes");
-    const knownProduct = relevant.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-dose-records", "unknown");
+    const identifiedProduct = relevant.filter((record) => record.status !== "unknown");
+    const knownProduct = identifiedProduct.some((record) => ["fsme-immun", "encepur"].includes(record.productId));
     if (knownProduct) setAnswer(answers, algorithmId, "tbe-product", "yes");
-    if (relevant.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
-    else if (relevant.some((record) => record.productId === "encepur")) setAnswer(answers, algorithmId, "tbe-fsme-product", "no");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-product", "unknown");
+    if (identifiedProduct.some((record) => record.productId === "fsme-immun")) setAnswer(answers, algorithmId, "tbe-fsme-product", "yes");
+    else if (identifiedProduct.some((record) => record.productId === "encepur")) setAnswer(answers, algorithmId, "tbe-fsme-product", "no");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "tbe-fsme-product", "unknown");
   }
 
   const exactDocumentedDates = documented
