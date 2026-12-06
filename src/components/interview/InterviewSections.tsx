@@ -3,7 +3,7 @@ import type { AlgorithmEvaluation, QualificationAlgorithm, ScreeningAnswer } fro
 import type { AlgorithmQuestion } from "../../data/qualification/types";
 
 const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
-  do_not_vaccinate: "Nie podawać — przeciwwskazanie do wyjaśnienia",
+  do_not_vaccinate: "Przeciwwskazanie — nie podawać",
   defer_and_reassess: "Odroczyć i ponownie ocenić",
   medical_review: "Wymagana konsultacja medyczna",
   verify_eligibility: "Wymagana dodatkowa weryfikacja",
