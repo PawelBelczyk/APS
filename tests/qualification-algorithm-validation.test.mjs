@@ -134,3 +134,15 @@ test("akceptuje regułę z pełnym łańcuchem zależności", () => {
   }];
   assert.deepEqual(validateQualificationAlgorithm(value), []);
 });
+
+test("akceptuje regułę dla widocznego pytania warunkowego bez zbędnego powtarzania warunku rodzica", () => {
+  const value = fixture();
+  value.rules = [{
+    id: "child-only",
+    when: [{ questionId: "child", answer: "yes" }],
+    outcome: "verify_eligibility",
+    explanation: "Verify.",
+    source: "Test source",
+  }];
+  assert.deepEqual(validateQualificationAlgorithm(value), []);
+});
