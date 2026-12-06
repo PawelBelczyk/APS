@@ -3,7 +3,7 @@ import type { AlgorithmEvaluation, QualificationAlgorithm, ScreeningAnswer } fro
 import type { AlgorithmQuestion } from "../../data/qualification/types";
 
 const outcomeLabels: Record<AlgorithmEvaluation["outcome"], string> = {
-  do_not_vaccinate: "Nie podawać — przeciwwskazanie do wyjaśnienia",
+  do_not_vaccinate: "Przeciwwskazanie — nie podawać",
   defer_and_reassess: "Odroczyć i ponownie ocenić",
   medical_review: "Wymagana konsultacja medyczna",
   verify_eligibility: "Wymagana dodatkowa weryfikacja",
@@ -245,6 +245,17 @@ type InterviewSummaryProps = {
 };
 export function InterviewSummary(props: InterviewSummaryProps) {
   const { answeredCount, confirmedCount, unknownCount, requiredQuestions, historyEntries, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, currentQuestion, onContinue } = props;
+  const matchedRules = algorithm.rules.filter((rule) => evaluation.matchedRuleIds.includes(rule.id));
+  const findingGroups: Array<{ outcome: AlgorithmEvaluation["outcome"]; label: string }> = [
+    { outcome: "do_not_vaccinate", label: "Przeciwwskazania — nie podawać" },
+    { outcome: "medical_review", label: "Wymagana konsultacja medyczna" },
+    { outcome: "defer_and_reassess", label: "Odroczenie i ponowna ocena" },
+    { outcome: "verify_eligibility", label: "Dodatkowa weryfikacja" },
+    { outcome: "proceed_to_full_assessment", label: "Warunki przejścia do pełnej oceny" },
+  ];
+  const unknownQuestionIds = evaluation.unansweredRequiredQuestions.filter((id) => answers[id] === "unknown");
+  const missingQuestionIds = evaluation.unansweredRequiredQuestions.filter((id) => answers[id] === undefined);
+  const questionText = (id: string) => algorithm.questions.find((question) => question.id === id)?.text ?? id;
   return (<>
 <div className="algorithm-progress">
         <span>ODPOWIEDZI ZEBRANE</span>
@@ -287,18 +298,41 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           {evaluation.outcome === "proceed_to_full_assessment" && (
             <p className="algorithm-safety-note"><strong>Ważne:</strong> to nie jest zgoda na podanie szczepionki. Przed podaniem zakończ pełną kwalifikację, zweryfikuj aktualną ChPL, przeciwwskazania, ostrzeżenia, historię szczepień i wymagane dane pacjenta.</p>
           )}
-          {(evaluation.matchedRuleIds.length > 0 || evaluation.unansweredRequiredQuestions.length > 0) && (
+          {(matchedRules.length > 0 || evaluation.unansweredRequiredQuestions.length > 0 || evaluation.outcome !== "proceed_to_full_assessment") && (
             <section className="qualification-findings" aria-label="Szczegółowe ustalenia">
               <strong>Ustalenia wymagające uwzględnienia</strong>
-              {algorithm.rules.filter((rule) => evaluation.matchedRuleIds.includes(rule.id)).map((rule) => (
-                <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
-                  <small>{outcomeLabels[rule.outcome]}</small><p>{rule.explanation}</p>
-                </article>
-              ))}
-              {evaluation.unansweredRequiredQuestions.length > 0 && (
+              {matchedRules.length === 0 && (
+                <div className="qualification-finding-group">
+                  <h4>{findingGroups.find((group) => group.outcome === evaluation.outcome)?.label ?? outcomeLabels[evaluation.outcome]}</h4>
+                  <article className={"qualification-finding qualification-finding-" + evaluation.outcome}>
+                    <p>{evaluation.explanation}</p>
+                  </article>
+                </div>
+              )}
+              {findingGroups.map((group) => {
+                const groupRules = matchedRules.filter((rule) => rule.outcome === group.outcome);
+                if (groupRules.length === 0) return null;
+                return (
+                  <div className="qualification-finding-group" key={group.outcome}>
+                    <h4>{group.label}</h4>
+                    {groupRules.map((rule) => (
+                      <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
+                        <p>{rule.explanation}</p>
+                      </article>
+                    ))}
+                  </div>
+                );
+              })}
+              {unknownQuestionIds.length > 0 && (
                 <div className="qualification-finding qualification-finding-verify_eligibility">
-                  <small>Brakujące lub nieustalone informacje</small>
-                  <ul>{evaluation.unansweredRequiredQuestions.map((id) => <li key={id}>{algorithm.questions.find((question) => question.id === id)?.text ?? id}</li>)}</ul>
+                  <small>Odpowiedzi „Nie wiem” — informacja nie została potwierdzona</small>
+                  <ul>{unknownQuestionIds.map((id) => <li key={id}>{questionText(id)}</li>)}</ul>
+                </div>
+              )}
+              {missingQuestionIds.length > 0 && (
+                <div className="qualification-finding qualification-finding-verify_eligibility">
+                  <small>Brak odpowiedzi — wymagane przed zakończeniem wywiadu</small>
+                  <ul>{missingQuestionIds.map((id) => <li key={id}>{questionText(id)}</li>)}</ul>
                 </div>
               )}
             </section>

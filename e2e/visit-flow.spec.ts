@@ -41,7 +41,7 @@ test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async (
 });
 
 
-async function completeAlgorithmInterview(page) {
+async function completeAlgorithmInterview(page, beforeDecision) {
   for (let step = 0; step < 35; step += 1) {
     const saveAnswer = page.getByRole("button", { name: "Zapisz odpowiedź pacjenta" });
     if (!(await saveAnswer.isVisible().catch(() => false))) break;
@@ -49,6 +49,7 @@ async function completeAlgorithmInterview(page) {
   }
   const continueToDecision = page.getByRole("button", { name: /Przejdź do decyzji/ });
   await expect(continueToDecision).toBeVisible();
+  if (beforeDecision) await beforeDecision();
   await continueToDecision.click();
   await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
 }
@@ -58,8 +59,15 @@ async function runScenario(page, scenario) {
   await page.locator("#training-patient").selectOption(scenario.patientId);
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
-  await completeAlgorithmInterview(page);
-
+  await completeAlgorithmInterview(page, async () => {
+    if (scenario.expectedFindingGroup) {
+      await expect(page.getByRole("heading", { name: scenario.expectedFindingGroup })).toBeVisible();
+    }
+    if (scenario.expectUnknownSummary) {
+      await expect(page.getByText("Odpowiedzi „Nie wiem” — informacja nie została potwierdzona")).toBeVisible();
+      await expect(page.getByText("Brak odpowiedzi — wymagane przed zakończeniem wywiadu")).toHaveCount(0);
+    }
+  });
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(scenario.assessment);
   await page.getByRole("button", { name: scenario.decision }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
@@ -76,6 +84,7 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
     {
       name: "ciężka reakcja po wcześniejszym szczepieniu — konsultacja",
       patientId: "patient-004",
+      expectedFindingGroup: "Wymagana konsultacja medyczna",
       assessment: "Wymagana konsultacja medyczna",
       decision: /Kieruję na konsultację/,
     },
@@ -179,9 +188,12 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
   await expect(page.getByRole("status")).toContainText("Zapisano");
 
-  await completeAlgorithmInterview(page);
+  await completeAlgorithmInterview(page, async () => {
+    await expect(page.getByRole("heading", { name: "Przeciwwskazania — nie podawać" })).toBeVisible();
+    await expect(page.locator(".qualification-findings")).toContainText("neomycynę");
+  });
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
-    "Nie podawać — wyjaśnić przeciwwskazanie",
+    "Przeciwwskazanie — nie podawać",
   );
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
