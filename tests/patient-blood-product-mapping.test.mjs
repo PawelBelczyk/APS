@@ -214,3 +214,16 @@ test("laktacja z profilu uzupełnia także algorytmy Havrix, Twinrix i Vivotif",
   assert.equal(answersFor("twinrix-adult", facts)["twinrix-breastfeeding"], "yes");
   assert.equal(answersFor("typhoid-vivotif-adults", facts)["vivotif-breastfeeding"], "yes");
 });
+
+
+test("laktacja jest mapowana także w Stamaril i pytaniach łączących ciążę z laktacją", () => {
+  const breastfeeding = createPatientReportedFact(true, "Pacjentka potwierdziła karmienie piersią.");
+  const noBreastfeeding = createPatientReportedFact(false, "Pacjentka nie karmi piersią.");
+  const pregnancy = createPatientReportedFact(20, "Pacjentka podała 20. tydzień ciąży.");
+
+  assert.equal(answersFor("yellow-fever-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["stamaril-breastfeeding"], "yes");
+  assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, breastfeeding }))["tbe-pregnancy"], "yes");
+  assert.equal(answersFor("meningococcal-b-bexsero-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["meningococcal-b-bexsero-adults-pregnancy"], "yes");
+  assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, pregnancyWeek: pregnancy, breastfeeding: noBreastfeeding }))["tbe-pregnancy"], "yes");
+  assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, breastfeeding: noBreastfeeding }))["tbe-pregnancy"], "unknown");
+});
