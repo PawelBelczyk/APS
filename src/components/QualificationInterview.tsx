@@ -258,9 +258,11 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     } else if (factKind === "breastfeeding") {
       onRecordPatientFact({ kind: "breastfeeding", value: breastfeedingValue === "yes" });
     } else if (factKind === "family-immunodeficiency") {
-      onRecordPatientFact({ kind: "family-immunodeficiency", reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed });
+      onRecordPatientFact({ kind: "family-immunodeficiency", reported: familyHistoryReported, patientImmuneFunctionConfirmed: familyImmuneFunctionConfirmed, evidenceStatus: familyEvidenceStatus });
     } else if (factKind === "blood-product") {
-      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), date: bloodProductDate, precision: bloodProductDatePrecision });
+      onRecordPatientFact({ kind: "blood-product", productKind: bloodProductKind, productName: bloodProductName.trim(), date: bloodProductDate, precision: bloodProductDatePrecision, evidenceStatus: bloodProductEvidenceStatus });
+    } else if (factKind === "blood-product-history-status") {
+      onRecordPatientFact({ kind: "blood-product-history-status", completeness: bloodProductHistoryCompleteness });
     } else return;
     setFactSaved(true);
   }
