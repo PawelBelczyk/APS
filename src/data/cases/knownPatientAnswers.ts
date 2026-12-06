@@ -814,13 +814,15 @@ function mapBloodProductAnswers(
   const bloodOrPlasma = ["whole_blood", "red_cells", "plasma", "platelets"];
   const immunoglobulins = ["immunoglobulin", "varicella_zoster_immunoglobulin"];
   const allRelevant = (kinds: string[]) => records.filter((record) => kinds.includes(record.kind));
+  const hasUnclassifiedProduct = records.some((record) => record.kind === "other");
   const answerFor = (
     questionId: string,
     matching: typeof records,
     matchesWindow: (record: typeof records[number]) => boolean,
   ) => {
     if (matching.length === 0) {
-      if (history.completeness === "complete") setAnswer(answers, algorithmId, questionId, "no");
+      if (hasUnclassifiedProduct) setAnswer(answers, algorithmId, questionId, "unknown");
+      else if (history.completeness === "complete") setAnswer(answers, algorithmId, questionId, "no");
       return;
     }
     const inWindow = matching.filter(matchesWindow);
@@ -834,7 +836,7 @@ function mapBloodProductAnswers(
     }
     const uncertainDates = matching.some((record) => record.date.precision !== "exact" || !validDate(record.date.value));
     const unverifiedEvidence = matching.some((record) => record.status !== "documented");
-    if (uncertainDates || unverifiedEvidence || history.completeness !== "complete") {
+    if (uncertainDates || unverifiedEvidence || hasUnclassifiedProduct || history.completeness !== "complete") {
       setAnswer(answers, algorithmId, questionId, "unknown");
     } else {
       setAnswer(answers, algorithmId, questionId, "no");
