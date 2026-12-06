@@ -15,8 +15,9 @@ export type PatientProfileInput =
   | { kind: "pregnancy"; week: number }
   | { kind: "illness"; description: string }
   | { kind: "breastfeeding"; value: boolean }
-  | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean }
-  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate" };
+  | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
+  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+  | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" };
 
 const patientStatementSource =
   "Informacja przekazana przez pacjenta podczas rozmowy w symulacji.";
@@ -83,10 +84,24 @@ export function addPatientReportedFact(
     case "family-immunodeficiency":
       return {
         ...currentFacts,
-        familyImmunodeficiencyHistory: createPatientReportedFact({
-          reported: input.reported,
-          patientImmuneFunctionConfirmed: input.patientImmuneFunctionConfirmed,
-        }, patientStatementSource),
+        familyImmunodeficiencyHistory: input.evidenceStatus === "documented"
+          ? {
+              value: { reported: input.reported, patientImmuneFunctionConfirmed: input.patientImmuneFunctionConfirmed },
+              status: "documented",
+              source: { kind: "medical_record", description: "Informacja potwierdzona w dokumentacji medycznej." },
+            }
+          : createPatientReportedFact({
+              reported: input.reported,
+              patientImmuneFunctionConfirmed: input.patientImmuneFunctionConfirmed,
+            }, patientStatementSource),
+      };
+    case "blood-product-history-status":
+      return {
+        ...currentFacts,
+        bloodProductHistory: {
+          completeness: input.completeness,
+          records: currentFacts.bloodProductHistory?.records ?? [],
+        },
       };
     case "blood-product": {
       const date: VaccinationDate = {
@@ -100,8 +115,10 @@ export function addPatientReportedFact(
         kind: input.productKind,
         productName: input.productName.trim() || undefined,
         date,
-        status: "patient_reported",
-        source: { kind: "patient_statement", description: patientStatementSource },
+        status: input.evidenceStatus,
+        source: input.evidenceStatus === "documented"
+          ? { kind: "medical_record", description: "Produkt i data potwierdzone w dokumentacji medycznej." }
+          : { kind: "patient_statement", description: patientStatementSource },
       };
       const history = currentFacts.bloodProductHistory ?? { completeness: "unknown" as const, records: [] };
       return {
