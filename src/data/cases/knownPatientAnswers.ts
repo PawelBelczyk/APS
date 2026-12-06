@@ -151,6 +151,7 @@ function mapConditionAnswers(facts: PatientFacts, algorithmId: string): Record<s
     ["varivax-immunosuppression-detail", [...immuneConditions, "severe_immunodeficiency", "hematologic_malignancy"]],
     ["hpv-existing-infection", ["hpv_infection"]],
     ["active-zoster", ["active_herpes_zoster"]],
+    ["varivax-active-tb", ["active_tuberculosis"]],
     ["past-zoster", ["history_herpes_zoster"]],
     ["guillain-barre-history", ["guillain_barre_syndrome"]],
     ["gb-history", ["guillain_barre_syndrome"]],
@@ -327,6 +328,9 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
     "warfaryna", "acenokumarol", "apiksaban", "rywaroksaban", "dabigatran",
     "edoksaban", "heparyna", "enoksaparyna", "nadroparyna",
   ];
+  const salicylates = [
+    "aspiryna", "kwas acetylosalicylowy", "acetylsalicylic acid", "salicylany", "salicylate",
+  ];
   const searchable = (fact: PatientFact<PatientMedicationFact>) =>
     normalized(`${fact.value.name} ${fact.value.activeIngredient ?? ""}`);
   const medicationAnswer = (names: string[], questionId: string): ScreeningAnswer | undefined => {
@@ -348,6 +352,8 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
   }
   const bleedingAnswer = medicationAnswer(anticoagulants, "bleeding-risk");
   if (bleedingAnswer) setAnswer(answers, algorithmId, "bleeding-risk", bleedingAnswer);
+  const salicylateAnswer = medicationAnswer(salicylates, "varivax-salicylates");
+  if (salicylateAnswer) setAnswer(answers, algorithmId, "varivax-salicylates", salicylateAnswer);
   return answers;
 }
 
