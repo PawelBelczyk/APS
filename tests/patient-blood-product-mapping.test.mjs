@@ -186,3 +186,31 @@ test("M-M-RVAXPRO i Varilrix uwzględniają udokumentowane produkty krwiopochodn
   assert.equal(answersFor("mmr-m-m-rvaxpro-adults", facts)["mmrvaxpro-blood-products"], "yes");
   assert.equal(answersFor("varicella-adults", facts)["varilrix-blood-products-detail"], "yes");
 });
+
+
+test("Priorix odróżnia karmienie piersią od niedoboru odporności u karmionego dziecka", () => {
+  const breastfeeding = createScenarioFact(true, "Laktacja potwierdzona w dokumentacji.");
+  const noChildRisk = createScenarioFact(false, "Dokumentacja dziecka nie wykazuje niedoboru odporności.");
+  const childRisk = createScenarioFact(true, "Dokumentacja dziecka potwierdza niedobór odporności.");
+  const reportedChildRisk = createPatientReportedFact(true, "Pacjentka zgłasza podejrzenie niedoboru odporności u dziecka.");
+
+  const withoutChildData = createScenarioPatientFacts({ age: 30, breastfeeding });
+  const documentedNoRisk = createScenarioPatientFacts({ age: 30, breastfeeding, breastfedChildImmunodeficiency: noChildRisk });
+  const documentedRisk = createScenarioPatientFacts({ age: 30, breastfeeding, breastfedChildImmunodeficiency: childRisk });
+  const patientReportedRisk = createScenarioPatientFacts({ age: 30, breastfeeding, breastfedChildImmunodeficiency: reportedChildRisk });
+
+  assert.equal(answersFor("priorix-mmr", withoutChildData)["priorix-breastfeeding-risk"], "unknown");
+  assert.equal(answersFor("priorix-mmr", documentedNoRisk)["priorix-breastfeeding-risk"], "no");
+  assert.equal(answersFor("priorix-mmr", documentedRisk)["priorix-breastfeeding-risk"], "yes");
+  assert.equal(answersFor("priorix-mmr", patientReportedRisk)["priorix-breastfeeding-risk"], "unknown");
+});
+
+test("laktacja z profilu uzupełnia także algorytmy Havrix, Twinrix i Vivotif", () => {
+  const facts = createScenarioPatientFacts({
+    age: 30,
+    breastfeeding: createScenarioFact(true, "Laktacja potwierdzona w scenariuszu."),
+  });
+  assert.equal(answersFor("hepatitis-a-adults", facts)["havrix-breastfeeding"], "yes");
+  assert.equal(answersFor("twinrix-adult", facts)["twinrix-breastfeeding"], "yes");
+  assert.equal(answersFor("typhoid-vivotif-adults", facts)["vivotif-breastfeeding"], "yes");
+});
