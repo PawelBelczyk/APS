@@ -73,9 +73,17 @@ test("każdy algorytm importujący krytyczne pytanie wspólne ma jawną regułę
   for (const algorithm of qualificationAlgorithms) {
     for (const questionId of criticalQuestionIds) {
       if (!algorithm.questions.some((item) => item.id === questionId)) continue;
-      const hasRule = algorithm.rules.some((rule) =>
+      const hasDirectRule = algorithm.rules.some((rule) =>
         rule.when.some((condition) => condition.questionId === questionId && condition.answer === "yes"),
       );
+      const hasRequiredFollowUp = algorithm.questions.some((followUp) =>
+        followUp.showWhen?.questionId === questionId
+        && followUp.showWhen.answer === "yes"
+        && algorithm.rules.some((rule) =>
+          rule.when.some((condition) => condition.questionId === followUp.id && condition.answer === "yes"),
+        ),
+      );
+      const hasRule = hasDirectRule || hasRequiredFollowUp;
       if (!hasRule) omissions.push(`${algorithm.product} (${algorithm.id}): ${questionId}`);
     }
   }
