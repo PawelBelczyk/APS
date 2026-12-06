@@ -654,7 +654,10 @@ function mapVaccinationAnswers(
     else if (relevant.length > 0) setAnswer(answers, algorithmId, priorDoseQuestion, "unknown");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, priorDoseQuestion, "no");
   }
-  if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
+  if (algorithmId === "abrysvo" || algorithmId === "arexvy") {
+    if (documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "previous-dose", "unknown");
+  }
 
   if (algorithmId === "abrysvo") {
     const recentTdap = records.some((record) =>
