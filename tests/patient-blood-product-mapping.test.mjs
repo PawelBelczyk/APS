@@ -155,3 +155,34 @@ test("przybliżona data produktu w pobliżu granicy odstępu pozostaje nieustalo
   });
   assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "unknown");
 });
+
+test("karmienie piersią jest mapowane we wszystkich algorytmach, które pytają o laktację", () => {
+  const facts = createScenarioPatientFacts({
+    age: 30,
+    breastfeeding: createPatientReportedFact(true, "Pacjentka potwierdziła karmienie piersią."),
+  });
+  assert.equal(answersFor("varicella-adults", facts)["varilrix-breastfeeding"], "yes");
+  assert.equal(answersFor("mmr-m-m-rvaxpro-adults", facts)["mmrvaxpro-breastfeeding"], "yes");
+  assert.equal(answersFor("arexvy", facts)["breastfeeding-arexvy"], "yes");
+});
+
+test("M-M-RVAXPRO nie uznaje deklaracji rodzinnego niedoboru odporności za potwierdzenie dokumentacji", () => {
+  const facts = createScenarioPatientFacts({
+    age: 30,
+    familyImmunodeficiencyHistory: createPatientReportedFact({
+      reported: true,
+      patientImmuneFunctionConfirmed: false,
+    }, "Pacjent zgłasza rodzinny wywiad niedoboru odporności."),
+  });
+  assert.equal(answersFor("mmr-m-m-rvaxpro-adults", facts)["mmrvaxpro-family-immunodeficiency"], "unknown");
+});
+
+test("M-M-RVAXPRO i Varilrix uwzględniają udokumentowane produkty krwiopochodne w swoich oknach", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("plasma", "2026-10-01")],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("mmr-m-m-rvaxpro-adults", facts)["mmrvaxpro-blood-products"], "yes");
+  assert.equal(answersFor("varicella-adults", facts)["varilrix-blood-products-detail"], "yes");
+});
