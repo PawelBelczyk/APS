@@ -1205,3 +1205,15 @@ test("Avaxim mapuje neomycynę, ale deklaracja pacjenta nie zastępuje wymaganeg
   assert.equal(getKnownPatientAnswers(reported)["avaxim-neomycin-allergy"], "unknown");
   assert.equal(getKnownPatientAnswers(documented)["avaxim-neomycin-allergy"], "yes");
 });
+
+test("historia dawek Varivax wymaga dokumentacji i nie jest mylona z innymi szczepionkami przeciw ospie", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const record = { productId: "varivax", productName: "Varivax", vaccine: "varicella", date: { value: "2025-01-15", precision: "exact", description: "15.01.2025" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent pamięta dawkę Varivax." } };
+  const reported = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [record] } } };
+  const documented = { ...reported, facts: { ...reported.facts, vaccinationHistory: { completeness: "partial", records: [{ ...record, status: "documented", source: { kind: "medical_record", description: "Karta szczepień." } }] } } };
+  const completeNoDose = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, vaccinationHistory: { completeness: "complete", records: [] } } };
+  assert.equal(getKnownPatientAnswers(reported)["varivax-prior-doses"], "unknown");
+  assert.equal(getKnownPatientAnswers(documented)["varivax-prior-doses"], "yes");
+  assert.equal(getKnownPatientAnswers(completeNoDose)["varivax-prior-doses"], "no");
+});
