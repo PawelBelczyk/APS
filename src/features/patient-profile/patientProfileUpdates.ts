@@ -17,7 +17,7 @@ export type PatientProfileInput =
   | { kind: "illness"; description: string }
   | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
   | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
-  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose: string; route: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+  | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose?: string; route?: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
   | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" };
 
 const patientStatementSource =
@@ -126,8 +126,8 @@ export function addPatientReportedFact(
       const record: PatientBloodProductRecord = {
         kind: input.productKind,
         productName: input.productName.trim() || undefined,
-        dose: input.dose.trim() || undefined,
-        route: input.route,
+        dose: input.dose?.trim() || undefined,
+        route: input.route ?? "unknown",
         date,
         status: input.evidenceStatus,
         source: input.evidenceStatus === "documented"
