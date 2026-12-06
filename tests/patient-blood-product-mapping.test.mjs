@@ -222,6 +222,10 @@ test("laktacja jest mapowana także w Stamaril i pytaniach łączących ciążę
   const pregnancy = createPatientReportedFact(20, "Pacjentka podała 20. tydzień ciąży.");
 
   assert.equal(answersFor("yellow-fever-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["stamaril-breastfeeding"], "yes");
+  assert.equal(answersFor("hepatitis-a-avaxim-160-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["avaxim-breastfeeding"], "yes");
+  assert.equal(answersFor("tetanus-tetana-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["tetana-breastfeeding"], "yes");
+  assert.equal(answersFor("hepatitis-b-fendrix-renal-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["fendrix-pregnancy"], "yes");
+  assert.equal(answersFor("typhoid-ty-whole-cell-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["typhoid-ty-whole-cell-adults-pregnancy-lactation"], "yes");
   assert.equal(answersFor("tick-borne-encephalitis", createScenarioPatientFacts({ age: 30, breastfeeding }))["tbe-pregnancy"], "yes");
   assert.equal(answersFor("meningococcal-b-bexsero-adults", createScenarioPatientFacts({ age: 30, breastfeeding }))["meningococcal-b-bexsero-adults-pregnancy"], "yes");
   assert.equal(answersFor("meningococcal-b-bexsero-adults", createScenarioPatientFacts({ age: 30, pregnancyWeek: pregnancy }))["meningococcal-b-bexsero-adults-pregnancy"], "yes");
