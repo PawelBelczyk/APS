@@ -266,18 +266,33 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           {evaluation.outcome === "proceed_to_full_assessment" && (
             <p className="algorithm-safety-note"><strong>Ważne:</strong> to nie jest zgoda na podanie szczepionki. Przed podaniem zakończ pełną kwalifikację, zweryfikuj aktualną ChPL, przeciwwskazania, ostrzeżenia, historię szczepień i wymagane dane pacjenta.</p>
           )}
-          {(evaluation.matchedRuleIds.length > 0 || evaluation.unansweredRequiredQuestions.length > 0) && (
+          {(matchedRules.length > 0 || evaluation.unansweredRequiredQuestions.length > 0) && (
             <section className="qualification-findings" aria-label="Szczegółowe ustalenia">
               <strong>Ustalenia wymagające uwzględnienia</strong>
-              {algorithm.rules.filter((rule) => evaluation.matchedRuleIds.includes(rule.id)).map((rule) => (
-                <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
-                  <small>{outcomeLabels[rule.outcome]}</small><p>{rule.explanation}</p>
-                </article>
-              ))}
-              {evaluation.unansweredRequiredQuestions.length > 0 && (
+              {findingGroups.map((group) => {
+                const groupRules = matchedRules.filter((rule) => rule.outcome === group.outcome);
+                if (groupRules.length === 0) return null;
+                return (
+                  <div className="qualification-finding-group" key={group.outcome}>
+                    <h4>{group.label}</h4>
+                    {groupRules.map((rule) => (
+                      <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
+                        <p>{rule.explanation}</p>
+                      </article>
+                    ))}
+                  </div>
+                );
+              })}
+              {unknownQuestionIds.length > 0 && (
                 <div className="qualification-finding qualification-finding-verify_eligibility">
-                  <small>Brakujące lub nieustalone informacje</small>
-                  <ul>{evaluation.unansweredRequiredQuestions.map((id) => <li key={id}>{algorithm.questions.find((question) => question.id === id)?.text ?? id}</li>)}</ul>
+                  <small>Odpowiedzi „Nie wiem” — informacja nie została potwierdzona</small>
+                  <ul>{unknownQuestionIds.map((id) => <li key={id}>{questionText(id)}</li>)}</ul>
+                </div>
+              )}
+              {missingQuestionIds.length > 0 && (
+                <div className="qualification-finding qualification-finding-verify_eligibility">
+                  <small>Brak odpowiedzi — wymagane przed zakończeniem wywiadu</small>
+                  <ul>{missingQuestionIds.map((id) => <li key={id}>{questionText(id)}</li>)}</ul>
                 </div>
               )}
             </section>
