@@ -139,8 +139,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const currentQuestion = selectedQuestion ?? nextQuestion;
   const patientResponse = currentQuestion
     ? patient.patientResponses?.[currentQuestion.id] ?? {
-        answer: "unknown" as const,
-        response: "Nie mam teraz tej informacji. Musimy sprawdzić dokumentację.",
+        answer: answers[currentQuestion.id] === "yes" || answers[currentQuestion.id] === "no"
+          ? answers[currentQuestion.id]
+          : "unknown" as const,
+        response: answers[currentQuestion.id] === "yes" || answers[currentQuestion.id] === "no"
+          ? "Ta odpowiedź została wstępnie uzupełniona z profilu pacjenta lub danych scenariusza. Sprawdź źródło i aktualność przed jej potwierdzeniem."
+          : "Nie mam teraz tej informacji. Musimy sprawdzić dokumentację.",
       }
     : null;
   const questionEvidence = currentQuestion && algorithm.id === "pneumococci-adults"
