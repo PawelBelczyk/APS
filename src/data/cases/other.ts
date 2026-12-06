@@ -218,7 +218,7 @@ if (varivaxCase) {
 const stamarilCase = otherPatients.find((patient) => patient.id === "patient-031");
 if (stamarilCase) {
   stamarilCase.qualificationAlgorithmId = "yellow-fever-adults";
-  stamarilCase.expectedOutcome = "medical_review";
+  stamarilCase.expectedOutcome = "consult";
   stamarilCase.patientResponses = buildAlgorithmResponses("yellow-fever-adults", {
     "stamaril-adult-18-plus": { answer: "yes", response: "Mam 51 lat." },
     "stamaril-indication": { answer: "yes", response: "Wyjeżdżam do regionu, w którym występuje ryzyko żółtej gorączki." },
@@ -246,7 +246,7 @@ const hepatitisBCase = makeExpandedCase({
   vaccine: "Szczepienie przeciw WZW B — HBVaxPro 10 µg",
   qualificationAlgorithmId: "hepatitis-b-hbvaxpro-10-adults",
   expectedOutcome: "need_more_information",
-  questionnaireId: "hepatitis-b",
+  questionnaireId: "general",
   questionnaireTitle: "Kwestionariusz kwalifikacji — WZW B",
   intro: "Chciałbym uzupełnić szczepienie przeciw WZW B przed planowanym zabiegiem. Nie pamiętam wcześniejszych dawek.",
   health: "Czuję się dobrze.",
