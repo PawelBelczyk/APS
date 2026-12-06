@@ -97,6 +97,7 @@ test("profil zapisuje karmienie piersią i rodzinny wywiad z pochodzeniem deklar
     kind: "family-immunodeficiency",
     reported: true,
     patientImmuneFunctionConfirmed: false,
+    evidenceStatus: "patient_reported",
   });
 
   assert.equal(family.breastfeeding?.value, true);
@@ -113,6 +114,7 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
   const first = addPatientReportedFact(initial, {
     kind: "blood-product",
     productKind: "immunoglobulin",
+    evidenceStatus: "patient_reported",
     productName: "Privigen",
     date: "2026-10-01",
     precision: "exact",
@@ -120,6 +122,7 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
   const second = addPatientReportedFact(first, {
     kind: "blood-product",
     productKind: "plasma",
+    evidenceStatus: "patient_reported",
     productName: "Osocze",
     date: "",
     precision: "approximate",
@@ -130,4 +133,45 @@ test("profil zapisuje wiele produktów krwiopochodnych z datą i niepełną hist
   assert.equal(second.bloodProductHistory?.records[0].date.value, "2026-10-01");
   assert.equal(second.bloodProductHistory?.records[1].date.precision, "unknown");
   assert.equal(second.bloodProductHistory?.records[0].status, "patient_reported");
+});
+
+test("profil może oznaczyć produkt krwiopochodny i wywiad rodzinny jako potwierdzone dokumentacją", () => {
+  const initial = createScenarioPatientFacts({ age: 50 });
+  const withFamily = addPatientReportedFact(initial, {
+    kind: "family-immunodeficiency",
+    reported: true,
+    patientImmuneFunctionConfirmed: false,
+    evidenceStatus: "documented",
+  });
+  const withProduct = addPatientReportedFact(withFamily, {
+    kind: "blood-product",
+    productKind: "immunoglobulin",
+    productName: "Privigen",
+    date: "2026-10-01",
+    precision: "exact",
+    evidenceStatus: "documented",
+  });
+
+  assert.equal(withProduct.familyImmunodeficiencyHistory?.status, "documented");
+  assert.equal(withProduct.bloodProductHistory?.records[0].status, "documented");
+  assert.equal(withProduct.bloodProductHistory?.records[0].source.kind, "medical_record");
+});
+
+test("kompletność historii produktów krwiopochodnych można zmienić bez usuwania rekordów", () => {
+  const initial = createScenarioPatientFacts({ age: 50 });
+  const withProduct = addPatientReportedFact(initial, {
+    kind: "blood-product",
+    productKind: "plasma",
+    productName: "Osocze",
+    date: "2026-01-01",
+    precision: "exact",
+    evidenceStatus: "documented",
+  });
+  const complete = addPatientReportedFact(withProduct, {
+    kind: "blood-product-history-status",
+    completeness: "complete",
+  });
+
+  assert.equal(complete.bloodProductHistory?.completeness, "complete");
+  assert.equal(complete.bloodProductHistory?.records.length, 1);
 });
