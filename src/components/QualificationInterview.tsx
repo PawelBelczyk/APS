@@ -220,7 +220,9 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         const date = {
           value: bloodProductDate || null,
           precision: bloodProductDate ? bloodProductDatePrecision : "unknown" as const,
-          description: bloodProductDate ? "Data skorygowana podczas rozmowy." : "Data nieustalona.",
+          description: bloodProductDate
+            ? bloodProductEvidenceStatus === "documented" ? "Data potwierdzona w dokumentacji." : "Data skorygowana podczas rozmowy."
+            : "Data nieustalona.",
         };
         records[editingFact.index] = {
           kind: bloodProductKind,
