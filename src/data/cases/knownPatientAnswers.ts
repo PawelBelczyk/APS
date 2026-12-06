@@ -339,7 +339,7 @@ function mapMedicationAnswers(facts: PatientFacts, algorithmId: string): Record<
   for (const id of [
     "immunosuppression-flu", "hpv-immunosuppression", "immunosuppression",
     "immunocompromised", "immunosuppression-arexvy", "tbe-immunosuppression",
-    "increased-zoster-risk",
+    "increased-zoster-risk", "covid-risk-group", "abrysvo-increased-risk", "increased-risk",
   ]) {
     const answer = medicationAnswer(immunosuppressants, id);
     if (answer) setAnswer(answers, algorithmId, id, answer);
