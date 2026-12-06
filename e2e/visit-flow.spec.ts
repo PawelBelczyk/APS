@@ -162,3 +162,30 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
 });
+
+
+test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez udawania dokumentacji", async ({ page }) => {
+  await page.goto("/");
+  await page.locator("#training-patient").selectOption("patient-022");
+  await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
+
+  await page.locator(".interview-tools-disclosure > summary").click();
+  await page.locator(".patient-fact-capture > summary").click();
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("breastfeeding");
+  await page.getByLabel("Czy pacjentka karmi piersią?").selectOption("yes");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+  await expect(page.locator(".patient-record-panel")).toContainText("Karmienie piersią: tak");
+  await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjentki");
+
+  await page.getByLabel("Co chcesz zapisać?").selectOption("blood-product");
+  await page.getByLabel("Rodzaj produktu").selectOption("immunoglobulin");
+  await page.getByLabel("Nazwa preparatu (jeśli znana)").fill("Privigen");
+  await page.getByLabel("Data podania").fill("2026-10-01");
+  await page.getByLabel("Dokładność daty").selectOption("exact");
+  await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
+
+  await expect(page.locator(".patient-record-panel")).toContainText("Privigen");
+  await expect(page.locator(".patient-record-panel")).toContainText("2026-10-01");
+  await expect(page.locator(".patient-record-panel")).toContainText("Deklaracja pacjenta — do potwierdzenia");
+});
