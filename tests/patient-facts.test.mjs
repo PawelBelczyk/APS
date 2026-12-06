@@ -1217,3 +1217,25 @@ test("historia dawek Varivax wymaga dokumentacji i nie jest mylona z innymi szcz
   assert.equal(getKnownPatientAnswers(documented)["varivax-prior-doses"], "yes");
   assert.equal(getKnownPatientAnswers(completeNoDose)["varivax-prior-doses"], "no");
 });
+
+test("historia szczepień uzupełnia produktowe pytania o dawki w pozostałych algorytmach", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const cases = [
+    ["hepatitis-a-adults", "havrix-prior-doses", "havrix", "hepatitis-a"],
+    ["hepatitis-a-avaxim-160-adults", "avaxim-prior-doses", "avaxim", "hepatitis-a"],
+    ["hepatitis-b-adults", "engerix-dose-history", "engerix-b", "hepatitis-b"],
+    ["hepatitis-b-fendrix-renal-adults", "fendrix-prior-doses", "fendrix", "hepatitis-b"],
+    ["twinrix-adult", "twinrix-prior-vaccine", "twinrix", "hepatitis-a-hepatitis-b"],
+    ["typhoid-adults", "typhim-prior-dose", "typhim-vi", "typhoid"],
+    ["typhoid-vivotif-adults", "vivotif-prior-dose", "vivotif", "typhoid"],
+    ["polio-dultavax-adults", "dultavax-dose-history", "dultavax", "polio"],
+    ["polio-imovax-adults", "imovax-dose-history", "imovax-polio", "polio"],
+    ["td-adult-booster", "clodivac-dose-history", "clodivac", "diphtheria-tetanus"],
+    ["yellow-fever-adults", "stamaril-prior-dose", "stamaril", "yellow-fever"],
+  ];
+  for (const [algorithmId, questionId, productId, vaccine] of cases) {
+    const profile = { ...patient, qualificationAlgorithmId: algorithmId, facts: { ...patient.facts, vaccinationHistory: { completeness: "partial", records: [{ productId, productName: productId, vaccine, date: { value: null, precision: "unknown", description: "Data nieustalona" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza wcześniejsze szczepienie." } }] } } };
+    assert.equal(getKnownPatientAnswers(profile)[questionId], "unknown", `${algorithmId} / ${questionId}`);
+  }
+});
