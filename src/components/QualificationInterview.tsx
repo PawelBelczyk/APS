@@ -233,6 +233,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         };
         updated.bloodProductHistory = { completeness: updated.bloodProductHistory?.completeness ?? "partial", records };
       }
+      if (factKind === "blood-product-history-status") {
+        updated.bloodProductHistory = {
+          completeness: bloodProductHistoryCompleteness,
+          records: updated.bloodProductHistory?.records ?? [],
+        };
+      }
       onUpdatePatientFacts(updated);
       setEditingFact(null);
       setFactSaved(true);
