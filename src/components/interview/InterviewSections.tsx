@@ -137,6 +137,21 @@ export function PatientFactEditor(props: PatientFactEditorProps) {
           </>}
           {factKind === "pregnancy" && <label className="interview-fact-field"><span>Tydzień ciąży</span><input type="number" min="1" max="42" value={pregnancyWeek} onChange={(event) => { setPregnancyWeek(event.target.value); setFactSaved(false); }} /></label>}
           {factKind === "illness" && <label className="interview-fact-field"><span>Co dolega pacjentowi?</span><input value={illnessDescription} onChange={(event) => { setIllnessDescription(event.target.value); setFactSaved(false); }} placeholder="Np. gorączka 38,5°C i dreszcze" /></label>}
+          {factKind === "breastfeeding" && <label className="interview-fact-field"><span>Czy pacjentka karmi piersią?</span><select value={breastfeedingValue} onChange={(event) => { setBreastfeedingValue(event.target.value); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>}
+          {factKind === "family-immunodeficiency" && <>
+            <label className="interview-fact-field"><span>Czy w rodzinie występował wrodzony lub dziedziczny niedobór odporności?</span><select value={familyHistoryReported ? "yes" : "no"} onChange={(event) => { setFamilyHistoryReported(event.target.value === "yes"); setFactSaved(false); }}><option value="yes">Tak</option><option value="no">Nie</option></select></label>
+            <label className="interview-fact-field"><span>Czy prawidłowa czynność układu odpornościowego pacjenta została potwierdzona?</span><select value={familyImmuneFunctionConfirmed ? "yes" : "no"} onChange={(event) => { setFamilyImmuneFunctionConfirmed(event.target.value === "yes"); setFactSaved(false); }}><option value="no">Nie / niepotwierdzona</option><option value="yes">Tak, potwierdzona</option></select></label>
+            <small>Sama deklaracja nie potwierdza prawidłowej czynności układu odpornościowego.</small>
+          </>}
+          {factKind === "blood-product" && <>
+            <label className="interview-fact-field"><span>Rodzaj produktu</span><select value={bloodProductKind} onChange={(event) => { setBloodProductKind(event.target.value); setFactSaved(false); }}>
+              <option value="whole_blood">Krew pełna</option><option value="red_cells">Koncentrat krwinek czerwonych</option><option value="plasma">Osocze</option><option value="platelets">Płytki krwi</option><option value="immunoglobulin">Immunoglobulina</option><option value="varicella_zoster_immunoglobulin">Immunoglobulina anty-VZV (VZIG)</option><option value="other">Inny / nieustalony produkt</option>
+            </select></label>
+            <label className="interview-fact-field"><span>Nazwa preparatu (jeśli znana)</span><input value={bloodProductName} onChange={(event) => { setBloodProductName(event.target.value); setFactSaved(false); }} placeholder="Np. Octagam, Privigen" /></label>
+            <label className="interview-fact-field"><span>Data podania</span><input type="date" value={bloodProductDate} onChange={(event) => { setBloodProductDate(event.target.value); setFactSaved(false); }} /></label>
+            <label className="interview-fact-field"><span>Dokładność daty</span><select value={bloodProductDatePrecision} onChange={(event) => { setBloodProductDatePrecision(event.target.value as "exact" | "approximate"); setFactSaved(false); }}><option value="exact">Dokładna</option><option value="approximate">Przybliżona</option></select></label>
+            <small>Bez dokładnej daty algorytm nie wyliczy bezpiecznego odstępu. Deklaracja pacjenta nie zastępuje dokumentacji produktu i dawki.</small>
+          </>}
           <button type="button" className="game-primary" onClick={onSave}>{editingFact ? "Zapisz zmiany" : "Zapisz w profilu pacjenta"}</button>{editingFact && <button type="button" className="algorithm-back" onClick={onCancelEdit}>Anuluj edycję</button>}
           {factSaved && <small role="status">Zapisano. Informacja została oznaczona jako deklaracja pacjenta i uwzględniona w ponownej ocenie dostępnych danych.</small>}
         </div>
