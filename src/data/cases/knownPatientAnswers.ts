@@ -381,12 +381,17 @@ function mapPregnancyAnswers(facts: PatientFacts, algorithmId: string): Record<s
   for (const questionId of [
     "pregnancy", "pregnancy-flu", "covid-pregnancy", "hpv-pregnancy",
     "pregnant", "pregnancy-arexvy", "pregnancy-shingrix",
-    "pregnancy-pertussis", "tbe-pregnancy",
+    "pregnancy-pertussis", "tbe-pregnancy", "fendrix-pregnancy",
   ]) {
     if (canUseFact(questionId)) setAnswer(answers, algorithmId, questionId, "yes");
   }
 
   const productSpecificPregnancyQuestionId = algorithmId + "-pregnancy";
+  const productSpecificPregnancyLactationQuestionId = algorithmId + "-pregnancy-lactation";
+  if (hasQuestion(algorithmId, productSpecificPregnancyLactationQuestionId)
+    && canUseFact(productSpecificPregnancyLactationQuestionId)) {
+    setAnswer(answers, algorithmId, productSpecificPregnancyLactationQuestionId, "yes");
+  }
   if (hasQuestion(algorithmId, productSpecificPregnancyQuestionId)
     && canUseFact(productSpecificPregnancyQuestionId)) {
     setAnswer(answers, algorithmId, productSpecificPregnancyQuestionId, "yes");
@@ -769,6 +774,8 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
     "twinrix-breastfeeding",
     "vivotif-breastfeeding",
     "stamaril-breastfeeding",
+    "avaxim-breastfeeding",
+    "tetana-breastfeeding",
   ];
   for (const questionId of directQuestionIds) {
     if (fact.status === "unknown"
@@ -785,6 +792,8 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
   const combinedQuestionIds = [
     "tbe-pregnancy",
     ...(algorithmId.startsWith("meningococcal-") ? [algorithmId + "-pregnancy"] : []),
+    ...(algorithmId === "hepatitis-b-fendrix-renal-adults" ? ["fendrix-pregnancy"] : []),
+    ...(algorithmId.startsWith("typhoid-") ? [algorithmId + "-pregnancy-lactation"] : []),
   ];
   for (const questionId of combinedQuestionIds) {
     const pregnancy = facts.pregnancyWeek;
