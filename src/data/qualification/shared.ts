@@ -37,6 +37,13 @@ const commonRules: AlgorithmRule[] = [
     source: "ChPL konkretnego produktu, punkt 4.4",
   },
   {
+    id: "bleeding-risk-needs-route-review",
+    when: [{ questionId: "bleeding-risk", answer: "yes" }],
+    outcome: "verify_eligibility",
+    explanation: "Ustal, czy chodzi o małopłytkowość, skazę krwotoczną czy leczenie przeciwkrzepliwe. Przed podaniem zweryfikuj drogę podania i środki ostrożności w ChPL konkretnego produktu. Samo zgłoszenie nie jest uniwersalnym przeciwwskazaniem do szczepienia.",
+    source: "ChPL konkretnego produktu, punkty 4.2 i 4.4; indywidualna ocena ryzyka krwawienia",
+  },
+  {
     id: "known-severe-product-hypersensitivity",
     when: [{ questionId: "severe-allergy-to-product", answer: "yes" }],
     outcome: "medical_review",
