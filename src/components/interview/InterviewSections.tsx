@@ -203,7 +203,7 @@ export function InterviewQuestion(props: InterviewQuestionProps) {
 }
 
 type InterviewSummaryProps = {
-  answeredCount: number; requiredQuestions: AlgorithmQuestion[]; historyIds: string[];
+  answeredCount: number; confirmedCount: number; unknownCount: number; requiredQuestions: AlgorithmQuestion[]; historyEntries: import("./interviewHistory").InterviewHistoryEntry[];
   historyOpen: boolean; setHistoryOpen: (open: boolean) => void;
   visibleQuestions: AlgorithmQuestion[]; answers: Record<string, ScreeningAnswer>; patient: PatientCase;
   editInformation: (questionId: string) => void;
@@ -212,34 +212,36 @@ type InterviewSummaryProps = {
   onContinue: () => void;
 };
 export function InterviewSummary(props: InterviewSummaryProps) {
-  const { answeredCount, requiredQuestions, historyIds, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, currentQuestion, onContinue } = props;
+  const { answeredCount, confirmedCount, unknownCount, requiredQuestions, historyEntries, historyOpen, setHistoryOpen, visibleQuestions, answers, patient, editInformation, allAnswered, isEditing, hasUnknown, evaluation, algorithm, currentQuestion, onContinue } = props;
   return (<>
 <div className="algorithm-progress">
-        <span>USTALONE INFORMACJE</span>
-        <strong>{answeredCount}/{requiredQuestions.length}</strong>
+        <span>ODPOWIEDZI ZEBRANE</span>
+        <strong>{answeredCount}/{requiredQuestions.length}</strong><small>{confirmedCount} potwierdzonych · {unknownCount} nieustalonych</small>
         <div><i style={{ width: (answeredCount / Math.max(requiredQuestions.length, 1) * 100) + "%" }} /></div>
       </div>
 
-      {historyIds.length > 0 && (
+      {historyEntries.length > 0 && (
         <details className="pneumo-dialogue-history" open={historyOpen} onToggle={(event) => setHistoryOpen(event.currentTarget.open)}>
           <summary>
-            <span>Ustalone informacje</span>
-            <b>{historyIds.length}</b>
+            <span>Historia odpowiedzi</span>
+            <b>{historyEntries.length}</b>
             <i aria-hidden="true">⌄</i>
           </summary>
           <div className="pneumo-history-content" aria-live="polite">
-            {historyIds.map((id) => {
+            {historyEntries.map((entry) => {
+              const id = entry.id;
               const question = visibleQuestions.find((item) => item.id === id);
               if (!question) return null;
               const savedFact = patient.facts?.interviewAnswers?.find((fact) => fact.questionId === id);
-              const response = savedFact?.response ?? patient.patientResponses?.[id]?.response ?? "Informacja nie została ustalona.";
-              const unresolved = answers[id] === "unknown";
+              const response = entry.response ?? patient.patientResponses?.[id]?.response;
+              const unresolved = entry.answer === "unknown";
+              const answerLabel = entry.answer === "yes" ? "Tak" : entry.answer === "no" ? "Nie" : "Nieustalone";
               return (
                 <article className="pneumo-history-item" key={id}>
                   <span>{question.text}</span>
-                  <p>„{response}”</p>
-                  <small>{unresolved ? "Do potwierdzenia" : "Zapisano z rozmowy"}</small>
-                  <button type="button" className="algorithm-back" onClick={() => editInformation(id)}>Zmień / sprawdź</button>
+                  {entry.source === "conversation" && response ? <p>„{response}”</p> : <p>Odpowiedź: <strong>{answerLabel}</strong></p>}
+                  <small>{entry.source === "conversation" ? "Zapisano podczas rozmowy · " + (savedFact?.source.description ?? "deklaracja pacjenta") : "Wstępnie uzupełniono z profilu / danych scenariusza — sprawdź źródło i aktualność."}{unresolved ? " · wymaga wyjaśnienia" : ""}</small>
+                  <button type="button" className="algorithm-back" onClick={() => editInformation(id)}>Sprawdź / zmień</button>
                 </article>
               );
             })}
@@ -253,7 +255,22 @@ export function InterviewSummary(props: InterviewSummaryProps) {
           {evaluation.outcome === "proceed_to_full_assessment" && (
             <p className="algorithm-safety-note"><strong>Ważne:</strong> to nie jest zgoda na podanie szczepionki. Przed podaniem zakończ pełną kwalifikację, zweryfikuj aktualną ChPL, przeciwwskazania, ostrzeżenia, historię szczepień i wymagane dane pacjenta.</p>
           )}
-          {evaluation.matchedRuleIds.length > 0 && <small>Uwzględnione reguły: {evaluation.matchedRuleIds.join(", ")}</small>}
+          {(evaluation.matchedRuleIds.length > 0 || evaluation.unansweredRequiredQuestions.length > 0) && (
+            <section className="qualification-findings" aria-label="Szczegółowe ustalenia">
+              <strong>Ustalenia wymagające uwzględnienia</strong>
+              {algorithm.rules.filter((rule) => evaluation.matchedRuleIds.includes(rule.id)).map((rule) => (
+                <article className={"qualification-finding qualification-finding-" + rule.outcome} key={rule.id}>
+                  <small>{outcomeLabels[rule.outcome]}</small><p>{rule.explanation}</p>
+                </article>
+              ))}
+              {evaluation.unansweredRequiredQuestions.length > 0 && (
+                <div className="qualification-finding qualification-finding-verify_eligibility">
+                  <small>Brakujące lub nieustalone informacje</small>
+                  <ul>{evaluation.unansweredRequiredQuestions.map((id) => <li key={id}>{algorithm.questions.find((question) => question.id === id)?.text ?? id}</li>)}</ul>
+                </div>
+              )}
+            </section>
+          )}
           {hasUnknown && <small>Co najmniej jedna informacja nie została ustalona. Nie traktuj jej jako potwierdzenia braku danego czynnika.</small>}
           <div className="algorithm-footnote">
             <strong>Przed decyzją sprawdź:</strong>
