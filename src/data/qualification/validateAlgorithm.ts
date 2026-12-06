@@ -1,0 +1,133 @@
+import type { QualificationAlgorithm, ScreeningAnswer } from "./types";
+
+export type AlgorithmValidationIssue = {
+  code: string;
+  path: string;
+  message: string;
+};
+
+const validAnswers = new Set<ScreeningAnswer>(["yes", "no", "unknown"]);
+const validOutcomes = new Set([
+  "do_not_vaccinate",
+  "defer_and_reassess",
+  "medical_review",
+  "verify_eligibility",
+  "proceed_to_full_assessment",
+]);
+
+function isNonEmpty(value: unknown): value is string {
+  return typeof value === "string" && value.trim().length > 0;
+}
+
+/**
+ * Static structural checks for a qualification algorithm.
+ * This does not validate clinical correctness or replace pharmacist review.
+ */
+export function validateQualificationAlgorithm(
+  algorithm: QualificationAlgorithm,
+): AlgorithmValidationIssue[] {
+  const issues: AlgorithmValidationIssue[] = [];
+  const questionIds = new Set<string>();
+  const ruleIds = new Set<string>();
+  const questions = new Map<string, QualificationAlgorithm["questions"][number]>();
+
+  algorithm.questions.forEach((question, index) => {
+    const path = `questions[${index}]`;
+    if (questionIds.has(question.id)) {
+      issues.push({ code: "duplicate-question-id", path: `${path}.id`, message: `Powtórzony identyfikator pytania: ${question.id}.` });
+    }
+    questionIds.add(question.id);
+    questions.set(question.id, question);
+
+    if (!isNonEmpty(question.text)) {
+      issues.push({ code: "empty-question-text", path: `${path}.text`, message: "Pytanie musi mieć treść." });
+    }
+    if (!isNonEmpty(question.purpose)) {
+      issues.push({ code: "empty-question-purpose", path: `${path}.purpose`, message: "Pytanie musi wyjaśniać cel." });
+    }
+  });
+
+  algorithm.questions.forEach((question, index) => {
+    if (question.showWhen && !questions.has(question.showWhen.questionId)) {
+      issues.push({
+        code: "missing-parent-question",
+        path: `questions[${index}].showWhen.questionId`,
+        message: `Nie istnieje pytanie nadrzędne: ${question.showWhen.questionId}.`,
+      });
+    }
+    if (question.showWhen && !validAnswers.has(question.showWhen.answer)) {
+      issues.push({ code: "invalid-visibility-answer", path: `questions[${index}].showWhen.answer`, message: "Nieprawidłowa odpowiedź warunkująca widoczność." });
+    }
+  });
+
+  const visitState = new Map<string, "visiting" | "visited">();
+  const reportedCycles = new Set<string>();
+  function visit(questionId: string, stack: string[]) {
+    const state = visitState.get(questionId);
+    if (state === "visited") return;
+    if (state === "visiting") {
+      const cycleStart = stack.indexOf(questionId);
+      const cycle = [...stack.slice(cycleStart), questionId].join(" -> ");
+      if (!reportedCycles.has(cycle)) {
+        reportedCycles.add(cycle);
+        issues.push({ code: "cyclic-question-dependency", path: "questions.showWhen", message: `Wykryto cykl zależności: ${cycle}.` });
+      }
+      return;
+    }
+    visitState.set(questionId, "visiting");
+    const parentId = questions.get(questionId)?.showWhen?.questionId;
+    if (parentId && questions.has(parentId)) visit(parentId, [...stack, questionId]);
+    visitState.set(questionId, "visited");
+  }
+  for (const questionId of questions.keys()) visit(questionId, []);
+
+  algorithm.rules.forEach((rule, index) => {
+    const path = `rules[${index}]`;
+    if (ruleIds.has(rule.id)) {
+      issues.push({ code: "duplicate-rule-id", path: `${path}.id`, message: `Powtórzony identyfikator reguły: ${rule.id}.` });
+    }
+    ruleIds.add(rule.id);
+
+    if (!Array.isArray(rule.when) || rule.when.length === 0) {
+      issues.push({ code: "empty-rule-conditions", path: `${path}.when`, message: "Reguła musi mieć co najmniej jeden warunek." });
+    }
+    rule.when.forEach((condition, conditionIndex) => {
+      if (!questions.has(condition.questionId)) {
+        issues.push({
+          code: "unknown-rule-question",
+          path: `${path}.when[${conditionIndex}].questionId`,
+          message: `Reguła odwołuje się do nieistniejącego pytania: ${condition.questionId}.`,
+        });
+      }
+      if (!validAnswers.has(condition.answer)) {
+        issues.push({ code: "invalid-rule-answer", path: `${path}.when[${conditionIndex}].answer`, message: "Reguła zawiera nieprawidłową wartość odpowiedzi." });
+      }
+    });
+
+    if (!validOutcomes.has(rule.outcome)) {
+      issues.push({ code: "invalid-rule-outcome", path: `${path}.outcome`, message: "Reguła ma nieobsługiwany wynik." });
+    }
+    if (!isNonEmpty(rule.explanation)) {
+      issues.push({ code: "empty-rule-explanation", path: `${path}.explanation`, message: "Reguła musi zawierać uzasadnienie." });
+    }
+    if (!isNonEmpty(rule.source)) {
+      issues.push({ code: "empty-rule-source", path: `${path}.source`, message: "Reguła musi wskazywać źródło." });
+    }
+  });
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(algorithm.checkedAt)
+    || Number.isNaN(Date.parse(algorithm.checkedAt))
+    || new Date(algorithm.checkedAt).toISOString().slice(0, 10) !== algorithm.checkedAt) {
+    issues.push({ code: "invalid-review-date", path: "checkedAt", message: "Data weryfikacji musi mieć poprawny format YYYY-MM-DD." });
+  }
+  if (!Array.isArray(algorithm.alwaysVerify) || algorithm.alwaysVerify.length === 0
+    || algorithm.alwaysVerify.some((item) => !isNonEmpty(item))) {
+    issues.push({ code: "missing-verification-checklist", path: "alwaysVerify", message: "Algorytm musi zawierać listę kontroli przed decyzją." });
+  }
+  if (!Array.isArray(algorithm.sources) || algorithm.sources.length === 0
+    || algorithm.sources.some((source) => !isNonEmpty(source.label) || !isNonEmpty(source.url) || !Array.isArray(source.sections))) {
+    issues.push({ code: "missing-source-metadata", path: "sources", message: "Algorytm musi wskazywać źródła i zakresy weryfikacji." });
+  }
+
+  return issues;
+}
