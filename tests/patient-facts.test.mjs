@@ -1173,3 +1173,13 @@ test("Varivax mapuje czynną gruźlicę i salicylany z zachowaniem wymaganego po
   assert.equal(getKnownPatientAnswers(aspirinReported)["varivax-salicylates"], "yes");
   assert.equal(getKnownPatientAnswers(aspirinDocumented)["varivax-salicylates"], "yes");
 });
+
+test("alergia na neomycynę jest mapowana do pytania Varivax z zachowaniem wymogu dokumentacji", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const allergy = { value: { allergen: "neomycyna", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza anafilaksję po neomycynie." } };
+  const reported = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, allergies: [allergy] } };
+  const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...allergy, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }] } };
+  assert.equal(getKnownPatientAnswers(reported)["varivax-neomycin-allergy"], "unknown");
+  assert.equal(getKnownPatientAnswers(documented)["varivax-neomycin-allergy"], "yes");
+});
