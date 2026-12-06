@@ -91,7 +91,7 @@ test("częściowa historia z potwierdzoną dawką nie oznacza braku innych prepa
   assert.equal(answers["prior-pcv13"], "yes");
   assert.equal(answers["prior-pcv15"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
-  assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv20"], "unknown");
   assert.equal(answers["prior-pcv21"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
 });
@@ -124,7 +124,7 @@ test("mieszane źródła historii nie pozwalają wywnioskować braku dawki", () 
   const answers = getKnownPatientAnswers(mixedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
   assert.equal(answers["prior-pcv13"], "yes");
-  assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv20"], "unknown");
   assert.equal(answers["prior-pcv21"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["prior-pcv10-or-other"], undefined);
@@ -153,7 +153,7 @@ test("deklaracja wcześniejszego PCV sygnalizuje historię, ale nie potwierdza k
   };
   const answers = getKnownPatientAnswers(updatedPatient);
   assert.equal(answers["any-pneumo-vaccine"], "yes");
-  assert.equal(answers["prior-pcv20"], undefined);
+  assert.equal(answers["prior-pcv20"], "unknown");
   assert.equal(answers["prior-pcv13"], undefined);
   assert.equal(answers["prior-ppsv23"], undefined);
   assert.equal(answers["pneumo-documentation"], undefined);
@@ -812,7 +812,7 @@ test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej histo
       vaccinationHistory: { completeness: "partial", records: [reportedDose] },
     },
   };
-  assert.equal(getKnownPatientAnswers(rsvPatient)["previous-dose"], undefined);
+  assert.equal(getKnownPatientAnswers(rsvPatient)["previous-dose"], "unknown");
 
   const hpvPatient = {
     ...patient,
@@ -829,7 +829,7 @@ test("deklaracja dawki nie wypełnia pytania wymagającego udokumentowanej histo
   };
   const hpvAnswers = getKnownPatientAnswers(hpvPatient);
   assert.equal(hpvAnswers["hpv-previous-doses"], "yes");
-  assert.equal(hpvAnswers["hpv-same-product"], undefined);
+  assert.equal(hpvAnswers["hpv-same-product"], "unknown");
 });
 
 
