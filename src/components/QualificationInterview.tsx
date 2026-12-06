@@ -311,6 +311,13 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
             medicationPurpose={medicationPurpose} setMedicationPurpose={setMedicationPurpose}
             pregnancyWeek={pregnancyWeek} setPregnancyWeek={setPregnancyWeek}
             illnessDescription={illnessDescription} setIllnessDescription={setIllnessDescription}
+            breastfeedingValue={breastfeedingValue} setBreastfeedingValue={setBreastfeedingValue}
+            familyHistoryReported={familyHistoryReported} setFamilyHistoryReported={setFamilyHistoryReported}
+            familyImmuneFunctionConfirmed={familyImmuneFunctionConfirmed} setFamilyImmuneFunctionConfirmed={setFamilyImmuneFunctionConfirmed}
+            bloodProductKind={bloodProductKind} setBloodProductKind={(value) => setBloodProductKind(value as PatientBloodProductKind)}
+            bloodProductName={bloodProductName} setBloodProductName={setBloodProductName}
+            bloodProductDate={bloodProductDate} setBloodProductDate={setBloodProductDate}
+            bloodProductDatePrecision={bloodProductDatePrecision} setBloodProductDatePrecision={setBloodProductDatePrecision}
             conditionOptions={conditionOptions} onSave={savePatientFact}
             onCancelEdit={() => { setEditingFact(null); setFactSaved(false); }}
           />
