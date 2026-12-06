@@ -1196,13 +1196,13 @@ test("Stamaril rozróżnia potwierdzoną alergię na jajo od deklaracji oraz uwz
   assert.equal(getKnownPatientAnswers(documented)["stamaril-egg-allergy"], "yes");
 });
 
-test("Avaxim mapuje neomycynę, ale deklaracja pacjenta nie zastępuje wymaganego potwierdzenia", () => {
+test("Avaxim zachowuje zgłoszoną alergię na neomycynę także bez dokumentacji", () => {
   const patient = pneumococciPatients.find((item) => item.id === "patient-050");
   assert.ok(patient?.facts);
   const allergy = { value: { allergen: "neomycyna", reaction: "anafilaksja" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza reakcję na neomycynę." } };
   const reported = { ...patient, qualificationAlgorithmId: "hepatitis-a-avaxim-160-adults", facts: { ...patient.facts, allergies: [allergy] } };
   const documented = { ...reported, facts: { ...reported.facts, allergies: [{ ...allergy, status: "documented", source: { kind: "medical_record", description: "Dokumentacja alergologiczna." } }] } };
-  assert.equal(getKnownPatientAnswers(reported)["avaxim-neomycin-allergy"], "unknown");
+  assert.equal(getKnownPatientAnswers(reported)["avaxim-neomycin-allergy"], "yes");
   assert.equal(getKnownPatientAnswers(documented)["avaxim-neomycin-allergy"], "yes");
 });
 
