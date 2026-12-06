@@ -14,7 +14,7 @@ export type PatientProfileInput =
   | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
   | { kind: "pregnancy"; week: number }
   | { kind: "illness"; description: string }
-  | { kind: "breastfeeding"; value: boolean }
+  | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
   | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
   | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
   | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" };
@@ -80,6 +80,15 @@ export function addPatientReportedFact(
       return {
         ...currentFacts,
         breastfeeding: createPatientReportedFact(input.value, patientStatementSource),
+        breastfedChildImmunodeficiency: !input.value || input.childImmunodeficiency === null || input.childImmunodeficiency === undefined
+          ? null
+          : input.childEvidenceStatus === "documented"
+            ? {
+                value: input.childImmunodeficiency,
+                status: "documented",
+                source: { kind: "medical_record", description: "Informacja o stanie odporności dziecka potwierdzona w dokumentacji medycznej." },
+              }
+            : createPatientReportedFact(input.childImmunodeficiency, patientStatementSource),
       };
     case "family-immunodeficiency":
       return {
