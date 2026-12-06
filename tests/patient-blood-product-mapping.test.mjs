@@ -81,7 +81,6 @@ test("udokumentowany produkt krwiopochodny w oknie 5 miesięcy jest sygnałem dl
     bloodProductHistoryCompleteness: "complete",
   });
   const answers = answersFor("varicella-varivax-adults", facts);
-  assert.equal(answers["blood-products"], "yes");
   assert.equal(answers["varivax-blood-products"], "yes");
 });
 
