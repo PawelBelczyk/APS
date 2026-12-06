@@ -97,6 +97,42 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       assessment: "Wymagana dodatkowa weryfikacja",
       decision: /Wstrzymuję dalsze czynności/,
     },
+    {
+      name: "HPV — niepełna dokumentacja cyklu wymaga weryfikacji",
+      patientId: "patient-020",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "KZM — brak danych o wcześniejszych dawkach",
+      patientId: "patient-017",
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "Priorix — planowanie ciąży po szczepieniu żywym",
+      patientId: "patient-022",
+      assessment: "Odroczyć i ponownie ocenić",
+      decision: /Wstrzymuję dalsze czynności/,
+    },
+    {
+      name: "RSV — Abrysvo, pacjentka w grupie wskazań",
+      patientId: "patient-056",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
+    {
+      name: "RSV — Arexvy, pacjent w grupie wskazań",
+      patientId: "patient-025",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
+    {
+      name: "półpasiec — Shingrix, pacjent spełnia przesiewowe kryteria",
+      patientId: "patient-021",
+      assessment: "Można przejść do pełnej oceny",
+      decision: /Kontynuuję kwalifikację do szczepienia/,
+    },
   ];
 
   for (const scenario of scenarios) {
