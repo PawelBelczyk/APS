@@ -30,8 +30,9 @@ type Props = {
     | { kind: "pregnancy"; week: number }
     | { kind: "illness"; description: string }
     | { kind: "breastfeeding"; value: boolean }
-    | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean }
-    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate" }
+    | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
+    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
+    | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" }
   ) => void;
 };
 
@@ -53,13 +54,16 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [illnessDescription, setIllnessDescription] = useState("");
   const [breastfeedingValue, setBreastfeedingValue] = useState("yes");
   const [familyHistoryReported, setFamilyHistoryReported] = useState(true);
+  const [familyEvidenceStatus, setFamilyEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
   const [familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed] = useState(false);
   const [bloodProductKind, setBloodProductKind] = useState<PatientBloodProductKind>("immunoglobulin");
   const [bloodProductName, setBloodProductName] = useState("");
   const [bloodProductDate, setBloodProductDate] = useState("");
   const [bloodProductDatePrecision, setBloodProductDatePrecision] = useState<"exact" | "approximate">("exact");
+  const [bloodProductEvidenceStatus, setBloodProductEvidenceStatus] = useState<"patient_reported" | "documented">("patient_reported");
+  const [bloodProductHistoryCompleteness, setBloodProductHistoryCompleteness] = useState<"complete" | "partial" | "unknown">("unknown");
   const [factSaved, setFactSaved] = useState(false);
-  const [editingFact, setEditingFact] = useState<{ kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product"; index: number } | null>(null);
+  const [editingFact, setEditingFact] = useState<{ kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status"; index: number } | null>(null);
 
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const requiredQuestions = visibleQuestions.filter((question) => question.required !== false);
@@ -137,7 +141,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ["close_contact_with_infant", "Bliski kontakt z niemowlęciem"],
     ["smoking", "Palenie tytoniu"], ["alcohol_use_disorder", "Zaburzenie używania alkoholu"],
   ];
-  function beginEditFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product", index: number) {
+  function beginEditFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status", index: number) {
     const facts = patient.facts;
     if (!facts) return;
     setFactKind(kind);
@@ -167,7 +171,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function removePatientFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product", index: number) {
+  function removePatientFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status", index: number) {
     if (!patient.facts) return;
     const updated = { ...patient.facts };
     if (kind === "condition") updated.conditions = updated.conditions.filter((_, i) => i !== index);
