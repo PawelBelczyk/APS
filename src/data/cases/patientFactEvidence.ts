@@ -47,7 +47,7 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
     const history = facts.bloodProductHistory;
     if (history && history.records.length > 0) {
       history.records.forEach((record) => evidence.push({
-        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")}${record.dose ? `, dawka/objętość: ${record.dose}` : ""}${record.route ? `, droga: ${record.route}` : ""} — ${record.date.description}${record.date.value ? ` (${record.date.value})` : ""}`,
+        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")}${record.dose ? `, dawka/objętość: ${record.dose}` : ""}${record.route ? `, droga: ${record.route === "intravenous" ? "dożylna" : record.route === "intramuscular" ? "domięśniowa" : record.route === "subcutaneous" ? "podskórna" : record.route === "other" ? "inna / nieustalona" : "nieustalona"}` : ""} — ${record.date.description}${record.date.value ? ` (${record.date.value})` : ""}`,
         status: record.status,
         source: record.source.description,
       }));
