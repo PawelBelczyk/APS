@@ -140,10 +140,10 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       decision: /Wstrzymuję dalsze czynności/,
     },
     {
-      name: "Stamaril — alergia na białko jaja wymaga konsultacji",
+      name: "Stamaril — zgłaszana alergia na jajo bez dokumentacji wymaga weryfikacji",
       patientId: "patient-031",
-      assessment: "Wymagana konsultacja medyczna",
-      decision: /Kieruję na konsultację/,
+      assessment: "Wymagana dodatkowa weryfikacja",
+      decision: /Wstrzymuję dalsze czynności/,
     },
     {
       name: "Avaxim — nieustalona historia dawek WZW A",
