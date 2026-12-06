@@ -1148,3 +1148,17 @@ test("leki immunosupresyjne z profilu uzupełniają czynniki ryzyka COVID-19 i R
   assert.equal(getKnownPatientAnswers(abrysvo)["abrysvo-increased-risk"], "yes");
   assert.equal(getKnownPatientAnswers(arexvy)["increased-risk"], "yes");
 });
+
+test("Varivax wykrywa lek immunosupresyjny, ale wymaga dokumentacji przed oznaczeniem odpowiedzi twierdzącej", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const medication = {
+    value: { name: "Prednizon", activeIngredient: "prednizon" },
+    status: "patient_reported",
+    source: { kind: "patient_statement", description: "Pacjent zgłasza stosowanie prednizonu." },
+  };
+  const reported = { ...patient, qualificationAlgorithmId: "varivax", facts: { ...patient.facts, medications: [medication] } };
+  const documented = { ...reported, facts: { ...reported.facts, medications: [{ ...medication, status: "documented", source: { kind: "medical_record", description: "Lista leków." } }] } };
+  assert.equal(getKnownPatientAnswers(reported)["varivax-immunosuppression-detail"], "unknown");
+  assert.equal(getKnownPatientAnswers(documented)["varivax-immunosuppression-detail"], "yes");
+});
