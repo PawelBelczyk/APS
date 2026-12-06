@@ -211,6 +211,6 @@ test("laktacja z profilu uzupełnia także algorytmy Havrix, Twinrix i Vivotif",
     breastfeeding: createScenarioFact(true, "Laktacja potwierdzona w scenariuszu."),
   });
   assert.equal(answersFor("hepatitis-a-adults", facts)["havrix-breastfeeding"], "yes");
-  assert.equal(answersFor("hepatitis-a-b-adults", facts)["twinrix-breastfeeding"], "yes");
+  assert.equal(answersFor("twinrix-adult", facts)["twinrix-breastfeeding"], "yes");
   assert.equal(answersFor("typhoid-vivotif-adults", facts)["vivotif-breastfeeding"], "yes");
 });
