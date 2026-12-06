@@ -754,14 +754,16 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
   const answers: Record<string, ScreeningAnswer> = {};
   const fact = facts.breastfeeding;
   if (!fact) return answers;
-  const questionIds = [
+  const directQuestionIds = [
     "varivax-breastfeeding",
     "varilrix-breastfeeding",
     "mmrvaxpro-breastfeeding",
-    "priorix-breastfeeding-risk",
     "breastfeeding-arexvy",
+    "havrix-breastfeeding",
+    "twinrix-breastfeeding",
+    "vivotif-breastfeeding",
   ];
-  for (const questionId of questionIds) {
+  for (const questionId of directQuestionIds) {
     if (fact.status === "unknown"
       || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, questionId)) {
       setAnswer(answers, algorithmId, questionId, "unknown");
@@ -769,9 +771,26 @@ function mapBreastfeedingAnswers(facts: PatientFacts, algorithmId: string): Reco
       setAnswer(answers, algorithmId, questionId, fact.value ? "yes" : "no");
     }
   }
+
+  // Priorix pyta nie tylko o laktację, ale o stan odporności karmionego dziecka.
+  // Nie wolno wyprowadzać tej odpowiedzi z samego faktu karmienia piersią.
+  const priorixQuestionId = "priorix-breastfeeding-risk";
+  if (fact.status === "unknown"
+    || fact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, priorixQuestionId)) {
+    setAnswer(answers, algorithmId, priorixQuestionId, "unknown");
+  } else if (!fact.value) {
+    setAnswer(answers, algorithmId, priorixQuestionId, "no");
+  } else {
+    const childFact = facts.breastfedChildImmunodeficiency;
+    if (!childFact || childFact.status === "unknown"
+      || childFact.status === "patient_reported" && questionRequiresDocumentation(algorithmId, priorixQuestionId)) {
+      setAnswer(answers, algorithmId, priorixQuestionId, "unknown");
+    } else {
+      setAnswer(answers, algorithmId, priorixQuestionId, childFact.value ? "yes" : "no");
+    }
+  }
   return answers;
 }
-
 function mapFamilyImmunodeficiencyAnswers(facts: PatientFacts, algorithmId: string): Record<string, ScreeningAnswer> {
   const answers: Record<string, ScreeningAnswer> = {};
   const fact = facts.familyImmunodeficiencyHistory;
