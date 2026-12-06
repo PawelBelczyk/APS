@@ -137,7 +137,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     ["close_contact_with_infant", "Bliski kontakt z niemowlęciem"],
     ["smoking", "Palenie tytoniu"], ["alcohol_use_disorder", "Zaburzenie używania alkoholu"],
   ];
-  function beginEditFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness", index: number) {
+  function beginEditFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product", index: number) {
     const facts = patient.facts;
     if (!facts) return;
     setFactKind(kind);
@@ -148,12 +148,26 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") { const value=facts.medications[index]?.value; setMedicationName(value?.name ?? ""); setMedicationIngredient(value?.activeIngredient ?? ""); setMedicationPurpose(value?.purpose ?? ""); }
     if (kind === "pregnancy") setPregnancyWeek(String(facts.pregnancyWeek?.value ?? 28));
     if (kind === "illness") setIllnessDescription(facts.currentIllness?.value ?? "");
+    if (kind === "breastfeeding") setBreastfeedingValue(facts.breastfeeding?.value ? "yes" : "no");
+    if (kind === "family-immunodeficiency") {
+      setFamilyHistoryReported(facts.familyImmunodeficiencyHistory?.value.reported ?? false);
+      setFamilyImmuneFunctionConfirmed(facts.familyImmunodeficiencyHistory?.value.patientImmuneFunctionConfirmed ?? false);
+    }
+    if (kind === "blood-product") {
+      const record = facts.bloodProductHistory?.records[index];
+      if (record) {
+        setBloodProductKind(record.kind);
+        setBloodProductName(record.productName ?? "");
+        setBloodProductDate(record.date.value ?? "");
+        setBloodProductDatePrecision(record.date.precision === "approximate" ? "approximate" : "exact");
+      }
+    }
     document.querySelector<HTMLDetailsElement>(".interview-tools-disclosure")?.setAttribute("open", "");
     document.querySelector<HTMLDetailsElement>(".patient-fact-capture")?.setAttribute("open", "");
     document.querySelector(".patient-fact-capture")?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
-  function removePatientFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness", index: number) {
+  function removePatientFact(kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product", index: number) {
     if (!patient.facts) return;
     const updated = { ...patient.facts };
     if (kind === "condition") updated.conditions = updated.conditions.filter((_, i) => i !== index);
@@ -161,6 +175,12 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "medication") updated.medications = updated.medications.filter((_, i) => i !== index);
     if (kind === "pregnancy") updated.pregnancyWeek = null;
     if (kind === "illness") updated.currentIllness = null;
+    if (kind === "breastfeeding") updated.breastfeeding = null;
+    if (kind === "family-immunodeficiency") updated.familyImmunodeficiencyHistory = null;
+    if (kind === "blood-product") updated.bloodProductHistory = {
+      completeness: updated.bloodProductHistory?.completeness ?? "unknown",
+      records: (updated.bloodProductHistory?.records ?? []).filter((_, i) => i !== index),
+    };
     onUpdatePatientFacts(updated);
     if (editingFact?.kind === kind && editingFact.index === index) setEditingFact(null);
   }
