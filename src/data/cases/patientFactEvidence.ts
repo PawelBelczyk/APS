@@ -23,6 +23,34 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
     facts.medications.forEach((fact) => add(`Lek: ${fact.value.name}${fact.value.activeIngredient ? ` (${fact.value.activeIngredient})` : ""}`, fact));
   }
   if (/pregnancy|pregnant|gestational/.test(id) && facts.pregnancyWeek) add(`Ciąża: ${facts.pregnancyWeek.value}. tydzień`, facts.pregnancyWeek);
+  if (/breastfeeding|lactation/.test(id) && facts.breastfeeding) {
+    add(facts.breastfeeding.value ? "Karmienie piersią: tak" : "Karmienie piersią: nie", facts.breastfeeding);
+  }
+  if (/family-immunodeficiency/.test(id) && facts.familyImmunodeficiencyHistory) {
+    const history = facts.familyImmunodeficiencyHistory;
+    add(
+      history.value.reported
+        ? `Wywiad rodzinny niedoboru odporności: tak; prawidłowa czynność odporności pacjenta: ${history.value.patientImmuneFunctionConfirmed ? "potwierdzona" : "niepotwierdzona"}`
+        : "Wywiad rodzinny niedoboru odporności: nie",
+      history,
+    );
+  }
+  if (/blood-products|blood-product|immunoglobulin|transfusion|vz ig/.test(id)) {
+    const history = facts.bloodProductHistory;
+    if (history && history.records.length > 0) {
+      history.records.forEach((record) => evidence.push({
+        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")} — ${record.date.description}`,
+        status: record.status,
+        source: record.source.description,
+      }));
+    } else {
+      evidence.push({
+        label: `Historia produktów krwiopochodnych: ${history?.completeness ?? "nieustalona"}`,
+        status: "unknown",
+        source: "Brak wpisu nie potwierdza, że pacjent nie otrzymał produktu krwiopochodnego.",
+      });
+    }
+  }
   if (/acute|illness|fever|infection/.test(id) && facts.currentIllness) add(`Aktualny stan: ${facts.currentIllness.value}`, facts.currentIllness);
   if (/risk|immun|transplant|zoster|guillain|myocarditis|bleeding|neuro|healthcare|long-term|postpartum|contact-infant|hpv-existing|active-/.test(id)) {
     facts.conditions.forEach((fact) => add(`Rozpoznanie / czynnik: ${fact.value.replaceAll("_", " ")}`, fact));
