@@ -1,0 +1,129 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { patients } from "../src/data/patients.ts";
+import {
+  createScenarioFact,
+  createScenarioPatientFacts,
+  createPatientReportedFact,
+} from "../src/data/cases/patientFacts.ts";
+import { getKnownPatientAnswers } from "../src/data/cases/knownPatientAnswers.ts";
+
+const basePatient = patients[0];
+const today = new Date("2026-12-06T12:00:00Z");
+const bloodRecord = (kind, date, status = "documented") => ({
+  kind,
+  productName: kind.replaceAll("_", " "),
+  date: {
+    value: date,
+    precision: "exact",
+    description: `Data: ${date}`,
+  },
+  status,
+  source: {
+    kind: status === "documented" ? "medical_record" : "patient_statement",
+    description: status === "documented" ? "Dokumentacja medyczna." : "Deklaracja pacjenta.",
+  },
+});
+const answersFor = (algorithmId, facts) => getKnownPatientAnswers({
+  ...basePatient,
+  qualificationAlgorithmId: algorithmId,
+  facts,
+}, today);
+
+test("karmienie piersią uzupełnia pytanie dopuszczające deklarację pacjentki", () => {
+  const facts = createScenarioPatientFacts({
+    age: 30,
+    breastfeeding: createPatientReportedFact(true, "Pacjentka potwierdziła karmienie piersią."),
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-breastfeeding"], "yes");
+});
+
+test("deklaracja karmienia piersią nie zastępuje dokumentacji w pytaniu Priorix wymagającym potwierdzenia", () => {
+  const facts = createScenarioPatientFacts({
+    age: 30,
+    breastfeeding: createPatientReportedFact(true, "Pacjentka potwierdziła karmienie piersią."),
+  });
+  assert.equal(answersFor("priorix-mmr", facts)["priorix-breastfeeding-risk"], "unknown");
+});
+
+test("wywiad rodzinny niedoboru odporności wymaga potwierdzenia prawidłowej czynności odporności", () => {
+  const reported = createScenarioPatientFacts({
+    age: 30,
+    familyImmunodeficiencyHistory: createPatientReportedFact({
+      reported: true,
+      patientImmuneFunctionConfirmed: false,
+    }, "Pacjent zgłasza rodzinny wywiad niedoboru odporności."),
+  });
+  const documentedRisk = createScenarioPatientFacts({
+    age: 30,
+    familyImmunodeficiencyHistory: createScenarioFact({
+      reported: true,
+      patientImmuneFunctionConfirmed: false,
+    }, "Dane potwierdzone w dokumentacji."),
+  });
+  const documentedClear = createScenarioPatientFacts({
+    age: 30,
+    familyImmunodeficiencyHistory: createScenarioFact({
+      reported: true,
+      patientImmuneFunctionConfirmed: true,
+    }, "Prawidłowa czynność układu odpornościowego potwierdzona."),
+  });
+
+  assert.equal(answersFor("varicella-varivax-adults", reported)["varivax-family-immunodeficiency"], "unknown");
+  assert.equal(answersFor("varicella-varivax-adults", documentedRisk)["varivax-family-immunodeficiency"], "yes");
+  assert.equal(answersFor("varicella-varivax-adults", documentedClear)["varivax-family-immunodeficiency"], "no");
+});
+
+test("udokumentowany produkt krwiopochodny w oknie 5 miesięcy jest sygnałem dla Varivax", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("immunoglobulin", "2026-10-01")],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  const answers = answersFor("varicella-varivax-adults", facts);
+  assert.equal(answers["blood-products"], "yes");
+  assert.equal(answers["varivax-blood-products"], "yes");
+});
+
+test("produkt krwiopochodny zgłoszony przez pacjenta nie jest traktowany jak dokumentacja", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("immunoglobulin", "2026-10-01", "patient_reported")],
+    bloodProductHistoryCompleteness: "partial",
+  });
+  const answers = answersFor("varicella-varivax-adults", facts);
+  assert.equal(answers["blood-products"], "yes");
+  assert.equal(answers["varivax-blood-products"], "unknown");
+});
+
+test("poza oknem 5 miesięcy Varivax nie odracza, jeśli historia jest kompletna i udokumentowana", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("whole_blood", "2026-01-01")],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "no");
+});
+
+test("nieznana data produktu krwiopochodnego nigdy nie daje odpowiedzi przeczącej", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [{
+      ...bloodRecord("plasma", null),
+      date: { value: null, precision: "unknown", description: "Data nieustalona." },
+    }],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  assert.equal(answersFor("varicella-varivax-adults", facts)["varivax-blood-products"], "unknown");
+});
+
+test("odpowiedź o immunoglobulinie w okresie 3–11 miesięcy jest mapowana oddzielnie dla Priorix", () => {
+  const facts = createScenarioPatientFacts({
+    age: 35,
+    bloodProducts: [bloodRecord("immunoglobulin", "2026-05-01")],
+    bloodProductHistoryCompleteness: "complete",
+  });
+  const answers = answersFor("priorix-mmr", facts);
+  assert.equal(answers["priorix-blood-products-under-3m"], "no");
+  assert.equal(answers["priorix-human-immunoglobulin-3to11m"], "yes");
+});
