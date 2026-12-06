@@ -1,7 +1,7 @@
 import type { PatientCase } from "../../data/cases/shared";
 import type { QualificationAlgorithm } from "../../data/qualificationAlgorithms";
 
-type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product";
+type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status";
 
 type Props = {
   patient: PatientCase;
@@ -103,6 +103,7 @@ export function PatientRecordPanel({ patient, algorithm, onEditFact, onRemoveFac
             </article>
           ))}
           <small>Kompletność historii produktów krwiopochodnych: {patient.facts.bloodProductHistory.completeness === "complete" ? "sprawdzona" : patient.facts.bloodProductHistory.completeness === "partial" ? "częściowa" : "nieustalona"}.</small>
+          <div className="patient-fact-actions"><button type="button" onClick={() => onEditFact("blood-product-history-status", 0)}>Zmień kompletność historii</button></div>
         </>
       )}
       {patient.facts.currentIllness && (
