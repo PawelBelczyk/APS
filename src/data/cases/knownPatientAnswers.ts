@@ -445,6 +445,7 @@ function mapVaccinationAnswers(
     "cervarix": ["hpv", "cervarix"],
     "shingrix": ["shingles", "herpes-zoster", "półpasiec", "polpasiec"],
     "abrysvo": ["rsv", "abrysvo"],
+    "varicella-varivax-adults": ["varivax", "varicella", "ospa wietrzna"],
     "arexvy": ["rsv", "arexvy"],
     "tick-borne-encephalitis": ["kzm", "tick-borne-encephalitis", "encephalitis"],
     "priorix-mmr": ["mmr", "priorix"],
@@ -596,6 +597,11 @@ function mapVaccinationAnswers(
   if (algorithmId === "shingrix") {
     if (hasAnyKnownDose) setAnswer(answers, algorithmId, "shingrix-dose-history", "yes");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "shingrix-dose-history", "no");
+  }
+  if (algorithmId === "varicella-varivax-adults") {
+    if (documented.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "varivax-prior-doses", "no");
   }
   if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
 
