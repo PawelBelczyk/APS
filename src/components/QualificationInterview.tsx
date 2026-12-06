@@ -156,7 +156,9 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "family-immunodeficiency") {
       setFamilyHistoryReported(facts.familyImmunodeficiencyHistory?.value.reported ?? false);
       setFamilyImmuneFunctionConfirmed(facts.familyImmunodeficiencyHistory?.value.patientImmuneFunctionConfirmed ?? false);
+      setFamilyEvidenceStatus(facts.familyImmunodeficiencyHistory?.status === "documented" ? "documented" : "patient_reported");
     }
+    if (kind === "blood-product-history-status") setBloodProductHistoryCompleteness(facts.bloodProductHistory?.completeness ?? "unknown");
     if (kind === "blood-product") {
       const record = facts.bloodProductHistory?.records[index];
       if (record) {
@@ -164,6 +166,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
         setBloodProductName(record.productName ?? "");
         setBloodProductDate(record.date.value ?? "");
         setBloodProductDatePrecision(record.date.precision === "approximate" ? "approximate" : "exact");
+        setBloodProductEvidenceStatus(record.status === "documented" ? "documented" : "patient_reported");
       }
     }
     document.querySelector<HTMLDetailsElement>(".interview-tools-disclosure")?.setAttribute("open", "");
@@ -181,6 +184,10 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
     if (kind === "illness") updated.currentIllness = null;
     if (kind === "breastfeeding") updated.breastfeeding = null;
     if (kind === "family-immunodeficiency") updated.familyImmunodeficiencyHistory = null;
+    if (kind === "blood-product-history-status") updated.bloodProductHistory = {
+      completeness: "unknown",
+      records: updated.bloodProductHistory?.records ?? [],
+    };
     if (kind === "blood-product") updated.bloodProductHistory = {
       completeness: updated.bloodProductHistory?.completeness ?? "unknown",
       records: (updated.bloodProductHistory?.records ?? []).filter((_, i) => i !== index),
