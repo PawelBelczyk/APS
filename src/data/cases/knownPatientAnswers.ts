@@ -485,6 +485,25 @@ function mapVaccinationAnswers(
       }
     }
     if (completeDocumentedHistory) setAnswer(answers, algorithmId, "previous-dose", "no");
+    if (completeDocumentedHistory && algorithmId === "varicella-varivax-adults") {
+      setAnswer(answers, algorithmId, "varivax-prior-doses", "no");
+    }
+    const priorDoseQuestionByAlgorithm: Record<string, string> = {
+      "hepatitis-a-adults": "havrix-prior-doses",
+      "hepatitis-a-avaxim-160-adults": "avaxim-prior-doses",
+      "hepatitis-b-adults": "engerix-dose-history",
+      "hepatitis-b-fendrix-renal-adults": "fendrix-prior-doses",
+      "twinrix-adult": "twinrix-prior-vaccine",
+      "typhoid-adults": "typhim-prior-dose",
+      "typhoid-vivotif-adults": "vivotif-prior-dose",
+      "polio-dultavax-adults": "dultavax-dose-history",
+      "polio-imovax-adults": "imovax-dose-history",
+      "td-adult-booster": "clodivac-dose-history",
+      "yellow-fever-adults": "stamaril-prior-dose",
+    };
+    if (completeDocumentedHistory && priorDoseQuestionByAlgorithm[algorithmId]) {
+      setAnswer(answers, algorithmId, priorDoseQuestionByAlgorithm[algorithmId], "no");
+    }
     if (algorithmId === "gardasil-9" || algorithmId === "cervarix") {
       if (completeDocumentedHistory) setAnswer(answers, algorithmId, "hpv-previous-doses", "no");
     }
