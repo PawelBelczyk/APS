@@ -39,7 +39,7 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
     const history = facts.bloodProductHistory;
     if (history && history.records.length > 0) {
       history.records.forEach((record) => evidence.push({
-        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")} — ${record.date.description}`,
+        label: `Produkt krwiopochodny: ${record.productName ?? record.kind.replaceAll("_", " ")} — ${record.date.description}${record.date.value ? ` (${record.date.value})` : ""}`,
         status: record.status,
         source: record.source.description,
       }));
