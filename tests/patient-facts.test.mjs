@@ -1132,3 +1132,19 @@ test("niepotwierdzona deklaracja przeszczepienia HSCT kieruje do konsultacji, a 
   assert.equal(answers["transplant-pneumo"], "unknown");
   assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "medical_review");
 });
+
+test("leki immunosupresyjne z profilu uzupełniają czynniki ryzyka COVID-19 i RSV", () => {
+  const patient = pneumococciPatients.find((item) => item.id === "patient-050");
+  assert.ok(patient?.facts);
+  const medications = [{
+    value: { name: "Prednizon", activeIngredient: "prednizon" },
+    status: "patient_reported",
+    source: { kind: "patient_statement", description: "Pacjent zgłasza przewlekłe leczenie." },
+  }];
+  const covid = { ...patient, qualificationAlgorithmId: "covid19-adults", facts: { ...patient.facts, medications } };
+  const abrysvo = { ...patient, qualificationAlgorithmId: "abrysvo", facts: { ...patient.facts, medications } };
+  const arexvy = { ...patient, qualificationAlgorithmId: "arexvy", facts: { ...patient.facts, medications } };
+  assert.equal(getKnownPatientAnswers(covid)["covid-risk-group"], "yes");
+  assert.equal(getKnownPatientAnswers(abrysvo)["abrysvo-increased-risk"], "yes");
+  assert.equal(getKnownPatientAnswers(arexvy)["increased-risk"], "yes");
+});
