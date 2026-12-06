@@ -27,7 +27,7 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
   if (/risk|immun|transplant|zoster|guillain|myocarditis|bleeding|neuro|healthcare|long-term|postpartum|contact-infant|hpv-existing|active-/.test(id)) {
     facts.conditions.forEach((fact) => add(`Rozpoznanie / czynnik: ${fact.value.replaceAll("_", " ")}`, fact));
   }
-  if (/vaccine|vaccination|dose|previous|prior-|history|series|interval/.test(id)) {
+  if (/vaccine|vaccination|dose|previous|prior-|history|series|interval|same-product|tbe-product|pneumo-documentation/.test(id)) {
     facts.vaccinationHistory.records.forEach((record) => evidence.push({
       label: `${record.productName} — ${record.date.description || "data nieustalona"}`,
       status: record.status,
