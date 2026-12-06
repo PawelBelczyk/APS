@@ -218,12 +218,12 @@ if (varivaxCase) {
 const stamarilCase = otherPatients.find((patient) => patient.id === "patient-031");
 if (stamarilCase) {
   stamarilCase.qualificationAlgorithmId = "yellow-fever-adults";
-  stamarilCase.expectedOutcome = "consult";
+  stamarilCase.expectedOutcome = "need_more_information";
   stamarilCase.patientResponses = buildAlgorithmResponses("yellow-fever-adults", {
     "stamaril-adult-18-plus": { answer: "yes", response: "Mam 51 lat." },
     "stamaril-indication": { answer: "yes", response: "Wyjeżdżam do regionu, w którym występuje ryzyko żółtej gorączki." },
     "stamaril-site-verification": { answer: "yes", response: "Punkt ma potwierdzone uprawnienia i procedurę certyfikacji." },
-    "stamaril-egg-allergy": { answer: "yes", response: "Mam alergię na białko jaja; charakter reakcji wymaga wyjaśnienia." },
+    "stamaril-egg-allergy": { answer: "unknown", response: "Zgłaszam alergię na białko jaja, ale nie mam dokumentacji i nie znam dokładnego charakteru reakcji. Proszę zweryfikować, czy jest to potwierdzona nadwrażliwość na jaja lub białka kurze." },
   });
 }
 
