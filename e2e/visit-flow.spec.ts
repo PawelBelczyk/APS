@@ -20,7 +20,6 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
 
   const continueToDecision = page.getByRole("button", { name: /Przejdź do decyzji/ });
   await expect(continueToDecision).toBeVisible();
-  if (beforeDecision) await beforeDecision();
   await continueToDecision.click();
 
   await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
@@ -50,6 +49,7 @@ async function completeAlgorithmInterview(page, beforeDecision) {
   }
   const continueToDecision = page.getByRole("button", { name: /Przejdź do decyzji/ });
   await expect(continueToDecision).toBeVisible();
+  if (beforeDecision) await beforeDecision();
   await continueToDecision.click();
   await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
 }
