@@ -70,7 +70,7 @@ const allergyQuestions: Record<string, string[]> = {
   "influenza-adults": ["egg-allergy-flu"],
   "tick-borne-encephalitis": ["tbe-encepur-egg-allergy", "tbe-fsme-egg-allergy", "tbe-severe-egg-allergy"],
   "priorix-mmr": ["egg-allergy", "neomycin"],
-  "yellow-fever": ["stamaril-egg-allergy"],
+  "yellow-fever-adults": ["stamaril-egg-allergy"],
 };
 
 function mapAgeAnswers(patient: PatientCase, algorithmId: string): Record<string, ScreeningAnswer> {
