@@ -25,6 +25,14 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
   if (/pregnancy|pregnant|gestational/.test(id) && facts.pregnancyWeek) add(`Ciąża: ${facts.pregnancyWeek.value}. tydzień`, facts.pregnancyWeek);
   if (/breastfeeding|lactation/.test(id) && facts.breastfeeding) {
     add(facts.breastfeeding.value ? "Karmienie piersią: tak" : "Karmienie piersią: nie", facts.breastfeeding);
+    if (/priorix-breastfeeding-risk/.test(id) && facts.breastfedChildImmunodeficiency) {
+      add(
+        facts.breastfedChildImmunodeficiency.value
+          ? "U karmionego dziecka zgłoszono niedobór odporności"
+          : "U karmionego dziecka nie zgłoszono niedoboru odporności",
+        facts.breastfedChildImmunodeficiency,
+      );
+    }
   }
   if (/family-immunodeficiency/.test(id) && facts.familyImmunodeficiencyHistory) {
     const history = facts.familyImmunodeficiencyHistory;
