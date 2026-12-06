@@ -7,7 +7,7 @@ import {
   type ScreeningAnswer,
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
-import type { PatientFacts } from "../data/cases/patientFacts";
+import type { PatientFacts, PatientBloodProductKind } from "../data/cases/patientFacts";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 import { getInterviewHistoryEntries } from "./interview/interviewHistory";
 import { getPatientFactEvidence } from "../data/cases/patientFactEvidence";
@@ -29,6 +29,9 @@ type Props = {
     | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
     | { kind: "pregnancy"; week: number }
     | { kind: "illness"; description: string }
+    | { kind: "breastfeeding"; value: boolean }
+    | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean }
+    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; date: string; precision: "exact" | "approximate" }
   ) => void;
 };
 
@@ -39,7 +42,7 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [vaccineDate, setVaccineDate] = useState("");
   const [vaccineDatePrecision, setVaccineDatePrecision] = useState<"exact" | "approximate">("approximate");
   const [vaccinationSaved, setVaccinationSaved] = useState(false);
-  const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness">("condition");
+  const [factKind, setFactKind] = useState<"condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product">("condition");
   const [conditionCode, setConditionCode] = useState("diabetes");
   const [allergen, setAllergen] = useState("");
   const [allergyReaction, setAllergyReaction] = useState("");
@@ -48,8 +51,15 @@ function QualificationInterview({ algorithm, patient, answers, onAnswer, evaluat
   const [medicationPurpose, setMedicationPurpose] = useState("");
   const [pregnancyWeek, setPregnancyWeek] = useState("28");
   const [illnessDescription, setIllnessDescription] = useState("");
+  const [breastfeedingValue, setBreastfeedingValue] = useState("yes");
+  const [familyHistoryReported, setFamilyHistoryReported] = useState(true);
+  const [familyImmuneFunctionConfirmed, setFamilyImmuneFunctionConfirmed] = useState(false);
+  const [bloodProductKind, setBloodProductKind] = useState<PatientBloodProductKind>("immunoglobulin");
+  const [bloodProductName, setBloodProductName] = useState("");
+  const [bloodProductDate, setBloodProductDate] = useState("");
+  const [bloodProductDatePrecision, setBloodProductDatePrecision] = useState<"exact" | "approximate">("exact");
   const [factSaved, setFactSaved] = useState(false);
-  const [editingFact, setEditingFact] = useState<{ kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness"; index: number } | null>(null);
+  const [editingFact, setEditingFact] = useState<{ kind: "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product"; index: number } | null>(null);
 
   const visibleQuestions = getVisibleAlgorithmQuestions(algorithm, answers);
   const requiredQuestions = visibleQuestions.filter((question) => question.required !== false);
