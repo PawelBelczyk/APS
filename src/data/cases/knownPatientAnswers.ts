@@ -446,6 +446,17 @@ function mapVaccinationAnswers(
     "shingrix": ["shingles", "herpes-zoster", "półpasiec", "polpasiec"],
     "abrysvo": ["rsv", "abrysvo"],
     "varicella-varivax-adults": ["varivax", "varicella", "ospa wietrzna"],
+    "hepatitis-a-adults": ["havrix", "avaxim", "hepatitis-a", "wzw a"],
+    "hepatitis-a-avaxim-160-adults": ["avaxim", "havrix", "hepatitis-a", "wzw a"],
+    "hepatitis-b-adults": ["engerix", "fendrix", "hepatitis-b", "wzw b", "hbv"],
+    "hepatitis-b-fendrix-renal-adults": ["fendrix", "engerix", "hepatitis-b", "wzw b", "hbv"],
+    "twinrix-adult": ["twinrix", "havrix", "avaxim", "engerix", "fendrix", "hepatitis-a", "hepatitis-b", "wzw a", "wzw b"],
+    "typhoid-adults": ["typhim", "vivotif", "typhoid", "dur brzuszny"],
+    "typhoid-vivotif-adults": ["vivotif", "typhim", "typhoid", "dur brzuszny"],
+    "polio-dultavax-adults": ["dultavax", "td-ipv", "polio", "ipv", "opv"],
+    "polio-imovax-adults": ["imovax", "dultavax", "polio", "ipv", "opv"],
+    "td-adult-booster": ["clodivac", "td", "tdap", "dultavax", "boostrix", "adacel", "tetanus", "diphtheria", "błonica", "tężec"],
+    "yellow-fever-adults": ["stamaril", "yellow-fever", "yellow fever", "żółta gorączka"],
     "arexvy": ["rsv", "arexvy"],
     "tick-borne-encephalitis": ["kzm", "tick-borne-encephalitis", "encephalitis"],
     "priorix-mmr": ["mmr", "priorix"],
@@ -602,6 +613,25 @@ function mapVaccinationAnswers(
     if (documented.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "yes");
     else if (relevant.length > 0) setAnswer(answers, algorithmId, "varivax-prior-doses", "unknown");
     else if (completeDocumentedHistory) setAnswer(answers, algorithmId, "varivax-prior-doses", "no");
+  }
+  const priorDoseQuestionByAlgorithm: Record<string, string> = {
+    "hepatitis-a-adults": "havrix-prior-doses",
+    "hepatitis-a-avaxim-160-adults": "avaxim-prior-doses",
+    "hepatitis-b-adults": "engerix-dose-history",
+    "hepatitis-b-fendrix-renal-adults": "fendrix-prior-doses",
+    "twinrix-adult": "twinrix-prior-vaccine",
+    "typhoid-adults": "typhim-prior-dose",
+    "typhoid-vivotif-adults": "vivotif-prior-dose",
+    "polio-dultavax-adults": "dultavax-dose-history",
+    "polio-imovax-adults": "imovax-dose-history",
+    "td-adult-booster": "clodivac-dose-history",
+    "yellow-fever-adults": "stamaril-prior-dose",
+  };
+  const priorDoseQuestion = priorDoseQuestionByAlgorithm[algorithmId];
+  if (priorDoseQuestion) {
+    if (documented.length > 0) setAnswer(answers, algorithmId, priorDoseQuestion, "yes");
+    else if (relevant.length > 0) setAnswer(answers, algorithmId, priorDoseQuestion, "unknown");
+    else if (completeDocumentedHistory) setAnswer(answers, algorithmId, priorDoseQuestion, "no");
   }
   if ((algorithmId === "abrysvo" || algorithmId === "arexvy") && documented.length > 0) setAnswer(answers, algorithmId, "previous-dose", "yes");
 
