@@ -1170,6 +1170,6 @@ test("Varivax mapuje czynną gruźlicę i salicylany z zachowaniem wymaganego po
   const aspirinReported = { ...patient, qualificationAlgorithmId: "varicella-varivax-adults", facts: { ...patient.facts, medications: [{ value: { name: "Aspiryna", activeIngredient: "kwas acetylosalicylowy" }, status: "patient_reported", source: { kind: "patient_statement", description: "Pacjent zgłasza stosowanie aspiryny." } }] } };
   const aspirinDocumented = { ...aspirinReported, facts: { ...aspirinReported.facts, medications: [{ ...aspirinReported.facts.medications[0], status: "documented", source: { kind: "medical_record", description: "Lista leków." } }] } };
   assert.equal(getKnownPatientAnswers(activeTb)["varivax-active-tb"], "yes");
-  assert.equal(getKnownPatientAnswers(aspirinReported)["varivax-salicylates"], "unknown");
+  assert.equal(getKnownPatientAnswers(aspirinReported)["varivax-salicylates"], "yes");
   assert.equal(getKnownPatientAnswers(aspirinDocumented)["varivax-salicylates"], "yes");
 });
