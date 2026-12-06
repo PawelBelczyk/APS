@@ -43,11 +43,17 @@ export function getPatientFactEvidence(questionId: string, patient: PatientCase)
         status: record.status,
         source: record.source.description,
       }));
+    } else if (history?.completeness === "complete") {
+      evidence.push({
+        label: "Brak produktów krwiopochodnych w kompletnej, sprawdzonej historii",
+        status: "documented",
+        source: "Historia została sprawdzona; brak wpisów dotyczy wyłącznie zadeklarowanego zakresu dokumentacji.",
+      });
     } else {
       evidence.push({
         label: `Historia produktów krwiopochodnych: ${history?.completeness ?? "nieustalona"}`,
         status: "unknown",
-        source: "Brak wpisu nie potwierdza, że pacjent nie otrzymał produktu krwiopochodnego.",
+        source: "Brak wpisu w niepełnej lub nieustalonej historii nie potwierdza, że pacjent nie otrzymał produktu krwiopochodnego.",
       });
     }
   }
