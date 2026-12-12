@@ -1,14 +1,12 @@
 import { useState } from "react";
 import { patients } from "./data/patients";
 import QualificationInterview from "./components/QualificationInterview";
-import { getInterviewResponseText } from "./components/interview/interviewHistory";
 import TrainingHome from "./components/TrainingHome";
 import { VisitDecisionStage, VisitOutcomeStage } from "./components/visit/VisitStages";
 import { VisitConversationStage } from "./components/visit/VisitConversationStage";
 import { ResourcePanel } from "./components/ResourcePanel";
-import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
-import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
-import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
+import type { PatientFacts } from "./data/cases/patientFacts";
+import { usePatientProfileActions } from "./features/patient-profile/usePatientProfileActions";
 import { useVisit } from "./features/visit/useVisit";
 
 export default function App() {
@@ -25,6 +23,13 @@ export default function App() {
     decide, reset,
     selectPatient, recordAnswer,
   } = visit;
+  const profileActions = usePatientProfileActions({
+    patient,
+    patientFactsOverrides,
+    setPatientFactsOverrides,
+    setAlgorithmAnswers,
+    recordAnswer,
+  });
 
   return <main className="game-shell">
     <header className="game-topbar">
@@ -58,66 +63,7 @@ export default function App() {
           key={`${activeAlgorithm.id}-${patient.id}`}
           algorithm={activeAlgorithm}
           patient={patient}
-          onRecordVaccination={(record) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const updatedFacts = addPatientReportedVaccination(currentFacts, record);
-            const updatedPatient = { ...patient, facts: updatedFacts };
-            setPatientFactsOverrides((current) => ({
-              ...current,
-              [patient.id]: updatedFacts,
-            }));
-            // Zapis faktu od razu aktualizuje odpowiedzi silnika. Deklaracja pacjenta
-            // uzupełnia znany produkt, ale nie potwierdza kompletności dokumentacji.
-            setAlgorithmAnswers((current) => ({
-              ...current,
-              ...getKnownPatientAnswers(updatedPatient),
-            }));
-          }}
-          onUpdatePatientFacts={(updatedFacts) => {
-            const withoutStaleAnswers = { ...updatedFacts, interviewAnswers: [] };
-            const mappedAnswers = getKnownPatientAnswers({ ...patient, facts: withoutStaleAnswers });
-            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
-            const updatedPatient = { ...patient, facts: cleanedFacts };
-            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
-            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
-          }}
-          onRecordPatientFact={(fact) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const updatedFacts = addPatientReportedFact(currentFacts, fact);
-
-            // Nowe fakty strukturalne zastępują starsze odpowiedzi z rozmowy
-            // tylko dla pytań, które mapper potrafi na ich podstawie uzupełnić.
-            const patientWithoutInterviewOverrides = { ...patient, facts: { ...updatedFacts, interviewAnswers: [] } };
-            const mappedAnswers = getKnownPatientAnswers(patientWithoutInterviewOverrides);
-            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
-            const updatedPatient = { ...patient, facts: cleanedFacts };
-            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
-            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
-          }}
-          answers={algorithmAnswers}
-          onAnswer={(questionId, answer, clearIds) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const response = getInterviewResponseText(answer, patient.patientResponses?.[questionId]);
-            const retainedInterviewAnswers = (currentFacts.interviewAnswers ?? [])
-              .filter((fact) => fact.questionId !== questionId && !clearIds.includes(fact.questionId));
-            const updatedFacts: PatientFacts = {
-              ...currentFacts,
-              interviewAnswers: [
-                ...retainedInterviewAnswers,
-                {
-                  questionId,
-                  answer,
-                  response,
-                  status: "patient_reported",
-                  source: {
-                    kind: "patient_statement",
-                    description: "Odpowiedź pacjenta zapisana podczas rozmowy w symulacji.",
-                  },
-                },
-              ],
-            };
-            recordAnswer(questionId, answer, clearIds, updatedFacts);
-          }}
+          {...profileActions}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
           onContinue={() => setPhase("decision")}
