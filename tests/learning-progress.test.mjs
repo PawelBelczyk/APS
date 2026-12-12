@@ -11,6 +11,7 @@ import {
   createEmptyLearningTrackProgress,
   parseLearningTrackProgress,
   recordLearningTrackAnswer,
+  setLearningLessonCompleted,
   summarizeLearningTrackProgress,
 } from "../src/features/progress/learningTrackProgress.ts";
 
@@ -81,13 +82,26 @@ test("review queue contains only attempted scenarios below the accuracy threshol
 });
 
 
-test("learning track progress safely parses and ignores invalid browser data", () => {
+test("learning track progress safely parses and migrates version 1 browser data", () => {
   assert.deepEqual(parseLearningTrackProgress(null), createEmptyLearningTrackProgress());
   assert.deepEqual(parseLearningTrackProgress("{broken"), createEmptyLearningTrackProgress());
   assert.deepEqual(
-    parseLearningTrackProgress(JSON.stringify({ version: 2, tracks: {} })),
+    parseLearningTrackProgress(JSON.stringify({ version: 3, tracks: {} })),
     createEmptyLearningTrackProgress(),
   );
+  const migrated = parseLearningTrackProgress(JSON.stringify({
+    version: 1,
+    tracks: {
+      "patient-interview": {
+        attempts: 2,
+        correctAnswers: 1,
+        lastAttemptAt: "2026-12-12T12:00:00.000Z",
+      },
+    },
+  }));
+  assert.equal(migrated.version, 2);
+  assert.deepEqual(migrated.completedLessons, {});
+  assert.equal(migrated.tracks["patient-interview"].attempts, 2);
 });
 
 test("learning track progress records quiz answers and aggregates results", () => {
@@ -120,4 +134,36 @@ test("learning track progress records quiz answers and aggregates results", () =
     totalAttempts: 3,
     correctAnswers: 2,
   });
+});
+
+
+test("lesson completion is idempotent, reversible, and isolated by learning track", () => {
+  const empty = createEmptyLearningTrackProgress();
+  const first = setLearningLessonCompleted(empty, "patient-interview", "patient-interview:0", true);
+  const duplicate = setLearningLessonCompleted(first, "patient-interview", "patient-interview:0", true);
+  const otherTrack = setLearningLessonCompleted(duplicate, "product-knowledge", "product-knowledge:0", true);
+  const undone = setLearningLessonCompleted(otherTrack, "patient-interview", "patient-interview:0", false);
+
+  assert.deepEqual(first.completedLessons["patient-interview"], ["patient-interview:0"]);
+  assert.deepEqual(duplicate.completedLessons["patient-interview"], ["patient-interview:0"]);
+  assert.deepEqual(undone.completedLessons["patient-interview"], []);
+  assert.deepEqual(undone.completedLessons["product-knowledge"], ["product-knowledge:0"]);
+});
+
+test("lesson completion survives serialization and ignores malformed lesson identifiers", () => {
+  const progress = setLearningLessonCompleted(
+    createEmptyLearningTrackProgress(),
+    "patient-interview",
+    "patient-interview:1",
+    true,
+  );
+  const parsed = parseLearningTrackProgress(JSON.stringify(progress));
+  assert.deepEqual(parsed.completedLessons, { "patient-interview": ["patient-interview:1"] });
+
+  const malformed = parseLearningTrackProgress(JSON.stringify({
+    version: 2,
+    tracks: {},
+    completedLessons: { broken: ["valid", null, 2, "valid", ""] },
+  }));
+  assert.deepEqual(malformed.completedLessons, { broken: ["valid"] });
 });
