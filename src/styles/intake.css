@@ -1,0 +1,48 @@
+/* Intake, privacy and questionnaire panels */
+.intake-panel{margin:22px 0 17px;border:1px solid #eee3d8;border-radius:13px;background:#fffdfb;overflow:hidden}
+.intake-heading{display:flex;align-items:center;gap:11px;padding:15px 17px;border-bottom:1px solid #f0e9e1;background:linear-gradient(100deg,#fff8f1,#fff)}
+.intake-icon{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#fff0e3;color:#c85c0c;font-size:20px}
+.intake-heading strong,.intake-heading small{display:block}.intake-heading strong{font:800 12px Manrope;color:#354239}.intake-heading small{font-size:8px;letter-spacing:1px;color:#a18f7e;margin-top:3px;font-weight:800}
+.intake-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:13px}
+.intake-check{position:relative;display:flex;align-items:flex-start;gap:9px;padding:12px 10px;border:1px solid #eee9e2;border-radius:10px;background:#fff;cursor:pointer;min-height:91px}
+.intake-check input{position:absolute;opacity:0;pointer-events:none}
+.intake-check.checked{border-color:#cfe3d3;background:#f5faf5}
+.intake-tick{width:22px;height:22px;display:grid;place-items:center;flex-shrink:0;border:1px solid #ddd8d0;border-radius:7px;color:#9a8d7e;font-size:9px;font-weight:800}
+.intake-check.checked .intake-tick{background:#287b55;border-color:#287b55;color:#fff}
+.intake-check>span:last-child{display:grid;gap:5px}.intake-check strong{font-size:10px;color:#455247}.intake-check small{font-size:9px;line-height:1.45;color:#879087}
+.privacy-note{margin:0 13px 10px;padding:12px 14px;border:1px solid #f0dfc9;background:#fff8ef;border-radius:9px}
+.privacy-note strong{font-size:10px;color:#965b2c}.privacy-note p{font-size:9px;line-height:1.55;color:#796f63;margin:5px 0}.privacy-note a{font-size:9px;color:#b85a17;text-decoration:none;font-weight:700}
+.consent-separation{display:flex;gap:9px;align-items:flex-start;padding:11px 14px;margin:0 13px 13px;border-radius:9px;background:#f3f7fa;border:1px solid #e1eaf0}
+.consent-separation>span{font-size:17px;color:#54758a}.consent-separation p{font-size:9px;line-height:1.55;color:#687b86;margin:0}.consent-separation strong{color:#405e70}
+.questionnaire-progress{display:grid;grid-template-columns:1fr auto;gap:7px 12px;margin:0 0 14px;align-items:center}
+.questionnaire-progress>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#9a8b7b}.questionnaire-progress>strong{font:800 11px Manrope;color:#c85c0c}
+.questionnaire-progress>div{grid-column:1/-1;height:5px;border-radius:9px;background:#f1e9e0;overflow:hidden}.questionnaire-progress i{display:block;height:100%;background:#e8751a;border-radius:9px;transition:width .25s}
+@media(max-width:680px){.intake-grid{grid-template-columns:1fr}.intake-check{min-height:0;padding:10px}.intake-heading{padding:12px}.privacy-note,.consent-separation{margin-left:10px;margin-right:10px}}
+
+
+/* Vaccine-specific questionnaire identity */
+.questionnaire-banner{display:grid;gap:4px;margin-top:12px;padding:11px 13px;border:1px solid #f0dfc9;border-left:3px solid #e8751a;border-radius:9px;background:#fffaf4}
+.questionnaire-banner span{font-size:8px;letter-spacing:1px;font-weight:800;color:#a66a3e}
+.questionnaire-banner strong{font:700 11px Manrope;color:#455247}
+.questionnaire-banner small{font-size:9px;line-height:1.45;color:#879087}
+
+
+/* Learning library based on mgr.farm materials */
+.learning-library{margin:18px 0 0}
+.learning-library-heading{padding:4px 2px 13px}
+.learning-library-heading h2{font:800 19px Manrope;letter-spacing:-.4px;margin:6px 0}
+.learning-library-heading p{font-size:11px;line-height:1.6;color:#7d8981;margin:0;max-width:720px}
+.learning-library-list{display:grid;gap:8px}
+.learning-module{background:#fff;border:1px solid #eee3d8;border-radius:11px;overflow:hidden}
+.learning-module summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;cursor:pointer;list-style:none;font-size:11px;font-weight:800;color:#455247}
+.learning-module summary::-webkit-details-marker{display:none}
+.learning-module summary b{font-size:17px;color:#e8751a;font-weight:500}
+.learning-module[open] summary{border-bottom:1px solid #f0ece7;background:#fffaf5}
+.learning-module-body{padding:13px 15px 15px}
+.learning-module-body>p{font-size:10px;line-height:1.6;color:#8a603e;margin:0 0 9px}
+.learning-module-body ul{margin:0 0 11px;padding-left:17px}
+.learning-module-body li{font-size:10px;line-height:1.6;color:#657168;margin:5px 0}
+.learning-module-body>a,.learning-further a{font-size:9px;line-height:1.5;color:#b85a17;text-decoration:none;font-weight:700}
+.learning-further{display:grid;gap:7px;margin-top:10px;padding:13px 15px;background:#fff;border:1px solid #eee3d8;border-radius:11px}
+.learning-further strong{font:800 10px Manrope;color:#59665d;margin-bottom:2px}
+@media(max-width:650px){.learning-library-heading h2{font-size:17px}.learning-module summary{padding:12px}.learning-module-body{padding:12px}}
