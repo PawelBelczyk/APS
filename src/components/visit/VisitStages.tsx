@@ -248,6 +248,17 @@ export function VisitOutcomeStage({
           <p className="learning-evidence-note">Dopasowanie reguły i wynik testu nie potwierdzają klinicznej poprawności algorytmu. Przed wykorzystaniem wiedzy w praktyce sprawdź aktualną ChPL i właściwe wytyczne.</p>
         </section>
       )}
+      {!activeAlgorithm && (
+        <section className="learning-case-rationale" aria-labelledby="learning-case-rationale-title">
+          <span className="summary-kicker">OMÓWIENIE PRZYPADKU</span>
+          <h3 id="learning-case-rationale-title">Dlaczego taki wynik?</h3>
+          <p>{patient.explanation}</p>
+          <div>
+            <strong>Wskazówka do praktyki</strong>
+            <span>Wskaż, które informacje z wywiadu wpłynęły na wybór postępowania, a które nadal wymagają potwierdzenia.</span>
+          </div>
+        </section>
+      )}
       <div className="learning-box">
         <strong>Najważniejsze wnioski</strong>
         <p className="learning-intro">Co warto zapamiętać z tej sytuacji:</p>
