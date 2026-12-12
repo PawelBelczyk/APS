@@ -20,7 +20,9 @@ export function VisitConversationStage({
   onTakeDecision,
 }: Props) {
   const question = patient.interviewQuestions[conversationIndex];
-  const progress = (asked.length / patient.interviewQuestions.length) * 100;
+  const progress = patient.interviewQuestions.length > 0
+    ? (asked.length / patient.interviewQuestions.length) * 100
+    : 0;
 
   return (
     <>
