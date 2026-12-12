@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Akademia APS",
+  "short_name": "Akademia APS",
+  "description": "Edukacyjna akademia szczepień dla farmaceutów.",
+  "lang": "pl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7f5",
+  "theme_color": "#f4f7f5",
+  "icons": [
+    {
+      "src": "/icons/aps.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
