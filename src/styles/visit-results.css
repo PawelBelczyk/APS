@@ -57,3 +57,16 @@
  .visit-summary-strip>div:last-child{grid-column:1/-1}
  .decision-overview{padding:15px 13px}
 }
+
+.learning-evidence{display:grid;gap:12px;margin:14px 0;padding:16px;border:1px solid #e6e9e3;border-radius:13px;background:#fbfcfa}
+.learning-evidence h3{margin:5px 0;color:#35463a;font:750 14px Manrope}
+.learning-evidence>div:first-child>p{margin:0;color:#758078;font-size:10px;line-height:1.6}
+.learning-evidence-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.learning-evidence-list li{display:grid;gap:5px;padding:11px;border:1px solid #e8ece6;border-radius:9px;background:#fff}
+.learning-evidence-list li strong{color:#405547;font-size:11px;line-height:1.55}
+.learning-evidence-list li span{color:#98623f;font-size:10px}
+.learning-evidence-list li small{color:#7b867d;font-size:9px;line-height:1.5}
+.learning-evidence-empty,.learning-evidence-note{margin:0;color:#7a8179;font-size:10px;line-height:1.6}
+.learning-evidence-unresolved{padding:11px;border-radius:9px;background:#fff5e9;color:#795b3b;font-size:10px}
+.learning-evidence-unresolved ul{display:grid;gap:4px;margin:7px 0 0;padding-left:17px;line-height:1.5}
+.learning-evidence-note{padding-top:9px;border-top:1px solid #e8ece6}
