@@ -15,8 +15,6 @@ type RecordPatientFact = (
     | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" }
 ) => void;
 
-type FactKind = "condition" | "allergy" | "medication" | "pregnancy" | "illness" | "breastfeeding" | "family-immunodeficiency" | "blood-product" | "blood-product-history-status";
-
 type Props = {
   patient: PatientCase;
   onUpdatePatientFacts: (facts: PatientFacts) => void;
