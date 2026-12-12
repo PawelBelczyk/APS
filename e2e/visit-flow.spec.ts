@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Przećwicz wizytę/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Ucz się\. Ćwicz\. Rozumiej decyzje\./ })).toBeVisible();
 
   await page.locator("#training-patient").selectOption("patient-001");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
