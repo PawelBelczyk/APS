@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { patients } from "../src/data/patients.ts";
+import { learningTracks } from "../src/data/learningCurriculum.ts";
 
 test("training scenarios have unique identifiers and a consistent metadata contract", () => {
   const ids = patients.map((scenario) => scenario.id);
@@ -13,5 +14,30 @@ test("training scenarios have unique identifiers and a consistent metadata contr
     assert.deepEqual(scenario.scenario.learningObjectives, scenario.learningPoints);
     assert.ok(scenario.scenario.tags.length > 0);
     assert.ok(scenario.scenario.tags.every((tag) => tag.trim().length > 0));
+  }
+});
+
+test("each learning track contains complete lessons and a valid knowledge check", () => {
+  assert.ok(learningTracks.length >= 6, "core path must cover six competencies");
+  const trackIds = learningTracks.map((track) => track.id);
+  assert.equal(new Set(trackIds).size, trackIds.length, "track IDs must be unique");
+
+  for (const track of learningTracks) {
+    assert.ok(track.title.trim().length > 0);
+    assert.ok(track.purpose.trim().length > 0);
+    assert.ok(track.objectives.length >= 3);
+    assert.ok(track.lessons.length >= 2, "each track needs at least two lessons");
+    assert.ok(track.lessons.every((lesson) => lesson.title.trim().length > 0));
+    assert.ok(track.lessons.every((lesson) => lesson.explanation.trim().length >= 100));
+    assert.ok(track.lessons.every((lesson) => lesson.keyPoints.length >= 2));
+
+    const check = track.knowledgeCheck;
+    assert.ok(check.question.trim().length > 0);
+    assert.ok(check.options.length >= 3);
+    assert.ok(Number.isInteger(check.correctOption));
+    assert.ok(check.correctOption >= 0 && check.correctOption < check.options.length);
+    assert.ok(check.explanation.trim().length >= 40);
+    assert.ok(track.practice.trim().length > 0);
+    assert.ok(track.evidenceBoundary.trim().length > 0);
   }
 });

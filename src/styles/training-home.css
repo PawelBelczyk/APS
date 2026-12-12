@@ -38,3 +38,30 @@
 .training-review-card li button{border:0;background:transparent;color:#9a552f;font-size:10px;font-weight:800;cursor:pointer}
 .training-review-card>small{color:#8a8176;font-size:9px;line-height:1.5}
 @media(max-width:600px){.training-review-card{padding:14px}.training-review-card li{grid-template-columns:minmax(0,1fr) auto}.training-review-card li button{grid-column:1/-1;justify-self:start}}
+
+
+/* Academy learning modules */
+.training-curriculum-details{margin-top:10px}
+.training-curriculum-details>summary{display:flex;align-items:center;gap:7px;padding:8px 10px;border:1px solid #f0dfd2;border-radius:8px;background:#fff8f2;color:#99542f;font-size:10px;font-weight:800;cursor:pointer;list-style-position:inside}
+.training-curriculum-details[open]>summary{border-color:#e9cbb6;background:#fff3e9}
+.training-module-content{display:grid;gap:13px;padding:12px 1px 2px}
+.training-module-content h4{margin:0 0 7px;color:#394a3e;font:750 11px Manrope;line-height:1.5}
+.training-module-content>div:first-child ul{display:grid;gap:5px;margin:0;padding-left:17px;color:#657166;font-size:10px;line-height:1.6}
+.training-lesson{display:grid;gap:7px;padding:12px;border:1px solid #e9eee8;border-radius:10px;background:#fff}
+.training-lesson>.training-kicker,.training-knowledge-check>.training-kicker{color:#a65d36;font-size:8px;letter-spacing:.08em}
+.training-lesson>p{margin:0;color:#657166;font-size:10px;line-height:1.7}
+.training-lesson ul{margin:0!important}
+.training-knowledge-check{display:grid;gap:9px;padding:13px;border:1px solid #e9e2d7;border-radius:10px;background:#faf9f5}
+.training-knowledge-check h4{margin:0}
+.training-knowledge-options{display:grid;gap:7px;margin:0;padding:0;border:0}
+.training-knowledge-option{display:grid;grid-template-columns:15px minmax(0,1fr);align-items:start;gap:8px;padding:8px;border:1px solid #e8e9e3;border-radius:8px;background:#fff;color:#5c685f;font-size:10px;line-height:1.55;cursor:pointer}
+.training-knowledge-option:has(input:checked){border-color:#d6a17f;background:#fff8f2}
+.training-knowledge-option input{margin:2px 0 0;accent-color:#b85a2c}
+.training-knowledge-check>ol{display:grid;gap:6px;margin:0;padding-left:19px;color:#657166;font-size:10px;line-height:1.55}
+.training-knowledge-check>button{justify-self:start;min-height:34px;padding:8px 13px;border:0;border-radius:8px;background:#bd6338;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.training-knowledge-check>button:disabled{background:#d9d9d2;color:#777d76;cursor:not-allowed}
+.training-knowledge-feedback{padding:10px;border:1px solid #dfe9df;border-radius:8px;background:#f5faf4;color:#506553;font-size:10px;line-height:1.6}
+.training-knowledge-feedback p{margin:6px 0 0;color:#617064;font-size:10px;line-height:1.6}
+.training-module-content>p{margin:0!important;font-size:10px!important;line-height:1.6}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:600px){.training-module-content{gap:10px}.training-lesson,.training-knowledge-check{padding:10px}}
