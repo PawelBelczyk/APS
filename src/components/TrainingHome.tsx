@@ -1,3 +1,4 @@
+import { useState } from "react";
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
 import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
@@ -12,6 +13,8 @@ type Props = {
 };
 
 export default function TrainingHome({ patients, selectedPatientId, learningProgress, onSelectPatient, onStart }: Props) {
+  const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<string, number>>({});
+  const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
   const selectedProgress = patient ? learningProgress.scenarios[patient.id] : undefined;
@@ -63,12 +66,39 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
                     <div className="training-knowledge-check">
                       <span className="training-kicker">SPRAWDŹ WIEDZĘ</span>
                       <h4>{track.knowledgeCheck.question}</h4>
-                      <ol>{track.knowledgeCheck.options.map((option) => <li key={option}>{option}</li>)}</ol>
-                      <details>
-                        <summary>Pokaż odpowiedź i omówienie</summary>
-                        <p><strong>Prawidłowa odpowiedź:</strong> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
-                        <p>{track.knowledgeCheck.explanation}</p>
-                      </details>
+                      <fieldset className="training-knowledge-options">
+                        <legend className="visually-hidden">Wybierz odpowiedź</legend>
+                        {track.knowledgeCheck.options.map((option, optionIndex) => (
+                          <label key={option} className="training-knowledge-option">
+                            <input
+                              type="radio"
+                              name={`knowledge-${track.id}`}
+                              value={optionIndex}
+                              checked={knowledgeAnswers[track.id] === optionIndex}
+                              onChange={() => {
+                                setKnowledgeAnswers((current) => ({ ...current, [track.id]: optionIndex }));
+                                setCheckedTracks((current) => ({ ...current, [track.id]: false }));
+                              }}
+                            />
+                            <span>{option}</span>
+                          </label>
+                        ))}
+                      </fieldset>
+                      <button
+                        className="game-primary"
+                        type="button"
+                        disabled={knowledgeAnswers[track.id] === undefined}
+                        onClick={() => setCheckedTracks((current) => ({ ...current, [track.id]: true }))}
+                      >
+                        Sprawdź odpowiedź
+                      </button>
+                      {checkedTracks[track.id] && (
+                        <div className="training-knowledge-feedback" role="status" aria-live="polite">
+                          <strong>{knowledgeAnswers[track.id] === track.knowledgeCheck.correctOption ? "Dobra odpowiedź." : "Wróć do wyjaśnienia."}</strong>
+                          <p><strong>Prawidłowa odpowiedź:</strong> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
+                          <p>{track.knowledgeCheck.explanation}</p>
+                        </div>
+                      )}
                     </div>
                     <p><strong>Ćwiczenie:</strong> {track.practice}</p>
                     <p className="training-curriculum-boundary"><strong>Granica zastosowania:</strong> {track.evidenceBoundary}</p>
