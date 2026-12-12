@@ -1,8 +1,25 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
 import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
+import {
+  createEmptyLearningTrackProgress,
+  LEARNING_TRACK_PROGRESS_STORAGE_KEY,
+  parseLearningTrackProgress,
+  recordLearningTrackAnswer,
+  summarizeLearningTrackProgress,
+} from "../features/progress/learningTrackProgress";
+
+function readLearningTrackProgress() {
+  if (typeof window === "undefined") return createEmptyLearningTrackProgress();
+
+  try {
+    return parseLearningTrackProgress(window.localStorage.getItem(LEARNING_TRACK_PROGRESS_STORAGE_KEY));
+  } catch {
+    return createEmptyLearningTrackProgress();
+  }
+}
 
 type Props = {
   patients: PatientCase[];
@@ -15,11 +32,21 @@ type Props = {
 export default function TrainingHome({ patients, selectedPatientId, learningProgress, onSelectPatient, onStart }: Props) {
   const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<string, number>>({});
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
+  const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
+  const trackProgressSummary = summarizeLearningTrackProgress(trackProgress);
   const selectedProgress = patient ? learningProgress.scenarios[patient.id] : undefined;
   const reviewScenarioIds = getScenariosForReview(learningProgress, patients.map((item) => item.id));
   const reviewPatients = patients.filter((item) => reviewScenarioIds.includes(item.id));
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LEARNING_TRACK_PROGRESS_STORAGE_KEY, JSON.stringify(trackProgress));
+    } catch {
+      // The learning experience remains usable when browser storage is unavailable.
+    }
+  }, [trackProgress]);
 
   return (
     <section className="training-home">
@@ -41,6 +68,12 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           <h2 id="training-curriculum-title">Najpierw zrozum podstawy</h2>
           <p>Każdy moduł zawiera krótkie lekcje, praktyczne wskazówki i pytanie kontrolne z wyjaśnieniem.</p>
         </div>
+        {trackProgressSummary.totalAttempts > 0 && (
+          <p className="training-track-overview" aria-live="polite">
+            Quizy: {trackProgressSummary.attemptedTracks} / {learningTracks.length} modułów ·
+            {" "}{trackProgressSummary.correctAnswers} / {trackProgressSummary.totalAttempts} poprawnych odpowiedzi
+          </p>
+        )}
         <div className="training-curriculum-grid">
           {learningTracks.map((track, index) => (
             <article className="training-curriculum-item" key={track.id}>
@@ -48,6 +81,11 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
               <div>
                 <h3>{track.title}</h3>
                 <p>{track.purpose}</p>
+                {trackProgress.tracks[track.id] && (
+                  <p className="training-track-progress">
+                    Quiz: {trackProgress.tracks[track.id].correctAnswers} / {trackProgress.tracks[track.id].attempts} poprawnych
+                  </p>
+                )}
                 <details className="training-curriculum-details">
                   <summary>Otwórz moduł · {track.lessons.length} lekcje</summary>
                   <div className="training-module-content">
@@ -88,7 +126,11 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
                         className="game-primary"
                         type="button"
                         disabled={knowledgeAnswers[track.id] === undefined}
-                        onClick={() => setCheckedTracks((current) => ({ ...current, [track.id]: true }))}
+                        onClick={() => {
+                          const correct = knowledgeAnswers[track.id] === track.knowledgeCheck.correctOption;
+                          setTrackProgress((current) => recordLearningTrackAnswer(current, track.id, correct));
+                          setCheckedTracks((current) => ({ ...current, [track.id]: true }));
+                        }}
                       >
                         Sprawdź odpowiedź
                       </button>
