@@ -82,7 +82,13 @@ test("każda para współwystępujących reguł zachowuje oba ustalenia i ten sa
         const matchedOutcomes = algorithm.rules
           .filter((rule) => forward.matchedRuleIds.includes(rule.id))
           .map((rule) => rule.outcome);
-        const expectedOutcome = outcomePriority.find((outcome) => matchedOutcomes.includes(outcome));
+        const highestMatchedOutcome = outcomePriority.find((outcome) => matchedOutcomes.includes(outcome));
+        // Niekompletny wywiad blokuje przejście do pełnej oceny, ale nie może
+        // usuwać już rozpoznanych ustaleń z matchedRuleIds.
+        const expectedOutcome = forward.unansweredRequiredQuestions.length > 0
+          && highestMatchedOutcome === "proceed_to_full_assessment"
+          ? "verify_eligibility"
+          : highestMatchedOutcome;
 
         assert.equal(
           forward.outcome,
