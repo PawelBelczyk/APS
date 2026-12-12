@@ -14,7 +14,7 @@ type Props = {
 export default function TrainingHome({ patients, selectedPatientId, learningProgress, onSelectPatient, onStart }: Props) {
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
-  const selectedProgress = learningProgress.scenarios[patient.id];
+  const selectedProgress = patient ? learningProgress.scenarios[patient.id] : undefined;
   const reviewScenarioIds = getScenariosForReview(learningProgress, patients.map((item) => item.id));
   const reviewPatients = patients.filter((item) => reviewScenarioIds.includes(item.id));
 
@@ -22,9 +22,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
     <section className="training-home">
       <div className="training-home-heading">
         <div>
-          <span className="game-eyebrow">PRAKTYCZNA EDUKACJA FARMACEUTY</span>
-          <h1>Przećwicz wizytę. Zrozum decyzję. Zapamiętaj najważniejsze.</h1>
-          <p>Realistyczne przypadki z aptecznego punktu szczepień. Bez rozbudowanych formularzy i zbędnych ekranów — skup się na rozmowie z pacjentem i uzasadnieniu postępowania.</p>
+          <span className="game-eyebrow">AKADEMIA APS · PRAKTYCZNA EDUKACJA FARMACEUTY</span>
+          <h1>Ucz się. Ćwicz. Rozumiej decyzje.</h1>
+          <p>Rozwijaj kompetencje potrzebne w aptecznym punkcie szczepień. Zacznij od krótkich lekcji, a następnie sprawdź wiedzę w realistycznych przypadkach.</p>
         </div>
         <div className="training-time">
           <strong>10–15</strong>
@@ -32,38 +32,90 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </div>
       </div>
 
-      <div className="training-case-picker">
-        <div className="training-case-picker-heading">
-          <div>
-            <span className="training-kicker">WYBIERZ PRZYPADEK</span>
-            <h2>Od którego pacjenta zaczynamy?</h2>
-          </div>
-          <span className="training-case-count">{patients.length} przypadków</span>
+      <section className="training-curriculum" aria-labelledby="training-curriculum-title">
+        <div className="training-method-heading">
+          <span className="training-kicker">ŚCIEŻKA NAUKI</span>
+          <h2 id="training-curriculum-title">Najpierw zrozum podstawy</h2>
+          <p>Każdy moduł zawiera krótkie lekcje, praktyczne wskazówki i pytanie kontrolne z wyjaśnieniem.</p>
         </div>
-        <label className="training-select-label" htmlFor="training-patient">
-          Przypadek szkoleniowy
-          <select id="training-patient" value={selectedPatientId} onChange={(event) => onSelectPatient(event.target.value)}>
-            {patients.map((item, index) => (
-              <option key={item.id} value={item.id}>{index + 1}. {item.requestedVaccine} · {item.age} lat · {item.name}</option>
-            ))}
-          </select>
-        </label>
+        <div className="training-curriculum-grid">
+          {learningTracks.map((track, index) => (
+            <article className="training-curriculum-item" key={track.id}>
+              <span className="training-curriculum-number">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{track.title}</h3>
+                <p>{track.purpose}</p>
+                <details className="training-curriculum-details">
+                  <summary>Otwórz moduł · {track.lessons.length} lekcje</summary>
+                  <div className="training-module-content">
+                    <div>
+                      <h4>Czego się nauczysz</h4>
+                      <ul>{track.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
+                    </div>
+                    {track.lessons.map((lesson, lessonIndex) => (
+                      <article className="training-lesson" key={lesson.title}>
+                        <span className="training-kicker">LEKCJA {lessonIndex + 1}</span>
+                        <h4>{lesson.title}</h4>
+                        <p>{lesson.explanation}</p>
+                        <ul>{lesson.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+                      </article>
+                    ))}
+                    <div className="training-knowledge-check">
+                      <span className="training-kicker">SPRAWDŹ WIEDZĘ</span>
+                      <h4>{track.knowledgeCheck.question}</h4>
+                      <ol>{track.knowledgeCheck.options.map((option) => <li key={option}>{option}</li>)}</ol>
+                      <details>
+                        <summary>Pokaż odpowiedź i omówienie</summary>
+                        <p><strong>Prawidłowa odpowiedź:</strong> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
+                        <p>{track.knowledgeCheck.explanation}</p>
+                      </details>
+                    </div>
+                    <p><strong>Ćwiczenie:</strong> {track.practice}</p>
+                    <p className="training-curriculum-boundary"><strong>Granica zastosowania:</strong> {track.evidenceBoundary}</p>
+                  </div>
+                </details>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
-        <article className="training-patient-preview">
-          <div className="training-patient-avatar" aria-hidden="true">{patient.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>
-          <div className="training-patient-copy">
-            <span className="training-kicker">PACJENT</span>
-            <h3>{patient.name}, {patient.age} lat</h3>
-            <p className="training-vaccine-label">{patient.requestedVaccine}</p>
-            <p className="training-patient-intro">„{patient.publicIntroduction}”</p>
-            {selectedProgress && <p className="training-patient-progress">Twoje próby: {selectedProgress.attempts} · poprawne decyzje: {selectedProgress.correctDecisions} · najlepszy wynik: {selectedProgress.bestScore} pkt</p>}
+      {patients.length > 0 && (
+        <section className="training-case-picker">
+          <div className="training-case-picker-heading">
+            <div>
+              <span className="training-kicker">NASTĘPNY KROK · PRAKTYKA</span>
+              <h2>Sprawdź wiedzę w przypadku klinicznym</h2>
+            </div>
+            <span className="training-case-count">{patients.length} przypadków</span>
           </div>
-        </article>
+          <label className="training-select-label" htmlFor="training-patient">
+            Przypadek szkoleniowy
+            <select id="training-patient" value={patient?.id ?? ""} onChange={(event) => onSelectPatient(event.target.value)}>
+              {patients.map((item, index) => (
+                <option key={item.id} value={item.id}>{index + 1}. {item.requestedVaccine} · {item.age} lat · {item.name}</option>
+              ))}
+            </select>
+          </label>
 
-        <button className="game-primary training-start-button" type="button" onClick={() => onStart()}>
-          Rozpocznij trening <span>→</span>
-        </button>
-      </div>
+          {patient && (
+            <article className="training-patient-preview">
+              <div className="training-patient-avatar" aria-hidden="true">{patient.name.split(" ").map((part) => part[0]).join("").slice(0, 2)}</div>
+              <div className="training-patient-copy">
+                <span className="training-kicker">PACJENT</span>
+                <h3>{patient.name}, {patient.age} lat</h3>
+                <p className="training-vaccine-label">{patient.requestedVaccine}</p>
+                <p className="training-patient-intro">„{patient.publicIntroduction}”</p>
+                {selectedProgress && <p className="training-patient-progress">Twoje próby: {selectedProgress.attempts} · poprawne decyzje: {selectedProgress.correctDecisions} · najlepszy wynik: {selectedProgress.bestScore} pkt</p>}
+              </div>
+            </article>
+          )}
+
+          <button className="game-primary training-start-button" type="button" onClick={() => onStart()}>
+            Rozpocznij trening <span>→</span>
+          </button>
+        </section>
+      )}
 
       {reviewPatients.length > 0 && (
         <section className="training-review-card" aria-labelledby="training-review-title">
@@ -99,35 +151,10 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         <small>Dane są zapisywane lokalnie w tej przeglądarce. Nie są wysyłane na serwer.</small>
       </section>}
 
-      <section className="training-curriculum" aria-labelledby="training-curriculum-title">
-        <div className="training-method-heading">
-          <span className="training-kicker">PROGRAM EDUKACYJNY</span>
-          <h2 id="training-curriculum-title">Kompetencje, które rozwijasz</h2>
-          <p>Każdy moduł określa, czego masz się nauczyć i na co zwracać uwagę podczas ćwiczeń.</p>
-        </div>
-        <div className="training-curriculum-grid">
-          {learningTracks.map((track, index) => (
-            <article className="training-curriculum-item" key={track.id}>
-              <span className="training-curriculum-number">{String(index + 1).padStart(2, "0")}</span>
-              <div>
-                <h3>{track.title}</h3>
-                <p>{track.purpose}</p>
-                <details>
-                  <summary>Cele nauczania</summary>
-                  <ul>{track.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
-                  <p><strong>Ćwiczenie:</strong> {track.practice}</p>
-                  <p className="training-curriculum-boundary"><strong>Granica:</strong> {track.evidenceBoundary}</p>
-                </details>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>
-
       <div className="training-method">
         <div className="training-method-heading">
           <span className="training-kicker">JAK WYGLĄDA TRENING</span>
-          <h2>Jedna wizyta, cztery praktyczne kroki</h2>
+          <h2>Jedna symulacja, cztery praktyczne kroki</h2>
         </div>
         <ol className="training-steps">
           <li><span>01</span><div><strong>Rozmowa</strong><small>Poznaj pacjenta i ustal tylko informacje istotne dla przypadku.</small></div></li>
