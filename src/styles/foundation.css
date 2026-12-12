@@ -93,3 +93,29 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
 .disclaimer{font-size:9px;line-height:1.5;color:#9aa198;padding:14px 2px}
 @media(max-width:600px){.app-shell{padding:16px 12px 28px}.topbar{margin-bottom:24px}h1{font-size:23px}.main-card{padding:17px 14px}.step-tab{font-size:8px;gap:4px}.step-tab>span{width:18px;height:18px}.patient-status{font-size:7px;padding:5px 6px}.card-footer{align-items:flex-start;flex-direction:column}.primary-button{align-self:flex-end}.card-heading h2{font-size:18px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}
+
+
+/* Accessibility: visible keyboard focus, skip navigation and comfortable touch targets */
+.skip-to-content{
+  position:absolute;z-index:2000;top:8px;left:8px;
+  transform:translateY(-160%);padding:11px 14px;
+  border:2px solid #9a4e22;border-radius:8px;
+  background:#fff;color:#633414;font-size:14px;font-weight:800;
+}
+.skip-to-content:focus{transform:translateY(0);outline:3px solid #e8a56e;outline-offset:3px}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid #a94f1c;outline-offset:3px;
+  box-shadow:0 0 0 2px #fff;
+}
+:where(button,a,input,select,textarea){scroll-margin-block:16px}
+@media (pointer:coarse){
+  .resource-icon-button,.game-reset,.academy-review-toggle,.academy-review-next,
+  .training-lesson-complete,.academy-case-submit,.training-review-card li button{
+    min-height:44px;
+  }
+  .academy-case-option,.training-knowledge-option{min-height:44px;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){
+  html:focus-within{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}

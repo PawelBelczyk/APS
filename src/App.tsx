@@ -31,15 +31,16 @@ export default function App() {
     recordAnswer,
   });
 
-  return <main className="game-shell">
-    <header className="game-topbar">
+  return <main id="main-content" className="game-shell">
+    <a className="skip-to-content" href="#main-content">Przejdź do głównej treści</a>
+    <header className="game-topbar" aria-label="Nagłówek Akademii APS">
       <a className="game-brand" href="#" onClick={(event) => event.preventDefault()}><span className="game-brand-mark">+</span><span><strong>Akademia APS</strong><small>EDUKACJA I SYMULACJE SZCZEPIEŃ</small></span></a>
       <div className="game-top-actions">
         <button className="resource-icon-button" type="button" aria-label="Otwórz bazę wiedzy" title="Baza wiedzy" onClick={() => setResourcePanel("knowledge")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></button>
         <button className="resource-icon-button" type="button" aria-label="Otwórz materiały źródłowe" title="Materiały źródłowe" onClick={() => setResourcePanel("sources")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
         <span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
     </header>
-    {phase !== "welcome" && <div className="game-progress" role="progressbar" aria-label="Postęp wizyty" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress}><div style={{ width: progress + "%" }} /></div>}
+    {phase !== "welcome" && <div className="game-progress" role="progressbar" aria-label="Postęp wizyty" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}% ukończono`}><div style={{ width: progress + "%" }} /></div>}
     {phase === "welcome" && <TrainingHome
       patients={patients}
       selectedPatientId={selectedPatientId}
@@ -108,6 +109,6 @@ export default function App() {
     </section></>}
     <ResourcePanel panel={resourcePanel} activeAlgorithm={activeAlgorithm} onClose={() => setResourcePanel(null)} />
 
-    <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
+    <footer className="game-disclaimer" aria-label="Informacja o przeznaczeniu aplikacji">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
   </main>;
 }
