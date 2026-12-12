@@ -49,7 +49,14 @@ export default function App() {
         setSelectedPatientId(nextPatient.id);
         selectPatient(nextPatient);
       }}
-      onStart={() => setPhase("conversation")}
+      onStart={(patientId) => {
+        if (patientId) {
+          const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
+          setSelectedPatientId(nextPatient.id);
+          selectPatient(nextPatient);
+        }
+        setPhase("conversation");
+      }}
     />}
     {phase !== "welcome" && <><section className="game-patient-strip">
       <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
