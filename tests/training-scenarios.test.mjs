@@ -27,12 +27,16 @@ test("each learning track contains complete lessons and a valid knowledge check"
     assert.ok(track.purpose.trim().length > 0);
     assert.ok(track.objectives.length >= 3);
     assert.ok(track.lessons.length >= 2, `${track.id} must contain at least two lessons`);
-    assert.ok(track.lessons.every((lesson) =>
-      lesson.title.trim().length > 0
-      && lesson.explanation.trim().length >= 100
-      && lesson.keyPoints.length >= 2
-      && lesson.keyPoints.every((point) => point.trim().length > 0),
-    ), `${track.id} contains an incomplete lesson`);
+
+    const lessonsAreComplete = track.lessons.every((lesson) => {
+      return (
+        lesson.title.trim().length > 0
+        && lesson.explanation.trim().length >= 100
+        && lesson.keyPoints.length >= 2
+        && lesson.keyPoints.every((point) => point.trim().length > 0)
+      );
+    });
+    assert.ok(lessonsAreComplete, `${track.id} contains an incomplete lesson`);
 
     const check = track.knowledgeCheck;
     assert.ok(check.question.trim().length > 0);
