@@ -1,0 +1,18 @@
+/* Conversation stage */
+.pharmacy-conversation{display:grid;gap:14px}
+.conversation-counter{display:flex;justify-content:space-between;align-items:center;color:#9a8b7b;font-size:9px;font-weight:800;letter-spacing:.9px}
+.conversation-counter strong{color:#c85c0c;font:800 12px Manrope}
+.conversation-track{height:5px;border-radius:8px;background:#f1e9e0;overflow:hidden}
+.conversation-track i{display:block;height:100%;border-radius:8px;background:#e8751a;transition:width .2s}
+.pharmacist-prompt{margin-left:34px;padding:14px 16px;border:1px solid #dfe8e2;border-radius:13px 13px 13px 4px;background:#f5f8f6}
+.pharmacist-prompt>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#55715e}
+.pharmacist-prompt p{margin:6px 0 0;font-size:13px;line-height:1.6;color:#35443a;font-weight:650}
+.patient-reply{margin:0;background:#fff8f1;border-radius:13px 13px 4px 13px}
+.patient-reply p{font-size:13px}
+.conversation-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:4px}
+.conversation-hint{margin:0;color:#9a9187;font-size:10px;line-height:1.5}
+@media(max-width:600px){
+  .pharmacist-prompt{margin-left:12px}
+  .conversation-controls{align-items:stretch}
+  .conversation-controls button{flex:1}
+}
