@@ -64,6 +64,7 @@ export default function App() {
           algorithm={activeAlgorithm}
           patient={patient}
           {...profileActions}
+          answers={algorithmAnswers}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
           onContinue={() => setPhase("decision")}
