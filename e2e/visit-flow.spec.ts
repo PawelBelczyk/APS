@@ -29,7 +29,7 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
   await expect(page.getByText("WYNIK ĆWICZENIA")).toBeVisible();
   await page.getByRole("button", { name: /Rozpocznij ponownie/ }).click();
 
-  await expect(page.getByRole("heading", { name: /Przećwicz wizytę/ })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /Ucz się\. Ćwicz\. Rozumiej decyzje\./ })).toBeVisible();
   await expect(page.getByText("★ 0 pkt")).toBeVisible();
 });
 
