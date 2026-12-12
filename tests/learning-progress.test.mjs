@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   createEmptyLearningProgress,
+  getScenariosForReview,
   parseLearningProgress,
   recordScenarioCompletion,
   summarizeLearningProgress,
@@ -57,4 +58,18 @@ test("learning progress records attempts and aggregates totals", () => {
     totalScore: 30,
     totalMistakes: 1,
   });
+});
+
+
+test("review queue contains only attempted scenarios below the accuracy threshold", () => {
+  let progress = createEmptyLearningProgress();
+  progress = recordScenarioCompletion(progress, "needs-review", false, 0, 1, "2026-12-12T10:00:00.000Z");
+  progress = recordScenarioCompletion(progress, "needs-review", true, 10, 0, "2026-12-12T11:00:00.000Z");
+  progress = recordScenarioCompletion(progress, "mastered", true, 10, 0, "2026-12-12T12:00:00.000Z");
+
+  assert.deepEqual(
+    getScenariosForReview(progress, ["needs-review", "mastered", "not-attempted"]),
+    ["needs-review"],
+  );
+  assert.deepEqual(getScenariosForReview(progress, ["needs-review"], 0.5), []);
 });
