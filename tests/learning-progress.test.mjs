@@ -7,6 +7,12 @@ import {
   recordScenarioCompletion,
   summarizeLearningProgress,
 } from "../src/features/progress/learningProgress.ts";
+import {
+  createEmptyLearningTrackProgress,
+  parseLearningTrackProgress,
+  recordLearningTrackAnswer,
+  summarizeLearningTrackProgress,
+} from "../src/features/progress/learningTrackProgress.ts";
 
 test("learning progress is versioned and safely ignores invalid storage", () => {
   assert.deepEqual(parseLearningProgress(null), createEmptyLearningProgress());
@@ -72,4 +78,46 @@ test("review queue contains only attempted scenarios below the accuracy threshol
     ["needs-review"],
   );
   assert.deepEqual(getScenariosForReview(progress, ["needs-review"], 0.5), []);
+});
+
+
+test("learning track progress safely parses and ignores invalid browser data", () => {
+  assert.deepEqual(parseLearningTrackProgress(null), createEmptyLearningTrackProgress());
+  assert.deepEqual(parseLearningTrackProgress("{broken"), createEmptyLearningTrackProgress());
+  assert.deepEqual(
+    parseLearningTrackProgress(JSON.stringify({ version: 2, tracks: {} })),
+    createEmptyLearningTrackProgress(),
+  );
+});
+
+test("learning track progress records quiz answers and aggregates results", () => {
+  const first = recordLearningTrackAnswer(
+    createEmptyLearningTrackProgress(),
+    "patient-interview",
+    true,
+    "2026-12-12T12:00:00.000Z",
+  );
+  const second = recordLearningTrackAnswer(
+    first,
+    "patient-interview",
+    false,
+    "2026-12-12T13:00:00.000Z",
+  );
+  const third = recordLearningTrackAnswer(
+    second,
+    "product-knowledge",
+    true,
+    "2026-12-12T14:00:00.000Z",
+  );
+
+  assert.deepEqual(third.tracks["patient-interview"], {
+    attempts: 2,
+    correctAnswers: 1,
+    lastAttemptAt: "2026-12-12T13:00:00.000Z",
+  });
+  assert.deepEqual(summarizeLearningTrackProgress(third), {
+    attemptedTracks: 2,
+    totalAttempts: 3,
+    correctAnswers: 2,
+  });
 });
