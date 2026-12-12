@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --experimental-loader ./tests/ts-loader.mjs --test tests/*.test.mjs",
     "test:e2e": "playwright test",
-    "lint": "eslint src/features/progress src/data/evidenceRegistry.ts src/components/visit/AlgorithmEvidenceList.tsx src/components/interview/usePatientFactEditor.ts src/features/visit/useVisit.ts src/components/TrainingHome.tsx src/data/cases/shared.ts src/data/patients.ts tests/learning-progress.test.mjs tests/evidence-registry.test.mjs tests/training-scenarios.test.mjs",
+    "lint": "eslint src/App.tsx src/components/ResourcePanel.tsx src/components/visit/VisitConversationStage.tsx src/features/progress src/data/evidenceRegistry.ts src/components/visit/AlgorithmEvidenceList.tsx src/components/interview/usePatientFactEditor.ts src/features/visit/useVisit.ts src/components/TrainingHome.tsx src/data/cases/shared.ts src/data/patients.ts tests/learning-progress.test.mjs tests/evidence-registry.test.mjs tests/training-scenarios.test.mjs",
     "format:check": "prettier --check package.json eslint.config.js .prettierrc.json src/components/visit/AlgorithmEvidenceList.tsx tests/training-scenarios.test.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{mjs,ts}\""
   },
