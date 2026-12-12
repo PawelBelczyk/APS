@@ -245,3 +245,30 @@ test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez u
   await page.getByRole("button", { name: "Zapisz w profilu pacjenta" }).click();
   await expect(page.locator(".patient-record-panel")).toContainText("Kompletność historii produktów krwiopochodnych: sprawdzona.");
 });
+
+test("powtórka uruchamia dokładnie tego pacjenta, którego wskazano na liście", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("aps.learning-progress.v1", JSON.stringify({
+      version: 1,
+      scenarios: {
+        "patient-002": {
+          attempts: 2,
+          correctDecisions: 0,
+          totalScore: 0,
+          totalMistakes: 2,
+          bestScore: 0,
+          lastCompletedAt: "2026-12-12T10:00:00.000Z",
+        },
+      },
+    }));
+  });
+
+  await page.goto("/");
+  const reviewCard = page.locator(".training-review-card");
+  await expect(reviewCard).toBeVisible();
+  await expect(reviewCard).toContainText("Marek Zieliński");
+  await reviewCard.getByRole("button", { name: /Powtórz/ }).click();
+
+  await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
+  await expect(page.locator(".game-patient-strip")).toContainText("Marek Zieliński");
+});
