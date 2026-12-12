@@ -26,3 +26,11 @@
  .resource-dialog{max-height:88vh;border-radius:16px;padding:17px 14px}
  .resource-dialog-header h2{font-size:20px}
 }
+
+.algorithm-evidence-registry{margin:14px 0;padding:14px;border:1px solid #e8eee6;border-radius:11px;background:#fbfcfa}
+.algorithm-evidence-registry h3{margin:0 0 6px;font:700 12px Manrope;color:#405547}
+.algorithm-evidence-registry>p{margin:0 0 10px;color:#7b887e;font-size:9px;line-height:1.55}
+.algorithm-evidence-registry ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.algorithm-evidence-registry li{display:grid;gap:3px;padding:9px 10px;border:1px solid #e9eee7;border-radius:8px;background:#fff}
+.algorithm-evidence-registry li a,.algorithm-evidence-registry li strong{font-size:10px;color:#49694f}
+.algorithm-evidence-registry li small,.algorithm-evidence-registry>small{font-size:9px;line-height:1.5;color:#879188}
