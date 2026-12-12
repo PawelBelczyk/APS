@@ -37,6 +37,7 @@ function isNonNegativeInteger(value: unknown): value is number {
 /** Invalid, old, or partially corrupted browser data is ignored safely. */
 export function parseLearningProgress(serialized: string | null): LearningProgress {
   if (!serialized) return createEmptyLearningProgress();
+
   try {
     const parsed: unknown = JSON.parse(serialized);
     if (!isRecord(parsed) || parsed.version !== 1 || !isRecord(parsed.scenarios)) {
@@ -45,14 +46,18 @@ export function parseLearningProgress(serialized: string | null): LearningProgre
 
     const scenarios: Record<string, ScenarioLearningProgress> = {};
     for (const [scenarioId, value] of Object.entries(parsed.scenarios)) {
-      if (!isRecord(value)
-        || !isNonNegativeInteger(value.attempts)
-        || !isNonNegativeInteger(value.correctDecisions)
-        || !isNonNegativeInteger(value.totalScore)
-        || !isNonNegativeInteger(value.totalMistakes)
-        || !isNonNegativeInteger(value.bestScore)
-        || typeof value.lastCompletedAt !== "string"
-        || value.correctDecisions > value.attempts) continue;
+      if (
+        !isRecord(value) ||
+        !isNonNegativeInteger(value.attempts) ||
+        !isNonNegativeInteger(value.correctDecisions) ||
+        !isNonNegativeInteger(value.totalScore) ||
+        !isNonNegativeInteger(value.totalMistakes) ||
+        !isNonNegativeInteger(value.bestScore) ||
+        typeof value.lastCompletedAt !== "string" ||
+        value.correctDecisions > value.attempts
+      ) {
+        continue;
+      }
 
       scenarios[scenarioId] = {
         attempts: value.attempts,
@@ -63,6 +68,7 @@ export function parseLearningProgress(serialized: string | null): LearningProgre
         lastCompletedAt: value.lastCompletedAt,
       };
     }
+
     return { version: 1, scenarios };
   } catch {
     return createEmptyLearningProgress();
@@ -85,6 +91,7 @@ export function recordScenarioCompletion(
     bestScore: 0,
     lastCompletedAt: completedAt,
   };
+
   return {
     version: 1,
     scenarios: {
@@ -101,19 +108,25 @@ export function recordScenarioCompletion(
   };
 }
 
-export function summarizeLearningProgress(progress: LearningProgress): LearningProgressSummary {
+export function summarizeLearningProgress(
+  progress: LearningProgress,
+): LearningProgressSummary {
   const entries = Object.values(progress.scenarios);
-  return entries.reduce<LearningProgressSummary>((summary, item) => ({
-    attemptedScenarios: summary.attemptedScenarios + (item.attempts > 0 ? 1 : 0),
-    totalAttempts: summary.totalAttempts + item.attempts,
-    correctDecisions: summary.correctDecisions + item.correctDecisions,
-    totalScore: summary.totalScore + item.totalScore,
-    totalMistakes: summary.totalMistakes + item.totalMistakes,
-  }), {
-    attemptedScenarios: 0,
-    totalAttempts: 0,
-    correctDecisions: 0,
-    totalScore: 0,
-    totalMistakes: 0,
-  });
+
+  return entries.reduce<LearningProgressSummary>(
+    (summary, item) => ({
+      attemptedScenarios: summary.attemptedScenarios + (item.attempts > 0 ? 1 : 0),
+      totalAttempts: summary.totalAttempts + item.attempts,
+      correctDecisions: summary.correctDecisions + item.correctDecisions,
+      totalScore: summary.totalScore + item.totalScore,
+      totalMistakes: summary.totalMistakes + item.totalMistakes,
+    }),
+    {
+      attemptedScenarios: 0,
+      totalAttempts: 0,
+      correctDecisions: 0,
+      totalScore: 0,
+      totalMistakes: 0,
+    },
+  );
 }
