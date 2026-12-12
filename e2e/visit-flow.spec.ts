@@ -283,6 +283,11 @@ test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji",
   await module.getByRole("button", { name: /Sprawdź odpowiedź/ }).click();
 
   await expect(module.getByText("Dobra odpowiedź.")).toBeVisible();
+  await page.waitForFunction(() => {
+    const serialized = window.localStorage.getItem("aps.learning-track-progress.v1");
+    if (!serialized) return false;
+    return JSON.parse(serialized).tracks?.["patient-interview"]?.attempts === 1;
+  });
 
   const savedProgress = await page.evaluate(() => {
     return JSON.parse(window.localStorage.getItem("aps.learning-track-progress.v1") ?? "{}");
