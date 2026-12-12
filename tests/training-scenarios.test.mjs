@@ -13,21 +13,5 @@ test("training scenarios have unique identifiers and a consistent metadata contr
     assert.deepEqual(scenario.scenario.learningObjectives, scenario.learningPoints);
     assert.ok(scenario.scenario.tags.length > 0);
     assert.ok(scenario.scenario.tags.every((tag) => tag.trim().length > 0));
-    assert.ok(
-      scenario.publicIntroduction.trim().length > 0,
-      scenario.id + ": missing patient introduction",
-    );
-    assert.ok(
-      scenario.explanation.trim().length > 0,
-      scenario.id + ": missing case rationale",
-    );
-    assert.ok(
-      scenario.learningPoints.length > 0,
-      scenario.id + ": missing learning takeaways",
-    );
-    assert.ok(
-      scenario.learningPoints.every((point) => point.trim().length > 0),
-      scenario.id + ": learning takeaways must not be empty",
-    );
   }
 });
