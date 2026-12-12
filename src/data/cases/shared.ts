@@ -392,3 +392,30 @@ export function buildHpvPatientResponses(patient: PatientCase): Record<string, P
     "hpv-syncope": { answer: syncopeAnswer, response: special || "Nie pamiętam, czy wystąpiło omdlenie podczas iniekcji." },
   };
 }
+
+export type TrainingScenario = PatientCase & {
+  scenario: {
+    schemaVersion: 1;
+    kind: "educational_case";
+    category: PatientCase["questionnaireId"];
+    learningObjectives: string[];
+    tags: string[];
+  };
+};
+
+/** Adds explicit training metadata without changing the clinical case facts. */
+export function toTrainingScenario(patient: PatientCase): TrainingScenario {
+  return {
+    ...patient,
+    scenario: {
+      schemaVersion: 1,
+      kind: "educational_case",
+      category: patient.questionnaireId,
+      learningObjectives: [...patient.learningPoints],
+      tags: [
+        patient.requestedVaccine,
+        patient.qualificationAlgorithmId ?? patient.questionnaireId,
+      ],
+    },
+  };
+}
