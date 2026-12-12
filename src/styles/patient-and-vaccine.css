@@ -1,0 +1,264 @@
+.scenario-picker {
+  display: grid;
+  gap: 7px;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid var(--line, #e5e7eb);
+  border-radius: 12px;
+  background: var(--surface-soft, #f8fafc);
+}
+.scenario-picker > span {
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  color: var(--muted, #64748b);
+}
+.scenario-picker select {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 38px 12px 12px;
+  border: 1px solid var(--line, #d8dee8);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink, #263238);
+  font: inherit;
+}
+.scenario-picker small { color: var(--muted, #64748b); }
+
+
+.own-vaccine-event{margin:16px 0;padding:12px 14px;border:1px solid #e8c99e;border-radius:10px;background:#fffaf2;color:#76501f;font-size:13px;line-height:1.6}
+.own-vaccine-event strong{display:block;margin-bottom:4px;color:#8b581e}
+.own-vaccine-dialogue{margin:12px 0;padding:12px 14px;border:1px solid #e8c99e;border-radius:10px;background:#fffaf2;color:#59665d;font-size:12px;line-height:1.6}
+.own-vaccine-dialogue strong{display:block;margin-bottom:4px;color:#8b581e}
+.own-vaccine-dialogue p{margin:0}
+
+
+.vaccine-catalog {
+  margin: 18px 0 22px;
+  padding: 16px 18px;
+  border: 1px solid var(--line, #dce4e1);
+  border-radius: 14px;
+  background: #f8faf9;
+  color: #263a35;
+}
+.vaccine-catalog summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.vaccine-catalog p {
+  margin: 12px 0;
+  color: #52635e;
+  line-height: 1.55;
+}
+.vaccine-catalog ol {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 28px;
+  padding-left: 22px;
+  margin: 12px 0 16px;
+}
+.vaccine-catalog li {
+  padding-left: 3px;
+  line-height: 1.45;
+}
+.vaccine-catalog a {
+  color: #176b58;
+  font-weight: 650;
+}
+@media (max-width: 640px) {
+  .vaccine-catalog ol {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Vaccine-specific interactive qualification module */
+.algorithm-module{display:grid;gap:14px}
+.algorithm-product-note{display:grid;gap:6px;padding:13px 15px;border:1px solid #f0dfc9;border-radius:10px;background:#fffaf4}
+.algorithm-product-note strong{font:800 11px Manrope;color:#8d552b}
+.algorithm-product-note span{font-size:10px;line-height:1.6;color:#68756b}
+.algorithm-product-note small{font-size:9px;line-height:1.5;color:#9a8b7b}
+.algorithm-progress{display:grid;grid-template-columns:1fr auto;gap:7px 12px;align-items:center}
+.algorithm-progress>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#9a8b7b}
+.algorithm-progress>strong{font:800 11px Manrope;color:#c85c0c}
+.algorithm-progress>div{grid-column:1/-1;height:5px;border-radius:9px;background:#f1e9e0;overflow:hidden}
+.algorithm-progress i{display:block;height:100%;background:#e8751a;border-radius:9px;transition:width .2s}
+.algorithm-question-list{display:grid;gap:9px}
+.algorithm-question{padding:13px 14px;border:1px solid #eee6dc;border-radius:10px;background:#fff}
+.algorithm-question-heading{display:flex;align-items:flex-start;gap:9px}
+.algorithm-question-heading>span{width:23px;height:23px;flex-shrink:0;display:grid;place-items:center;border-radius:7px;background:#fff1e5;color:#b85a17;font-size:9px;font-weight:800}
+.algorithm-question-heading strong{font-size:11px;line-height:1.5;color:#455247}
+.algorithm-question>p{margin:8px 0 10px 32px;font-size:10px;line-height:1.55;color:#879087}
+.algorithm-answer-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:12px 0 0 32px;flex-wrap:wrap}
+.algorithm-answer-options button{min-width:0;padding:12px 14px;border:1px solid #e8e4dd;border-radius:10px;background:#fff;color:#34443a;text-align:left;font-size:12px;font-weight:600;line-height:1.35;transition:border-color .15s,background .15s}
+.algorithm-answer-options button strong{display:block;font-size:12px;font-weight:700;color:inherit}
+.algorithm-answer-options button small{display:block;margin-top:5px;color:#778279;font-size:10px;font-weight:400;line-height:1.45}
+.algorithm-answer-options button:hover,.algorithm-answer-options button.selected{border-color:#e6b184;background:#fff5eb;color:#a94e0b}
+.algorithm-answer-options button.selected small{color:#8e5a31}
+.algorithm-answer-options button:focus-visible{outline:3px solid #e6b184;outline-offset:2px}
+.algorithm-answer-options button:disabled{opacity:.5;cursor:not-allowed}
+.interview-answer-prompt{margin:14px 0 0 32px;color:#34443a;font-size:12px;font-weight:700}
+.algorithm-result{padding:14px 15px;border:1px solid #d5e8d9;border-radius:10px;background:#f3faf4;color:#287b55}
+.algorithm-result.caution{border-color:#efdfb9;background:#fff8eb;color:#8a641c}
+.algorithm-result strong{font-size:12px}
+.algorithm-result p{margin:6px 0 0;font-size:10px;line-height:1.6;color:#657168}
+.algorithm-result small{display:block;margin-top:7px;font-size:9px;line-height:1.5;color:#8a7554}
+.algorithm-footnote{padding:13px 15px;border:1px solid #eee3d8;border-radius:10px;background:#fffdfb}
+.algorithm-footnote strong{font-size:10px;color:#59665d}
+.algorithm-footnote ul,.algorithm-decision-summary ul{margin:7px 0;padding-left:17px}
+.algorithm-footnote li,.algorithm-decision-summary li{margin:4px 0;font-size:9px;line-height:1.5;color:#78857b}
+.algorithm-footnote p{margin:8px 0 0;font-size:9px;line-height:1.55;color:#9a6a18}
+.algorithm-decision-summary{margin-top:12px;padding-top:10px;border-top:1px solid #eadccc}
+.algorithm-decision-summary>strong{font-size:10px;color:#8d552b}
+.algorithm-decision-summary p{margin:5px 0;font-size:10px}
+@media(max-width:600px){.algorithm-question{padding:11px}.algorithm-question>p,.algorithm-answer-options{margin-left:0}.algorithm-answer-options button{flex:1;min-width:65px}}
+
+.algorithm-source-links{display:grid;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #eee8df}
+.algorithm-source-links strong{font-size:9px;color:#7a6958}
+.algorithm-source-links a{font-size:9px;line-height:1.5;color:#a94e0b;text-decoration:none}
+.algorithm-source-links a:hover{text-decoration:underline}
+
+/* Simplified visit flow */
+.intake-compact{display:grid;gap:7px;padding:13px 15px}
+.intake-compact>strong{font-size:11px;color:#4e5e52}
+.intake-compact p{margin:0;font-size:10px;line-height:1.6;color:#78857b}
+.intake-compact a{font-size:9px;color:#a95a1c;text-decoration:none}
+.algorithm-current-question{min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px;border:1px solid #eee4d9;border-radius:12px;background:#fff}
+.algorithm-question-purpose{font-size:8px;letter-spacing:1px;font-weight:800;color:#b66a31}
+.algorithm-current-question h3{margin:0;font-size:16px;line-height:1.5;color:#465449}
+.algorithm-current-question>p{margin:0;font-size:11px;line-height:1.65;color:#7a877d}
+.algorithm-navigation{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.algorithm-navigation span{font-size:9px;color:#99a097}
+.algorithm-back{padding:8px 12px;border:1px solid #e8e4dd;border-radius:8px;background:#fff;color:#657168;font-size:10px;font-weight:700}
+.algorithm-back:disabled{opacity:.35;cursor:not-allowed}
+.algorithm-footnote{margin-top:12px}
+.algorithm-source-links{display:grid;gap:6px;margin-top:10px;padding-top:9px;border-top:1px solid #eee8df}
+.algorithm-source-links a{font-size:9px;line-height:1.5;color:#a94e0b;text-decoration:none}
+.algorithm-source-links a:hover{text-decoration:underline}
+.procedure-summary{margin:14px 0;padding:13px 15px;border:1px solid #eee4d9;border-radius:10px;background:#fff}
+.procedure-summary summary{cursor:pointer;font-size:11px;font-weight:800;color:#56645a}
+.procedure-summary ol{display:grid;gap:9px;padding-left:20px}
+.procedure-summary li{padding-left:3px;font-size:10px;color:#56645a}
+.procedure-summary li span{display:block;margin-top:3px;line-height:1.5;color:#7f8a81}
+.procedure-summary>p{font-size:9px;color:#9a6a18}
+
+.algorithm-result-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px}
+.algorithm-result-actions .game-primary{margin-left:auto}
+
+
+/* Patient-led pneumococcal interview */
+.pneumo-question-picker{display:grid;gap:12px;padding:14px;border:1px solid #eee4d9;border-radius:12px;background:#fff}
+.pneumo-picker-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:1px}
+.pneumo-picker-heading strong{font:800 12px Manrope;color:#465449}
+.pneumo-picker-heading span{font-size:9px;color:#8a958c}
+.pneumo-question-categories{display:grid;gap:17px}
+.pneumo-question-category{display:grid;gap:9px}
+.pneumo-category-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pneumo-category-heading h3{margin:0;font:800 11px/1.4 Manrope;color:#465449}
+.pneumo-category-heading p{margin:3px 0 0;font-size:9px;line-height:1.45;color:#879087}
+.pneumo-category-heading>span{flex:0 0 auto;min-width:23px;height:23px;display:grid;place-items:center;border-radius:50%;background:#eef4ee;color:#63806a;font-size:9px;font-weight:800}
+.pneumo-question-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.pneumo-category-heading>span{min-width:36px;padding:0 6px;border-radius:20px}
+.pneumo-question-choice{display:flex;align-items:center;justify-content:space-between;gap:9px;min-height:57px;padding:11px 12px;border:1px solid #eee8df;border-radius:10px;background:#fff;text-align:left;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.pneumo-question-choice:hover:not(:disabled){border-color:#e6b184;background:#fffaf5;transform:translateY(-1px)}
+.pneumo-question-choice strong{font:700 10px/1.4 Manrope;color:#455247}
+.pneumo-question-choice b{flex:0 0 auto;font-size:9px;color:#a94e0b;white-space:nowrap}
+.pneumo-question-choice b i{font-style:normal;font-size:15px}
+.pneumo-question-choice.is-answered{border-color:#e3ebe3;background:#f8fbf8;cursor:default}
+.pneumo-question-choice.is-answered strong{color:#657267}
+.pneumo-question-choice.needs-clarification{border-color:#ead9b8;background:#fffbf3}
+.pneumo-question-choice.needs-clarification strong{color:#78613c}
+.pneumo-question-status{flex:0 0 auto;font-size:8px;line-height:1.35;font-weight:700;color:#66806b;white-space:nowrap}
+.pneumo-question-choice.needs-clarification .pneumo-question-status{color:#a16c24}
+.pneumo-selected-question{justify-content:flex-start}
+.pneumo-selected-question .patient-dialogue{margin:0}
+.pneumo-selected-question .game-primary{align-self:flex-end}
+.pneumo-dialogue-history{border:1px solid #e8eee8;border-radius:11px;background:#f8fbf8;overflow:hidden}
+.pneumo-dialogue-history summary{display:flex;align-items:center;gap:9px;padding:12px 14px;cursor:pointer;list-style:none}
+.pneumo-dialogue-history summary::-webkit-details-marker{display:none}
+.pneumo-dialogue-history summary span{font-size:10px;font-weight:800;color:#536257}
+.pneumo-dialogue-history summary b{padding:4px 7px;border-radius:20px;background:#eaf3eb;color:#63806a;font-size:8px;font-weight:700}
+.pneumo-dialogue-history summary i{margin-left:auto;color:#7c8b7f;font-size:17px;font-style:normal;transition:transform .15s}
+.pneumo-dialogue-history[open] summary{border-bottom:1px solid #e8eee8;background:#f3f8f3}
+.pneumo-dialogue-history[open] summary i{transform:rotate(180deg)}
+.pneumo-history-content{display:grid;gap:9px;padding:0 14px 13px}
+.pneumo-history-item{padding-top:9px;border-top:1px solid #e8eee8}
+.pneumo-history-item:first-child{border-top:0}
+.pneumo-history-item span{font-size:8px;letter-spacing:.7px;font-weight:800;color:#9a8b7b}
+.pneumo-history-item p{margin:3px 0 7px;font-size:10px;line-height:1.55;color:#58665c}
+.pneumo-history-item p:last-child{margin-bottom:0}
+@media(max-width:600px){
+  .pneumo-question-grid{grid-template-columns:1fr}
+  .pneumo-question-choice{min-height:0}
+  .pneumo-question-choice small{-webkit-line-clamp:2}
+  .pneumo-picker-heading{align-items:flex-start;flex-direction:column}
+}
+
+
+/* UX refinement — calmer hierarchy, clearer actions, less visual noise */
+.game-shell{max-width:980px;padding-top:28px}
+.game-topbar{margin-bottom:20px}
+.game-card,.game-patient-strip{border-color:#e9e5dd;box-shadow:0 8px 28px rgba(48,57,48,.045)}
+.game-card{padding:clamp(20px,3vw,34px);border-radius:18px}
+.game-patient-strip{border-radius:14px;background:rgba(255,255,255,.92)}
+.game-section-head{max-width:720px;margin-bottom:20px}
+.game-section-head h2,.welcome-card h1{letter-spacing:-.7px;color:#26372e}
+.game-section-head p,.welcome-card>p{max-width:680px;color:#68776d;line-height:1.75}
+.algorithm-module{gap:16px}
+.algorithm-product-note{grid-template-columns:1fr;gap:5px;border:0;border-left:3px solid #d6a06d;background:#faf8f3;padding:12px 15px;border-radius:4px 11px 11px 4px}
+.algorithm-product-note strong{font-size:12px;color:#6d5138}
+.algorithm-product-note span{font-size:11px;color:#68756b}
+.patient-dialogue{background:#f7f8f5;border:1px solid #e8ece6;border-radius:13px;padding:15px 17px}
+.patient-dialogue p{font-size:13px;line-height:1.7;color:#3e5145}
+.dialogue-avatar{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:#eaf0e9;border-radius:50%;font-size:21px}
+.algorithm-current-question{min-height:0;justify-content:flex-start;gap:15px;padding:clamp(18px,3vw,28px);border:1px solid #e5e9e3;border-radius:16px;box-shadow:0 5px 18px rgba(48,57,48,.035)}
+.algorithm-current-question h3{font-size:clamp(17px,2.2vw,21px);line-height:1.45;letter-spacing:-.25px;color:#293a30}
+.algorithm-question-purpose{font-size:9px;color:#9a6a3f;letter-spacing:1.2px}
+.pneumo-picker-heading strong{font-size:12px;color:#46584c}
+.pneumo-picker-heading span{font-size:10px}
+.patient-reply{background:#f5f8f5;border-color:#e5ece5;margin:0}
+.answer-relevance{border:1px solid #eee9df;border-radius:11px;background:#fcfbf8;padding:12px 14px;font-size:11px;line-height:1.65;color:#69766c}
+.answer-relevance strong{display:block;margin-bottom:4px;color:#80613f;font-size:10px}
+.interview-answer-prompt{margin:0;font-size:11px;color:#526257}
+.algorithm-answer-options{margin:0;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.algorithm-answer-options button{min-height:74px;padding:14px 15px;border-radius:12px;border-color:#e5e9e3;transition:background .16s,border-color .16s,transform .16s}
+.algorithm-answer-options button:first-child{background:#f2f7f2;border-color:#dce9dd}
+.algorithm-answer-options button:first-child:hover{background:#eaf4eb;border-color:#a9c9ae;transform:translateY(-1px)}
+.algorithm-answer-options button:last-child{background:#fff;border-color:#e8e6df}
+.algorithm-answer-options button:last-child:hover{background:#fbf8f1;border-color:#d9c9a9;transform:translateY(-1px)}
+.algorithm-answer-options button strong{font-size:12px;line-height:1.4}
+.algorithm-answer-options button small{font-size:10px;line-height:1.5}
+.algorithm-progress{padding:3px 1px}
+.algorithm-progress>span{font-size:9px;letter-spacing:.9px}
+.algorithm-progress>strong{font-size:12px}
+.algorithm-progress>div{height:7px;background:#edf0e9;border-radius:20px}
+.algorithm-progress i{border-radius:20px;background:#7d9d7f}
+.pneumo-dialogue-history{border-color:#e7ebe5;background:#fafbf9;border-radius:12px}
+.pneumo-dialogue-history summary{padding:13px 15px;min-height:48px}
+.pneumo-dialogue-history summary span{font-size:11px}
+.pneumo-history-content{padding:4px 15px 15px}
+.pneumo-history-item{padding-top:11px}
+.pneumo-history-item span{font-size:9px;letter-spacing:.4px}
+.pneumo-history-item p{font-size:11px;line-height:1.6}
+.patient-fact-capture summary span{color:#8a603e}
+.interview-fact-field{display:grid;gap:6px;margin-top:8px}
+.interview-fact-field>span{font-size:10px;font-weight:700;color:#5d6b60}
+.interview-fact-field input,.interview-fact-field select{width:100%;min-height:42px;padding:10px 12px;border:1px solid #dfe5dd;border-radius:9px;background:#fff;color:#34443a;font:inherit;font-size:12px}
+.game-primary{min-height:42px;padding:12px 17px;border-radius:10px;font-size:12px}
+.algorithm-result{border-radius:14px;padding:18px}
+.algorithm-result>strong{font-size:14px}
+.algorithm-result>p{font-size:12px;line-height:1.7}
+.algorithm-result-actions{flex-wrap:wrap}
+.algorithm-result-actions>span{font-size:10px;color:#718075}
+@media(max-width:650px){
+ .game-shell{padding:14px 10px 26px}
+ .game-card{padding:18px 14px;border-radius:14px}
+ .game-topbar{gap:10px}
+ .game-brand strong{font-size:13px}
+ .game-reset{padding:8px 9px;font-size:10px}
+ .algorithm-answer-options{grid-template-columns:1fr}
+ .algorithm-answer-options button{min-height:62px}
+ .algorithm-current-question{padding:17px 14px}
+ .algorithm-result-actions{align-items:stretch;flex-direction:column}
+ .algorithm-result-actions .game-primary{width:100%;margin:0}
+ .algorithm-result-actions .algorithm-back{align-self:flex-start}
+}
