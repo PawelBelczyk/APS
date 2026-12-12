@@ -272,3 +272,25 @@ test("powtórka uruchamia dokładnie tego pacjenta, którego wskazano na liście
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
   await expect(page.locator(".game-patient-strip")).toContainText("Marek Zieliński");
 });
+
+
+test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji", async ({ page }) => {
+  await page.goto("/");
+
+  const module = page.locator(".training-curriculum-item").first();
+  await module.getByText("Otwórz moduł").click();
+  await module.getByRole("radio").nth(1).check();
+  await module.getByRole("button", { name: /Sprawdź odpowiedź/ }).click();
+
+  await expect(module.getByText("Dobra odpowiedź.")).toBeVisible();
+
+  const savedProgress = await page.evaluate(() => {
+    return JSON.parse(window.localStorage.getItem("aps.learning-track-progress.v1") ?? "{}");
+  });
+  expect(savedProgress.tracks["patient-interview"].correctAnswers).toBe(1);
+
+  await page.reload();
+  await expect(
+    page.locator(".training-curriculum-item").first().getByText("Quiz: 1 / 1 poprawnych"),
+  ).toBeVisible();
+});
