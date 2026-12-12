@@ -1,6 +1,6 @@
-import { learningSections, furtherMaterials } from "../../data/learningMaterials";
-import type { QualificationAlgorithm } from "../../data/qualification/types";
-import { AlgorithmEvidenceList } from "./AlgorithmEvidenceList";
+import { learningSections, furtherMaterials } from "../data/learningMaterials";
+import type { QualificationAlgorithm } from "../data/qualification/types";
+import { AlgorithmEvidenceList } from "./visit/AlgorithmEvidenceList";
 
 type Props = {
   panel: "knowledge" | "sources" | null;
