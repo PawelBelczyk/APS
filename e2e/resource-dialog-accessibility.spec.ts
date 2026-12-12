@@ -20,7 +20,7 @@ test("panel wiedzy obsługuje Escape i nie wypuszcza fokusu poza dialog", async 
   await expect(dialog).toBeVisible();
 
   const focusableElements = dialog.locator(
-    'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    'a[href]:visible, button:not([disabled]):visible, input:not([disabled]):visible, select:not([disabled]):visible, textarea:not([disabled]):visible, summary:visible, [tabindex]:not([tabindex="-1"]):visible',
   );
   const lastFocusable = focusableElements.last();
   await lastFocusable.focus();
