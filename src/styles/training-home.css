@@ -71,3 +71,38 @@
 
 .training-lesson-complete{justify-self:start;min-height:30px;padding:6px 10px;border:1px solid #e8d7c8;border-radius:7px;background:#fff8f2;color:#99542f;font-size:9px;font-weight:750;cursor:pointer}
 .training-lesson-complete[aria-pressed="true"]{border-color:#dce8da;background:#f3f8f1;color:#4f7055}
+
+
+/* Evidence-based case learning */
+.academy-case-learning{display:grid;gap:14px;padding:18px 20px;border:1px solid #e8e7e2;border-radius:14px;background:#fff}
+.academy-case-heading{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:start;gap:16px}
+.academy-case-heading>div:first-child{display:grid;gap:6px}
+.academy-case-heading h2{margin:0;color:#35463b;font:800 16px Manrope;line-height:1.35}
+.academy-case-heading p{max-width:680px;margin:0;color:#758078;font-size:11px;line-height:1.65}
+.academy-case-summary{display:grid;gap:3px;min-width:118px;padding:10px;border:1px solid #e5ebe3;border-radius:9px;background:#f8fbf7}
+.academy-case-summary strong{color:#4d6c53;font:800 19px Manrope}
+.academy-case-summary span,.academy-case-summary small{color:#718074;font-size:9px;line-height:1.45}
+.academy-case-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.academy-case-tab{display:grid;gap:4px;min-width:0;padding:10px;text-align:left;border:1px solid #e9ebe5;border-radius:9px;background:#fcfcfa;color:#4f5d53;cursor:pointer}
+.academy-case-tab>span{color:#ad633d;font:800 9px Manrope}
+.academy-case-tab strong{font-size:10px;line-height:1.4}
+.academy-case-tab small{color:#899188;font-size:9px}
+.academy-case-tab.is-active{border-color:#d6a17f;background:#fff7f1;box-shadow:inset 0 0 0 1px #f4e3d8}
+.academy-case-card{display:grid;gap:11px;padding:15px;border:1px solid #ecece6;border-radius:11px;background:#fff}
+.academy-case-meta{display:flex;flex-wrap:wrap;gap:7px}
+.academy-case-meta span{padding:4px 7px;border-radius:20px;background:#f5f4ef;color:#777f76;font-size:9px;font-weight:700}
+.academy-case-brief{margin:0;color:#59675d;font-size:11px;line-height:1.75}
+.academy-case-card h3{margin:0;color:#34443a;font:750 12px Manrope;line-height:1.5}
+.academy-case-options{display:grid;gap:7px;margin:0;padding:0;border:0}
+.academy-case-option{display:grid;grid-template-columns:15px minmax(0,1fr);align-items:start;gap:8px;padding:10px;border:1px solid #e8e9e3;border-radius:8px;background:#fff;color:#5c685f;font-size:10px;line-height:1.6;cursor:pointer}
+.academy-case-option:has(input:checked),.academy-case-option.is-selected{border-color:#d6a17f;background:#fff8f2}
+.academy-case-option input{margin:3px 0 0;accent-color:#b85a2c}
+.academy-case-options:disabled .academy-case-option{cursor:default}
+.academy-case-submit{justify-self:start;min-height:34px;padding:8px 13px;border:0;border-radius:8px;background:#bd6338;color:#fff;font-size:10px;font-weight:800;cursor:pointer}
+.academy-case-submit:disabled{background:#d9d9d2;color:#777d76;cursor:not-allowed}
+.academy-case-feedback{display:grid;gap:7px;padding:12px;border:1px solid #e1e9df;border-radius:9px;background:#f7faf6;color:#536653;font-size:10px;line-height:1.65}
+.academy-case-feedback.is-review{border-color:#f0dfc9;background:#fffaf4;color:#795d42}
+.academy-case-feedback p{margin:0}
+.academy-case-feedback>div{padding-top:7px;border-top:1px solid #e5e9e1}
+.academy-case-boundary{margin:0;padding-top:8px;border-top:1px solid #ecece6;color:#887b69;font-size:9px;line-height:1.6}
+@media(max-width:680px){.academy-case-learning{padding:14px}.academy-case-heading{grid-template-columns:1fr}.academy-case-summary{grid-template-columns:auto 1fr;align-items:center;min-width:0}.academy-case-summary small{grid-column:1/-1}.academy-case-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
