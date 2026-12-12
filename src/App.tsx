@@ -5,6 +5,7 @@ import QualificationInterview from "./components/QualificationInterview";
 import { getInterviewResponseText } from "./components/interview/interviewHistory";
 import TrainingHome from "./components/TrainingHome";
 import { VisitDecisionStage, VisitOutcomeStage } from "./components/visit/VisitStages";
+import { AlgorithmEvidenceList } from "./components/visit/AlgorithmEvidenceList";
 import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
 import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
 import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
@@ -177,6 +178,7 @@ export default function App() {
           </div>
         </> : <>
           <p className="resource-intro">Źródła i dokumenty pomocnicze wykorzystywane przy opracowaniu materiałów oraz organizacji szczepień. Aktualność wymaga każdorazowej weryfikacji.</p>
+          {activeAlgorithm && <AlgorithmEvidenceList algorithmId={activeAlgorithm.id} />}
           <div className="resource-link-list">
             <a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer"><strong>mgr.farm — formularze i materiały do pobrania</strong><span>Kwestionariusze, zgody i materiały edukacyjne</span></a>
             <a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer"><strong>GIS/GIF — wytyczne dla punktów szczepień</strong></a>
