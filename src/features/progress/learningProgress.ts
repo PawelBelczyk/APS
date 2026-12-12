@@ -108,6 +108,25 @@ export function recordScenarioCompletion(
   };
 }
 
+/**
+ * Returns scenarios whose recorded decision accuracy is below the review threshold.
+ * This is a revision aid, not a measure of overall clinical competence.
+ */
+export function getScenariosForReview(
+  progress: LearningProgress,
+  scenarioIds: string[],
+  minimumAccuracy = 0.8,
+): string[] {
+  return scenarioIds.filter((scenarioId) => {
+    const item = progress.scenarios[scenarioId];
+    return Boolean(
+      item &&
+      item.attempts > 0 &&
+      item.correctDecisions / item.attempts < minimumAccuracy,
+    );
+  });
+}
+
 export function summarizeLearningProgress(
   progress: LearningProgress,
 ): LearningProgressSummary {
