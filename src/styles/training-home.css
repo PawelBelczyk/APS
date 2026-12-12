@@ -24,3 +24,17 @@
 .training-curriculum-item details>p{margin-top:7px}
 .training-curriculum-item .training-curriculum-boundary{padding-top:7px;border-top:1px solid #e9ece7;color:#7a6a55}
 @media(max-width:680px){.training-curriculum{padding:14px}.training-curriculum-grid{grid-template-columns:1fr}}
+
+.training-review-card{display:grid;gap:12px;padding:17px 19px;border:1px solid #f0dfc9;border-radius:13px;background:#fffaf4}
+.training-review-card>div:first-child{display:grid;gap:5px}
+.training-review-card h2{margin:0;color:#6d5138;font:750 14px Manrope}
+.training-review-card>div:first-child>p{margin:0;color:#8a7966;font-size:10px;line-height:1.6}
+.training-review-card ul{display:grid;gap:7px;margin:0;padding:0;list-style:none}
+.training-review-card li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;padding:10px;border:1px solid #f0e8dc;border-radius:9px;background:#fff}
+.training-review-card li>span:first-child{display:grid;gap:3px;min-width:0}
+.training-review-card li strong{overflow:hidden;color:#455448;font-size:10px;text-overflow:ellipsis;white-space:nowrap}
+.training-review-card li small{color:#8a938b;font-size:9px}
+.training-review-accuracy{color:#a05b32;font:800 12px Manrope}
+.training-review-card li button{border:0;background:transparent;color:#9a552f;font-size:10px;font-weight:800;cursor:pointer}
+.training-review-card>small{color:#8a8176;font-size:9px;line-height:1.5}
+@media(max-width:600px){.training-review-card{padding:14px}.training-review-card li{grid-template-columns:minmax(0,1fr) auto}.training-review-card li button{grid-column:1/-1;justify-self:start}}
