@@ -8,7 +8,10 @@
     "build": "tsc && vite build",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --experimental-loader ./tests/ts-loader.mjs --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "lint": "eslint src/App.tsx src/components/QualificationInterview.tsx src/components/ResourcePanel.tsx src/components/visit/VisitConversationStage.tsx src/features/patient-profile/usePatientProfileActions.ts src/features/progress src/data/evidenceRegistry.ts src/components/visit/AlgorithmEvidenceList.tsx src/components/interview/usePatientFactEditor.ts src/features/visit/useVisit.ts src/components/TrainingHome.tsx src/data/cases/shared.ts src/data/patients.ts tests/learning-progress.test.mjs tests/evidence-registry.test.mjs tests/training-scenarios.test.mjs",
+    "format:check": "prettier --check package.json eslint.config.js .prettierrc.json src/components/visit/AlgorithmEvidenceList.tsx tests/training-scenarios.test.mjs",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" \"tests/**/*.{mjs,ts}\""
   },
   "dependencies": {
     "react": "^19.1.1",
@@ -18,6 +21,11 @@
     "@types/react": "^19.1.10",
     "@types/react-dom": "^19.1.7",
     "typescript": "~7.0.2",
-    "vite": "^8.3.6"
+    "vite": "^8.3.6",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.6.2",
+    "@babel/core": "^8.1.0",
+    "@babel/eslint-parser": "^8.1.2"
   }
 }

@@ -1,13 +1,12 @@
 import { useState } from "react";
 import { patients } from "./data/patients";
-import { learningSections, furtherMaterials } from "./data/learningMaterials";
 import QualificationInterview from "./components/QualificationInterview";
-import { getInterviewResponseText } from "./components/interview/interviewHistory";
 import TrainingHome from "./components/TrainingHome";
 import { VisitDecisionStage, VisitOutcomeStage } from "./components/visit/VisitStages";
-import { createScenarioPatientFacts, type PatientFacts } from "./data/cases/patientFacts";
-import { getKnownPatientAnswers } from "./data/cases/knownPatientAnswers";
-import { addPatientReportedFact, addPatientReportedVaccination, removeSupersededInterviewAnswers } from "./features/patient-profile/patientProfileUpdates";
+import { VisitConversationStage } from "./components/visit/VisitConversationStage";
+import { ResourcePanel } from "./components/ResourcePanel";
+import type { PatientFacts } from "./data/cases/patientFacts";
+import { usePatientProfileActions } from "./features/patient-profile/usePatientProfileActions";
 import { useVisit } from "./features/visit/useVisit";
 
 export default function App() {
@@ -20,10 +19,17 @@ export default function App() {
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
     algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
-    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice,
-    continueConversation, goBackToPreviousQuestion, finishConversation, decide, reset,
+    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
+    decide, reset,
     selectPatient, recordAnswer,
   } = visit;
+  const profileActions = usePatientProfileActions({
+    patient,
+    patientFactsOverrides,
+    setPatientFactsOverrides,
+    setAlgorithmAnswers,
+    recordAnswer,
+  });
 
   return <main className="game-shell">
     <header className="game-topbar">
@@ -37,6 +43,7 @@ export default function App() {
     {phase === "welcome" && <TrainingHome
       patients={patients}
       selectedPatientId={selectedPatientId}
+      learningProgress={learningProgress}
       onSelectPatient={(patientId) => {
         const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
         setSelectedPatientId(nextPatient.id);
@@ -56,90 +63,20 @@ export default function App() {
           key={`${activeAlgorithm.id}-${patient.id}`}
           algorithm={activeAlgorithm}
           patient={patient}
-          onRecordVaccination={(record) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const updatedFacts = addPatientReportedVaccination(currentFacts, record);
-            const updatedPatient = { ...patient, facts: updatedFacts };
-            setPatientFactsOverrides((current) => ({
-              ...current,
-              [patient.id]: updatedFacts,
-            }));
-            // Zapis faktu od razu aktualizuje odpowiedzi silnika. Deklaracja pacjenta
-            // uzupełnia znany produkt, ale nie potwierdza kompletności dokumentacji.
-            setAlgorithmAnswers((current) => ({
-              ...current,
-              ...getKnownPatientAnswers(updatedPatient),
-            }));
-          }}
-          onUpdatePatientFacts={(updatedFacts) => {
-            const withoutStaleAnswers = { ...updatedFacts, interviewAnswers: [] };
-            const mappedAnswers = getKnownPatientAnswers({ ...patient, facts: withoutStaleAnswers });
-            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
-            const updatedPatient = { ...patient, facts: cleanedFacts };
-            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
-            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
-          }}
-          onRecordPatientFact={(fact) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const updatedFacts = addPatientReportedFact(currentFacts, fact);
-
-            // Nowe fakty strukturalne zastępują starsze odpowiedzi z rozmowy
-            // tylko dla pytań, które mapper potrafi na ich podstawie uzupełnić.
-            const patientWithoutInterviewOverrides = { ...patient, facts: { ...updatedFacts, interviewAnswers: [] } };
-            const mappedAnswers = getKnownPatientAnswers(patientWithoutInterviewOverrides);
-            const cleanedFacts = removeSupersededInterviewAnswers(updatedFacts, mappedAnswers);
-            const updatedPatient = { ...patient, facts: cleanedFacts };
-            setPatientFactsOverrides((current) => ({ ...current, [patient.id]: cleanedFacts }));
-            setAlgorithmAnswers(getKnownPatientAnswers(updatedPatient));
-          }}
+          {...profileActions}
           answers={algorithmAnswers}
-          onAnswer={(questionId, answer, clearIds) => {
-            const currentFacts = patientFactsOverrides[patient.id] ?? patient.facts ?? createScenarioPatientFacts({ age: patient.age });
-            const response = getInterviewResponseText(answer, patient.patientResponses?.[questionId]);
-            const retainedInterviewAnswers = (currentFacts.interviewAnswers ?? [])
-              .filter((fact) => fact.questionId !== questionId && !clearIds.includes(fact.questionId));
-            const updatedFacts: PatientFacts = {
-              ...currentFacts,
-              interviewAnswers: [
-                ...retainedInterviewAnswers,
-                {
-                  questionId,
-                  answer,
-                  response,
-                  status: "patient_reported",
-                  source: {
-                    kind: "patient_statement",
-                    description: "Odpowiedź pacjenta zapisana podczas rozmowy w symulacji.",
-                  },
-                },
-              ],
-            };
-            recordAnswer(questionId, answer, clearIds, updatedFacts);
-          }}
           evaluation={algorithmEvaluation!}
           allAnswered={algorithmAllAnswered}
           onContinue={() => setPhase("decision")}
-        /> : <>
-        <div className="game-section-head"><span className="game-eyebrow">KWESTIONARIUSZ I WYWIAD</span><h2>Przeprowadź wywiad zdrowotny</h2><p>Przejdź przez wszystkie obszary. Odpowiedzi pacjenta odsłaniają informacje istotne dla dalszej oceny.</p><div className="questionnaire-banner"><span>FORMULARZ DLA TEGO SZCZEPIENIA</span><strong>{patient.questionnaireTitle}</strong><small>Wersja edukacyjna — odpowiedzi pacjenta są częścią symulowanego przypadku.</small></div></div>
-        <div className="patient-dialogue"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.publicIntroduction}”</p></div></div>
-        <div className="questionnaire-progress"><span>POSTĘP KWESTIONARIUSZA</span><strong>{asked.length}/{patient.interviewQuestions.length}</strong><div><i style={{width: (asked.length / patient.interviewQuestions.length * 100) + "%"}}/></div></div>
-        <div className="pharmacy-conversation" aria-live="polite">
-          <div className="conversation-counter"><span>ROZMOWA Z PACJENTEM</span><strong>{Math.min(conversationIndex + 1, patient.interviewQuestions.length)} / {patient.interviewQuestions.length}</strong></div>
-          <div className="conversation-track"><i style={{width: ((asked.length / patient.interviewQuestions.length) * 100) + "%"}} /></div>
-          <div className="pharmacist-prompt"><span>FARMACEUTA</span><p>{patient.interviewQuestions[conversationIndex]?.question ?? "Czy mogę zadać jeszcze kilka pytań dotyczących Pani/Pana zdrowia?"}</p></div>
-          <div className="patient-dialogue patient-reply"><span className="dialogue-avatar">🧑🏻</span><div><small>{patient.name} · PACJENT</small><p>„{patient.interviewQuestions[conversationIndex]?.answer ?? patient.publicIntroduction}”</p></div></div>
-          {patient.interviewQuestions[conversationIndex] && <div className="answer-relevance"><strong>Notatka dla farmaceuty</strong>{patient.interviewQuestions[conversationIndex].relevance}</div>}
-          <div className="conversation-controls">
-            <button className="algorithm-back" disabled={conversationIndex === 0} onClick={goBackToPreviousQuestion}>← Wróć</button>
-            {conversationIndex < patient.interviewQuestions.length - 1
-              ? <button className="game-primary" onClick={continueConversation}>Zadaj kolejne pytanie →</button>
-              : <button className="game-primary" onClick={finishConversation}>Zakończ wywiad →</button>}
-          </div>
-          <p className="conversation-hint">Nie wypełniasz formularza — prowadzisz rozmowę. Zadawaj pytania, słuchaj odpowiedzi i dopytuj, gdy coś jest niejasne.</p>
-        </div>
-        <div className="game-card-footer"><span>{asked.length} z {patient.interviewQuestions.length} informacji zebranych</span><button className="game-primary" disabled={asked.length !== patient.interviewQuestions.length} onClick={() => setPhase("decision")}>Podejmij decyzję →</button></div>
-
-        </>}
+        /> : <VisitConversationStage
+          patient={patient}
+          asked={asked}
+          conversationIndex={conversationIndex}
+          onGoBack={visit.goBackToPreviousQuestion}
+          onContinue={visit.continueConversation}
+          onFinish={visit.finishConversation}
+          onTakeDecision={() => setPhase("decision")}
+        />}
       </>}
       {phase === "decision" && <VisitDecisionStage
         patient={patient}
@@ -160,49 +97,8 @@ export default function App() {
         onReset={reset}
       />}
     </section></>}
-    {resourcePanel && <div className="resource-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setResourcePanel(null); }}>
-      <section className="resource-dialog" role="dialog" aria-modal="true" aria-labelledby="resource-dialog-title">
-        <header className="resource-dialog-header">
-          <div><span className="game-eyebrow">{resourcePanel === "knowledge" ? "MATERIAŁY EDUKACYJNE" : "DOKUMENTACJA I ODNIESIENIA"}</span><h2 id="resource-dialog-title">{resourcePanel === "knowledge" ? "Baza wiedzy" : "Materiały źródłowe"}</h2></div>
-          <button className="resource-close" type="button" aria-label="Zamknij panel" onClick={() => setResourcePanel(null)}>×</button>
-        </header>
-        {resourcePanel === "knowledge" ? <>
-          <div className="learning-library-heading"><h3>Procedury i sytuacje w punkcie szczepień</h3><p>Materiały szkoleniowe opracowane na podstawie publicznie dostępnych dokumentów. Wybierz moduł, aby przejrzeć najważniejsze zagadnienia.</p></div>
-          <div className="learning-library-list">
-            {learningSections.map((section) => <details className="learning-module" key={section.id}>
-              <summary><span>{section.title}</span><b>＋</b></summary>
-              <div className="learning-module-body"><p>{section.intro}</p><ul>{section.points.map((point) => <li key={point}>{point}</li>)}</ul><a href={section.sourceUrl} target="_blank" rel="noreferrer">{section.sourceLabel} ↗</a></div>
-            </details>)}
-          </div>
-        </> : <>
-          <p className="resource-intro">Źródła i dokumenty pomocnicze wykorzystywane przy opracowaniu materiałów oraz organizacji szczepień. Aktualność wymaga każdorazowej weryfikacji.</p>
-          <div className="resource-link-list">
-            <a href="https://mgr.farm/zaszczep-swiadomosc/do-pobrania/" target="_blank" rel="noreferrer"><strong>mgr.farm — formularze i materiały do pobrania</strong><span>Kwestionariusze, zgody i materiały edukacyjne</span></a>
-            <a href="https://www.gov.pl/web/gis/wytyczne-i-zalecenia-gis-i-gif-dla-punktow-szczepien" target="_blank" rel="noreferrer"><strong>GIS/GIF — wytyczne dla punktów szczepień</strong></a>
-            <a href="https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki" target="_blank" rel="noreferrer"><strong>GIS — szczepienia zalecane w aptekach</strong></a>
-            <a href="https://www.gov.pl/web/zdrowie/realizacja-swiadczen-w-aptekach-i-poz" target="_blank" rel="noreferrer"><strong>Ministerstwo Zdrowia — świadczenia w aptekach</strong></a>
-            <a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer"><strong>NFZ — wykaz szczepień w aptekach (2026)</strong></a>
-            {furtherMaterials.map((material) => <a key={material.title} href={material.url} target="_blank" rel="noreferrer"><strong>{material.title}</strong></a>)}
-          </div>
-          <p className="resource-disclaimer">Zakres czynności zależy od aktualnych przepisów, Charakterystyki Produktu Leczniczego (ChPL), kompetencji zawodowych i procedur placówki. Materiały APS mają charakter edukacyjny.</p>
-        </>}
-      </section>
-    </div>}
-    <style>{`
-.pharmacy-conversation{display:grid;gap:14px}
-.conversation-counter{display:flex;justify-content:space-between;align-items:center;color:#9a8b7b;font-size:9px;font-weight:800;letter-spacing:.9px}
-.conversation-counter strong{color:#c85c0c;font:800 12px Manrope}
-.conversation-track{height:5px;border-radius:8px;background:#f1e9e0;overflow:hidden}
-.conversation-track i{display:block;height:100%;border-radius:8px;background:#e8751a;transition:width .2s}
-.pharmacist-prompt{margin-left:34px;padding:14px 16px;border:1px solid #dfe8e2;border-radius:13px 13px 13px 4px;background:#f5f8f6}
-.pharmacist-prompt>span{font-size:8px;letter-spacing:1px;font-weight:800;color:#55715e}
-.pharmacist-prompt p{margin:6px 0 0;font-size:13px;line-height:1.6;color:#35443a;font-weight:650}
-.patient-reply{margin:0;background:#fff8f1;border-radius:13px 13px 4px 13px}
-.patient-reply p{font-size:13px}
-.conversation-controls{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:4px}
-.conversation-hint{margin:0;color:#9a9187;font-size:10px;line-height:1.5}
-@media(max-width:600px){.pharmacist-prompt{margin-left:12px}.conversation-controls{align-items:stretch}.conversation-controls button{flex:1}}
-    `}</style>
+    <ResourcePanel panel={resourcePanel} activeAlgorithm={activeAlgorithm} onClose={() => setResourcePanel(null)} />
+
     <footer className="game-disclaimer">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
   </main>;
 }
