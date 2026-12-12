@@ -31,6 +31,22 @@ test("akceptuje poprawną strukturę algorytmu", () => {
   assert.deepEqual(validateQualificationAlgorithm(fixture()), []);
 });
 
+test("odrzuca zastępczy identyfikator produktu", () => {
+  const value = fixture();
+  value.productId = "product-to-be-confirmed-hepatitis-a";
+  assert.ok(
+    validateQualificationAlgorithm(value).some((issue) => issue.code === "placeholder-product-id"),
+  );
+});
+
+test("wymaga nazwy produktu", () => {
+  const value = fixture();
+  value.product = " ";
+  assert.ok(
+    validateQualificationAlgorithm(value).some((issue) => issue.code === "missing-product-name"),
+  );
+});
+
 test("wykrywa powtórzone identyfikatory pytań", () => {
   const value = fixture();
   value.questions.push({ ...value.questions[0] });
