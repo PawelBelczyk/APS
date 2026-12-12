@@ -5,32 +5,18 @@ on:
     branches: [main, clinical-audit-phase1-2026-11-30, ux/pharmacist-training-workflow]
   pull_request:
 
-permissions:
-  contents: write
-
 jobs:
   test-and-build:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.head_ref || github.ref_name }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Resolve and commit the npm lockfile
-        run: |
-          npm install
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: regenerate npm lockfile"
-            git push
-          fi
-      - name: Verify clean reproducible installation
+          cache: npm
+      - name: Install dependencies from lockfile
         run: npm ci
       - name: Run ESLint
         run: npm run lint
