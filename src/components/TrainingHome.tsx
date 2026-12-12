@@ -1,14 +1,19 @@
 import type { PatientCase } from "../data/cases/shared";
+import type { LearningProgress } from "../features/progress/learningProgress";
+import { summarizeLearningProgress } from "../features/progress/learningProgress";
 
 type Props = {
   patients: PatientCase[];
   selectedPatientId: string;
+  learningProgress: LearningProgress;
   onSelectPatient: (patientId: string) => void;
   onStart: () => void;
 };
 
-export default function TrainingHome({ patients, selectedPatientId, onSelectPatient, onStart }: Props) {
+export default function TrainingHome({ patients, selectedPatientId, learningProgress, onSelectPatient, onStart }: Props) {
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
+  const progressSummary = summarizeLearningProgress(learningProgress);
+  const selectedProgress = learningProgress.scenarios[patient.id];
 
   return (
     <section className="training-home">
@@ -48,6 +53,7 @@ export default function TrainingHome({ patients, selectedPatientId, onSelectPati
             <h3>{patient.name}, {patient.age} lat</h3>
             <p className="training-vaccine-label">{patient.requestedVaccine}</p>
             <p className="training-patient-intro">„{patient.publicIntroduction}”</p>
+            {selectedProgress && <p className="training-patient-progress">Twoje próby: {selectedProgress.attempts} · poprawne decyzje: {selectedProgress.correctDecisions} · najlepszy wynik: {selectedProgress.bestScore} pkt</p>}
           </div>
         </article>
 
@@ -55,6 +61,16 @@ export default function TrainingHome({ patients, selectedPatientId, onSelectPati
           Rozpocznij trening <span>→</span>
         </button>
       </div>
+
+      {progressSummary.totalAttempts > 0 && <section className="training-progress-card" aria-label="Zapisany postęp nauki">
+        <div><span className="training-kicker">TWÓJ POSTĘP</span><strong>{progressSummary.attemptedScenarios} / {patients.length} przypadków przećwiczonych</strong></div>
+        <div className="training-progress-stats">
+          <span><b>{progressSummary.totalAttempts}</b> ukończonych prób</span>
+          <span><b>{progressSummary.correctDecisions}</b> poprawnych decyzji</span>
+          <span><b>{progressSummary.totalScore}</b> zdobytych punktów</span>
+        </div>
+        <small>Dane są zapisywane lokalnie w tej przeglądarce. Nie są wysyłane na serwer.</small>
+      </section>}
 
       <div className="training-method">
         <div className="training-method-heading">
