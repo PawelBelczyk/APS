@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import CaseBasedLearning from "./CaseBasedLearning";
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
 import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
@@ -176,6 +177,8 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           ))}
         </div>
       </section>
+
+      <CaseBasedLearning />
 
       {patients.length > 0 && (
         <section className="training-case-picker">
