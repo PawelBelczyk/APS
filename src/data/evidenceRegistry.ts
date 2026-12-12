@@ -19,11 +19,13 @@ function normalize(value: string): string {
 }
 
 function makeId(key: string): string {
-  const slug = key.toLocaleLowerCase("pl")
+  const slug = key
+    .toLocaleLowerCase("pl")
     .replace(/^https?:\/\//, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 64);
+
   return `evidence-${slug || "reference"}`;
 }
 
@@ -43,6 +45,7 @@ export function buildEvidenceRegistry(
     algorithm: QualificationAlgorithm,
   ) => {
     let entry = entries.get(key);
+
     if (!entry) {
       entry = {
         id: makeId(key),
@@ -58,41 +61,69 @@ export function buildEvidenceRegistry(
       };
       entries.set(key, entry);
     }
+
     entry.sections = [...new Set([...entry.sections, ...details.sections])];
-    if (!entry.algorithmIds.includes(algorithm.id)) entry.algorithmIds.push(algorithm.id);
-    if (!entry.algorithmVersions.includes(algorithm.version)) entry.algorithmVersions.push(algorithm.version);
-    if (!entry.declaredReviewDates.includes(algorithm.checkedAt)) entry.declaredReviewDates.push(algorithm.checkedAt);
+
+    if (!entry.algorithmIds.includes(algorithm.id)) {
+      entry.algorithmIds.push(algorithm.id);
+    }
+    if (!entry.algorithmVersions.includes(algorithm.version)) {
+      entry.algorithmVersions.push(algorithm.version);
+    }
+    if (!entry.declaredReviewDates.includes(algorithm.checkedAt)) {
+      entry.declaredReviewDates.push(algorithm.checkedAt);
+    }
+
     return entry;
   };
 
   for (const algorithm of algorithms) {
     for (const source of algorithm.sources) {
-      const key = source.url ? `url:${source.url}` : `label:${normalize(source.label)}`;
-      ensure(key, {
-        label: source.label,
-        url: source.url,
-        sections: source.sections,
-        sourceKind: "document",
-      }, algorithm);
+      const key = source.url
+        ? `url:${source.url}`
+        : `label:${normalize(source.label)}`;
+
+      ensure(
+        key,
+        {
+          label: source.label,
+          url: source.url,
+          sections: source.sections,
+          sourceKind: "document",
+        },
+        algorithm,
+      );
     }
 
     for (const rule of algorithm.rules) {
       const citation = rule.source.trim();
       if (!citation) continue;
-      const linkedSource = algorithm.sources.find((source) =>
-        normalize(source.label) === normalize(citation)
-        || normalize(citation).includes(normalize(source.label)),
+
+      const linkedSource = algorithm.sources.find(
+        (source) =>
+          normalize(source.label) === normalize(citation) ||
+          normalize(citation).includes(normalize(source.label)),
       );
       const key = linkedSource?.url
         ? `url:${linkedSource.url}`
         : `citation:${normalize(citation)}`;
-      const entry = ensure(key, {
-        label: linkedSource?.label ?? citation,
-        url: linkedSource?.url,
-        sections: linkedSource?.sections ?? [],
-        sourceKind: linkedSource ? "document" : "rule_citation",
-      }, algorithm);
-      if (!entry.ruleReferences.some((item) => item.algorithmId === algorithm.id && item.ruleId === rule.id)) {
+
+      const entry = ensure(
+        key,
+        {
+          label: linkedSource?.label ?? citation,
+          url: linkedSource?.url,
+          sections: linkedSource?.sections ?? [],
+          sourceKind: linkedSource ? "document" : "rule_citation",
+        },
+        algorithm,
+      );
+
+      if (
+        !entry.ruleReferences.some(
+          (item) => item.algorithmId === algorithm.id && item.ruleId === rule.id,
+        )
+      ) {
         entry.ruleReferences.push({ algorithmId: algorithm.id, ruleId: rule.id });
       }
     }
