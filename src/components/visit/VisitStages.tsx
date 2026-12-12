@@ -229,7 +229,17 @@ export function VisitOutcomeStage({
               {algorithmEvaluation.matchedRuleIds.map((ruleId) => activeAlgorithm.rules.find((rule) => rule.id === ruleId)).filter(Boolean).map((rule) => (
                 <li key={rule!.id}>
                   <strong>{rule!.explanation}</strong>
-                  <span>Wynik reguły: {rule!.outcome}</span>
+                  <span>
+                    {rule!.outcome === "do_not_vaccinate"
+                      ? "Przeciwwskazanie"
+                      : rule!.outcome === "medical_review"
+                        ? "Konsultacja medyczna"
+                        : rule!.outcome === "defer_and_reassess"
+                          ? "Odroczenie i ponowna ocena"
+                          : rule!.outcome === "verify_eligibility"
+                            ? "Weryfikacja wskazania lub uprawnień"
+                            : "Można przejść do pełnej oceny"}
+                  </span>
                   <small>Źródło zapisane w algorytmie: {rule!.source}</small>
                 </li>
               ))}
