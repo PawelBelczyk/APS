@@ -1,5 +1,5 @@
 export type { QualificationOutcome, InterviewQuestion, PatientCase, TrainingScenario } from "./cases/shared";
-import { toTrainingScenario } from "./cases/shared";
+import { toTrainingScenario, type TrainingScenario } from "./cases/shared";
 import { respiratoryPatients } from "./cases/respiratory";
 import { pneumococciPatients } from "./cases/pneumococci";
 import { kzmPatients } from "./cases/kzm";
