@@ -7,7 +7,7 @@ import {
   type ScreeningAnswer,
 } from "../data/qualificationAlgorithms";
 import type { PatientCase } from "../data/cases/shared";
-import type { PatientFacts } from "../data/cases/patientFacts";
+import type { PatientFacts, PatientBloodProductKind, PatientBloodProductRoute } from "../data/cases/patientFacts";
 import type { PatientProfileInput } from "../features/patient-profile/patientProfileUpdates";
 import { PatientContextSummary, PatientRecordPanel } from "./interview/PatientContext";
 import { usePatientFactEditor } from "./interview/usePatientFactEditor";
