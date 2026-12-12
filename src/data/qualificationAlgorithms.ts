@@ -136,10 +136,15 @@ export function evaluateAlgorithm(
   }
 
   if (unansweredRequiredQuestions.length > 0) {
+    const matchedFindings = matchedRules.length > 0
+      ? " Wstępne ustalenia, które już wynikają z odpowiedzi: " + matchedRules.map((rule) => rule.explanation).join(" ")
+      : "";
     return {
       outcome: "verify_eligibility",
-      explanation: "Nie wszystkie wymagane informacje zostały zebrane. Uzupełnij wywiad; odpowiedź NIE WIEM nie jest równoznaczna z odpowiedzią NIE.",
-      matchedRuleIds: [],
+      explanation: "Nie wszystkie wymagane informacje zostały zebrane. Uzupełnij wywiad; odpowiedź NIE WIEM nie jest równoznaczna z odpowiedzią NIE." + matchedFindings,
+      // Nie pozwalamy, by wstępna reguła „przejdź do pełnej oceny” ominęła
+      // brakujące pytania, ale zachowujemy wszystkie ustalenia już rozpoznane.
+      matchedRuleIds: matchedRules.map((rule) => rule.id),
       unansweredRequiredQuestions,
     };
   }
