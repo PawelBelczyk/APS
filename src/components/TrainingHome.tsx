@@ -1,6 +1,6 @@
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
-import { summarizeLearningProgress } from "../features/progress/learningProgress";
+import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
 
 type Props = {
@@ -15,6 +15,8 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
   const selectedProgress = learningProgress.scenarios[patient.id];
+  const reviewScenarioIds = getScenariosForReview(learningProgress, patients.map((item) => item.id));
+  const reviewPatients = patients.filter((item) => reviewScenarioIds.includes(item.id));
 
   return (
     <section className="training-home">
@@ -62,6 +64,30 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           Rozpocznij trening <span>→</span>
         </button>
       </div>
+
+      {reviewPatients.length > 0 && (
+        <section className="training-review-card" aria-labelledby="training-review-title">
+          <div>
+            <span className="training-kicker">WARTO WRÓCIĆ</span>
+            <h2 id="training-review-title">Przypadki do powtórki</h2>
+            <p>W tych scenariuszach skuteczność wyboru kolejnego kroku jest niższa niż 80%. Powtórz je, aby utrwalić rozumowanie.</p>
+          </div>
+          <ul>
+            {reviewPatients.map((item) => {
+              const stats = learningProgress.scenarios[item.id];
+              const accuracy = Math.round((stats.correctDecisions / stats.attempts) * 100);
+              return (
+                <li key={item.id}>
+                  <span><strong>{item.requestedVaccine}</strong><small>{item.name} · {stats.attempts} prób</small></span>
+                  <span className="training-review-accuracy">{accuracy}%</span>
+                  <button type="button" onClick={() => { onSelectPatient(item.id); onStart(); }}>Powtórz →</button>
+                </li>
+              );
+            })}
+          </ul>
+          <small>Wskaźnik dotyczy wyłącznie końcowego wyboru w scenariuszu — nie ocenia całej kompetencji klinicznej.</small>
+        </section>
+      )}
 
       {progressSummary.totalAttempts > 0 && <section className="training-progress-card" aria-label="Zapisany postęp nauki">
         <div><span className="training-kicker">TWÓJ POSTĘP</span><strong>{progressSummary.attemptedScenarios} / {patients.length} przypadków przećwiczonych</strong></div>
