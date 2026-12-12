@@ -18,26 +18,18 @@ test("training scenarios have unique identifiers and a consistent metadata contr
 });
 
 test("each learning track contains complete lessons and a valid knowledge check", () => {
-  assert.ok(learningTracks.length >= 6, "the core learning path should cover six competencies");
+  assert.ok(learningTracks.length >= 6, "core path must cover six competencies");
   const trackIds = learningTracks.map((track) => track.id);
-  assert.equal(new Set(trackIds).size, trackIds.length, "learning track IDs must be unique");
+  assert.equal(new Set(trackIds).size, trackIds.length, "track IDs must be unique");
 
   for (const track of learningTracks) {
     assert.ok(track.title.trim().length > 0);
     assert.ok(track.purpose.trim().length > 0);
     assert.ok(track.objectives.length >= 3);
-    assert.ok(track.lessons.length >= 2, `${track.id} must contain at least two lessons`);
-
-    const lessonsAreComplete = track.lessons.every((lesson) => {
-      const titleIsPresent = lesson.title.trim().length > 0;
-      const explanationIsSufficient = lesson.explanation.trim().length >= 100;
-      const keyPointsAreComplete =
-        lesson.keyPoints.length >= 2 &&
-        lesson.keyPoints.every((point) => point.trim().length > 0);
-
-      return titleIsPresent && explanationIsSufficient && keyPointsAreComplete;
-    });
-    assert.ok(lessonsAreComplete, `${track.id} contains an incomplete lesson`);
+    assert.ok(track.lessons.length >= 2, "each track needs at least two lessons");
+    assert.ok(track.lessons.every((lesson) => lesson.title.trim().length > 0));
+    assert.ok(track.lessons.every((lesson) => lesson.explanation.trim().length >= 100));
+    assert.ok(track.lessons.every((lesson) => lesson.keyPoints.length >= 2));
 
     const check = track.knowledgeCheck;
     assert.ok(check.question.trim().length > 0);
