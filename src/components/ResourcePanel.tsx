@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { learningSections, furtherMaterials } from "../data/learningMaterials";
 import type { QualificationAlgorithm } from "../data/qualification/types";
 import { AlgorithmEvidenceList } from "./visit/AlgorithmEvidenceList";
@@ -9,7 +10,62 @@ type Props = {
   onClose: () => void;
 };
 
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
 export function ResourcePanel({ panel, activeAlgorithm, onClose }: Props) {
+  const dialogRef = useRef<HTMLElement>(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    if (!panel) return;
+
+    const previouslyFocused = document.activeElement instanceof HTMLElement
+      ? document.activeElement
+      : null;
+    const dialog = dialogRef.current;
+    const firstFocusable = dialog?.querySelector<HTMLElement>(FOCUSABLE_SELECTOR);
+    firstFocusable?.focus();
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        onCloseRef.current();
+        return;
+      }
+
+      if (event.key !== "Tab" || !dialog) return;
+
+      const focusable = Array.from(
+        dialog.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+      ).filter((element) => element.getAttribute("aria-hidden") !== "true");
+
+      if (focusable.length === 0) {
+        event.preventDefault();
+        dialog.focus();
+        return;
+      }
+
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+
+      if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      if (previouslyFocused?.isConnected) previouslyFocused.focus();
+    };
+  }, [panel]);
+
   if (!panel) return null;
 
   return (
@@ -21,10 +77,12 @@ export function ResourcePanel({ panel, activeAlgorithm, onClose }: Props) {
       }}
     >
       <section
+        ref={dialogRef}
         className="resource-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby="resource-dialog-title"
+        tabIndex={-1}
       >
         <header className="resource-dialog-header">
           <div>
