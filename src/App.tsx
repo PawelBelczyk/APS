@@ -20,7 +20,7 @@ export default function App() {
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
     algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
-    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice,
+    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
     continueConversation, goBackToPreviousQuestion, finishConversation, decide, reset,
     selectPatient, recordAnswer,
   } = visit;
@@ -37,6 +37,7 @@ export default function App() {
     {phase === "welcome" && <TrainingHome
       patients={patients}
       selectedPatientId={selectedPatientId}
+      learningProgress={learningProgress}
       onSelectPatient={(patientId) => {
         const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
         setSelectedPatientId(nextPatient.id);
