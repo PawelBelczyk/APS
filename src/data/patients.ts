@@ -1,4 +1,5 @@
-export type { QualificationOutcome, InterviewQuestion, PatientCase } from "./cases/shared";
+export type { QualificationOutcome, InterviewQuestion, PatientCase, TrainingScenario } from "./cases/shared";
+import { toTrainingScenario, type TrainingScenario } from "./cases/shared";
 import { respiratoryPatients } from "./cases/respiratory";
 import { pneumococciPatients } from "./cases/pneumococci";
 import { kzmPatients } from "./cases/kzm";
@@ -9,6 +10,7 @@ import { otherPatients } from "./cases/other";
 import { pertussisPatients } from "./cases/pertussis";
 import { tetanusPostExposurePatients } from "./cases/tetanus-post-exposure";
 
-export const patients = [respiratoryPatients, pneumococciPatients, kzmPatients, shinglesPatients, hpvPatients, liveVaccinesPatients, otherPatients, pertussisPatients, tetanusPostExposurePatients]
+export const patients: TrainingScenario[] = [respiratoryPatients, pneumococciPatients, kzmPatients, shinglesPatients, hpvPatients, liveVaccinesPatients, otherPatients, pertussisPatients, tetanusPostExposurePatients]
   .flat()
-  .sort((a, b) => a.id.localeCompare(b.id));
+  .sort((a, b) => a.id.localeCompare(b.id))
+  .map(toTrainingScenario);
