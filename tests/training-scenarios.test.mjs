@@ -31,8 +31,9 @@ test("each learning track contains complete lessons and a valid knowledge check"
     const lessonsAreComplete = track.lessons.every((lesson) => {
       const titleIsPresent = lesson.title.trim().length > 0;
       const explanationIsSufficient = lesson.explanation.trim().length >= 100;
-      const keyPointsAreComplete = lesson.keyPoints.length >= 2
-        && lesson.keyPoints.every((point) => point.trim().length > 0);
+      const keyPointsAreComplete =
+        lesson.keyPoints.length >= 2 &&
+        lesson.keyPoints.every((point) => point.trim().length > 0);
 
       return titleIsPresent && explanationIsSufficient && keyPointsAreComplete;
     });
