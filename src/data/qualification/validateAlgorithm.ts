@@ -27,6 +27,15 @@ export function validateQualificationAlgorithm(
   algorithm: QualificationAlgorithm,
 ): AlgorithmValidationIssue[] {
   const issues: AlgorithmValidationIssue[] = [];
+
+  if (!isNonEmpty(algorithm.productId)) {
+    issues.push({ code: "missing-product-id", path: "productId", message: "Algorytm musi wskazywać konkretny identyfikator produktu." });
+  } else if (/(placeholder|to-be-confirmed|unknown-product)/i.test(algorithm.productId)) {
+    issues.push({ code: "placeholder-product-id", path: "productId", message: "Identyfikator produktu jest znacznikiem zastępczym, a nie konkretnym produktem." });
+  }
+  if (!isNonEmpty(algorithm.product)) {
+    issues.push({ code: "missing-product-name", path: "product", message: "Algorytm musi wskazywać nazwę konkretnego produktu." });
+  }
   const questionIds = new Set<string>();
   const ruleIds = new Set<string>();
   const questions = new Map<string, QualificationAlgorithm["questions"][number]>();
