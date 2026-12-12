@@ -10,6 +10,7 @@ import { getKnownPatientAnswers } from "../../data/cases/knownPatientAnswers";
 import type { PatientFacts } from "../../data/cases/patientFacts";
 import type { PatientCase } from "../../data/cases/shared";
 import { createVisitSessionResetState } from "./visitSession";
+import { useLearningProgress } from "../progress/useLearningProgress";
 
 export type VisitPhase = "welcome" | "conversation" | "decision" | "outcome";
 export type VisitChoice = "hold" | "consult" | "proceed" | "redirect";
@@ -32,6 +33,8 @@ export function useVisit(
   const [decisionPointAwarded, setDecisionPointAwarded] = useState(false);
   const [decisionMistakeRecorded, setDecisionMistakeRecorded] = useState(false);
   const [ownVaccineEvent, setOwnVaccineEvent] = useState(() => Math.random() < 0.3);
+  const [completionRecorded, setCompletionRecorded] = useState(false);
+  const { progress: learningProgress, recordCompletion } = useLearningProgress();
 
   const activeAlgorithm = patient.qualificationAlgorithmId
     ? qualificationAlgorithms.find((item) => item.id === patient.qualificationAlgorithmId) ?? null
@@ -76,8 +79,16 @@ export function useVisit(
   }
 
   function decide(value: VisitChoice) {
+    if (completionRecorded) return;
+    setCompletionRecorded(true);
     setChoice(value);
     const correct = value === correctChoice;
+    recordCompletion(
+      patient.id,
+      correct,
+      score + (correct && !decisionPointAwarded ? 10 : 0),
+      mistakes + (!correct && !decisionMistakeRecorded ? 1 : 0),
+    );
     if (correct) {
       if (!decisionPointAwarded) {
         setScore((n) => n + 10);
@@ -123,6 +134,7 @@ export function useVisit(
     setDecisionPointAwarded(nextSession.decisionPointAwarded);
     setDecisionMistakeRecorded(nextSession.decisionMistakeRecorded);
     setOwnVaccineEvent(nextSession.ownVaccineEvent);
+    setCompletionRecorded(false);
   }
 
   function reset() {
@@ -164,6 +176,7 @@ export function useVisit(
   return {
     algorithmAnswers,
     setAlgorithmAnswers,
+    learningProgress,
     activeAlgorithm,
     algorithmVisibleQuestions,
     algorithmAllAnswered,
