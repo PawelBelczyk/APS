@@ -34,3 +34,39 @@
 .algorithm-evidence-registry li{display:grid;gap:3px;padding:9px 10px;border:1px solid #e9eee7;border-radius:8px;background:#fff}
 .algorithm-evidence-registry li a,.algorithm-evidence-registry li strong{font-size:10px;color:#49694f}
 .algorithm-evidence-registry li small,.algorithm-evidence-registry>small{font-size:9px;line-height:1.5;color:#879188}
+
+
+/* Searchable catalogue of educational vaccine algorithm drafts */
+.vaccine-library{margin:22px 0 4px;padding-top:18px;border-top:1px solid #e9eee7}
+.vaccine-library-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.vaccine-library-heading h3{margin:5px 0;font:800 17px Manrope;color:#354b3c}
+.vaccine-library-heading p{margin:0;color:#778479;font-size:10px;line-height:1.6}
+.vaccine-library-count{flex:0 0 auto;padding:5px 8px;border:1px solid #e6ece4;border-radius:8px;color:#607365;font-size:10px;font-weight:700}
+.vaccine-library-controls{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:14px 0}
+.vaccine-library-controls label{display:grid;gap:5px;color:#657368;font-size:10px;font-weight:650}
+.vaccine-library-controls input,.vaccine-library-controls select{width:100%;min-width:0;padding:9px 10px;border:1px solid #e2e9e0;border-radius:8px;background:#fff;color:#34473a;font:inherit;font-size:11px}
+.vaccine-library-warning{display:grid;gap:4px;margin:12px 0;padding:11px 12px;border:1px solid #eadfc8;border-radius:9px;background:#fffcf5;color:#756448;font-size:10px;line-height:1.55}
+.vaccine-library-warning strong{color:#66502c}
+.vaccine-library-list{display:grid;gap:7px}
+.vaccine-library-item{border:1px solid #e8ede6;border-radius:9px;background:#fff}
+.vaccine-library-item summary{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px;cursor:pointer;list-style:none}
+.vaccine-library-item summary::-webkit-details-marker{display:none}
+.vaccine-library-item summary>span:first-child{display:grid;gap:3px;min-width:0}
+.vaccine-library-item summary strong{color:#405547;font-size:11px}
+.vaccine-library-item summary small{color:#839086;font-size:9px}
+.vaccine-library-status{flex:0 0 auto;color:#8a7047;font-size:9px;font-weight:700}
+.vaccine-library-detail{display:grid;gap:10px;padding:0 11px 12px;color:#68766b;font-size:10px;line-height:1.55}
+.vaccine-library-detail>p{margin:0}
+.vaccine-library-detail h4{margin:0 0 5px;color:#43594a;font-size:10px}
+.vaccine-library-detail ul{margin:0;padding-left:17px}
+.vaccine-library-detail dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0}
+.vaccine-library-detail dl div{padding:7px;border-radius:7px;background:#f7f9f6}
+.vaccine-library-detail dt{color:#879187;font-size:9px}
+.vaccine-library-detail dd{margin:2px 0 0;color:#4b5e50;font-size:10px;font-weight:650}
+.vaccine-library-sources{display:grid;gap:5px}
+.vaccine-library-sources li{display:grid;gap:2px}
+.vaccine-library-sources a,.vaccine-library-sources strong{color:#4d7054}
+.vaccine-library-sources small{color:#8a958b;font-size:9px}
+.vaccine-library-review{padding-top:8px!important;border-top:1px solid #edf0ea;color:#8a7047!important;font-size:9px}
+.vaccine-library-empty{padding:14px;color:#7c887e;font-size:10px;text-align:center}
+@media(max-width:520px){.vaccine-library-controls{grid-template-columns:1fr}.vaccine-library-detail dl{grid-template-columns:1fr}}
