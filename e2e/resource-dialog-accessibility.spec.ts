@@ -1,0 +1,29 @@
+import { test, expect } from "@playwright/test";
+
+test("panel wiedzy obsługuje Escape i nie wypuszcza fokusu poza dialog", async ({ page }) => {
+  await page.goto("/");
+
+  const trigger = page.getByRole("button", { name: "Otwórz bazę wiedzy" });
+  await trigger.click();
+
+  const dialog = page.getByRole("dialog", { name: "Baza wiedzy" });
+  await expect(dialog).toBeVisible();
+
+  const closeButton = dialog.getByRole("button", { name: "Zamknij panel" });
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(trigger).toBeFocused();
+
+  await trigger.click();
+  await expect(dialog).toBeVisible();
+
+  const lastFocusable = dialog.locator('a[href]').last();
+  await lastFocusable.focus();
+  await page.keyboard.press("Tab");
+  await expect(closeButton).toBeFocused();
+
+  await page.keyboard.press("Shift+Tab");
+  await expect(lastFocusable).toBeFocused();
+});
