@@ -94,6 +94,8 @@ export default function App() {
         score={score}
         feedback={feedback}
         mistakes={mistakes}
+        algorithmEvaluation={algorithmEvaluation}
+        activeAlgorithm={activeAlgorithm}
         onReset={reset}
       />}
     </section></>}
