@@ -8,6 +8,7 @@ import {
   LEARNING_TRACK_PROGRESS_STORAGE_KEY,
   parseLearningTrackProgress,
   recordLearningTrackAnswer,
+  setLearningLessonCompleted,
   summarizeLearningTrackProgress,
 } from "../features/progress/learningTrackProgress";
 
@@ -36,6 +37,14 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
   const trackProgressSummary = summarizeLearningTrackProgress(trackProgress);
+  const completedLessonCount = learningTracks.reduce(
+    (total, track) =>
+      total + track.lessons.filter((_, lessonIndex) =>
+        trackProgress.completedLessons[track.id]?.includes(track.id + ":" + lessonIndex),
+      ).length,
+    0,
+  );
+  const totalLessonCount = learningTracks.reduce((total, track) => total + track.lessons.length, 0);
   const selectedProgress = patient ? learningProgress.scenarios[patient.id] : undefined;
   const reviewScenarioIds = getScenariosForReview(learningProgress, patients.map((item) => item.id));
   const reviewPatients = patients.filter((item) => reviewScenarioIds.includes(item.id));
@@ -68,9 +77,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           <h2 id="training-curriculum-title">Najpierw zrozum podstawy</h2>
           <p>Każdy moduł zawiera krótkie lekcje, praktyczne wskazówki i pytanie kontrolne z wyjaśnieniem.</p>
         </div>
-        {trackProgressSummary.totalAttempts > 0 && (
+        {(trackProgressSummary.totalAttempts > 0 || completedLessonCount > 0) && (
           <p className="training-track-overview" aria-live="polite">
-            Quizy: {trackProgressSummary.attemptedTracks} / {learningTracks.length} modułów ·
+            Lekcje: {completedLessonCount} / {totalLessonCount} przeczytanych · Quizy: {trackProgressSummary.attemptedTracks} / {learningTracks.length} modułów ·
             {" "}{trackProgressSummary.correctAnswers} / {trackProgressSummary.totalAttempts} poprawnych odpowiedzi
           </p>
         )}
@@ -99,6 +108,22 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
                         <h4>{lesson.title}</h4>
                         <p>{lesson.explanation}</p>
                         <ul>{lesson.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+                        <button
+                          className="training-lesson-complete"
+                          type="button"
+                          aria-pressed={trackProgress.completedLessons[track.id]?.includes(track.id + ":" + lessonIndex) ?? false}
+                          onClick={() => {
+                            const lessonId = track.id + ":" + lessonIndex;
+                            const completed = trackProgress.completedLessons[track.id]?.includes(lessonId) ?? false;
+                            setTrackProgress((current) =>
+                              setLearningLessonCompleted(current, track.id, lessonId, !completed),
+                            );
+                          }}
+                        >
+                          {trackProgress.completedLessons[track.id]?.includes(track.id + ":" + lessonIndex)
+                            ? "✓ Przeczytana · cofnij"
+                            : "Oznacz jako przeczytaną"}
+                        </button>
                       </article>
                     ))}
                     <div className="training-knowledge-check">

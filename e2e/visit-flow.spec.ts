@@ -299,3 +299,20 @@ test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji",
     page.locator(".training-curriculum-item").first().getByText("Quiz: 1 / 1 poprawnych"),
   ).toBeVisible();
 });
+
+
+test("postęp przeczytanych lekcji zapisuje się lokalnie i odtwarza po ponownym wejściu", async ({ page }) => {
+  await page.goto("/");
+  const firstModule = page.locator(".training-curriculum-details").first();
+  await firstModule.locator("summary").click();
+
+  const firstLesson = page.locator(".training-lesson").first();
+  const markRead = firstLesson.getByRole("button", { name: "Oznacz jako przeczytaną" });
+  await markRead.click();
+  await expect(firstLesson.getByRole("button", { name: /Przeczytana/ })).toHaveAttribute("aria-pressed", "true");
+
+  await page.reload();
+  await expect(page.locator(".training-track-overview")).toContainText("Lekcje: 1 /");
+  await page.locator(".training-curriculum-details").first().locator("summary").click();
+  await expect(page.locator(".training-lesson").first().getByRole("button", { name: /Przeczytana/ })).toHaveAttribute("aria-pressed", "true");
+});

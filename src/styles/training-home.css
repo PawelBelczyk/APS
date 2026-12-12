@@ -68,3 +68,6 @@
 
 .training-track-overview{margin:0;padding:9px 11px;border:1px solid #e4ebe2;border-radius:8px;background:#f7faf6;color:#536b58;font-size:10px;font-weight:700;line-height:1.5}
 .training-track-progress{margin-top:5px!important;color:#557b60!important;font-size:9px!important;font-weight:750}
+
+.training-lesson-complete{justify-self:start;min-height:30px;padding:6px 10px;border:1px solid #e8d7c8;border-radius:7px;background:#fff8f2;color:#99542f;font-size:9px;font-weight:750;cursor:pointer}
+.training-lesson-complete[aria-pressed="true"]{border-color:#dce8da;background:#f3f8f1;color:#4f7055}

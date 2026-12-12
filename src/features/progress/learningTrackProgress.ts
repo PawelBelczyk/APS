@@ -5,8 +5,9 @@ export type LearningTrackAttempt = {
 };
 
 export type LearningTrackProgress = {
-  version: 1;
+  version: 2;
   tracks: Record<string, LearningTrackAttempt>;
+  completedLessons: Record<string, string[]>;
 };
 
 export type LearningTrackProgressSummary = {
@@ -18,7 +19,7 @@ export type LearningTrackProgressSummary = {
 export const LEARNING_TRACK_PROGRESS_STORAGE_KEY = "aps.learning-track-progress.v1";
 
 export function createEmptyLearningTrackProgress(): LearningTrackProgress {
-  return { version: 1, tracks: {} };
+  return { version: 2, tracks: {}, completedLessons: {} };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -35,7 +36,7 @@ export function parseLearningTrackProgress(serialized: string | null): LearningT
 
   try {
     const parsed: unknown = JSON.parse(serialized);
-    if (!isRecord(parsed) || parsed.version !== 1 || !isRecord(parsed.tracks)) {
+    if (!isRecord(parsed) || (parsed.version !== 1 && parsed.version !== 2) || !isRecord(parsed.tracks)) {
       return createEmptyLearningTrackProgress();
     }
 
@@ -47,9 +48,7 @@ export function parseLearningTrackProgress(serialized: string | null): LearningT
         !isNonNegativeInteger(value.correctAnswers) ||
         value.correctAnswers > value.attempts ||
         typeof value.lastAttemptAt !== "string"
-      ) {
-        continue;
-      }
+      ) continue;
 
       tracks[trackId] = {
         attempts: value.attempts,
@@ -58,7 +57,18 @@ export function parseLearningTrackProgress(serialized: string | null): LearningT
       };
     }
 
-    return { version: 1, tracks };
+    const completedLessons: Record<string, string[]> = {};
+    if (parsed.version === 2 && isRecord(parsed.completedLessons)) {
+      for (const [trackId, lessons] of Object.entries(parsed.completedLessons)) {
+        if (Array.isArray(lessons)) {
+          completedLessons[trackId] = [...new Set(lessons.filter(
+            (lessonId): lessonId is string => typeof lessonId === "string" && lessonId.length > 0,
+          ))];
+        }
+      }
+    }
+
+    return { version: 2, tracks, completedLessons };
   } catch {
     return createEmptyLearningTrackProgress();
   }
@@ -77,7 +87,8 @@ export function recordLearningTrackAnswer(
   };
 
   return {
-    version: 1,
+    ...progress,
+    version: 2,
     tracks: {
       ...progress.tracks,
       [trackId]: {
@@ -86,6 +97,21 @@ export function recordLearningTrackAnswer(
         lastAttemptAt: attemptedAt,
       },
     },
+  };
+}
+
+export function setLearningLessonCompleted(
+  progress: LearningTrackProgress,
+  trackId: string,
+  lessonId: string,
+  completed: boolean,
+): LearningTrackProgress {
+  const current = progress.completedLessons[trackId] ?? [];
+  const next = completed ? [...new Set([...current, lessonId])] : current.filter((id) => id !== lessonId);
+  return {
+    ...progress,
+    version: 2,
+    completedLessons: { ...progress.completedLessons, [trackId]: next },
   };
 }
 
