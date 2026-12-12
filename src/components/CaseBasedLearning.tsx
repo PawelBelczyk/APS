@@ -7,6 +7,7 @@ import {
   recordLearningCaseAnswer,
   summarizeLearningCaseProgress,
 } from "../features/progress/learningCaseProgress";
+import { getLearningCasesForReview } from "../features/progress/learningCaseReview";
 
 function readProgress() {
   if (typeof window === "undefined") return createEmptyLearningCaseProgress();
@@ -21,17 +22,24 @@ export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(learningCases[0].id);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [reviewMode, setReviewMode] = useState(false);
   const [progress, setProgress] = useState(readProgress);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
   const summary = summarizeLearningCaseProgress(progress);
   const stats = progress.cases[activeCase.id];
   const isCorrect = selectedOption === activeCase.correctOption;
+  const reviewQueue = getLearningCasesForReview(learningCases, progress);
+  const visibleCases = reviewMode
+    ? learningCases.filter((item) => reviewQueue.some((review) => review.id === item.id))
+    : learningCases;
+  const reviewPosition = reviewQueue.findIndex((item) => item.id === activeCase.id);
+  const accuracy = summary.attempts > 0 ? Math.round((summary.correct / summary.attempts) * 100) : null;
 
   useEffect(() => {
     try {
       window.localStorage.setItem(LEARNING_CASE_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
     } catch {
-      // The cases remain available if local browser storage is disabled.
+      // The cases remain available if browser storage is disabled.
     }
   }, [progress]);
 
@@ -39,6 +47,19 @@ export default function CaseBasedLearning() {
     setSelectedId(id);
     setSelectedOption(null);
     setChecked(false);
+  }
+
+  function toggleReviewMode() {
+    if (!reviewMode && reviewQueue.length > 0) {
+      selectCase(reviewQueue[0].id);
+    }
+    setReviewMode((current) => !current);
+  }
+
+  function moveToNextReviewCase() {
+    if (reviewQueue.length === 0) return;
+    const next = reviewQueue[(reviewPosition + 1) % reviewQueue.length];
+    selectCase(next.id);
   }
 
   return (
@@ -52,12 +73,22 @@ export default function CaseBasedLearning() {
         <div className="academy-case-summary" aria-live="polite">
           <strong>{summary.attemptedCases}/{learningCases.length}</strong>
           <span>przypadków przećwiczonych</span>
-          <small>{summary.correct}/{summary.attempts} poprawnych odpowiedzi</small>
+          <small>{summary.correct}/{summary.attempts} poprawnych odpowiedzi{accuracy === null ? "" : ` · ${accuracy}%`}</small>
+          <button type="button" className="academy-review-toggle" onClick={toggleReviewMode} disabled={reviewQueue.length === 0 && !reviewMode}>
+            {reviewMode ? "Pokaż wszystkie" : `Powtórz trudne (${reviewQueue.length})`}
+          </button>
         </div>
       </div>
 
+      {reviewMode && (
+        <p className="academy-review-note" role="status">
+          Tryb powtórki: pokazujesz przypadki, w których dotychczasowa skuteczność jest niższa niż 80%. Najpierw wyświetlane są najtrudniejsze.
+        </p>
+      )}
+
       <div className="academy-case-tabs" role="group" aria-label="Wybierz przypadek edukacyjny">
-        {learningCases.map((item, index) => {
+        {visibleCases.map((item) => {
+          const index = learningCases.findIndex((candidate) => candidate.id === item.id);
           const itemStats = progress.cases[item.id];
           return (
             <button
@@ -80,6 +111,7 @@ export default function CaseBasedLearning() {
           <span>{activeCase.competency}</span>
           <span>{activeCase.estimatedMinutes} min</span>
           {stats && <span>Próby: {stats.attempts}</span>}
+          {reviewMode && reviewPosition >= 0 && <span>Powtórka {reviewPosition + 1}/{reviewQueue.length}</span>}
         </div>
         <p className="academy-case-brief">{activeCase.brief}</p>
         <h3>{activeCase.task}</h3>
@@ -100,18 +132,25 @@ export default function CaseBasedLearning() {
             </label>
           ))}
         </fieldset>
-        <button
-          className="game-primary academy-case-submit"
-          type="button"
-          disabled={selectedOption === null || checked}
-          onClick={() => {
-            if (selectedOption === null) return;
-            setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
-            setChecked(true);
-          }}
-        >
-          Sprawdź odpowiedź
-        </button>
+        <div className="academy-case-actions">
+          <button
+            className="game-primary academy-case-submit"
+            type="button"
+            disabled={selectedOption === null || checked}
+            onClick={() => {
+              if (selectedOption === null) return;
+              setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
+              setChecked(true);
+            }}
+          >
+            Sprawdź odpowiedź
+          </button>
+          {reviewMode && reviewQueue.length > 1 && (
+            <button type="button" className="academy-review-next" onClick={moveToNextReviewCase}>
+              Następny trudny przypadek →
+            </button>
+          )}
+        </div>
 
         {checked && selectedOption !== null && (
           <div className={isCorrect ? "academy-case-feedback is-correct" : "academy-case-feedback is-review"} role="status" aria-live="polite">

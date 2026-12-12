@@ -1,0 +1,39 @@
+import { test, expect } from "@playwright/test";
+
+test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async ({ page }) => {
+  await page.addInitScript(() => {
+    window.localStorage.setItem("aps.learning-case-progress.v1", JSON.stringify({
+      version: 1,
+      cases: {
+        "missing-vaccination-record": {
+          attempts: 2,
+          correct: 0,
+          lastAttemptAt: "2026-12-12T12:00:00.000Z",
+        },
+        "product-monograph-mismatch": {
+          attempts: 2,
+          correct: 2,
+          lastAttemptAt: "2026-12-12T12:00:00.000Z",
+        },
+      },
+    }));
+  });
+
+  await page.goto("/");
+  const academy = page.locator(".academy-case-learning");
+  await expect(academy.getByText("Powtórz trudne (1)")).toBeVisible();
+  await academy.getByRole("button", { name: "Powtórz trudne (1)" }).click();
+
+  await expect(academy.getByText("Tryb powtórki:", { exact: false })).toBeVisible();
+  await expect(academy.getByRole("button", { name: /Brak wpisu w dokumentacji/ })).toBeVisible();
+  await expect(academy.getByRole("button", { name: /ChPL niewłaściwego produktu/ })).toHaveCount(0);
+
+  await academy.getByRole("radio").nth(2).check();
+  await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
+  await expect(academy.getByText("Dobrze — właściwie rozpoznano problem.")).toBeVisible();
+
+  await page.reload();
+  await expect(academy.getByText("Powtórz trudne (1)")).toBeVisible();
+  await academy.getByRole("button", { name: "Powtórz trudne (1)" }).click();
+  await expect(academy.getByText("Tryb powtórki:", { exact: false })).toBeVisible();
+});

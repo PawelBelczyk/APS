@@ -106,3 +106,12 @@
 .academy-case-feedback>div{padding-top:7px;border-top:1px solid #e5e9e1}
 .academy-case-boundary{margin:0;padding-top:8px;border-top:1px solid #ecece6;color:#887b69;font-size:9px;line-height:1.6}
 @media(max-width:680px){.academy-case-learning{padding:14px}.academy-case-heading{grid-template-columns:1fr}.academy-case-summary{grid-template-columns:auto 1fr;align-items:center;min-width:0}.academy-case-summary small{grid-column:1/-1}.academy-case-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+.academy-case-summary{min-width:150px}
+.academy-review-toggle,.academy-review-next{min-height:30px;padding:6px 9px;border:1px solid #e8d7c8;border-radius:7px;background:#fff8f2;color:#99542f;font-size:9px;font-weight:800;cursor:pointer}
+.academy-review-toggle:disabled{opacity:.45;cursor:not-allowed}
+.academy-review-note{margin:0;padding:9px 11px;border:1px solid #f0dfc9;border-radius:8px;background:#fffaf4;color:#795d42;font-size:10px;line-height:1.55}
+.academy-case-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.academy-review-next{background:#fff;border-color:#e8e9e3;color:#66746a}
+@media(max-width:680px){.academy-case-summary{min-width:0}}
