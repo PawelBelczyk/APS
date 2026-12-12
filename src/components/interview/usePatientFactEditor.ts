@@ -1,19 +1,9 @@
 import { useState } from "react";
 import type { PatientCase } from "../../data/cases/shared";
-import type { PatientFacts, PatientBloodProductKind, PatientBloodProductRoute } from "../../data/cases/patientFacts";
+import type { PatientFacts } from "../../data/cases/patientFacts";
+import type { PatientProfileInput } from "../../features/patient-profile/patientProfileUpdates";
 
-type RecordPatientFact = (
-  fact:
-    | { kind: "condition"; code: string; label: string }
-    | { kind: "allergy"; allergen: string; reaction: string }
-    | { kind: "medication"; name: string; activeIngredient: string; purpose: string }
-    | { kind: "pregnancy"; week: number }
-    | { kind: "illness"; description: string }
-    | { kind: "breastfeeding"; value: boolean; childImmunodeficiency?: boolean | null; childEvidenceStatus?: "patient_reported" | "documented" }
-    | { kind: "family-immunodeficiency"; reported: boolean; patientImmuneFunctionConfirmed: boolean; evidenceStatus: "patient_reported" | "documented" }
-    | { kind: "blood-product"; productKind: PatientBloodProductKind; productName: string; dose?: string; route?: PatientBloodProductRoute; date: string; precision: "exact" | "approximate"; evidenceStatus: "patient_reported" | "documented" }
-    | { kind: "blood-product-history-status"; completeness: "complete" | "partial" | "unknown" }
-) => void;
+type RecordPatientFact = (fact: PatientProfileInput) => void;
 
 type Props = {
   patient: PatientCase;
