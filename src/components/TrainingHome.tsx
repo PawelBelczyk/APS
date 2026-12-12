@@ -1,6 +1,7 @@
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
 import { summarizeLearningProgress } from "../features/progress/learningProgress";
+import { learningTracks } from "../data/learningCurriculum";
 
 type Props = {
   patients: PatientCase[];
@@ -71,6 +72,31 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </div>
         <small>Dane są zapisywane lokalnie w tej przeglądarce. Nie są wysyłane na serwer.</small>
       </section>}
+
+      <section className="training-curriculum" aria-labelledby="training-curriculum-title">
+        <div className="training-method-heading">
+          <span className="training-kicker">PROGRAM EDUKACYJNY</span>
+          <h2 id="training-curriculum-title">Kompetencje, które rozwijasz</h2>
+          <p>Każdy moduł określa, czego masz się nauczyć i na co zwracać uwagę podczas ćwiczeń.</p>
+        </div>
+        <div className="training-curriculum-grid">
+          {learningTracks.map((track, index) => (
+            <article className="training-curriculum-item" key={track.id}>
+              <span className="training-curriculum-number">{String(index + 1).padStart(2, "0")}</span>
+              <div>
+                <h3>{track.title}</h3>
+                <p>{track.purpose}</p>
+                <details>
+                  <summary>Cele nauczania</summary>
+                  <ul>{track.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
+                  <p><strong>Ćwiczenie:</strong> {track.practice}</p>
+                  <p className="training-curriculum-boundary"><strong>Granica:</strong> {track.evidenceBoundary}</p>
+                </details>
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       <div className="training-method">
         <div className="training-method-heading">
