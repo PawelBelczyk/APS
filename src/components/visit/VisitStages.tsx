@@ -172,6 +172,8 @@ type OutcomeStageProps = {
   score: number;
   feedback: string;
   mistakes: number;
+  algorithmEvaluation: AlgorithmEvaluation | null;
+  activeAlgorithm: QualificationAlgorithm | null;
   onReset: () => void;
 };
 
@@ -193,6 +195,8 @@ export function VisitOutcomeStage({
   score,
   feedback,
   mistakes,
+  algorithmEvaluation,
+  activeAlgorithm,
   onReset,
 }: OutcomeStageProps) {
   const isCorrect = choice === correctChoice;
@@ -213,6 +217,37 @@ export function VisitOutcomeStage({
         <strong>{isCorrect ? "✓ Prawidłowy wybór w tym scenariuszu" : "Warto przeanalizować ten wybór"}</strong>
         <p>{feedback}</p>
       </div>
+      {algorithmEvaluation && activeAlgorithm && (
+        <section className="learning-evidence" aria-labelledby="learning-evidence-title">
+          <div>
+            <span className="summary-kicker">TOK ROZUMOWANIA</span>
+            <h3 id="learning-evidence-title">Co wynikało z odpowiedzi pacjenta?</h3>
+            <p>To podsumowanie pokazuje, które reguły algorytmu zostały dopasowane w tej symulacji.</p>
+          </div>
+          {algorithmEvaluation.matchedRuleIds.length > 0 ? (
+            <ul className="learning-evidence-list">
+              {algorithmEvaluation.matchedRuleIds.map((ruleId) => activeAlgorithm.rules.find((rule) => rule.id === ruleId)).filter(Boolean).map((rule) => (
+                <li key={rule!.id}>
+                  <strong>{rule!.explanation}</strong>
+                  <span>Wynik reguły: {rule!.outcome}</span>
+                  <small>Źródło zapisane w algorytmie: {rule!.source}</small>
+                </li>
+              ))}
+            </ul>
+          ) : <p className="learning-evidence-empty">Żadna szczegółowa reguła nie została dopasowana. Nie oznacza to automatycznie braku ryzyka.</p>}
+          {algorithmEvaluation.unansweredRequiredQuestions.length > 0 && (
+            <div className="learning-evidence-unresolved">
+              <strong>Informacje wymagające uzupełnienia</strong>
+              <ul>
+                {algorithmEvaluation.unansweredRequiredQuestions.map((questionId) => (
+                  <li key={questionId}>{activeAlgorithm.questions.find((question) => question.id === questionId)?.text ?? questionId}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <p className="learning-evidence-note">Dopasowanie reguły i wynik testu nie potwierdzają klinicznej poprawności algorytmu. Przed wykorzystaniem wiedzy w praktyce sprawdź aktualną ChPL i właściwe wytyczne.</p>
+        </section>
+      )}
       <div className="learning-box">
         <strong>Najważniejsze wnioski</strong>
         <p className="learning-intro">Co warto zapamiętać z tej sytuacji:</p>
