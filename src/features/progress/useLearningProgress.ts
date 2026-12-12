@@ -10,6 +10,7 @@ import type { LearningProgress } from "./learningProgress";
 export function useLearningProgress() {
   const [progress, setProgress] = useState<LearningProgress>(() => {
     if (typeof window === "undefined") return createEmptyLearningProgress();
+
     try {
       return parseLearningProgress(window.localStorage.getItem(LEARNING_PROGRESS_STORAGE_KEY));
     } catch {
@@ -25,8 +26,15 @@ export function useLearningProgress() {
     }
   }, [progress]);
 
-  function recordCompletion(scenarioId: string, correct: boolean, score: number, mistakes: number) {
-    setProgress((current) => recordScenarioCompletion(current, scenarioId, correct, score, mistakes));
+  function recordCompletion(
+    scenarioId: string,
+    correct: boolean,
+    score: number,
+    mistakes: number,
+  ) {
+    setProgress((current) =>
+      recordScenarioCompletion(current, scenarioId, correct, score, mistakes),
+    );
   }
 
   return { progress, recordCompletion };
