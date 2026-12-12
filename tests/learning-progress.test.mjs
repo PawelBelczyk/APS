@@ -1,0 +1,36 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  createEmptyLearningProgress,
+  parseLearningProgress,
+  recordScenarioCompletion,
+  summarizeLearningProgress,
+} from "../src/features/progress/learningProgress.ts";
+
+test("learning progress is versioned and safely ignores invalid storage", () => {
+  assert.deepEqual(parseLearningProgress(null), createEmptyLearningProgress());
+  assert.deepEqual(parseLearningProgress("{broken"), createEmptyLearningProgress());
+  assert.deepEqual(parseLearningProgress(JSON.stringify({ version: 2, scenarios: {} })), createEmptyLearningProgress());
+});
+
+test("learning progress records attempts and aggregates totals", () => {
+  const first = recordScenarioCompletion(createEmptyLearningProgress(), "case-a", true, 10, 0, "2026-12-12T12:00:00.000Z");
+  const second = recordScenarioCompletion(first, "case-a", false, 0, 1, "2026-12-12T13:00:00.000Z");
+  const third = recordScenarioCompletion(second, "case-b", true, 20, 0, "2026-12-12T14:00:00.000Z");
+
+  assert.deepEqual(third.scenarios["case-a"], {
+    attempts: 2,
+    correctDecisions: 1,
+    totalScore: 10,
+    totalMistakes: 1,
+    bestScore: 10,
+    lastCompletedAt: "2026-12-12T13:00:00.000Z",
+  });
+  assert.deepEqual(summarizeLearningProgress(third), {
+    attemptedScenarios: 2,
+    totalAttempts: 3,
+    correctDecisions: 2,
+    totalScore: 30,
+    totalMistakes: 1,
+  });
+});
