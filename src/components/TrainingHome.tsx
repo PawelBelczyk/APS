@@ -8,7 +8,7 @@ type Props = {
   selectedPatientId: string;
   learningProgress: LearningProgress;
   onSelectPatient: (patientId: string) => void;
-  onStart: () => void;
+  onStart: (patientId?: string) => void;
 };
 
 export default function TrainingHome({ patients, selectedPatientId, learningProgress, onSelectPatient, onStart }: Props) {
@@ -80,7 +80,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
                 <li key={item.id}>
                   <span><strong>{item.requestedVaccine}</strong><small>{item.name} · {stats.attempts} prób</small></span>
                   <span className="training-review-accuracy">{accuracy}%</span>
-                  <button type="button" onClick={() => { onSelectPatient(item.id); onStart(); }}>Powtórz →</button>
+                  <button type="button" onClick={() => onStart(item.id)}>Powtórz →</button>
                 </li>
               );
             })}
