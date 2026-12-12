@@ -1,17 +1,20 @@
 import { getEvidenceForAlgorithm } from "../../data/evidenceRegistry";
 
-type Props = { algorithmId: string };
+type Props = {
+  algorithmId: string;
+};
 
 export function AlgorithmEvidenceList({ algorithmId }: Props) {
   const entries = getEvidenceForAlgorithm(algorithmId);
+
   if (entries.length === 0) return null;
 
   return (
     <section className="algorithm-evidence-registry">
       <h3>Źródła algorytmu</h3>
       <p>
-        Data oznacza deklarowaną datę przeglądu algorytmu, a nie niezależne
-        potwierdzenie aktualności dokumentu.
+        Data oznacza deklarowaną datę przeglądu algorytmu, a nie niezależne potwierdzenie
+        aktualności dokumentu.
       </p>
       <ul>
         {entries.map((entry) => (
