@@ -1,20 +1,23 @@
-# Vaccination Quest — apteczny punkt szczepień
+# APS Academy — edukacja i symulacje szczepień
 
-**Edukacyjny symulator pracy farmaceuty w aptecznym punkcie szczepień.**
+**Interaktywna akademia praktycznej wiedzy o szczepieniach dla farmaceutów.**
 
-Vaccination Quest to aplikacja webowa rozwijana na styku farmacji i technologii. Jej celem jest umożliwienie ćwiczenia rozmowy z pacjentem, zbierania informacji, analizy historii szczepień oraz rozumienia przesłanek stojących za decyzją kwalifikacyjną.
+APS Academy to aplikacja edukacyjna rozwijana na styku farmacji i technologii. Łączy krótkie moduły nauki, pytania kontrolne, realistyczne przypadki pacjentów i symulację rozmowy w aptecznym punkcie szczepień. Jej celem jest ćwiczenie wywiadu, krytycznej oceny źródeł, rozpoznawania brakujących informacji i uzasadniania kolejnych kroków.
 
-Projekt powstaje jako praktyczne narzędzie edukacyjne i jednocześnie demonstracja pracy z logiką domenową, TypeScriptem, testami oraz architekturą aplikacji React.
+Aplikacja wykorzystuje odrębny silnik scenariuszy i reguł szkoleniowych. Wyniki służą omówieniu przypadku, nie podejmowaniu rzeczywistych decyzji klinicznych. Projekt jest także demonstracją pracy z TypeScriptem, Reactem, testami i logiką domenową.
 
 > **Status:** projekt w aktywnym rozwoju. Algorytmy mają status roboczy i wymagają niezależnej weryfikacji merytorycznej. Aplikacja nie jest przeznaczona do podejmowania rzeczywistych decyzji klinicznych.
 
 ## Główne założenia
 
+- sześć ścieżek kompetencyjnych obejmujących wywiad, historię szczepień, bezpieczeństwo, wiedzę o preparatach, rozumowanie kliniczne i kompleksową symulację;
+- krótkie lekcje z punktami do zapamiętania i pytaniami kontrolnymi;
 - realistyczne scenariusze pacjentów i rozmowy w warunkach aptecznych;
 - rozdzielenie profilu pacjenta, historii szczepień, reguł kwalifikacji i interfejsu;
 - uwzględnianie brakujących i niepewnych informacji — „nie wiem” nie jest traktowane jak „nie”;
 - rozróżnianie reguł wspólnych od wymagań konkretnego produktu i jego ChPL;
-- krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji.
+- krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji;
+- lokalny zapis postępów treningowych w przeglądarce.
 
 ## Technologie
 
