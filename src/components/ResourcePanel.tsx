@@ -1,6 +1,7 @@
 import { learningSections, furtherMaterials } from "../data/learningMaterials";
 import type { QualificationAlgorithm } from "../data/qualification/types";
 import { AlgorithmEvidenceList } from "./visit/AlgorithmEvidenceList";
+import { VaccineLibrary } from "./VaccineLibrary";
 
 type Props = {
   panel: "knowledge" | "sources" | null;
@@ -76,6 +77,7 @@ export function ResourcePanel({ panel, activeAlgorithm, onClose }: Props) {
                 </details>
               ))}
             </div>
+            <VaccineLibrary />
           </>
         ) : (
           <>
