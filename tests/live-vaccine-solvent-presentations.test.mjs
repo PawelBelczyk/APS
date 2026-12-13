@@ -7,7 +7,7 @@ test("Live vaccine prefilled syringes are identified as solvent, not ready-to-in
     ["varicella-adults", "zrekonstytuować proszek", "varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf"],
     ["varicella-varivax-adults", "ampułko-strzykawka zawiera rozpuszczalnik", null],
     ["mmr-m-m-rvaxpro-adults", "PFS zawiera wyłącznie rozpuszczalnik", "m-m-rvaxpro-epar-product-information_pl.pdf"],
-    ["yellow-fever-adults", "Stamaril jest dostarczany jako proszek w fiolce", "Stamaril_ChPL_12.2024"],
+    ["yellow-fever-adults", "ChPL Sanofi Polska 12.2024 opisuje prezentację Stamaril", "Stamaril_ChPL_12.2024"],
   ];
   for (const [id, note, sourceMarker] of cases) {
     const algorithm = qualificationAlgorithms.find((item) => item.id === id);
