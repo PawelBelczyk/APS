@@ -279,15 +279,17 @@ export function VisitOutcomeStage({
           </div>
         ))}
       </div>
-      <details className="procedure-summary">
-        <summary>Lista kontrolna po pozytywnej kwalifikacji</summary>
-        <ol>
-          {procedure.map(([title, description]) => (
-            <li key={title}><strong>{title}</strong><span>{description}</span></li>
-          ))}
-        </ol>
-        <p>To przypomnienie edukacyjne — stosuj aktualną ChPL i procedurę placówki.</p>
-      </details>
+      {isCorrect && choice === "proceed" && (
+        <details className="procedure-summary">
+          <summary>Lista kontrolna po pozytywnej kwalifikacji</summary>
+          <ol>
+            {procedure.map(([title, description]) => (
+              <li key={title}><strong>{title}</strong><span>{description}</span></li>
+            ))}
+          </ol>
+          <p>To przypomnienie edukacyjne — stosuj aktualną ChPL i procedurę placówki.</p>
+        </details>
+      )}
       <div className="game-card-footer">
         <span>Wynik: {score} pkt · Błędne decyzje: {mistakes}</span>
         <button className="game-primary" onClick={onReset}>Rozpocznij ponownie ↻</button>
