@@ -70,7 +70,7 @@ test("PSO 2027 product-specific pathways distinguish PCV13→PPSV23 from PCV20/P
   assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPcv13, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
 });
 
-test("PCV20/PCV21 after PPSV23 require at least 12 months even in selected high-risk adults", () => {
+test("Selected high-risk adults aged 19–49 may use an eight-week interval after PPSV23; age 50+ requires review", () => {
   const pcv20 = qualificationAlgorithms.find((item) => item.id === "pneumococci-prevenar20-adults");
   const pcv21 = qualificationAlgorithms.find((item) => item.id === "pneumococci-capvaxive-adults");
   assert.ok(pcv20 && pcv21);
@@ -82,9 +82,16 @@ test("PCV20/PCV21 after PPSV23 require at least 12 months even in selected high-
     "interval-12m-pneumo": "no",
     "interval-8w-pneumo": "yes",
   };
-  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPpsv23, "high-risk-pneumo": "yes" })).outcome, "defer_and_reassess");
-  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, { ...priorPpsv23, "high-risk-pneumo": "yes" })).outcome, "defer_and_reassess");
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPpsv23, "high-risk-pneumo": "yes" })).outcome, "proceed_to_full_assessment");
+  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, { ...priorPpsv23, "high-risk-pneumo": "yes" })).outcome, "proceed_to_full_assessment");
   assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, { ...priorPpsv23, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
+  const age50HighRisk = {
+    ...priorPpsv23,
+    "age-50-plus-pneumo": "yes",
+    "high-risk-pneumo": "yes",
+  };
+  assert.equal(evaluateAlgorithm(pcv20, answersFor(pcv20, age50HighRisk)).outcome, "medical_review");
+  assert.equal(evaluateAlgorithm(pcv21, answersFor(pcv21, age50HighRisk)).outcome, "medical_review");
 });
 
 test("conflicting eight-week versus one-year guidance for selected high-risk adults aged 50+ requires review", () => {
@@ -131,8 +138,10 @@ test("PCV13 is not automatically repeated after prior PCV13; it may follow PPSV2
     "interval-12m-pneumo": "no",
     "interval-8w-pneumo": "yes",
   };
-  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, priorPpsv23HighRiskEightWeeks)).outcome, "defer_and_reassess");
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, priorPpsv23HighRiskEightWeeks)).outcome, "proceed_to_full_assessment");
   assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, { ...priorPpsv23HighRiskEightWeeks, "high-risk-pneumo": "no" })).outcome, "defer_and_reassess");
+  const age50HighRiskEightWeeks = { ...priorPpsv23HighRiskEightWeeks, "age-50-plus-pneumo": "yes" };
+  assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, age50HighRiskEightWeeks)).outcome, "medical_review");
   assert.equal(evaluateAlgorithm(pcv13, answersFor(pcv13, { ...priorPpsv23, "interval-12m-pneumo": "no" })).outcome, "defer_and_reassess");
 });
 
