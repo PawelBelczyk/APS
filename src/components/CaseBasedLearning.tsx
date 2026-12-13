@@ -46,6 +46,12 @@ const excludedMarginalCaseIds = new Set([
 const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...productSmPCCasesBatch16, ...productSmPCCasesBatch17, ...generalVaccinationCases, ...generalVaccinationCasesBatch02, ...generalVaccinationCasesBatch03, ...generalVaccinationCasesBatch04]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 
+function randomCaseId(previousId?: string): string {
+  const availableCases = allLearningCases.filter((item) => item.id !== previousId);
+  const candidates = availableCases.length > 0 ? availableCases : allLearningCases;
+  return candidates[Math.floor(Math.random() * candidates.length)]?.id ?? "";
+}
+
 export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(() => randomCaseId());
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
