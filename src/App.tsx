@@ -19,7 +19,7 @@ export default function App() {
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
     algorithmAllAnswered, algorithmEvaluation, phase, setPhase, conversationIndex,
-    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
+    choice, feedback, score, mistakes, ownVaccineEvent, correctChoice, learningProgress,
     decide, reset,
     selectPatient, recordAnswer,
   } = visit;
@@ -43,7 +43,17 @@ export default function App() {
     <aside className="training-safety-notice" role="note" aria-label="Ważna informacja o bezpieczeństwie">
       <strong>Wyłącznie trening na fikcyjnych przypadkach.</strong> Nie wpisuj danych rzeczywistych pacjentów. Wyniki i algorytmy mają charakter edukacyjny — nie służą do kwalifikacji ani podejmowania decyzji klinicznych.
     </aside>
-    {phase !== "welcome" && <div className="game-progress" role="progressbar" aria-label="Postęp wizyty" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}% ukończono`}><div style={{ width: progress + "%" }} /></div>}
+    {phase !== "welcome" && <nav className="visit-stage-nav" aria-label="Etapy symulacji">
+      {(["conversation", "decision", "outcome"] as const).map((stage, index) => {
+        const labels = ["Wywiad", "Decyzja", "Omówienie"];
+        const currentIndex = phase === "conversation" ? 0 : phase === "decision" ? 1 : 2;
+        const status = index < currentIndex ? "done" : index === currentIndex ? "current" : "upcoming";
+        return <div className={`visit-stage visit-stage-${status}`} key={stage} aria-current={status === "current" ? "step" : undefined}>
+          <span>{index < currentIndex ? "✓" : index + 1}</span>
+          <strong>{labels[index]}</strong>
+        </div>;
+      })}
+    </nav>}
     {phase === "welcome" && <TrainingHome
       patients={patients}
       selectedPatientId={selectedPatientId}

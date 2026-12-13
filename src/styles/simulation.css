@@ -50,3 +50,15 @@
   .game-reset{min-height:42px;padding:8px 10px;font-size:10px}
   .game-decision-list button{min-height:62px;padding:12px}
 }
+
+
+/* Compact orientation across the three steps of a simulated visit. */
+.visit-stage-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.visit-stage{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 11px;border:1px solid #eee3d8;border-radius:9px;background:#fff;color:#8b958d}
+.visit-stage>span{display:grid;place-items:center;flex:0 0 23px;width:23px;height:23px;border-radius:50%;background:#f2eee9;color:#7f8981;font-size:10px;font-weight:800}
+.visit-stage strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;font-weight:700}
+.visit-stage-current{border-color:#e8b58f;background:#fff8f1;color:#9e4e19}
+.visit-stage-current>span{background:#e8751a;color:#fff}
+.visit-stage-done{border-color:#d6e8d9;color:#287b55}
+.visit-stage-done>span{background:#edf7ef;color:#287b55}
+@media(max-width:520px){.visit-stage-nav{gap:5px}.visit-stage{justify-content:center;gap:5px;padding:8px 5px}.visit-stage strong{font-size:9px}.visit-stage>span{flex-basis:20px;width:20px;height:20px}}

@@ -44,7 +44,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const [backupStatus, setBackupStatus] = useState("");
-  const [showCurriculum, setShowCurriculum] = useState(false);
   const backupFileInputRef = useRef<HTMLInputElement>(null);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
@@ -73,27 +72,24 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
     <section className="training-home">
       <div className="training-home-heading">
         <div>
-          <span className="game-eyebrow">AKADEMIA APS · PRAKTYCZNA EDUKACJA FARMACEUTY</span>
-          <h1>Ucz się. Ćwicz. Rozumiej decyzje.</h1>
-          <p>Rozwijaj kompetencje potrzebne w aptecznym punkcie szczepień. Zacznij od krótkich lekcji, a następnie sprawdź wiedzę w realistycznych przypadkach.</p>
-        </div>
-        <div className="training-time">
-          <strong>10–15</strong>
-          <span>min treningu</span>
+          <span className="game-eyebrow">AKADEMIA APS</span>
+          <h1>Trening szczepień</h1>
+          <p>Ćwicz rozmowę z pacjentem na przykładach.</p>
         </div>
       </div>
 
+      <>
       <section className="training-quick-start" aria-labelledby="training-quick-start-title">
-        <span className="training-kicker">ZACZNIJ TUTAJ</span>
-        <h2 id="training-quick-start-title">Gotowy na krótką praktykę?</h2>
-        <p>Rozwiąż jeden fikcyjny przypadek. Prowadzimy Cię krok po kroku, a po ćwiczeniu wyjaśnimy decyzję.</p>
+        <h2 id="training-quick-start-title">Przećwicz rozmowę z pacjentem</h2>
+        <p>Wybierz przypadek i przejdź przez niego krok po kroku.</p>
         <div className="training-quick-actions">
           <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij trening <span>→</span></button>
-          <button className="training-secondary-action" type="button" aria-expanded={showCurriculum} onClick={() => setShowCurriculum((open) => !open)}>{showCurriculum ? "Ukryj lekcje" : "Najpierw przejrzyj lekcje"}</button>
         </div>
       </section>
+      </>
 
-      <details className="training-section-disclosure" open={showCurriculum} onToggle={(event) => setShowCurriculum(event.currentTarget.open)}>
+      <>
+      <details className="training-section-disclosure">
         <summary><span>Lekcje i podstawy</span><small>{totalLessonCount} krótkich lekcji</small></summary>
       <section className="training-curriculum" aria-labelledby="training-curriculum-title">
         <div className="training-method-heading">
@@ -207,6 +203,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         <CaseBasedLearning />
       </details>
 
+      </>
+
+      <>
       {patients.length > 0 && (
         <details className="training-section-disclosure training-scenario-picker">
           <summary><span>Wybierz inny scenariusz</span><small>{patients.length} dostępnych przypadków</small></summary>
@@ -244,6 +243,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </details>
       )}
 
+      </>
+
+      <details className="training-section-disclosure training-progress-disclosure"><summary><span>Moje postępy</span><small>Wyniki, powtórki i kopia danych</small></summary>
       {reviewPatients.length > 0 && (
         <section className="training-review-card" aria-labelledby="training-review-title">
           <div>
@@ -355,18 +357,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         {backupStatus && <p role="status">{backupStatus}</p>}
       </section>
 
-      <div className="training-method">
-        <div className="training-method-heading">
-          <span className="training-kicker">JAK WYGLĄDA TRENING</span>
-          <h2>Jedna symulacja, cztery praktyczne kroki</h2>
-        </div>
-        <ol className="training-steps">
-          <li><span>01</span><div><strong>Rozmowa</strong><small>Poznaj pacjenta i ustal tylko informacje istotne dla przypadku.</small></div></li>
-          <li><span>02</span><div><strong>Ocena</strong><small>Sprawdź dane, niepewności i reguły właściwe dla szczepionki.</small></div></li>
-          <li><span>03</span><div><strong>Decyzja</strong><small>Wybierz bezpieczny kolejny krok i poznaj jego uzasadnienie.</small></div></li>
-          <li><span>04</span><div><strong>Wnioski</strong><small>Zapamiętaj praktyczne wskazówki i przejdź do kolejnego przypadku.</small></div></li>
-        </ol>
-      </div>
+      </details>
 
       <p className="training-home-note">To ćwiczenie edukacyjne. Czas treningu nie jest limitem kwalifikacji ani wykonania świadczenia. W praktyce niezbędne czynności, obserwacja i dokumentacja muszą zmieścić się w organizacji pracy punktu, bez pomijania wymagań bezpieczeństwa.</p>
     </section>
