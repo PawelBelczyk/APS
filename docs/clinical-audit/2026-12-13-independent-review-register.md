@@ -43,7 +43,7 @@ Status wszystkich pozycji: **OCZEKUJE NA PRZEGLĄD PRODUKTOWY I NIEZALEŻNĄ REC
 | `pneumococci.ts` | PCV/PPSV — produkty, sekwencje i odstępy | Oczekuje |
 | `polio.ts` | Polio — produkty i schematy | Oczekuje |
 | `rsv.ts` | RSV — produkt, populacja, schemat i sezonowość | Oczekuje |
-| `shingles.ts` | Shingrix — wskazania, unijna prezentacja fiolkowa i rekonstytucja; wykluczyć przenoszenie instrukcji z dokumentacji USA | Oczekuje |
+| `shingles.ts` | Shingrix — wskazania i dwie odrębne prezentacje UE: fiolkowa (rekonstytucja) oraz ampułko-strzykawka (bez rekonstytucji); osobne instrukcje i weryfikacja opakowania | Oczekuje |
 | `td.ts` | Błonica/tężec — produkty i schematy | Oczekuje |
 | `tdap-ipv.ts` | Tdap-IPV — produkt, wskazania i schemat | Oczekuje |
 | `tetana.ts` | Tetana — produkt i zastosowanie | Oczekuje |
@@ -52,6 +52,10 @@ Status wszystkich pozycji: **OCZEKUJE NA PRZEGLĄD PRODUKTOWY I NIEZALEŻNĄ REC
 | `varicella.ts` | Varicella — produkty i schematy | Oczekuje |
 | `varivax.ts` | Varivax — produkt i schemat | Oczekuje |
 | `yellow-fever.ts` | Stamaril — wskazania, przeciwwskazania i szczególne grupy | Oczekuje |
+
+## Powiązany audyt źródeł
+
+Wstępna inwentaryzacja źródeł i luk dla wszystkich 25 modułów znajduje się w [module source audit](2026-12-13-module-source-audit.md). Jest to audyt zakresu i dostępności źródeł, nie walidacja kliniczna.
 
 ## Warunki zmiany statusu
 
