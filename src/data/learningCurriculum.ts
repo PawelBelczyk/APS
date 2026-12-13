@@ -29,6 +29,57 @@ export type LearningTrack = {
  */
 export const learningTracks: LearningTrack[] = [
   {
+    id: "pharmacy-vaccination-scope",
+    title: "Szczepienia w aptece — zakres 2026",
+    purpose: "Poznaj katalog szczepień realizowanych w aptekach i odróżniaj usługę od refundacji preparatu.",
+    objectives: [
+      "Wskazać grupy szczepień wymienione w wykazie NFZ dla aptek w 2026 roku.",
+      "Rozróżnić finansowanie kwalifikacji i podania od poziomu odpłatności samej szczepionki.",
+      "Sprawdzać aktualny wykaz i podstawę prawną zamiast opierać się na nieaktualnych listach."
+    ],
+    lessons: [
+      {
+        title: "Co obejmuje katalog apteczny w 2026 roku",
+        explanation: "Od 1 lutego 2026 r. wykaz szczepień ochronnych realizowanych w aptekach został rozszerzony. Zestawienie NFZ obejmuje szczepienia przeciw COVID-19, grypie, KZM, błonicy, tężcowi, krztuścowi, HPV, pneumokokom, półpaścowi, odrze-śwince-różyczce, poliomyelitis, WZW A i B, RSV, ospie wietrznej, durowi brzusznemu, meningokokom B i ACWY, a także żółtej gorączce. W wykazie znajdują się również preparaty skojarzone, dlatego nie należy utożsamiać pozycji wykazu z liczbą pojedynczych produktów.",
+        keyPoints: [
+          "Wykaz dotyczy osób dorosłych i szczepień realizowanych w aptekach spełniających warunki umowy z NFZ.",
+          "Lista obejmuje zarówno szczepienia sezonowe, jak i szczepienia wymagające indywidualnej oceny wskazań.",
+          "Zakres wykazu nie zastępuje sprawdzenia konkretnego preparatu, ChPL ani aktualnych zasad realizacji świadczenia."
+        ]
+      },
+      {
+        title: "Usługa farmaceuty a koszt preparatu",
+        explanation: "W informacji NFZ z 5 lutego 2026 r. wskazano, że Fundusz finansuje kwalifikację i podanie szczepionki jako usługę farmaceuty. Odpłatność za sam preparat jest odrębną kwestią i zależy od produktu, wskazań oraz uprawnień pacjenta do refundacji. Nie wolno zatem wyciągać wniosku, że skoro usługa jest finansowana, każda szczepionka jest bezpłatna.",
+        keyPoints: [
+          "Oddziel koszt kwalifikacji i podania od ceny szczepionki.",
+          "Sprawdź aktualne zasady refundacji dla konkretnego produktu i pacjenta.",
+          "Nie przenoś poziomu odpłatności jednego preparatu na całą grupę szczepień."
+        ]
+      },
+      {
+        title: "Weryfikuj aktualny wykaz",
+        explanation: "Katalog szczepień aptecznych wynika z dokumentów urzędowych i może się zmieniać. Informacja NFZ jest praktycznym zestawieniem, natomiast podstawę i szczegółowy zakres należy weryfikować w aktualnym obwieszczeniu Ministra Zdrowia oraz zarządzeniach NFZ. Przy rozbieżności pierwszeństwo ma aktualny dokument właściwy dla danego zagadnienia.",
+        keyPoints: [
+          "Sprawdź datę obowiązywania wykazu, a nie tylko datę publikacji artykułu.",
+          "Odróżniaj zakres świadczenia od wskazań rejestracyjnych produktu.",
+          "Zapisz źródło i datę weryfikacji informacji."
+        ]
+      }
+    ],
+    knowledgeCheck: {
+      question: "NFZ finansuje kwalifikację i podanie szczepionki w aptece. Czy oznacza to, że każdy preparat jest bezpłatny dla pacjenta?",
+      options: [
+        "Tak, finansowanie usługi oznacza bezpłatny preparat.",
+        "Nie. Koszt usługi i odpłatność za preparat to odrębne kwestie.",
+        "Tak, jeśli szczepienie znajduje się w wykazie aptecznym."
+      ],
+      correctOption: 1,
+      explanation: "NFZ rozdziela finansowanie usługi farmaceuty od odpłatności za produkt. Ta druga zależy od konkretnej szczepionki i zasad refundacji."
+    },
+    practice: "Przed rozmową z pacjentem sprawdź, czy szczepienie jest w aktualnym wykazie aptecznym, a następnie osobno zweryfikuj preparat i jego odpłatność.",
+    evidenceBoundary: "Moduł opisuje zakres organizacyjny na podstawie wykazu 2026. Nie rozstrzyga wskazań, kwalifikacji klinicznej ani zasad refundacji konkretnego opakowania bez sprawdzenia aktualnych dokumentów."
+  },
+  {
     id: "patient-interview",
     title: "Prowadzenie wywiadu",
     purpose: "Zbieranie informacji istotnych dla konkretnego pacjenta i szczepionki.",
@@ -288,57 +339,7 @@ export const learningTracks: LearningTrack[] = [
     },
     practice: "Przejdź cały przypadek samodzielnie, a następnie porównaj tok rozumowania z omówieniem.",
     evidenceBoundary: "Symulacja nie jest szkoleniem formalnym ani potwierdzeniem uprawnień zawodowych.",
-  },,
-
-  {
-    id: "pharmacy-vaccination-scope",
-    title: "Szczepienia w aptece — zakres 2026",
-    purpose: "Poznaj katalog szczepień realizowanych w aptekach i odróżniaj usługę od refundacji preparatu.",
-    objectives: [
-      "Wskazać grupy szczepień wymienione w wykazie NFZ dla aptek w 2026 roku.",
-      "Rozróżnić finansowanie kwalifikacji i podania od poziomu odpłatności samej szczepionki.",
-      "Sprawdzać aktualny wykaz i podstawę prawną zamiast opierać się na nieaktualnych listach."
-    ],
-    lessons: [
-      {
-        title: "Co obejmuje katalog apteczny w 2026 roku",
-        explanation: "Od 1 lutego 2026 r. wykaz szczepień ochronnych realizowanych w aptekach został rozszerzony. Zestawienie NFZ obejmuje szczepienia przeciw COVID-19, grypie, KZM, błonicy, tężcowi, krztuścowi, HPV, pneumokokom, półpaścowi, odrze-śwince-różyczce, poliomyelitis, WZW A i B, RSV, ospie wietrznej, durowi brzusznemu, meningokokom B i ACWY, a także żółtej gorączce. W wykazie znajdują się również preparaty skojarzone, dlatego nie należy utożsamiać pozycji wykazu z liczbą pojedynczych produktów.",
-        keyPoints: [
-          "Wykaz dotyczy osób dorosłych i szczepień realizowanych w aptekach spełniających warunki umowy z NFZ.",
-          "Lista obejmuje zarówno szczepienia sezonowe, jak i szczepienia wymagające indywidualnej oceny wskazań.",
-          "Zakres wykazu nie zastępuje sprawdzenia konkretnego preparatu, ChPL ani aktualnych zasad realizacji świadczenia."
-        ]
-      },
-      {
-        title: "Usługa farmaceuty a koszt preparatu",
-        explanation: "W informacji NFZ z 5 lutego 2026 r. wskazano, że Fundusz finansuje kwalifikację i podanie szczepionki jako usługę farmaceuty. Odpłatność za sam preparat jest odrębną kwestią i zależy od produktu, wskazań oraz uprawnień pacjenta do refundacji. Nie wolno zatem wyciągać wniosku, że skoro usługa jest finansowana, każda szczepionka jest bezpłatna.",
-        keyPoints: [
-          "Oddziel koszt kwalifikacji i podania od ceny szczepionki.",
-          "Sprawdź aktualne zasady refundacji dla konkretnego produktu i pacjenta.",
-          "Nie przenoś poziomu odpłatności jednego preparatu na całą grupę szczepień."
-        ]
-      },
-      {
-        title: "Weryfikuj aktualny wykaz",
-        explanation: "Katalog szczepień aptecznych wynika z dokumentów urzędowych i może się zmieniać. Informacja NFZ jest praktycznym zestawieniem, natomiast podstawę i szczegółowy zakres należy weryfikować w aktualnym obwieszczeniu Ministra Zdrowia oraz zarządzeniach NFZ. Przy rozbieżności pierwszeństwo ma aktualny dokument właściwy dla danego zagadnienia.",
-        keyPoints: [
-          "Sprawdź datę obowiązywania wykazu, a nie tylko datę publikacji artykułu.",
-          "Odróżniaj zakres świadczenia od wskazań rejestracyjnych produktu.",
-          "Zapisz źródło i datę weryfikacji informacji."
-        ]
-      }
-    ],
-    knowledgeCheck: {
-      question: "NFZ finansuje kwalifikację i podanie szczepionki w aptece. Czy oznacza to, że każdy preparat jest bezpłatny dla pacjenta?",
-      options: [
-        "Tak, finansowanie usługi oznacza bezpłatny preparat.",
-        "Nie. Koszt usługi i odpłatność za preparat to odrębne kwestie.",
-        "Tak, jeśli szczepienie znajduje się w wykazie aptecznym."
-      ],
-      correctOption: 1,
-      explanation: "NFZ rozdziela finansowanie usługi farmaceuty od odpłatności za produkt. Ta druga zależy od konkretnej szczepionki i zasad refundacji."
-    },
-    practice: "Przed rozmową z pacjentem sprawdź, czy szczepienie jest w aktualnym wykazie aptecznym, a następnie osobno zweryfikuj preparat i jego odpłatność.",
-    evidenceBoundary: "Moduł opisuje zakres organizacyjny na podstawie wykazu 2026. Nie rozstrzyga wskazań, kwalifikacji klinicznej ani zasad refundacji konkretnego opakowania bez sprawdzenia aktualnych dokumentów."
   },
+
+
 ];
