@@ -24,7 +24,7 @@ test("Vivotif immunodeficiency contraindication requires documented evidence", (
 test("Vivotif product path retains oral Ty21a schedule and booster source", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "typhoid-vivotif-adults");
   assert.ok(algorithm);
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dni 1, 3 i 5")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dniach 1, 3 i 5")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("3 lata")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("/38609/characteristic")));
 });
