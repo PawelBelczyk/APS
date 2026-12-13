@@ -50,3 +50,12 @@ test("NIZP PZH source coverage includes the new MenC product family", () => {
     && source.sections.includes("Meningokoki — MenB / MenC / MenACWY")
   ));
 });
+
+test("NeisVac-C NFZ scope warning links to the official 2026 NFZ list", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  assert.ok(algorithm.sources.some((source) =>
+    source.url.includes("szczepienia-w-aptece-2026")
+    && source.sections.some((section) => section.includes("brak monowalentnego MenC"))
+  ));
+});
