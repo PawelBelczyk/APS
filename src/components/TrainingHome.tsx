@@ -5,11 +5,10 @@ import type { LearningProgress } from "../features/progress/learningProgress";
 import {
   createLearningProgressBackup,
   parseLearningProgressBackup,
+  restoreLearningProgressBackup,
 } from "../features/progress/learningDataBackup";
-import { LEARNING_CASE_PROGRESS_STORAGE_KEY } from "../features/progress/learningCaseProgress";
 import {
   getScenariosForReview,
-  LEARNING_PROGRESS_STORAGE_KEY,
   summarizeLearningProgress,
 } from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
@@ -311,6 +310,11 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
             if (!file) return;
 
             try {
+              if (file.size > 1_000_000) {
+                setBackupStatus("Plik jest zbyt duży. Wybierz kopię nieprzekraczającą 1 MB.");
+                return;
+              }
+
               const backup = parseLearningProgressBackup(await file.text());
               if (!backup) {
                 setBackupStatus("Plik nie jest prawidłową kopią postępów Akademii APS.");
@@ -322,18 +326,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
                 return;
               }
 
-              window.localStorage.setItem(
-                LEARNING_PROGRESS_STORAGE_KEY,
-                JSON.stringify(backup.progress.scenarios),
-              );
-              window.localStorage.setItem(
-                LEARNING_TRACK_PROGRESS_STORAGE_KEY,
-                JSON.stringify(backup.progress.tracks),
-              );
-              window.localStorage.setItem(
-                LEARNING_CASE_PROGRESS_STORAGE_KEY,
-                JSON.stringify(backup.progress.cases),
-              );
+              restoreLearningProgressBackup(window.localStorage, backup);
               window.location.reload();
             } catch {
               setBackupStatus("Nie udało się przywrócić kopii. Sprawdź dostępność pamięci przeglądarki.");

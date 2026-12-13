@@ -69,3 +69,47 @@ test(
       .toBe(3);
   },
 );
+
+
+test("learner cannot import an oversized backup file", async ({ page }) => {
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem(
+      "aps.learning-progress.v1",
+      JSON.stringify({
+        version: 1,
+        scenarios: {
+          existing: {
+            attempts: 1,
+            correctDecisions: 1,
+            totalScore: 5,
+            totalMistakes: 0,
+            bestScore: 5,
+            lastCompletedAt: "2026-12-13T08:00:00.000Z",
+          },
+        },
+      }),
+    );
+  });
+
+  await page.getByRole("button", { name: "Przywróć kopię" }).click();
+  await page.getByLabel("Wybierz kopię postępów").setInputFiles({
+    name: "oversized.json",
+    mimeType: "application/json",
+    buffer: Buffer.alloc(1_000_001, 32),
+  });
+
+  await expect(
+    page.getByRole("status").filter({ hasText: "Plik jest zbyt duży" }),
+  ).toBeVisible();
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const saved = JSON.parse(
+          localStorage.getItem("aps.learning-progress.v1") ?? "{}",
+        );
+        return saved.scenarios?.existing?.attempts;
+      }),
+    )
+    .toBe(1);
+});

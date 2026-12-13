@@ -110,3 +110,42 @@ export function parseLearningProgressBackup(
     return null;
   }
 }
+
+
+export type LearningProgressWritableStorage = Pick<
+  Storage,
+  "getItem" | "setItem" | "removeItem"
+>;
+
+/**
+ * Restores all learning stores together. If a browser quota/security error occurs
+ * during a write, previously stored values are restored before the error is rethrown.
+ */
+export function restoreLearningProgressBackup(
+  storage: LearningProgressWritableStorage,
+  backup: LearningProgressBackup,
+): void {
+  const entries = [
+    [LEARNING_PROGRESS_STORAGE_KEY, JSON.stringify(backup.progress.scenarios)],
+    [LEARNING_TRACK_PROGRESS_STORAGE_KEY, JSON.stringify(backup.progress.tracks)],
+    [LEARNING_CASE_PROGRESS_STORAGE_KEY, JSON.stringify(backup.progress.cases)],
+  ] as const;
+
+  const previous = entries.map(([key]) => [key, storage.getItem(key)] as const);
+
+  try {
+    for (const [key, value] of entries) {
+      storage.setItem(key, value);
+    }
+  } catch (error) {
+    for (const [key, value] of previous) {
+      try {
+        if (value === null) storage.removeItem(key);
+        else storage.setItem(key, value);
+      } catch {
+        // Best-effort rollback; preserve the original storage error for the UI.
+      }
+    }
+    throw error;
+  }
+}
