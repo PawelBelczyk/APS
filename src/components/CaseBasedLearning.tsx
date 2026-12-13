@@ -9,7 +9,23 @@ import {
   recordLearningCaseAnswer,
   summarizeLearningCaseProgress,
 } from "../features/progress/learningCaseProgress";
-import { getLearningCasesForReview } from "../features/progress/learningCaseReview";
+import {
+  createEmptyLearningMasteryState,
+  getAdaptiveLearningQueue,
+  LEARNING_MASTERY_STORAGE_KEY,
+  parseLearningMasteryState,
+  recordLearningMasteryAnswer,
+  summarizeCompetencyWeaknesses,
+} from "../features/progress/learningMastery";
+
+function readMastery() {
+  if (typeof window === "undefined") return createEmptyLearningMasteryState();
+  try {
+    return parseLearningMasteryState(window.localStorage.getItem(LEARNING_MASTERY_STORAGE_KEY), learningCases);
+  } catch {
+    return createEmptyLearningMasteryState();
+  }
+}
 
 function readProgress() {
   if (typeof window === "undefined") return createEmptyLearningCaseProgress();
@@ -28,11 +44,15 @@ export default function CaseBasedLearning() {
   const [reasoning, setReasoning] = useState("");
   const [reviewMode, setReviewMode] = useState(false);
   const [progress, setProgress] = useState(readProgress);
+  const [mastery, setMastery] = useState(readMastery);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
   const summary = summarizeLearningCaseProgress(progress);
   const stats = progress.cases[activeCase.id];
   const isCorrect = selectedOption === activeCase.correctOption;
-  const reviewQueue = getLearningCasesForReview(learningCases, progress);
+  const reviewQueue = getAdaptiveLearningQueue(learningCases, mastery);
+  const competencyWeaknesses = summarizeCompetencyWeaknesses(learningCases, mastery);
+  const masteryAttempts = Object.values(mastery.cases).reduce((total, item) => total + item.attempts, 0);
+  const masteryErrors = Object.values(mastery.cases).reduce((total, item) => total + item.attempts - item.correct, 0);
   const visibleCases = reviewMode
     ? learningCases.filter((item) => reviewQueue.some((review) => review.id === item.id))
     : learningCases;
@@ -47,6 +67,14 @@ export default function CaseBasedLearning() {
       // The cases remain available if browser storage is disabled.
     }
   }, [progress]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(LEARNING_MASTERY_STORAGE_KEY, JSON.stringify(mastery));
+    } catch {
+      // Learning remains available when browser storage is disabled.
+    }
+  }, [mastery]);
 
   function selectCase(id: string) {
     setSelectedId(id);
@@ -81,11 +109,29 @@ export default function CaseBasedLearning() {
           <strong>{summary.attemptedCases}/{learningCases.length}</strong>
           <span>przypadków przećwiczonych</span>
           <small>{summary.correct}/{summary.attempts} poprawnych odpowiedzi{accuracy === null ? "" : ` · ${accuracy}%`}</small>
+          <small>{masteryAttempts} prób adaptacyjnych · {masteryErrors} błędów do utrwalenia</small>
           <button type="button" className="academy-review-toggle" onClick={toggleReviewMode} disabled={reviewQueue.length === 0 && !reviewMode}>
             {reviewMode ? "Pokaż wszystkie" : `Powtórz trudne (${reviewQueue.length})`}
           </button>
         </div>
       </div>
+
+      {competencyWeaknesses.length > 0 && (
+        <section className="academy-mastery-overview" aria-label="Obszary do utrwalenia">
+          <div className="academy-mastery-overview-heading">
+            <strong>Obszary do utrwalenia</strong>
+            <span>Na podstawie zapisanych odpowiedzi, nie deklarowanej samooceny.</span>
+          </div>
+          <ul>
+            {competencyWeaknesses.slice(0, 3).map((item) => (
+              <li key={item.competency}>
+                <span>{item.competency}</span>
+                <strong>{item.wrongAnswers}/{item.attempts} błędnych</strong>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       {reviewMode && (
         <p className="academy-review-note" role="status">
@@ -105,8 +151,24 @@ export default function CaseBasedLearning() {
           <span>{activeCase.estimatedMinutes} min</span>
           {stats && <span>Próby: {stats.attempts}</span>}
           {reviewMode && reviewPosition >= 0 && <span>Powtórka {reviewPosition + 1}/{reviewQueue.length}</span>}
+          {mastery.cases[activeCase.id] && <span>Skuteczność: {Math.round((mastery.cases[activeCase.id].correct / mastery.cases[activeCase.id].attempts) * 100)}%</span>}
         </div>
         <p className="academy-case-brief">{activeCase.brief}</p>
+        {mastery.cases[activeCase.id] && (
+          <section className="academy-case-mastery" aria-label="Historia nauki tego przypadku">
+            <div><span>Próby</span><strong>{mastery.cases[activeCase.id].attempts}</strong></div>
+            <div><span>Błędne odpowiedzi</span><strong>{mastery.cases[activeCase.id].attempts - mastery.cases[activeCase.id].correct}</strong></div>
+            <div><span>Kolejna powtórka</span><strong>{new Date(mastery.cases[activeCase.id].nextReviewAt).toLocaleDateString("pl-PL")}</strong></div>
+            {Object.keys(mastery.cases[activeCase.id].wrongOptions).length > 0 && (
+              <div className="academy-case-wrong-options">
+                <span>Wcześniejsze błędne wybory</span>
+                <ul>{Object.entries(mastery.cases[activeCase.id].wrongOptions).map(([index, count]) => (
+                  <li key={index}>{activeCase.options[Number(index)]?.label ?? "Nieznana odpowiedź"} · {count}×</li>
+                ))}</ul>
+              </div>
+            )}
+          </section>
+        )}
         {learningCaseInterviews[activeCase.id] && (
           <InteractivePatientInterview key={activeCase.id} caseId={activeCase.id} completed={interviewComplete} onComplete={() => setInterviewComplete(true)} />
         )}
@@ -151,6 +213,7 @@ export default function CaseBasedLearning() {
             onClick={() => {
               if (selectedOption === null) return;
               setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
+              setMastery((current) => recordLearningMasteryAnswer(current, activeCase.id, selectedOption, activeCase.correctOption));
               setChecked(true);
             }}
           >
