@@ -179,3 +179,17 @@ test("mixed, prior PCV20/PCV21, PCV15 and HSCT histories are never treated as va
   assert.equal(evaluateAlgorithm(base, answersFor(base, { "transplant-pneumo": "yes" })).outcome, "medical_review");
   assert.equal(evaluateAlgorithm(base, answersFor(base, { "age-50-plus-pneumo": "no", "risk-factor-pneumo": "no", "high-risk-pneumo": "yes" })).outcome, "verify_eligibility");
 });
+
+test("All adult pneumococcal product pathways link directly to product-specific Polish SmPCs", () => {
+  const cases = [
+    ["pneumococci-prevenar20-adults", "prevenar-20-epar-product-information_pl.pdf"],
+    ["pneumococci-capvaxive-adults", "capvaxive-epar-product-information_pl.pdf"],
+    ["pneumococci-prevenar13-adults", "prevenar-13-epar-product-information_pl.pdf"],
+    ["pneumococci-pneumovax23-adults", "/api/rpl/medicinal-products/21888/characteristic"],
+  ];
+  for (const [id, sourceMarker] of cases) {
+    const algorithm = qualificationAlgorithms.find((item) => item.id === id);
+    assert.ok(algorithm, id);
+    assert.ok(algorithm.sources.some((source) => source.url.includes(sourceMarker)), id);
+  }
+});
