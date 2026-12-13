@@ -32,7 +32,7 @@ Wszystkie poniższe punkty muszą zostać sprawdzone przed ogłoszeniem publiczn
 ### Bezpieczeństwo i prywatność
 - [ ] W całej aplikacji używane są wyłącznie demonstracyjne przypadki; formularze nie zachęcają do wpisywania danych realnych pacjentów.
 - [ ] Potwierdzono, że dane edukacyjne pozostają lokalne i nie są wysyłane do usług zewnętrznych.
-- [ ] Przetestowano eksport, import, błędny plik, zbyt duży plik, brak dostępu do pamięci i wycofanie nieudanego zapisu.
+- [ ] Przetestowano lokalny zapis i odczyt postępów, zachowanie przy wyłączonej pamięci przeglądarki oraz brak utraty danych po odświeżeniu.
 - [ ] Przed publikacją opublikowano adekwatną informację o prywatności i ograniczeniach zastosowania.
 - [ ] Hosting wymusza HTTPS i zapewnia aktualizacje zależności oraz bezpieczne nagłówki HTTP.
 
@@ -75,9 +75,9 @@ Zmiana ChPL, PSO, przepisów lub zasad realizacji świadczenia powinna uruchamia
 
 | Obszar | Status |
 |---|---|
-| Aplikacja edukacyjna i ścieżki nauki | Rozwijane |
-| Lokalny zapis postępów i kopie zapasowe | Wdrożone; wymaga dalszych testów użytkowych |
-| Automatyczne testy i build | Skonfigurowane w CI; lint obejmuje całe `src/`, formatowanie nadal ma ograniczony zakres plików |
+| Aplikacja edukacyjna i ścieżki nauki | Uproszczony interfejs, moduły, quizy i przypadki wdrożone; wymaga przeglądu treści i testów użyteczności |
+| Lokalny zapis ukończonych modułów i postępów przypadków | Wdrożony w przeglądarce; kopie zapasowe nie są częścią uproszczonej wersji |
+| Automatyczne testy i build | Skonfigurowane w CI; lint obejmuje całe `src/`, formatowanie nadal ma ograniczony zakres plików; E2E weryfikuje nowy interfejs |
 | Niezależna walidacja treści klinicznych | Nieukończona |
 | Niezależna ocena prawna/regulacyjna | Nieukończona |
 | Testy bezpieczeństwa i prywatności przed publikacją | Nieukończone |
