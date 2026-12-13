@@ -105,7 +105,7 @@ export default function CaseBasedLearning() {
         </div>
         <p className="academy-case-brief">{activeCase.brief}</p>
         {learningCaseInterviews[activeCase.id] && !interviewComplete && (
-          <InteractivePatientInterview caseId={activeCase.id} onComplete={() => setInterviewComplete(true)} />
+          <InteractivePatientInterview key={activeCase.id} caseId={activeCase.id} onComplete={() => setInterviewComplete(true)} />
         )}
         <h3>{activeCase.task}</h3>
         <fieldset className="academy-case-options" disabled={checked || (Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete)}>
