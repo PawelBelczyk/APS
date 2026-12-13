@@ -1,11 +1,14 @@
-const CACHE_NAME = "akademia-aps-shell-v3";
+const CACHE_NAME = "akademia-aps-shell-v4";
 const CACHE_PREFIX = "akademia-aps-shell-";
-const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/aps.svg"];
+const APP_BASE = new URL("./", self.registration.scope);
+const APP_ROOT = APP_BASE.pathname;
+const INDEX_URL = new URL("index.html", APP_BASE).pathname;
+const MANIFEST_URL = new URL("manifest.webmanifest", APP_BASE).pathname;
+const ICON_URL = new URL("icons/aps.svg", APP_BASE).pathname;
+const APP_SHELL = [APP_ROOT, INDEX_URL, MANIFEST_URL, ICON_URL];
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)),
-  );
+  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));
   self.skipWaiting();
 });
 
@@ -28,18 +31,18 @@ self.addEventListener("fetch", (event) => {
 
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
+  if (request.mode === "navigate" && url.pathname.startsWith(APP_ROOT)) {
     event.respondWith(
       (async () => {
         try {
           const response = await fetch(request);
           if (response.ok) {
             const cache = await caches.open(CACHE_NAME);
-            await cache.put("/", response.clone());
+            await cache.put(APP_ROOT, response.clone());
           }
           return response;
         } catch {
-          return (await caches.match("/")) || (await caches.match("/index.html"));
+          return (await caches.match(APP_ROOT)) || (await caches.match(INDEX_URL));
         }
       })(),
     );
@@ -47,7 +50,7 @@ self.addEventListener("fetch", (event) => {
   }
 
   const isAppAsset = ["script", "style", "image", "font", "worker"].includes(request.destination);
-  if (!isAppAsset) return;
+  if (!isAppAsset || !url.pathname.startsWith(APP_ROOT)) return;
 
   event.respondWith(
     (async () => {
