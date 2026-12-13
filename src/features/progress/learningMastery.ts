@@ -51,7 +51,7 @@ export function parseLearningMasteryState(serialized: string | null, cases: Lear
         !isValidDate(value.nextReviewAt) || !isNonNegativeInteger(value.intervalDays)) continue;
       const wrongOptions: Record<string, number> = {};
       for (const [option, count] of Object.entries(value.wrongOptions)) {
-        if (/^\\d+$/.test(option) && isNonNegativeInteger(count)) wrongOptions[option] = count;
+        if (/^\d+$/.test(option) && isNonNegativeInteger(count)) wrongOptions[option] = count;
       }
       result[id] = {
         attempts: value.attempts,
