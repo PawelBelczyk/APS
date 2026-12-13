@@ -292,8 +292,8 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         { label: "Medycyna Praktyczna — zalecenia ACIP dla dorosłych, w tym pełny schemat PCV13 + PPSV23", url: "https://www.mp.pl/szczepienia/artykuly/wytyczne/pneumokoki-wytyczne/341107,jak-szczepic-doroslych-przeciwko-pneumokokom", sections: ["tabele schematów według historii szczepień", "PCV20 po ≥5 latach po pełnym schemacie PCV13 + PPSV23"] },
         { label: "NIZP PZH — Szczepionka przeciw pneumokokom, schemat u dorosłych", url: "https://szczepienia.pzh.gov.pl/szczepionki/pneumokoki/", sections: ["schemat szczepienia dorosłych", "refundacja"] },
         { label: "EMA — Prevenar 20, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-20-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.8", "6.6"] },
-        { label: "EMA — Capvaxive", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/capvaxive", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
-        { label: "EMA — Prevenar 13", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
+        { label: "EMA — Capvaxive, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/capvaxive-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.4–6.6"] },
+        { label: "EMA — Prevenar 13, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-13-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.4–6.6"] },
         { label: "EMA — Pneumovax 23", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/pneumovax-23", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
         { label: "URPL — polska ChPL Pneumovax 23 (RPL 21888)", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic", sections: ["4.1–4.6", "powtórne szczepienie po co najmniej 3 latach"] },
       ],
@@ -749,7 +749,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     id: "pneumococci-capvaxive-adults",
     product: "Capvaxive (PCV21)",
     productId: "capvaxive-epar",
-    chplUrl: "https://www.ema.europa.eu/en/medicines/human/EPAR/capvaxive",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/capvaxive-epar-product-information_pl.pdf",
     notes: [
       "Capvaxive: jedna dawka 0,5 ml domięśniowo u dorosłych; obejmuje 21 serotypów pneumokoka.",
       "Nie zakładaj automatycznej wymienności z PCV20 ani PPSV23; sprawdź serotypy, historię szczepień i aktualne zalecenia.",
@@ -760,7 +760,7 @@ export const pneumococciAlgorithms: QualificationAlgorithm[] = [
     id: "pneumococci-prevenar13-adults",
     product: "Prevenar 13 (PCV13)",
     productId: "prevenar13-epar",
-    chplUrl: "https://www.ema.europa.eu/en/medicines/human/EPAR/prevenar-13",
+    chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-13-epar-product-information_pl.pdf",
     notes: [
       "Prevenar 13: 13 serotypów; jedna dawka 0,5 ml domięśniowo u dorosłych. Współczesne zalecenia mogą preferować PCV20 lub PCV21; wybór zależy od PSO, refundacji i historii szczepień.",
       "Po PCV13 dalszy schemat może wymagać PCV20/PCV21 lub PPSV23 po odpowiednim odstępie; stosuj algorytm historii szczepień i PSO 2027.",
