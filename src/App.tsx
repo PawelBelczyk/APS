@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { patients } from "./data/patients";
 import QualificationInterview from "./components/QualificationInterview";
-import TrainingHome from "./components/TrainingHome";
+import AcademyHome from "./components/AcademyHome";
 import { VisitDecisionStage, VisitOutcomeStage } from "./components/visit/VisitStages";
 import { VisitConversationStage } from "./components/visit/VisitConversationStage";
 import { ResourcePanel } from "./components/ResourcePanel";
@@ -44,24 +44,14 @@ export default function App() {
       <strong>Wyłącznie trening na fikcyjnych przypadkach.</strong> Nie wpisuj danych rzeczywistych pacjentów. Wyniki i algorytmy mają charakter edukacyjny — nie służą do kwalifikacji ani podejmowania decyzji klinicznych.
     </aside>
     {phase !== "welcome" && <div className="game-progress" role="progressbar" aria-label="Postęp wizyty" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}% ukończono`}><div style={{ width: progress + "%" }} /></div>}
-    {phase === "welcome" && <TrainingHome
-      patients={patients}
-      selectedPatientId={selectedPatientId}
-      learningProgress={learningProgress}
-      onSelectPatient={(patientId) => {
+    {phase === "welcome" && <AcademyHome onStart={(patientId) => {
+      if (patientId) {
         const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
         setSelectedPatientId(nextPatient.id);
         selectPatient(nextPatient);
-      }}
-      onStart={(patientId) => {
-        if (patientId) {
-          const nextPatient = patients.find((item) => item.id === patientId) ?? patients[0];
-          setSelectedPatientId(nextPatient.id);
-          selectPatient(nextPatient);
-        }
-        setPhase("conversation");
-      }}
-    />}
+      }
+      setPhase("conversation");
+    }} />}
     {phase !== "welcome" && <><section className="game-patient-strip">
       <div className="game-avatar">{patient.name.split(" ").map((part) => part[0]).join("")}</div>
       <div><strong>{patient.name}, {patient.age} lata</strong><span>{patient.requestedVaccine}</span></div>
