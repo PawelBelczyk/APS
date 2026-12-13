@@ -34,8 +34,8 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     task: "Które postępowanie jest właściwe w podejrzeniu anafilaksji?",
     options: [
       { label: "Podać wyłącznie lek przeciwhistaminowy i ocenić pacjenta po 30 minutach.", feedback: "Nie. Takie postępowanie opóźnia leczenie stanu bezpośredniego zagrożenia życia." },
-      { label: "Podać lek przeciwgorączkowy, ponieważ objawy wystąpiły po szczepieniu.", feedback: "Nie. Lek przeciwgorączkowy nie leczy anafilaksji i nie odpowiada na objawy zagrażające drożności dróg oddechowych lub krążeniu." }
-      { label: "Nie opóźniać leczenia ratunkowego — wezwać pomoc i podać adrenalinę zgodnie z procedurą.", feedback: "Prawidłowo. Adrenalina jest kluczowym lekiem w postępowaniu w anafilaksji; leki przeciwhistaminowe nie mogą opóźniać jej podania." },
+      { label: "Podać lek przeciwgorączkowy, ponieważ objawy wystąpiły po szczepieniu.", feedback: "Nie. Lek przeciwgorączkowy nie leczy anafilaksji i nie odpowiada na objawy zagrażające drożności dróg oddechowych lub krążeniu." },
+      { label: "Nie opóźniać leczenia ratunkowego — wezwać pomoc i podać adrenalinę zgodnie z procedurą.", feedback: "Prawidłowo. Adrenalina jest kluczowym lekiem w postępowaniu w anafilaksji; leki przeciwhistaminowe nie mogą opóźniać jej podania." }
     ],
     correctOption: 2,
     explanation: "W materiale NIA dotyczącym pierwszej pomocy w aptece postępowanie w anafilaksji obejmuje wezwanie pomocy, adrenalinę, zapewnienie drożności dróg oddechowych i monitorowanie pacjenta. Nie należy zastępować adrenaliny lekiem przeciwhistaminowym ani czekać na samoistne ustąpienie objawów.",
@@ -94,8 +94,8 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     task: "Jak powinien postąpić personel punktu szczepień?",
     options: [
       { label: "Pozwolić pacjentowi wyjść, jeśli subiektywnie czuje się lepiej.", feedback: "Nie. Chwilowa poprawa nie jest podstawą do zakończenia nadzoru po podejrzeniu anafilaksji." },
-      { label: "Zakończyć obserwację i ograniczyć się do zapisania zdarzenia w dokumentacji.", feedback: "Nie. Dokumentacja jest ważna, ale nie zastępuje dalszej opieki i przekazania pacjenta zespołowi ratunkowemu." }
-      { label: "Kontynuować nadzór, monitorować oddech, tętno i świadomość oraz przekazać pacjenta zespołowi ratownictwa medycznego.", feedback: "Tak. Poprawa objawów nie kończy postępowania w stanie nagłym; NIA zaleca monitorowanie do przybycia służb ratunkowych." },
+      { label: "Zakończyć obserwację i ograniczyć się do zapisania zdarzenia w dokumentacji.", feedback: "Nie. Dokumentacja jest ważna, ale nie zastępuje dalszej opieki i przekazania pacjenta zespołowi ratunkowemu." },
+      { label: "Kontynuować nadzór, monitorować oddech, tętno i świadomość oraz przekazać pacjenta zespołowi ratownictwa medycznego.", feedback: "Tak. Poprawa objawów nie kończy postępowania w stanie nagłym; NIA zaleca monitorowanie do przybycia służb ratunkowych." }
     ],
     correctOption: 2,
     explanation: "W materiale NIA wskazano monitorowanie oddechu, tętna i poziomu świadomości do czasu przybycia służb ratunkowych. W przypadku utrzymywania się lub nawrotu objawów należy kontynuować działania zgodnie z procedurą i poleceniami dyspozytora lub zespołu ratownictwa.",
@@ -154,8 +154,8 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     task: "Która odpowiedź prawidłowo rozróżnia ścieżki zgłaszania opisane przez GIS?",
     options: [
       { label: "Wyłącznie farmaceuta wykonujący szczepienie może zgłosić NOP, a pacjent nie ma takiej możliwości.", feedback: "Nie. GIS opisuje możliwość bezpośredniego zgłoszenia podejrzenia działania niepożądanego przez pacjenta lub pracownika medycznego do URPL." },
-      { label: "Każdy pracownik apteki ma taki sam ustawowy obowiązek zgłoszenia do PSSE w ciągu 24 godzin jak lekarz.", feedback: "Nie. GIS wskazuje obowiązek zgłoszenia do PSSE w ciągu 24 godzin po stronie lekarza lub felczera. Nie należy bez podstawy przypisywać go każdemu pracownikowi apteki." }
-      { label: "Lekarz lub felczer ma obowiązek zgłoszenia podejrzenia NOP do PSSE w ciągu 24 godzin; pacjent lub pracownik medyczny może też samodzielnie zgłosić podejrzenie działania niepożądanego do URPL.", feedback: "Tak. To rozróżnia ustawowy obowiązek lekarza lub felczera od możliwości bezpośredniego zgłoszenia do URPL." },
+      { label: "Każdy pracownik apteki ma taki sam ustawowy obowiązek zgłoszenia do PSSE w ciągu 24 godzin jak lekarz.", feedback: "Nie. GIS wskazuje obowiązek zgłoszenia do PSSE w ciągu 24 godzin po stronie lekarza lub felczera. Nie należy bez podstawy przypisywać go każdemu pracownikowi apteki." },
+      { label: "Lekarz lub felczer ma obowiązek zgłoszenia podejrzenia NOP do PSSE w ciągu 24 godzin; pacjent lub pracownik medyczny może też samodzielnie zgłosić podejrzenie działania niepożądanego do URPL.", feedback: "Tak. To rozróżnia ustawowy obowiązek lekarza lub felczera od możliwości bezpośredniego zgłoszenia do URPL." }
     ],
     correctOption: 2,
     explanation: "Według GIS lekarz lub felczer ma obowiązek zgłosić podejrzenie lub rozpoznanie NOP do właściwej PSSE w ciągu 24 godzin. Jednocześnie pacjent lub pracownik medyczny może samodzielnie zgłosić podejrzenie działania niepożądanego szczepionki do URPL; możliwe jest także zgłoszenie do producenta. W praktyce farmaceuta powinien udokumentować zgłoszone informacje i wskazać pacjentowi właściwą ścieżkę, nie przedstawiając nieistniejącego obowiązku jako faktu.",
