@@ -435,5 +435,5 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       "Najważniejsza różnica produktowa: ChPL z 16.11.2026 wspomina o możliwej korzyści z drugiej dawki u niektórych osób z obniżoną odpornością. Nie jest to uniwersalny schemat przypominający.",
       "mRESVIA ma polską ChPL i pozwolenie UE, ale brak na liście PZH z 24.11.2026 wymaga potwierdzenia polskiej dostępności przed traktowaniem jej jako produktu aptecznego.",
     ],
-  },
-;
+   },
+];
