@@ -5,7 +5,12 @@ type MeningococcalProduct = {
   id: string;
   product: string;
   productId: string;
-  serogroup: "B" | "ACWY";
+  serogroup: "B" | "C" | "ACWY";
+  sourceLabel?: string;
+  indicationSummary?: string;
+  indicationQuestion?: string;
+  indicationPurpose?: string;
+  additionalSources?: QualificationAlgorithm["sources"];
   chplUrl: string;
   schedule: string;
   booster: string;
@@ -22,12 +27,12 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
     pathway: "routine",
     vaccineType: "inactivated",
     productId: config.productId,
-    vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : "Meningokoki ACWY",
+    vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : config.serogroup === "C" ? "Meningokoki C (MenC)" : "Meningokoki ACWY",
     product: config.product,
     version: "1.1.0",
     checkedAt: "2026-12-13",
     status: "draft_requires_pharmacist_review",
-    indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
+    indicationSummary: config.indicationSummary ?? `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
     questions: [
       ...commonQuestions.filter((question) => question.id !== "previous-dose"),
       {
@@ -39,8 +44,8 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         id: q("indication"),
         evidenceRequirement: "patient_reported_allowed",
-        text: "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
-        purpose: "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
+        text: config.indicationQuestion ?? "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
+        purpose: config.indicationPurpose ?? "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
       },
       {
         id: q("dose-history"),
@@ -194,13 +199,13 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       config.route,
       ...config.special,
       "Przy niedoborze dopełniacza, asplenii lub leczeniu inhibitorem dopełniacza szczepienie nie usuwa całego ryzyka inwazyjnej choroby meningokokowej.",
-      "Nie mieszaj różnych szczepionek MenB w jednym cyklu i nie zakładaj wymienności preparatów bez wyraźnych danych w ChPL.",
+      "Nie zakładaj wymienności różnych szczepionek meningokokowych w jednym cyklu bez wyraźnych danych w ChPL.",
       "W razie bliskiego kontaktu z przypadkiem inwazyjnej choroby meningokokowej pilnie oceń potrzebę chemioprofilaktyki — szczepienie nie zastępuje antybiotyku.",
       "Przechowywanie, przygotowanie, droga podania i zapis numeru serii zgodnie z ChPL.",
     ],
     sources: [
       {
-        label: `EMA — ChPL ${config.product}`,
+        label: config.sourceLabel ?? `EMA — ChPL ${config.product}`,
         url: config.chplUrl,
         sections: ["4.1–4.6", "6.4–6.6"],
       },
@@ -209,6 +214,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["Meningokoki — MenB / MenACWY"],
       },
+      ...(config.additionalSources ?? []),
     ],
     learningPoints: [
       `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
@@ -245,6 +251,29 @@ export const meningococcalBVaccineAlgorithms: QualificationAlgorithm[] = [
   }),
 ];
 
+export const meningococcalCVaccineAlgorithms: QualificationAlgorithm[] = [
+  buildMeningococcalAlgorithm({
+    id: "meningococcal-c-neisvac-c-adults",
+    product: "NeisVac-C",
+    productId: "neisvac-c-21699",
+    serogroup: "C",
+    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21699/characteristic",
+    sourceLabel: "URPL — ChPL NeisVac-C, produkt 21699",
+    indicationSummary: "Produktowa ścieżka edukacyjna dla dorosłych dotycząca szczepienia wyłącznie przeciw serogrupie C. Nie jest to szczepionka MenACWY ani MenB; nie wybieraj jej jako zamiennika produktu wymaganego do ochrony przed innymi serogrupami lub przed podróżą. Wskazanie musi być potwierdzone dla serogrupy C.",
+    indicationQuestion: "Czy istnieje konkretne wskazanie do szczepienia przeciw serogrupie C (np. indywidualne zalecenie specjalisty lub sytuacja epidemiologiczna)?",
+    indicationPurpose: "Potwierdź, że wskazanie dotyczy serogrupy C. NeisVac-C nie zapewnia ochrony przed A, W, Y ani B; nie wybieraj go wyłącznie z powodu podróży, jeśli zalecana jest szczepionka MenACWY.",
+    schedule: "U młodzieży i dorosłych: jedna dawka 0,5 ml domięśniowo.",
+    booster: "ChPL nie określa potrzeby dawek przypominających u osób, które miały co najmniej 12 miesięcy w chwili pierwszej dawki. Przy utrzymującym się ryzyku decyzję oprzyj na aktualnych oficjalnych zaleceniach i konsultacji specjalistycznej; nie planuj automatycznie kolejnej dawki.",
+    ageData: "ChPL wskazuje brak danych dotyczących stosowania u dorosłych w wieku 65 lat i starszych.",
+    route: "Wyłącznie domięśniowo; nie podawać podskórnie ani dożylnie. Nie mieszać z innymi szczepionkami w jednej strzykawce; przy koadministracji użyć różnych miejsc.",
+    special: [
+      "NeisVac-C zapewnia ochronę wyłącznie przed Neisseria meningitidis serogrupy C; nie chroni przed serogrupami A, B, W ani Y.",
+      "NeisVac-C nie zastępuje rutynowego szczepienia przeciw tężcowi, mimo że polisacharyd jest skoniugowany z toksoidem tężcowym.",
+      "ChPL wskazuje brak danych dla osób ≥65 lat oraz nieustaloną potrzebę dawek przypominających od 12. miesiąca życia.",
+    ],
+  }),
+];
+
 export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-menquadfi-adults",
@@ -260,7 +289,7 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   }),
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-menveo-adults",
-    product: "Menveo",
+    product: "Menveo — dostępność do potwierdzenia",
     productId: "menveo-epar",
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
@@ -270,7 +299,13 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     route: "Po rekonstytucji 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga połączenia proszku z roztworem.",
     special: [
       "Menveo ma dwie prezentacje wymagające rekonstytucji: proszek w fiolce z roztworem w fiolce oraz proszek w fiolce z roztworem w ampułko-strzykawce. W prezentacji PFS strzykawka zawiera składnik roztworowy, nie gotową szczepionkę; dodaj go do fiolki z proszkiem i postępuj zgodnie z pkt 6.6. Nie podawaj zawartości PFS bezpośrednio; sprawdź dokładne opakowanie.",
+      "NIZP PZH w karcie szczepionki przeciw meningokokom oznacza Menveo jako aktualnie niedostępne, mimo że odrębna lista ChPL nadal zawiera link do dokumentacji. Nie traktuj produktu jako dostępnego bez potwierdzenia bieżącej dystrybucji."
     ],
+    additionalSources: [{
+      label: "NIZP PZH — karta meningokoków, status dostępności Menveo",
+      url: "https://szczepienia.pzh.gov.pl/szczepionki/meningokoki/?strona=7",
+      sections: ["Menveo — aktualnie niedostępna"],
+    }],
   }),
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-nimenrix-adults",
