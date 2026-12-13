@@ -3,7 +3,6 @@ import type { LearningCase } from "./learningCases";
 const pzhImmunity = "https://szczepienia.pzh.gov.pl/dla-lekarzy/szczepienia-doroslych/szczepienia-pacjentow-z-zaburzeniami-odpornosci/";
 const patientLowImmunity = "https://pacjent.gov.pl/print/pdf/node/4741";
 const niaPharmacy = "https://www.nia.gov.pl/szczepienia-w-aptece/";
-const gisAdult = "https://www.gov.pl/web/gis/co-zrobic-zeby-sie-zaszczepic";
 
 /** Choroby przewlekłe, immunosupresja i granice kwalifikacji w aptece. */
 export const generalVaccinationCasesBatch05: LearningCase[] = [
