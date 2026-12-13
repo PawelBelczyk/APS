@@ -13,6 +13,6 @@ test("Engerix B 20 presentations are ready-to-use and not latex-equivalent to HB
 test("Fendrix PFS is ready-to-use and must not be reconstituted", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-fendrix-renal-adults");
   assert.ok(algorithm);
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("gotową zawiesiną w ampułko-strzykawce")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("gotową zawiesiną 0,5 ml w ampułko-strzykawce")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie wymaga rekonstytucji")));
 });
