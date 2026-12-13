@@ -212,7 +212,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       {
         label: "NIZP PZH — lista szczepionek i aktualnych ChPL",
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
-        sections: ["Meningokoki — MenB / MenACWY"],
+        sections: ["Meningokoki — MenB / MenC / MenACWY"],
       },
       ...(config.additionalSources ?? []),
     ],
