@@ -13,7 +13,7 @@ test("Adult 19–26 free HPV programme is clearly separated from pharmacy vaccin
       && source.sections.some((section) => section.includes("wyłącznie w POZ"))
     ));
     assert.ok(algorithm.sources.some((source) =>
-      source.url.includes("katalog-szczepien-dostepnych-w-aptekach-poszerzony")
+      source.url.includes("szczepienia-w-aptece-2026")
     ));
   }
   const adultFundingRule = cervarix.rules.find((rule) => rule.id === "hpv-funding-check");
