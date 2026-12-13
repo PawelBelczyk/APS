@@ -67,3 +67,83 @@
 .academy-case-self-reflection{
   margin-bottom:10px;
 }
+/* Branching patient dialogue used in active-reasoning learning cases. */
+.learning-patient-interview{
+  display:grid;
+  gap:12px;
+  margin:16px 0 20px;
+  padding:16px;
+  border:1px solid #dfe7dd;
+  border-radius:14px;
+  background:#f8faf7;
+}
+.learning-interview-heading h3{
+  margin:4px 0;
+}
+.learning-interview-heading p,
+.learning-interview-footer small{
+  margin:0;
+  color:#5f6e62;
+  font-size:13px;
+  line-height:1.6;
+}
+.learning-interview-reply{
+  padding:12px;
+  border-left:3px solid #d4772e;
+  border-radius:8px;
+  background:#fff;
+}
+.learning-interview-reply>span{
+  color:#6b756d;
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:.06em;
+}
+.learning-interview-reply p{
+  margin:6px 0;
+  line-height:1.6;
+}
+.learning-interview-reply small{
+  color:#68756b;
+}
+.learning-interview-questions{
+  display:grid;
+  gap:8px;
+}
+.learning-interview-questions button{
+  padding:11px 13px;
+  border:1px solid #d8e0d6;
+  border-radius:9px;
+  background:#fff;
+  color:#34443a;
+  text-align:left;
+  cursor:pointer;
+}
+.learning-interview-questions button:hover,
+.learning-interview-questions button:focus-visible{
+  border-color:#a9bca9;
+  outline:2px solid #a9bca9;
+  outline-offset:2px;
+}
+.learning-interview-complete{
+  margin:0;
+  color:#5f6e62;
+  font-size:13px;
+}
+.learning-interview-footer{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+.learning-interview-footer button:disabled{
+  opacity:.55;
+  cursor:not-allowed;
+}
+@media(max-width:600px){
+  .learning-interview-footer{
+    align-items:stretch;
+    flex-direction:column;
+  }
+}
