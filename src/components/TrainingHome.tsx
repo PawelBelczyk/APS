@@ -243,7 +243,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </details>
       )}
 
-      </>}
+      </>
 
       <details className="training-section-disclosure training-progress-disclosure"><summary><span>Moje postępy</span><small>Wyniki, powtórki i kopia danych</small></summary>
       {reviewPatients.length > 0 && (
@@ -356,8 +356,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         />
         {backupStatus && <p role="status">{backupStatus}</p>}
       </section>
-
-      </>}
 
       </details>
 
