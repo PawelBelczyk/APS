@@ -107,7 +107,10 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "shingrix-immunosuppression",
-          when: [{ questionId: "immunosuppression", answer: "yes" }],
+          when: [
+            { questionId: "age-50-plus", answer: "no" },
+            { questionId: "immunosuppression", answer: "yes" },
+          ],
           outcome: "verify_eligibility",
           explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa, więc immunosupresja nie jest automatycznym przeciwwskazaniem. Sama deklaracja immunosupresji nie potwierdza jednak wskazania u osoby poniżej 50 lat: udokumentuj konkretną chorobę lub terapię zwiększającą ryzyko półpaśca i zweryfikuj termin szczepienia oraz aktualną ChPL.",
           source: "Shingrix ChPL, punkty 4.1, 4.4 i 4.5; PSO 2027, część II.B.",
