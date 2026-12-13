@@ -271,6 +271,11 @@ export const meningococcalCVaccineAlgorithms: QualificationAlgorithm[] = [
       "NeisVac-C nie zastępuje rutynowego szczepienia przeciw tężcowi, mimo że polisacharyd jest skoniugowany z toksoidem tężcowym.",
       "ChPL wskazuje brak danych dla osób ≥65 lat oraz nieustaloną potrzebę dawek przypominających od 12. miesiąca życia.",
     ],
+    additionalSources: [{
+      label: "NFZ — wykaz szczepień realizowanych w aptekach 2026",
+      url: "https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html",
+      sections: ["Meningokoki typu B i ACWY; brak monowalentnego MenC w katalogu 2026"],
+    }],
   }),
 ];
 
