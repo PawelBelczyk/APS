@@ -19,7 +19,7 @@ export default function App() {
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
     algorithmAllAnswered, algorithmEvaluation, phase, setPhase, conversationIndex,
-    choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
+    choice, feedback, score, mistakes, ownVaccineEvent, correctChoice, learningProgress,
     decide, reset,
     selectPatient, recordAnswer,
   } = visit;
