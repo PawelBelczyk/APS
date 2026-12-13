@@ -18,3 +18,17 @@ test("case-based learning teaches escalation after a reported severe prior react
   await expect(academy.getByText(/skieruj do konsultacji lekarskiej/)).toBeVisible();
   await expect(academy.getByText(/nie diagnozuje anafilaksji/)).toBeVisible();
 });
+
+test("case-based learning explains the correct answer after an incorrect choice", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".training-section-disclosure").nth(1).locator("summary").click();
+
+  const academy = page.locator(".academy-case-learning");
+  await academy.getByRole("radio").nth(0).check();
+  await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
+
+  await expect(academy.getByText("Właściwy krok:")).toBeVisible();
+  await expect(academy.getByText("Brak wpisu w dostępnych dokumentach nie dowodzi, że zdarzenie nie miało miejsca.")).toBeVisible();
+  await expect(academy.getByText("Co oznacza Twoja odpowiedź?")).toBeVisible();
+  await expect(academy.getByText("Jak postąpić w praktyce?")).toBeVisible();
+});
