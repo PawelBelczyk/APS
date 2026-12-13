@@ -16,3 +16,23 @@ test("Euvax B and HBVaxPro presentation and latex notes stay product-specific", 
   assert.ok(hbvax10.questions.some((question) => question.id.endsWith("latex-allergy")));
   assert.ok(hbvax40.questions.some((question) => question.id.endsWith("latex-allergy")));
 });
+
+test("Engerix B 20 presentations are ready-to-use and distinct from HBVaxPro latex warnings", () => {
+  const engerix = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-adults");
+  assert.ok(engerix);
+  assert.equal(engerix.version, "1.2.0");
+  assert.ok(engerix.alwaysVerify.some((item) => item.includes("fiolce, fiolce ze strzykawką do pobrania oraz w PFS")));
+  assert.ok(engerix.alwaysVerify.some((item) => item.includes("Żadna z tych prezentacji nie wymaga rekonstytucji")));
+  assert.ok(engerix.alwaysVerify.some((item) => item.includes("korek fiolki oraz nasadkę i zatyczkę tłoka PFS jako gumę syntetyczną")));
+  assert.ok(engerix.sources.some((source) => source.url.includes("/19604/characteristic")));
+});
+
+test("Fendrix PFS contains ready-to-use suspension, not a diluent", () => {
+  const fendrix = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-fendrix-renal-adults");
+  assert.ok(fendrix);
+  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("gotową zawiesiną 0,5 ml w ampułko-strzykawce")));
+  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("nie wymaga rekonstytucji")));
+  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("energicznie wstrząśnij, obejrzyj przed i po wstrząśnięciu")));
+  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("gumę syntetyczną")));
+  assert.ok(fendrix.sources.some((source) => source.url.includes("fendrix-epar-product-information_pl.pdf")));
+});
