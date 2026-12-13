@@ -45,7 +45,7 @@ Legenda:
 | 11 | `meningococcal.ts` | Bexsero, Trumenba, MenQuadfi, Menveo, Nimenrix | **A.** Kod zawiera odrębne bezpośrednie odnośniki do ChPL dla Bexsero, Trumenba, MenQuadfi, Menveo i Nimenrix oraz ogólny indeks PZH. Zweryfikować aktualność i poprawność wszystkich pięciu linków, a następnie osobno audytować MenB i MenACWY, wiek, dawki, boostery, grupy ryzyka i postępowanie po niepełnym cyklu. |
 | 12 | `mmr-vaxpro.ts` | M-M-RVAXPRO | **A.** Polska ChPL EMA i źródło PZH. Zweryfikować produktowo wszystkie reguły szczepionki żywej, zwłaszcza preparaty krwi/immunoglobuliny, ciążę, ciężki niedobór odporności i reakcje alergiczne. |
 | 13 | `pertussis.ts` | Dorosłe szczepienia przeciw krztuścowi/Tdap | **B/C.** Moduł nie identyfikuje konkretnego produktu, a źródła są ogólne (PSO/PZH). Dodać ChPL produktów, które mają być obsługiwane, i rozdzielić różnice między nimi; osobno sprawdzić ciążę, dawki przypominające i historię niepełną. |
-| 14 | `pneumococci.ts` | PCV20, PCV21, PCV13, PPSV23 | **B.** PCV20 ma polską ChPL; PCV21/PCV13/PPSV23 mają w module odwołania EPAR, ale nie wszędzie bezpośredni polski dokument produktu. Dodać aktualne polskie ChPL dla każdego preparatu. To moduł o dużej liczbie reguł i sekwencji — priorytetowa niezależna weryfikacja wszystkich odstępów i kombinacji historii dawek względem PSO 2027. |
+| 14 | `pneumococci.ts` | PCV20, PCV21, PCV13, PPSV23 | **A-/B.** PCV20 ma bezpośrednią polską ChPL EMA, a PPSV23 bezpośrednią ChPL RPL. PCV21 i PCV13 były podpięte przez strony EPAR; PR #98 zamienia je na bezpośrednie polskie ChPL EMA. Po scaleniu wszystkie cztery produkty będą miały bezpośredni dokument produktowy. To nadal moduł o dużej liczbie reguł i sekwencji — priorytetowa niezależna weryfikacja wszystkich odstępów i kombinacji historii dawek względem PSO 2027. |
 | 15 | `polio.ts` | Dultavax, Imovax Polio | **A.** Bezpośrednie wpisy RPL/ChPL dla obu produktów i źródła PZH. Sprawdzić różnice między IPV monowalentną i produktem skojarzonym Td-IPV, w tym dawki, historię szczepień i wskazania podróżne. |
 | 16 | `rsv.ts` | Abrysvo, Arexvy | **A.** Abrysvo ma polską ChPL EMA; PR #96 dodaje polską ChPL Arexvy i opis dwóch odrębnych prezentacji, obie wymagające rekonstytucji. Zweryfikować osobno wskazanie ciążowe Abrysvo, wskazania dorosłych, brak wskazania ciążowego Arexvy i brak rutynowego boostera. |
 | 17 | `shingles.ts` | Shingrix | **A.** PR #94 koryguje prezentacje: fiolka/fiolka i ampułko-strzykawka; instrukcje przygotowania są różne. Po scaleniu wymaga ponownego audytu wskazania 18–49 lat, grup ryzyka PSO, schematu dawek, ciąży i historii półpaśca. |
@@ -62,7 +62,7 @@ Legenda:
 
 ### P0 — mapowanie reguł i źródeł
 
-1. Pneumokoki: uzupełnić bezpośrednie polskie ChPL dla PCV21, PCV13 i PPSV23; ponownie przejść wszystkie kombinacje historii szczepień.
+1. Pneumokoki: po PR #98 potwierdzić cztery bezpośrednie polskie ChPL i niezależnie przejść wszystkie kombinacje historii szczepień oraz odstępy.
 2. HPV: podmienić angielski odnośnik Cervarix na polską ChPL EMA, dostępną dla produktu.
 3. COVID-19: podpiąć bezpośrednią polską ChPL Spikevax XFG obok komunikatu MZ i obecnego źródła EMA.
 4. Pertussis: ogólny moduł krztuścowy wymaga jasnego określenia produktów, do których odnoszą się reguły, i ich ChPL.
