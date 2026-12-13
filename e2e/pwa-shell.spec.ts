@@ -17,7 +17,7 @@ test("Akademia udostępnia manifest i zasoby aplikacji instalowalnej", async ({ 
 
   const workerResponse = await request.get("/sw.js");
   expect(workerResponse.ok()).toBeTruthy();
-  expect(await workerResponse.text()).toContain("akademia-aps-shell-v1");
+  expect(await workerResponse.text()).toContain("akademia-aps-shell-v2");
 
   await page.goto("/");
   await expect(page).toHaveTitle(/Akademia APS/);
