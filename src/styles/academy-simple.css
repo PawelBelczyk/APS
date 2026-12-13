@@ -64,3 +64,57 @@
   .academy-practice-entry .academy-primary { width: 100%; }
   .academy-module { gap: 11px; padding: 14px; }
 }
+
+
+.academy-objectives {
+  margin: -14px 0 22px;
+  border: 1px solid #e8e8e8;
+  border-radius: 10px;
+  background: #fff;
+}
+.academy-objectives summary {
+  padding: 12px 15px;
+  color: #555;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.academy-objectives ul {
+  display: grid;
+  gap: 7px;
+  margin: 0;
+  padding: 0 18px 15px 34px;
+  color: #626262;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.academy-practice-note {
+  margin-top: 22px;
+  padding: 14px 16px;
+  border-left: 3px solid #df762f;
+  border-radius: 0 9px 9px 0;
+  background: #fff8f2;
+}
+.academy-practice-note strong { font-size: 13px; }
+.academy-practice-note p {
+  margin: 5px 0 0;
+  color: #626262;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.academy-lesson-navigation,
+.academy-quiz-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+}
+.academy-lesson-navigation .academy-back,
+.academy-quiz-actions .academy-back { margin: 0; }
+.academy-lesson-navigation .academy-back:disabled { opacity: .35; cursor: not-allowed; }
+.academy-quiz-actions { justify-content: flex-start; flex-wrap: wrap; }
+@media (max-width: 480px) {
+  .academy-lesson-navigation { align-items: stretch; }
+  .academy-lesson-navigation .academy-primary { flex: 1; }
+}
