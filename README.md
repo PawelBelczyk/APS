@@ -4,7 +4,7 @@
 
 APS Academy to aplikacja edukacyjna rozwijana na styku farmacji i technologii. Łączy krótkie moduły nauki, pytania kontrolne, realistyczne przypadki pacjentów i symulację rozmowy w aptecznym punkcie szczepień. Jej celem jest ćwiczenie wywiadu, krytycznej oceny źródeł, rozpoznawania brakujących informacji i uzasadniania kolejnych kroków.
 
-Aplikacja wykorzystuje odrębny silnik scenariuszy i reguł szkoleniowych. Wyniki służą omówieniu przypadku, nie podejmowaniu rzeczywistych decyzji klinicznych. Projekt jest także demonstracją pracy z TypeScriptem, Reactem, testami i logiką domenową.
+Repozytorium zachowuje także odrębny silnik scenariuszy i reguł kwalifikacji jako osobny obszar demonstracyjny; głównym interfejsem produktu jest obecnie akademia edukacyjna. Wyniki służą omówieniu przypadku, nie podejmowaniu rzeczywistych decyzji klinicznych. Projekt jest także demonstracją pracy z TypeScriptem, Reactem, testami i logiką domenową.
 
 > **Status:** projekt w aktywnym rozwoju. Algorytmy mają status roboczy i wymagają niezależnej weryfikacji merytorycznej. Aplikacja nie jest przeznaczona do podejmowania rzeczywistych decyzji klinicznych.
 
