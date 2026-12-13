@@ -84,7 +84,7 @@ export default function TrainingHome() {
   }
 
   return (
-    <main className="academy" id="main-content">
+    <main className={`academy${view !== "home" ? " is-playing" : ""}`} id="main-content">
       <a className="academy-skip-link" href="#main-content">Przejdź do głównej treści</a>
       <header className="academy-header">
         <button className="academy-logo" type="button" onClick={backToHome} aria-label="Wróć do strony głównej APS Academy">
