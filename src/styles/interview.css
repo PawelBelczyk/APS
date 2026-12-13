@@ -16,3 +16,15 @@
   .conversation-controls{align-items:stretch}
   .conversation-controls button{flex:1}
 }
+
+
+.conversation-vaccine-label{
+  display:inline-flex;align-self:start;margin-top:4px;padding:6px 9px;border-radius:7px;
+  background:#f7f5f0;color:#6d786f;font-size:10px;font-weight:700;
+}
+.pharmacy-conversation{gap:12px}
+.pharmacist-prompt{margin-left:0;padding:16px 18px}
+.patient-reply{padding:14px 16px}
+.conversation-controls button{min-height:44px}
+.conversation-hint{font-size:10px}
+@media(max-width:600px){.pharmacist-prompt{margin-left:0}}
