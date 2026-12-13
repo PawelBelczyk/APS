@@ -39,3 +39,12 @@ test("Menveo availability is explicitly flagged for verification", () => {
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("oznacza Menveo jako aktualnie niedostępne")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("/szczepionki/meningokoki/") && source.sections.includes("Menveo — aktualnie niedostępna")));
 });
+
+test("NIZP PZH source coverage includes the new MenC product family", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  assert.ok(algorithm.sources.some((source) =>
+    source.url.includes("lista-szczepionek-oraz-chpl")
+    && source.sections.includes("Meningokoki — MenB / MenC / MenACWY")
+  ));
+});
