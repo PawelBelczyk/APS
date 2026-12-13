@@ -9,12 +9,13 @@ test("Akademia udostępnia manifest i zasoby aplikacji instalowalnej", async ({ 
   expect(manifest.short_name).toBe("APS");
   expect(manifest.display).toBe("standalone");
   expect(manifest.display_override).toContain("standalone");
-  expect(manifest.start_url).toBe("/");
+  expect(manifest.start_url).toBe("./");
+  expect(manifest.scope).toBe("./");
   expect(manifest.icons).toContainEqual(
-    expect.objectContaining({ src: "/icons/aps.svg", sizes: "192x192" }),
+    expect.objectContaining({ src: "./icons/aps.svg", sizes: "192x192" }),
   );
   expect(manifest.icons).toContainEqual(
-    expect.objectContaining({ src: "/icons/aps.svg", sizes: "512x512" }),
+    expect.objectContaining({ src: "./icons/aps.svg", sizes: "512x512" }),
   );
 
   const iconResponse = await request.get("/icons/aps.svg");
@@ -22,11 +23,11 @@ test("Akademia udostępnia manifest i zasoby aplikacji instalowalnej", async ({ 
 
   const workerResponse = await request.get("/sw.js");
   expect(workerResponse.ok()).toBeTruthy();
-  expect(await workerResponse.text()).toContain("akademia-aps-shell-v3");
+  expect(await workerResponse.text()).toContain("akademia-aps-shell-v4");
 
   await page.goto("/");
   await expect(page).toHaveTitle(/Akademia APS/);
-  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "/manifest.webmanifest");
+  await expect(page.locator('link[rel="manifest"]')).toHaveAttribute("href", "./manifest.webmanifest");
 });
 
 test("aplikacja uruchamia się ponownie bez połączenia po pierwszym załadowaniu", async ({ page, context }) => {
