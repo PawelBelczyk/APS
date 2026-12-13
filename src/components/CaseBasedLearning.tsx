@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
+import { productSmPCCases } from "../data/productSmPCCases";
 
-const allLearningCases = [...learningCases, ...algorithmReasoningCases];
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases];
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
