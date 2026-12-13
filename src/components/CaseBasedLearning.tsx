@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
+import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
 import {
@@ -32,6 +33,8 @@ export default function CaseBasedLearning() {
   const [interviewComplete, setInterviewComplete] = useState(false);
   const [progress, setProgress] = useState(readProgress);
   const [streak, setStreak] = useState(0);
+  const [gamification, setGamification] = useState(readGamification);
+  const academyStats = getAcademyStats(gamification);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
   const summary = summarizeLearningCaseProgress(progress);
   const isCorrect = selectedOption === activeCase.correctOption;
@@ -57,6 +60,13 @@ export default function CaseBasedLearning() {
     if (selectedOption === null || checked || !canAnswer) return;
     setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
     setStreak((current) => isCorrect ? current + 1 : 0);
+    if (isCorrect) {
+      setGamification((current) => {
+        const next = awardAcademyXp(current, 10);
+        saveGamification(next);
+        return next;
+      });
+    }
     setChecked(true);
   }
 
@@ -68,15 +78,15 @@ export default function CaseBasedLearning() {
           <h2 id="academy-case-title">Co zrobisz w aptece?</h2>
         </div>
         <div className="academy-game-stats" aria-live="polite">
-          <span title="Poprawne odpowiedzi">⭐ {summary.correct * 10} pkt</span>
-          <span title="Seria poprawnych odpowiedzi">🔥 {streak}</span>
+          <span title="Łączna liczba punktów">⭐ {academyStats.totalXp} XP</span>
+          <span title="Dni nauki z rzędu">🔥 {academyStats.streak}</span>
         </div>
       </div>
 
       <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${learningCases.length} przypadków`}>
         <span style={{ width: `${(summary.attemptedCases / learningCases.length) * 100}%` }} />
       </div>
-      <p className="academy-game-count">{summary.attemptedCases} z {learningCases.length} przypadków poznanych · losuj kolejny bez powtarzania poprzedniego</p>
+      <p className="academy-game-count">{summary.attemptedCases} z {learningCases.length} przypadków poznanych · poprawna odpowiedź = 10 XP</p>
 
       <article className="academy-game-card">
         <div className="academy-game-category">{activeCase.competency}</div>
@@ -126,7 +136,7 @@ export default function CaseBasedLearning() {
         ) : (
           <div className={isCorrect ? "academy-game-feedback is-correct" : "academy-game-feedback is-wrong"} role="status" aria-live="polite">
             <div className="academy-game-feedback-title">
-              <strong>{isCorrect ? "Świetnie! +10 punktów" : "Dobra lekcja — spróbuj zapamiętać"}</strong>
+              <strong>{isCorrect ? "Świetnie! +10 XP" : "Dobra lekcja — spróbuj zapamiętać"}</strong>
               <span>{isCorrect ? "🎉" : "💡"}</span>
             </div>
             <p>{activeCase.options[selectedOption!].feedback}</p>
