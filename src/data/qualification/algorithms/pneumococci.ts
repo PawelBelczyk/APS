@@ -69,7 +69,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
-          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a u wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR po co najmniej 8 tygodniach. PCV13 może być w Polsce substytutem PCV15 po PPSV23 w określonych sytuacjach; krótszy odstęp 8 tygodni dotyczy wybranych grup wysokiego ryzyka 19–49 lat. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
+          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a u wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR po co najmniej 8 tygodniach. PCV13 może być w Polsce substytutem PCV15 po PPSV23 w określonych sytuacjach; krótszy odstęp 8 tygodni dotyczy wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR; dla wieku 50+ przy odstępie krótszym niż rok wymagana jest indywidualna weryfikacja. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
