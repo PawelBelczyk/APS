@@ -307,7 +307,7 @@ test("przypadki z algorytmem mają jawne i spójne decyzje docelowe", () => {
     "patient-034": "need_more_information",
     "patient-035": "consult",
     "patient-036": "consult",
-    "patient-037": "proceed",
+    "patient-037": "need_more_information",
     "patient-038": "need_more_information",
     "patient-039": "defer",
   };
