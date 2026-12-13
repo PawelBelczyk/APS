@@ -24,6 +24,8 @@ export default function AcademyHome({ onStart }: Props) {
   const [caseIndex, setCaseIndex] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [knowledgeAnswer, setKnowledgeAnswer] = useState<number | null>(null);
+  const [knowledgeChecked, setKnowledgeChecked] = useState(false);
   const [completedLessons, setCompletedLessons] = useState<string[]>(readCompletedLessons);
   const track = learningTracks[trackIndex];
   const lesson = track.lessons[lessonIndex];
@@ -113,11 +115,11 @@ export default function AcademyHome({ onStart }: Props) {
             <p>{lesson.explanation}</p>
             <h3>Zapamiętaj</h3>
             <ul>{lesson.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
-            <button type="button" className="academy-v2-complete" onClick={markLessonComplete}>
+            <section className="academy-v2-knowledge-check" aria-labelledby="academy-knowledge-question">\n              <h3>Sprawdź, czy rozumiesz</h3>\n              <p id="academy-knowledge-question">{track.knowledgeCheck.question}</p>\n              <div className="academy-v2-options">\n                {track.knowledgeCheck.options.map((option, index) => (\n                  <button type="button" key={option} className={knowledgeAnswer === index ? "is-selected" : ""} aria-pressed={knowledgeAnswer === index} disabled={knowledgeChecked} onClick={() => setKnowledgeAnswer(index)}>\n                    <span>{String.fromCharCode(65 + index)}</span>{option}\n                  </button>\n                ))}\n              </div>\n              {!knowledgeChecked ? (\n                <button type="button" className="academy-v2-complete" disabled={knowledgeAnswer === null} onClick={() => setKnowledgeChecked(true)}>Sprawdź odpowiedź</button>\n              ) : (\n                <div className="academy-v2-feedback" role="status">\n                  <strong>{knowledgeAnswer === track.knowledgeCheck.correctOption ? "Dobra odpowiedź." : "Wróć do najważniejszych punktów."}</strong>\n                  <p>{track.knowledgeCheck.explanation}</p>\n                </div>\n              )}\n            </section>\n            <div className="academy-v2-learning-context">\n              <strong>Cel nauki</strong>\n              <ul>{track.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>\n              <p><strong>Ćwiczenie:</strong> {track.practice}</p>\n              <p><strong>Granica wiedzy:</strong> {track.evidenceBoundary}</p>\n            </div>\n            <button type="button" className="academy-v2-complete" disabled={!knowledgeChecked} onClick={markLessonComplete}>
               {completedLessons.includes(`${track.id}:${lessonIndex}`) ? "Lekcja ukończona ✓" : "Oznacz lekcję jako ukończoną"}
             </button>
             <div className="academy-v2-lesson-navigation">
-              <button type="button" disabled={lessonIndex === 0} onClick={() => setLessonIndex((index) => index - 1)}>← Poprzednia</button>
+              <button type="button" disabled={lessonIndex === 0} onClick={() => { setLessonIndex((index) => index - 1); setKnowledgeAnswer(null); setKnowledgeChecked(false); }}>← Poprzednia</button>
               <button type="button" onClick={() => {
                 if (lessonIndex < track.lessons.length - 1) setLessonIndex((index) => index + 1);
                 else if (trackIndex < learningTracks.length - 1) { setTrackIndex((index) => index + 1); setLessonIndex(0); }
