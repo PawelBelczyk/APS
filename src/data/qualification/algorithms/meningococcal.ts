@@ -192,6 +192,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       config.booster,
       config.ageData,
       config.route,
+      ...config.special,
       "Przy niedoborze dopełniacza, asplenii lub leczeniu inhibitorem dopełniacza szczepienie nie usuwa całego ryzyka inwazyjnej choroby meningokokowej.",
       "Nie mieszaj różnych szczepionek MenB w jednym cyklu i nie zakładaj wymienności preparatów bez wyraźnych danych w ChPL.",
       "W razie bliskiego kontaktu z przypadkiem inwazyjnej choroby meningokokowej pilnie oceń potrzebę chemioprofilaktyki — szczepienie nie zastępuje antybiotyku.",
