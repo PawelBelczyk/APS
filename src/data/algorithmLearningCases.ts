@@ -35,11 +35,11 @@ function createOptions(correct: AlgorithmOutcome, seed: string) {
 
 function toLearningCase(algorithm: QualificationAlgorithm, rule: QualificationAlgorithm["rules"][number]): LearningCase | null {
   const questions = new Map(algorithm.questions.map((question) => [question.id, question]));
-  const conditions = rule.when.map((condition) => {
+  const conditions = rule.when.flatMap((condition) => {
     const question = questions.get(condition.questionId);
-    return question ? { question, answer: condition.answer } : null;
+    return question ? [{ question, answer: condition.answer }] : [];
   });
-  if (conditions.length === 0 || conditions.some((condition) => condition === null)) return null;
+  if (conditions.length === 0 || conditions.length !== rule.when.length) return null;
 
   const scenario = conditions.map(({ question, answer }) =>
     `• ${question.text} — ${answer === "yes" ? "TAK" : answer === "no" ? "NIE" : "NIE WIEM"}`,
