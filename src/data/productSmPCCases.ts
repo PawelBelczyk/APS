@@ -159,4 +159,21 @@ export const productSmPCCases: LearningCase[] = [
     takeaway: "Nie utożsamiaj lekkiego przeziębienia z ostrą chorobą przebiegającą z gorączką.",
     boundary: "Ocenę stanu pacjenta należy przeprowadzić indywidualnie; pytanie nie zastępuje kwalifikacji ani oceny objawów alarmowych.",
   },
+  {
+    id: "chpl-abrysvo-influenza-coadministration",
+    title: "Abrysvo i szczepienie przeciw grypie podczas jednej wizyty",
+    competency: "ChPL konkretnego preparatu · jednoczesne podawanie",
+    estimatedMinutes: 2,
+    brief: "Pacjent w wieku 70 lat chce podczas jednej wizyty otrzymać Abrysvo oraz standardową, sezonową szczepionkę przeciw grypie z adiuwantem. Pyta, czy ChPL Abrysvo dopuszcza takie podanie.",
+    task: "Która odpowiedź jest zgodna z ChPL Abrysvo?",
+    options: [
+      { label: "Tak, ChPL dopuszcza jednoczesne podanie Abrysvo ze standardową dawką sezonowej szczepionki przeciw grypie z adiuwantem.", feedback: "To jedna z kombinacji wymienionych w punkcie dotyczącym interakcji." },
+      { label: "Nie, między każdą szczepionką przeciw grypie a Abrysvo trzeba zachować minimum 2 tygodnie.", feedback: "Dwutygodniowy odstęp w ChPL dotyczy Tdap, a nie każdej szczepionki." },
+      { label: "Tak, ale wyłącznie wtedy, gdy szczepionka przeciw grypie jest żywa i donosowa.", feedback: "ChPL wymienia standardową dawkę z adiuwantem lub wysoką dawkę bez adiuwantu, a nie taką regułę." },
+    ],
+    correctOption: 0,
+    explanation: "ChPL Abrysvo dopuszcza jednoczesne podanie ze standardową dawką sezonowej szczepionki przeciw grypie z adiuwantem albo z wysoką dawką bez adiuwantu. W tym samym punkcie opisano również jednoczesne podawanie szczepionek mRNA przeciw COVID-19 w określonych kombinacjach. Źródło: ChPL Abrysvo, pkt 4.5.",
+    takeaway: "Nie stosuj ogólnego zakazu koadministracji — odczytaj dokładnie kombinacje wymienione w ChPL produktu.",
+    boundary: "Pytanie dotyczy wyłącznie kombinacji wymienionych w ChPL Abrysvo. Nie rozszerzaj wniosku na wszystkie preparaty przeciw grypie ani wszystkie szczepionki.",
+  },
 ];
