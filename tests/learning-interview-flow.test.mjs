@@ -56,3 +56,11 @@ test("learning case decisions remain gated until the interview is completed", as
   assert.match(source, /<InteractivePatientInterview caseId={activeCase.id}/);
   assert.match(source, /Boolean\(learningCaseInterviews\[activeCase.id\]\) && !interviewComplete/);
 });
+
+test("completed interview keeps the collected dialogue visible for decision review", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/components/InteractivePatientInterview.tsx", import.meta.url), "utf8");
+  assert.match(source, /completed \? \(/);
+  assert.match(source, /askedQuestions\.map/);
+  assert.match(source, /Przebieg rozmowy/);
+});
