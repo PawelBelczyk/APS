@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { learningCaseInterviews } from "../data/learningCaseInterviews";
+import { getAvailableLearningInterviewQuestionIds, learningCaseInterviews } from "../data/learningCaseInterviews";
 
 type Props = {
   caseId: string;
@@ -21,7 +21,7 @@ export default function InteractivePatientInterview({ caseId, onComplete }: Prop
   if (!interview) return null;
 
   const activeQuestion = activeQuestionId ? interview.questions[activeQuestionId] : null;
-  const availableQuestions = unlockedIds.filter((id) => !askedIds.includes(id));
+  const availableQuestions = getAvailableLearningInterviewQuestionIds(interview, askedIds, unlockedIds);
 
   function askQuestion(id: string) {
     const question = interview.questions[id];
