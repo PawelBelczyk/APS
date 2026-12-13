@@ -88,7 +88,7 @@ const gardasilRules = [
   { id: "hpv-dose-history-unconfirmed", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Historia dawek wymaga potwierdzenia. Zweryfikuj produkt i daty przed kontynuacją.", source: "Gardasil 9 ChPL, punkt 4.2–4.4" },
   { id: "hpv-mixed-products", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-same-product", answer: "no" as const }], outcome: "medical_review" as const, explanation: "Wcześniejsze dawki podano innym preparatem HPV. Nie zakładaj wymienności Gardasil 9 i Cervarix; ustal dalszy schemat na podstawie dokumentacji, ChPL i zaleceń lekarza.", source: "Gardasil 9 ChPL, punkt 4.2 i 4.4" },
   { id: "hpv-mixed-products-unknown", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-same-product", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Nie potwierdzono, czy wcześniejsze dawki były tym samym preparatem. Odtwórz historię przed ustaleniem kolejnej dawki.", source: "Gardasil 9 ChPL, punkt 4.2 i 4.4" },
-  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Przed obietnicą finansowania sprawdź, do którego programu lub poziomu refundacji pacjent może należeć. Pilotażowy program dla młodych dorosłych 19–26 lat dotyczy Cervarix, a nie Gardasil 9.", source: "GIS, komunikaty dotyczące finansowania HPV od 1.10.2026; Ministerstwo Zdrowia" },
+  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Przed obietnicą finansowania sprawdź, do którego programu lub poziomu refundacji pacjent może należeć. Program bezpłatny dla młodych dorosłych 19–26 lat dotyczy wyłącznie Cervarix i jest realizowany w POZ, nie w aptekach. Nie utożsamiaj go z odrębnym wykazem szczepień HPV wykonywanych w aptekach; nie obiecuj bezpłatnego preparatu programu POZ w aptece.", source: "GIS, komunikaty dotyczące finansowania HPV od 1.10.2026; Ministerstwo Zdrowia" },
 ];
 
 const cervarixRules = [
@@ -103,7 +103,7 @@ const cervarixRules = [
   { id: "hpv-dose-history-cervarix-unconfirmed", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-dose-records", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Historia dawek wymaga potwierdzenia. Nie zakładaj wymienności Cervarix i Gardasil 9.", source: "Cervarix ChPL, punkt 4.2–4.4" },
   { id: "hpv-mixed-products-cervarix", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-same-product", answer: "no" as const }], outcome: "medical_review" as const, explanation: "Wcześniejsze dawki podano innym preparatem HPV. Nie zakładaj wymienności Cervarix i Gardasil 9; ustal dalszy schemat na podstawie dokumentacji, ChPL i zaleceń lekarza.", source: "Cervarix ChPL, punkt 4.2 i 4.4" },
   { id: "hpv-mixed-products-cervarix-unknown", when: [{ questionId: "hpv-previous-doses", answer: "yes" as const }, { questionId: "hpv-same-product", answer: "unknown" as const }], outcome: "verify_eligibility" as const, explanation: "Nie potwierdzono, czy wcześniejsze dawki były tym samym preparatem. Odtwórz historię przed ustaleniem kolejnej dawki.", source: "Cervarix ChPL, punkt 4.2 i 4.4" },
-  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Przed obietnicą finansowania sprawdź, czy pacjent spełnia kryteria programu dla młodych dorosłych dotyczącego Cervarix: osoby w wieku 19–26 lat, które wcześniej nie rozpoczęły szczepienia, muszą rozpocząć cykl przed ukończeniem 25 lat i otrzymać 3 dawki 0, 1, 6 do 31.05.2027. GIS informował 03.11.2026 o zakończeniu przyjmowania nowych zamówień od 1.11.2026; potwierdź, czy POZ ma przydzielony zapas. Nie gwarantuj dostępności.", source: "GIS, komunikat nr 2 z 03.11.2026; komunikat GIS z 02.10.2026" },
+  { id: "hpv-funding-check", when: [{ questionId: "hpv-funding", answer: "yes" as const }], outcome: "verify_eligibility" as const, explanation: "Bezpłatny program dla młodych dorosłych dotyczący Cervarix (19–26 lat; rozpoczęcie przed 25. urodzinami; 3 dawki 0, 1, 6 do 31.05.2027) jest realizowany wyłącznie w placówkach POZ, nie w aptekach. Nie utożsamiaj go z odrębnym wykazem szczepień HPV wykonywanych w aptekach. GIS informował 03.11.2026 o zakończeniu przyjmowania nowych zamówień od 1.11.2026; potwierdź, czy POZ ma przydzielony zapas. Nie gwarantuj dostępności ani bezpłatności w aptece.", source: "GIS, komunikat nr 2 z 03.11.2026; komunikat GIS z 02.10.2026" },
 ];
 
 const commonAlwaysVerify = [
@@ -135,13 +135,15 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       ...commonAlwaysVerify,
       "Schemat 3-dawkowy Gardasil 9: 0, 2, 6 miesięcy; dawka 2 co najmniej 1 miesiąc po dawce 1, dawka 3 co najmniej 3 miesiące po dawce 2; wszystkie w ciągu roku.",
       "W schemacie 2-dawkowym Gardasil 9 ChPL dopuszcza 5–13 miesięcy; w polskim programie dziecięcym odstęp wynosi 6–12 miesięcy. Jeśli druga dawka została podana przed 5. miesiącem, ChPL wymaga trzeciej dawki.",
+      "Program bezpłatny dla dorosłych 19–26 lat dotyczy Cervarix i jest realizowany wyłącznie w POZ, nie w aptekach. Apteczny wykaz szczepień HPV jest odrębnym kanałem świadczenia i finansowania; nie przenoś do apteki zasad dostaw i finansowania programu POZ.",
       "Nie ma danych potwierdzających wymienność Gardasil 9 z preparatami dwuwalentnymi lub czterowalentnymi. Wcześniejszy cykl innym preparatem wymaga weryfikacji.",
       "Gardasil 9: karmienie piersią jest dopuszczalne według ChPL.",
     ],
     sources: [
       { label: "EMA — Gardasil 9, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"] },
       { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
-      { label: "GIS — finansowanie HPV dla młodych dorosłych", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin"] },
+      { label: "GIS — finansowanie HPV dla młodych dorosłych", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin", "realizacja wyłącznie w POZ — nie w aptekach"] },
+      { label: "NFZ — wykaz szczepień realizowanych w aptekach 2026", url: "https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html", sections: ["HPV w wykazie szczepień aptecznych; odrębnie od bezpłatnego programu POZ 19–26 lat"] },
     ],
     learningPoints: hpvLearningPoints,
   },
@@ -165,6 +167,7 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       "Cervarix: przy jednoczesnym podaniu innych szczepionek stosuj odrębne miejsca wkłucia.",
       "Program dziecięcy: rozpoczęcie przed ukończeniem 14. roku życia, 2 dawki w odstępie 6–12 miesięcy; druga dawka może być podana po 14. urodzinach, jeśli pierwsza została podana w odpowiednim wieku.",
       "Program dla młodych dorosłych (stan na 29.11.2026): Cervarix, osoby 19–26 lat, które nie rozpoczęły wcześniej szczepienia; pierwsza dawka przed 25. urodzinami; 3 dawki 0, 1, 6 do 31.05.2027. GIS informował 03.11.2026 o zakończeniu przyjmowania nowych zamówień; potwierdź zapas w konkretnej placówce POZ.",
+      "Program bezpłatny dla dorosłych 19–26 lat jest realizowany wyłącznie w POZ, nie w aptekach. Apteczny wykaz szczepień HPV stanowi odrębny kanał świadczenia i finansowania.",
       "Poza programem sprawdź aktualną refundację i wskazania konkretnego pacjenta. Nie utożsamiaj rejestracji produktu z kryteriami finansowania.",
     ],
     sources: [
