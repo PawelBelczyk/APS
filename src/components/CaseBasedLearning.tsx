@@ -39,6 +39,11 @@ const excludedMarginalCaseIds = new Set([
   "chpl-rabipur-two-dose-prep", "chpl-rabipur-immunosuppressed-prep", "chpl-rabipur-pep-immunoglobulin-window", "chpl-rabipur-reconstitution-immediate",
   // Pytania RSV zastąpiono wspólnym przypadkiem o schemacie; usunięto powtórzenia i niski priorytet.
   "chpl-abrysvo-adult-dose", "chpl-arexvy-repeat-dose", "chpl-arexvy-pregnancy-lactation",
+  // Powtórzenia kompetencyjne: zostają bardziej konkretne przypadki produktowe lub praktyczne.
+  "reasoning-rsv-pregnancy-window",
+  "reasoning-rsv-tdap-spacing",
+  "reasoning-live-immunosuppression",
+  "reasoning-product-source-mismatch",
   // Preparaty o małej obserwowanej dostępności oraz pytania powielające podstawowe zakresy ochrony.
   "chpl-menquadfi-adult-single-dose", "chpl-menquadfi-serogroup-coverage", "chpl-menquadfi-complement-inhibitor", "chpl-menquadfi-men-a-booster",
   "meningococcal-bexsero-not-acwy", "meningococcal-acwy-not-menb", "meningococcal-menveo-age-indication",
