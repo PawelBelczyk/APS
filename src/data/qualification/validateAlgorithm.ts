@@ -7,6 +7,9 @@ export type AlgorithmValidationIssue = {
 };
 
 const validAnswers = new Set<ScreeningAnswer>(["yes", "no", "unknown"]);
+const validPathways = new Set(["routine", "post_exposure"]);
+const validVaccineTypes = new Set(["inactivated", "mrna", "live_attenuated", "recombinant", "conjugate", "polysaccharide", "mixed"]);
+const validStatuses = new Set(["draft_requires_pharmacist_review"]);
 const validEvidenceRequirements = new Set(["patient_reported_allowed", "documented"]);
 const validOutcomes = new Set([
   "do_not_vaccinate",
@@ -28,6 +31,25 @@ export function validateQualificationAlgorithm(
   algorithm: QualificationAlgorithm,
 ): AlgorithmValidationIssue[] {
   const issues: AlgorithmValidationIssue[] = [];
+
+  if (!isNonEmpty(algorithm.id)) {
+    issues.push({ code: "missing-algorithm-id", path: "id", message: "Algorytm musi mieć identyfikator." });
+  }
+  if (!isNonEmpty(algorithm.version)) {
+    issues.push({ code: "missing-algorithm-version", path: "version", message: "Algorytm musi mieć wersję." });
+  }
+  if (!validPathways.has(algorithm.pathway)) {
+    issues.push({ code: "invalid-algorithm-pathway", path: "pathway", message: "Algorytm musi wskazywać obsługiwaną ścieżkę." });
+  }
+  if (!validVaccineTypes.has(algorithm.vaccineType)) {
+    issues.push({ code: "invalid-vaccine-type", path: "vaccineType", message: "Algorytm musi wskazywać obsługiwany typ szczepionki." });
+  }
+  if (!validStatuses.has(algorithm.status)) {
+    issues.push({ code: "invalid-algorithm-status", path: "status", message: "Algorytm nie może otrzymać statusu bez niezależnej walidacji." });
+  }
+  if (!isNonEmpty(algorithm.indicationSummary)) {
+    issues.push({ code: "missing-indication-summary", path: "indicationSummary", message: "Algorytm musi opisywać zakres wskazania." });
+  }
 
   if (!isNonEmpty(algorithm.productId)) {
     issues.push({ code: "missing-product-id", path: "productId", message: "Algorytm musi wskazywać konkretny identyfikator produktu." });
