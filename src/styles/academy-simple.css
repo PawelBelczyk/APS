@@ -1,156 +1,125 @@
 .academy {
-  width: min(100% - 32px, 920px);
+  width: min(100% - 32px, 760px);
   margin: 0 auto;
+  padding: 18px 0 32px;
   color: #242424;
-  padding: 24px 0 40px;
 }
-.academy-header, .academy-logo, .academy-module, .academy-section-heading, .academy-practice-entry {
-  display: flex;
+.academy-header {
+  margin-bottom: 34px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.academy-logo {
+  display: inline-flex;
   align-items: center;
-}
-.academy-header { justify-content: space-between; gap: 16px; padding: 8px 0 22px; border-bottom: 1px solid #e8e8e8; }
-.academy-logo { gap: 11px; color: inherit; text-decoration: none; }
-.academy-logo-mark { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #e87932; color: white; font-size: 28px; font-weight: 400; }
-.academy-logo strong, .academy-logo small { display: block; }
-.academy-logo strong { font-size: 17px; }
-.academy-logo small, .academy-header-note { color: #737373; font-size: 10px; letter-spacing: .07em; }
-.academy-safety { margin: 18px 0 34px; padding: 12px 15px; border-left: 3px solid #d88a4d; background: #fff8f2; color: #674a35; font-size: 13px; line-height: 1.55; }
-.academy-home, .academy-learning { max-width: 760px; margin: 0 auto; }
-.academy-eyebrow { margin: 0 0 9px; color: #b65b20; font-size: 11px; font-weight: 750; letter-spacing: .1em; }
-.academy h1 { margin: 0; font-size: clamp(30px, 5vw, 46px); line-height: 1.12; letter-spacing: -.035em; }
-.academy-intro { max-width: 650px; margin: 14px 0 34px; color: #626262; font-size: 17px; line-height: 1.65; }
-.academy-section-heading { justify-content: space-between; margin: 0 0 14px; }
-.academy h2 { margin: 0; font-size: 23px; letter-spacing: -.02em; }
-.academy-section-heading p, .academy-practice-entry p { margin: 5px 0 0; color: #737373; font-size: 14px; line-height: 1.5; }
-.academy-module-list { display: grid; gap: 10px; }
-.academy-module { width: 100%; gap: 16px; padding: 18px; border: 1px solid #e8e8e8; border-radius: 13px; background: white; color: inherit; text-align: left; cursor: pointer; transition: border-color .15s, transform .15s; }
-.academy-module:hover { border-color: #e87932; transform: translateY(-1px); }
-.academy-module-number { display: grid; place-items: center; flex: 0 0 38px; width: 38px; height: 38px; border-radius: 10px; background: #fff1e7; color: #a64e18; font-weight: 700; }
-.academy-module-copy { display: grid; flex: 1; gap: 5px; }
-.academy-module-copy strong { font-size: 16px; }
-.academy-module-copy small { color: #727272; font-size: 13px; line-height: 1.4; }
-.academy-module-arrow { color: #d66e2d; font-size: 22px; }
-.academy-practice-entry { justify-content: space-between; gap: 20px; margin-top: 30px; padding: 22px; border-radius: 14px; background: #f7f7f6; }
-.academy-practice-entry h2 { font-size: 20px; }
-.academy-primary { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 46px; padding: 0 19px; border: 0; border-radius: 9px; background: #df762f; color: white; font: inherit; font-weight: 700; cursor: pointer; }
-.academy-primary:hover { background: #c96122; }
-.academy-primary:disabled { opacity: .45; cursor: not-allowed; }
-.academy-back { display: inline-block; margin: 0 0 24px; padding: 5px 0; border: 0; background: transparent; color: #8c4a22; font: inherit; font-size: 14px; cursor: pointer; }
-.academy-learning > .academy-eyebrow { margin-top: 4px; }
-.academy-lesson-progress { height: 5px; margin: 24px 0 9px; overflow: hidden; border-radius: 5px; background: #eee; }
-.academy-lesson-progress span { display: block; height: 100%; border-radius: inherit; background: #e87932; transition: width .2s; }
-.academy-step-label { color: #8a8a8a; font-size: 11px; font-weight: 700; letter-spacing: .08em; }
-.academy-lesson-card, .academy-quiz { margin-top: 18px; padding: clamp(20px, 4vw, 32px); border: 1px solid #e8e8e8; border-radius: 14px; background: white; }
-.academy-lesson-card h2 { margin-bottom: 14px; }
-.academy-lesson-card p, .academy-lesson-card li, .academy-feedback p { color: #4f4f4f; font-size: 15px; line-height: 1.75; }
-.academy-lesson-card h3 { margin: 25px 0 8px; font-size: 16px; }
-.academy-lesson-card ul { padding-left: 21px; }
-.academy-lesson-card li { padding: 3px 0; }
-.academy-next { margin-top: 18px; }
-.academy-quiz h2 { margin: 6px 0 20px; font-size: 20px; line-height: 1.45; }
-.academy-answers { display: grid; gap: 9px; margin-bottom: 18px; }
-.academy-answer { display: flex; align-items: flex-start; gap: 11px; padding: 14px; border: 1px solid #e5e5e5; border-radius: 10px; cursor: pointer; line-height: 1.5; }
-.academy-answer.is-selected { border-color: #e87932; background: #fff8f2; }
-.academy-answer input { margin-top: 4px; accent-color: #df762f; }
-.academy-feedback { margin-top: 18px; padding: 17px; border-radius: 10px; background: #fff5eb; line-height: 1.6; }
-.academy-feedback.is-correct { background: #eff8f0; }
-.academy-feedback p { margin: 8px 0; }
-.academy-cases-view .academy-case-learning { margin-top: 8px; }
-.academy-footer { margin-top: 42px; padding-top: 17px; border-top: 1px solid #e8e8e8; color: #898989; font-size: 12px; text-align: center; }
-@media (max-width: 620px) {
-  .academy { width: min(100% - 24px, 920px); padding-top: 12px; }
-  .academy-header-note { display: none; }
-  .academy-practice-entry { align-items: flex-start; flex-direction: column; }
-  .academy-practice-entry .academy-primary { width: 100%; }
-  .academy-module { gap: 11px; padding: 14px; }
-}
-
-
-.academy-objectives {
-  margin: -14px 0 22px;
-  border: 1px solid #e8e8e8;
-  border-radius: 10px;
-  background: #fff;
-}
-.academy-objectives summary {
-  padding: 12px 15px;
-  color: #555;
-  font-size: 13px;
-  font-weight: 700;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 17px;
   cursor: pointer;
 }
-.academy-objectives ul {
+.academy-logo-mark {
   display: grid;
-  gap: 7px;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: #e87932;
+  color: white;
+  font-size: 23px;
+}
+.academy h1 {
   margin: 0;
-  padding: 0 18px 15px 34px;
-  color: #626262;
-  font-size: 13px;
-  line-height: 1.55;
+  font-size: clamp(26px, 5vw, 36px);
+  line-height: 1.2;
+  letter-spacing: -.03em;
 }
-.academy-practice-note {
-  margin-top: 22px;
-  padding: 14px 16px;
-  border-left: 3px solid #df762f;
-  border-radius: 0 9px 9px 0;
-  background: #fff8f2;
-}
-.academy-practice-note strong { font-size: 13px; }
-.academy-practice-note p {
-  margin: 5px 0 0;
-  color: #626262;
-  font-size: 13px;
-  line-height: 1.6;
-}
-.academy-lesson-navigation,
-.academy-quiz-actions {
+.academy h2 { margin: 0 0 12px; font-size: 21px; line-height: 1.35; }
+.academy-intro { margin: 9px 0 22px; color: #666; font-size: 15px; line-height: 1.55; }
+.academy-progress-summary { margin: 0 0 12px; color: #777; font-size: 12px; }
+.academy-module-list { display: grid; gap: 8px; }
+.academy-module {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  margin-top: 18px;
-}
-.academy-lesson-navigation .academy-back,
-.academy-quiz-actions .academy-back { margin: 0; }
-.academy-lesson-navigation .academy-back:disabled { opacity: .35; cursor: not-allowed; }
-.academy-quiz-actions { justify-content: flex-start; flex-wrap: wrap; }
-@media (max-width: 480px) {
-  .academy-lesson-navigation { align-items: stretch; }
-  .academy-lesson-navigation .academy-primary { flex: 1; }
-}
-
-
-.academy-source-list {
-  margin-top: 20px;
-  padding: 15px 17px;
+  gap: 14px;
+  width: 100%;
+  padding: 15px 16px;
   border: 1px solid #e8e8e8;
-  border-radius: 11px;
+  border-radius: 10px;
   background: #fff;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.academy-source-list summary {
-  color: #555;
-  font-size: 13px;
+.academy-module:hover { border-color: #e87932; }
+.academy-module-copy { display: grid; flex: 1; gap: 4px; }
+.academy-module-copy strong { font-size: 15px; }
+.academy-module-copy small { color: #737373; font-size: 12px; line-height: 1.45; }
+.academy-module-copy small:last-child { color: #9a5a32; }
+.academy-module-arrow { color: #d66e2d; font-size: 20px; }
+.academy-cases-link { margin-top: 8px; background: #faf8f6; }
+.academy-source-list { margin-top: 18px; font-size: 13px; }
+.academy-source-list summary { color: #666; cursor: pointer; }
+.academy-source-list a { display: block; margin-top: 10px; color: #98501f; }
+.academy-back {
+  display: inline-block;
+  margin: 0 0 18px;
+  padding: 5px 0;
+  border: 0;
+  background: transparent;
+  color: #8c4a22;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.academy-lesson-progress { height: 4px; margin: 18px 0 7px; overflow: hidden; border-radius: 4px; background: #eee; }
+.academy-lesson-progress span { display: block; height: 100%; border-radius: inherit; background: #e87932; }
+.academy-step-label { margin: 0 0 12px; color: #888; font-size: 11px; }
+.academy-lesson-card, .academy-quiz { padding: 22px; border: 1px solid #e8e8e8; border-radius: 11px; background: #fff; }
+.academy-lesson-card p, .academy-lesson-card li, .academy-feedback p { color: #4f4f4f; font-size: 15px; line-height: 1.7; }
+.academy-lesson-card h3 { margin: 20px 0 7px; font-size: 15px; }
+.academy-lesson-card ul { padding-left: 20px; }
+.academy-lesson-card li { padding: 2px 0; }
+.academy-practice-note { margin-top: 18px; padding-top: 12px; border-top: 1px solid #eee; }
+.academy-practice-note strong { font-size: 13px; }
+.academy-practice-note p { margin: 5px 0 0; font-size: 13px; }
+.academy-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 17px;
+  border: 0;
+  border-radius: 8px;
+  background: #df762f;
+  color: white;
+  font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
-.academy-source-list a {
-  display: block;
-  margin-top: 12px;
-  color: #a65320;
-  font-size: 13px;
-  line-height: 1.5;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+.academy-primary:hover { background: #c96122; }
+.academy-primary:disabled { opacity: .45; cursor: not-allowed; }
+.academy-lesson-navigation, .academy-quiz-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.academy-lesson-navigation .academy-back, .academy-quiz-actions .academy-back { margin: 0; }
+.academy-quiz { margin-top: 18px; }
+.academy-answers { display: grid; gap: 8px; margin: 14px 0; }
+.academy-answer { display: flex; align-items: flex-start; gap: 10px; padding: 12px; border: 1px solid #e5e5e5; border-radius: 8px; cursor: pointer; line-height: 1.5; }
+.academy-answer.is-selected { border-color: #e87932; background: #fff8f2; }
+.academy-answer input { margin-top: 4px; accent-color: #df762f; }
+.academy-feedback { display: grid; gap: 8px; margin-top: 14px; padding: 14px; border-radius: 8px; background: #fff5eb; }
+.academy-feedback.is-correct { background: #eff8f0; }
+.academy-feedback p { margin: 0; }
+.academy-quiz-actions { justify-content: flex-start; flex-wrap: wrap; }
+.academy-footer { margin-top: 34px; padding-top: 13px; border-top: 1px solid #eee; color: #999; font-size: 11px; line-height: 1.5; }
+.academy-skip-link { position: absolute; left: 12px; top: -60px; z-index: 20; padding: 10px 14px; border-radius: 8px; background: #24312d; color: #fff; }
+.academy-skip-link:focus { top: 12px; }
+.academy button:focus-visible, .academy a:focus-visible, .academy summary:focus-visible { outline: 3px solid #df762f; outline-offset: 3px; }
+@media (max-width: 520px) {
+  .academy { width: min(100% - 24px, 760px); padding-top: 12px; }
+  .academy-header { margin-bottom: 26px; }
+  .academy-lesson-card, .academy-quiz { padding: 17px; }
 }
-.academy-source-list p {
-  margin: 14px 0 0;
-  color: #777;
-  font-size: 12px;
-  line-height: 1.55;
-}
-
-.academy-skip-link{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 14px;border-radius:8px;background:#24312d;color:#fff;font-size:13px;font-weight:700}
-.academy-skip-link:focus{top:12px}
-.academy-progress-summary{margin:0 0 12px;color:#66736a;font-size:13px}
-.academy-module-copy small:last-child{color:#8b5a3e;font-weight:650}
-.academy-module:focus-visible,.academy-primary:focus-visible,.academy-back:focus-visible,.academy-source-list summary:focus-visible{outline:3px solid #df762f;outline-offset:3px}
