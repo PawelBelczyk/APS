@@ -14,6 +14,7 @@ export default function TrainingHome() {
   const track = learningTracks.find((item) => item.id === trackId) ?? learningTracks[0];
   const lesson = track.lessons[lessonIndex];
   const isLastLesson = lessonIndex === track.lessons.length - 1;
+  const isCorrect = answer === track.knowledgeCheck.correctOption;
 
   function openTrack(id: string) {
     setTrackId(id);
@@ -23,8 +24,8 @@ export default function TrainingHome() {
     setView("lesson");
   }
 
-  function nextLesson() {
-    setLessonIndex((current) => Math.min(current + 1, track.lessons.length - 1));
+  function changeLesson(index: number) {
+    setLessonIndex(index);
     setAnswer(null);
     setChecked(false);
   }
@@ -81,6 +82,12 @@ export default function TrainingHome() {
           <p className="academy-eyebrow">{track.title.toUpperCase()}</p>
           <h1>{track.title}</h1>
           <p className="academy-intro">{track.purpose}</p>
+
+          <details className="academy-objectives">
+            <summary>Po ukończeniu modułu potrafisz</summary>
+            <ul>{track.objectives.map((objective) => <li key={objective}>{objective}</li>)}</ul>
+          </details>
+
           <div className="academy-lesson-progress"><span style={{ width: `${((lessonIndex + 1) / (track.lessons.length + 1)) * 100}%` }} /></div>
           <p className="academy-step-label">LEKCJA {lessonIndex + 1} Z {track.lessons.length}</p>
           <article className="academy-lesson-card">
@@ -88,10 +95,17 @@ export default function TrainingHome() {
             <p>{lesson.explanation}</p>
             <h3>Zapamiętaj</h3>
             <ul>{lesson.keyPoints.map((point) => <li key={point}>{point}</li>)}</ul>
+            <div className="academy-practice-note">
+              <strong>Przełóż to na praktykę</strong>
+              <p>{track.practice}</p>
+            </div>
           </article>
 
           {!isLastLesson ? (
-            <button className="academy-primary academy-next" type="button" onClick={nextLesson}>Następna lekcja <span aria-hidden="true">→</span></button>
+            <div className="academy-lesson-navigation">
+              <button className="academy-back" type="button" disabled={lessonIndex === 0} onClick={() => changeLesson(lessonIndex - 1)}>← Poprzednia lekcja</button>
+              <button className="academy-primary" type="button" onClick={() => changeLesson(lessonIndex + 1)}>Następna lekcja <span aria-hidden="true">→</span></button>
+            </div>
           ) : (
             <section className="academy-quiz">
               <p className="academy-eyebrow">SPRAWDŹ, CZY ROZUMIESZ</p>
@@ -106,11 +120,15 @@ export default function TrainingHome() {
               </div>
               <button className="academy-primary" type="button" disabled={answer === null || checked} onClick={() => setChecked(true)}>Sprawdź odpowiedź</button>
               {checked && (
-                <div className={answer === track.knowledgeCheck.correctOption ? "academy-feedback is-correct" : "academy-feedback"}>
-                  <strong>{answer === track.knowledgeCheck.correctOption ? "Dobra odpowiedź." : "Wróć do tej zasady."}</strong>
+                <div className={isCorrect ? "academy-feedback is-correct" : "academy-feedback"}>
+                  <strong>{isCorrect ? "Dobra odpowiedź." : "Wróć do tej zasady."}</strong>
                   <p><b>Prawidłowa odpowiedź:</b> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
                   <p>{track.knowledgeCheck.explanation}</p>
-                  <button className="academy-back" type="button" onClick={backToModules}>Wróć do modułów</button>
+                  <p><b>Granica zastosowania:</b> {track.evidenceBoundary}</p>
+                  <div className="academy-quiz-actions">
+                    <button className="academy-back" type="button" onClick={() => { setAnswer(null); setChecked(false); }}>Spróbuj ponownie</button>
+                    <button className="academy-back" type="button" onClick={backToModules}>Wróć do modułów</button>
+                  </div>
                 </div>
               )}
             </section>
