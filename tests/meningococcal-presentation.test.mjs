@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
+import { qualificationAlgorithms, evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
 
 test("Both Menveo presentations require reconstitution and PFS is solvent", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
@@ -20,7 +20,9 @@ test("Nimenrix prefilled syringe is solvent, not ready-to-inject vaccine", () =>
 test("NeisVac-C has a distinct adult MenC pathway and a direct Polish SmPC source", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
   assert.ok(algorithm);
-  assert.equal(algorithm.product, "NeisVac-C");
+  assert.match(algorithm.product, /^NeisVac-C/);
+  assert.ok(algorithm.indicationSummary.includes("poza katalogiem NFZ 2026"));
+  assert.ok(algorithm.indicationSummary.includes("meningokoki typu B i ACWY"));
   assert.equal(algorithm.productId, "neisvac-c-21699");
   assert.ok(algorithm.indicationSummary.includes("wyłącznie przeciw serogrupie C"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jedna dawka 0,5 ml")));
@@ -38,4 +40,43 @@ test("Menveo availability is explicitly flagged for verification", () => {
   assert.match(algorithm.product, /dostępność do potwierdzenia/);
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("oznacza Menveo jako aktualnie niedostępne")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("/szczepionki/meningokoki/") && source.sections.includes("Menveo — aktualnie niedostępna")));
+});
+
+test("NIZP PZH source coverage includes the new MenC product family", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  assert.ok(algorithm.sources.some((source) =>
+    source.url.includes("lista-szczepionek-oraz-chpl")
+    && source.sections.includes("Meningokoki — MenB / MenC / MenACWY")
+  ));
+});
+
+test("NeisVac-C NFZ scope warning links to the official 2026 NFZ list", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  assert.ok(algorithm.sources.some((source) =>
+    source.url.includes("szczepienia-w-aptece-2026")
+    && source.sections.some((section) => section.includes("brak monowalentnego MenC"))
+  ));
+});
+
+test("NeisVac-C never proceeds as a standard NFZ pharmacy service", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  const answers = {
+    "meningococcal-c-neisvac-c-adults-adult-18-plus": "yes",
+    "meningococcal-c-neisvac-c-adults-indication": "yes",
+    "meningococcal-c-neisvac-c-adults-dose-history": "no",
+    "meningococcal-c-neisvac-c-adults-persistent-risk": "no",
+    "meningococcal-c-neisvac-c-adults-complement-risk": "no",
+    "meningococcal-c-neisvac-c-adults-immunosuppression": "no",
+    "meningococcal-c-neisvac-c-adults-pregnancy": "no",
+    "meningococcal-c-neisvac-c-adults-component-allergy": "no",
+    "meningococcal-c-neisvac-c-adults-bleeding-risk": "no",
+    "meningococcal-c-neisvac-c-adults-exposure": "no",
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "verify_eligibility");
 });
