@@ -193,3 +193,21 @@ test("All adult pneumococcal product pathways link directly to product-specific 
     assert.ok(algorithm.sources.some((source) => source.url.includes(sourceMarker)), id);
   }
 });
+
+test("An 18-year-old is not incorrectly routed as a child or into 19–49 interval rules", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  const age18 = evaluateAlgorithm(algorithm, {
+    "adult-19-plus": "no",
+    "adult-18-only": "yes",
+  });
+  assert.equal(age18.outcome, "verify_eligibility");
+  assert.ok(age18.matchedRuleIds.includes("pneumo-18-year-old-adult"));
+
+  const under18 = evaluateAlgorithm(algorithm, {
+    "adult-19-plus": "no",
+    "adult-18-only": "no",
+  });
+  assert.equal(under18.outcome, "medical_review");
+  assert.ok(under18.matchedRuleIds.includes("pneumo-under-19"));
+});

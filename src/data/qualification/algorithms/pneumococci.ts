@@ -7,16 +7,22 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
       productId: "pneumococci-adult-product-family",
       vaccine: "Pneumokoki — dorośli",
       product: "PCV20 / PCV21 / PCV13 / PPSV23",
-      version: "0.3.0",
-      checkedAt: "2026-12-04",
+      version: "0.4.0",
+      checkedAt: "2026-12-13",
       status: "draft_requires_pharmacist_review",
-      indicationSummary: "Pneumokoki przenoszą się drogą kropelkową i mogą powodować zakażenia nieinwazyjne (np. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (np. sepsę i zapalenie opon mózgowo-rdzeniowych). Ryzyko ciężkiego przebiegu rośnie u seniorów i osób z chorobami przewlekłymi lub zaburzeniami odporności. PSO 2027 zaleca szczepienie dorosłych po ukończeniu 50 lat oraz osób po ukończeniu 19 lat z grup ryzyka. Wybór preparatu i dalszych dawek zależy od wieku, historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
+      indicationSummary: "Pneumokoki przenoszą się drogą kropelkową i mogą powodować zakażenia nieinwazyjne (np. zapalenie płuc, zatok i ucha środkowego) oraz inwazyjne (np. sepsę i zapalenie opon mózgowo-rdzeniowych). Ryzyko ciężkiego przebiegu rośnie u seniorów i osób z chorobami przewlekłymi lub zaburzeniami odporności. PSO 2027 zaleca szczepienie dorosłych po ukończeniu 50 lat oraz dorosłych z grup ryzyka. Produktowe ChPL PCV20/PCV21 obejmują osoby od 18 lat; wiek 18 lat wymaga osobnej ścieżki weryfikacji, bez automatycznego stosowania reguł odstępów opisanych dla wieku 19–49 lat. Wybór preparatu i dalszych dawek zależy od wieku, historii szczepień, dat, ryzyka klinicznego, aktualnej ChPL, dostępności i finansowania. Algorytm nie wybiera automatycznie preparatu ani nie zastępuje konsultacji.",
       questions: [
         ...commonQuestions.filter((question) => question.id !== "previous-dose"),
         {
           id: "adult-19-plus", evidenceRequirement: "patient_reported_allowed" as const,
           text: "Czy pacjent ukończył 19 lat?",
           purpose: "Ten moduł dotyczy dorosłych. Szczepienia dzieci i młodzieży, w tym osób po przeszczepieniu, wymagają odrębnego schematu PSO i nie są prowadzone tym algorytmem aptecznym.",
+        },
+        {
+          id: "adult-18-only", evidenceRequirement: "documented" as const,
+          text: "Jeśli pacjent nie ukończył 19 lat: czy ma ukończone 18 lat?",
+          purpose: "Wiek 18 lat mieści się w dorosłym zakresie katalogu aptecznego, a ChPL PCV20/PCV21 obejmuje osoby od 18 lat. Nie stosuj automatycznie reguł odstępów opisanych dla dorosłych 19–49 lat; wymagana jest osobna weryfikacja wskazania i produktu.",
+          showWhen: { questionId: "adult-19-plus", answer: "no" },
         },
         {
           id: "age-50-plus-pneumo", evidenceRequirement: "patient_reported_allowed" as const,
@@ -106,8 +112,21 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
       rules: [
         ...commonRules,
         {
+          id: "pneumo-18-year-old-adult",
+          when: [
+            { questionId: "adult-19-plus", answer: "no" },
+            { questionId: "adult-18-only", answer: "yes" },
+          ],
+          outcome: "verify_eligibility",
+          explanation: "Osoba w wieku 18 lat należy do dorosłego zakresu szczepień aptecznych od 18. roku życia, a ChPL PCV20/PCV21 obejmuje osoby od 18 lat. PSO 2027 nie opisuje odrębnego schematu dla 18-latków. Nie stosuj automatycznie reguł odstępów i wyjątków opisanych dla wieku 19–49 lat; zweryfikuj konkretny produkt, wskazanie i historię szczepień przed dalszą oceną.",
+          source: "GIS — wykaz szczepień w aptekach dla osób od 18. roku życia; PSO 2027, część II.B; ChPL PCV20/PCV21, punkt 4.1–4.2.",
+        },
+        {
           id: "pneumo-under-19",
-          when: [{ questionId: "adult-19-plus", answer: "no" }],
+          when: [
+            { questionId: "adult-19-plus", answer: "no" },
+            { questionId: "adult-18-only", answer: "no" },
+          ],
           outcome: "medical_review",
           explanation: "To algorytm dla dorosłych. Nie kontynuuj kwalifikacji według schematu dorosłych; skieruj pacjenta do punktu realizującego szczepienia dzieci i młodzieży według PSO.",
           source: "PSO 2027 — szczepienia obowiązkowe dzieci i młodzieży; odrębny schemat dla grup ryzyka",
