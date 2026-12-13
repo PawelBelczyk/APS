@@ -13,6 +13,7 @@ import { generalVaccinationCasesBatch03 } from "../data/generalVaccinationCasesB
 import { generalVaccinationCasesBatch04 } from "../data/generalVaccinationCasesBatch04";
 import { generalVaccinationCasesBatch05 } from "../data/generalVaccinationCasesBatch05";
 import { generalVaccinationCasesBatch06 } from "../data/generalVaccinationCasesBatch06";
+import { generalVaccinationCasesBatch07 } from "../data/generalVaccinationCasesBatch07";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 import { productSmPCCases } from "../data/productSmPCCases";
 import { productSmPCCasesBatch02 } from "../data/productSmPCCasesBatch02";
@@ -50,7 +51,7 @@ const excludedMarginalCaseIds = new Set([
   "meningococcal-bexsero-not-acwy", "meningococcal-acwy-not-menb", "meningococcal-menveo-age-indication",
   "meningococcal-acwy-carrier-not-tetanus", "meningococcal-close-contact-prophylaxis",
 ]);
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...productSmPCCasesBatch16, ...productSmPCCasesBatch17, ...generalVaccinationCases, ...generalVaccinationCasesBatch02, ...generalVaccinationCasesBatch03, ...generalVaccinationCasesBatch04, ...generalVaccinationCasesBatch05, ...generalVaccinationCasesBatch06]
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...productSmPCCasesBatch16, ...productSmPCCasesBatch17, ...generalVaccinationCases, ...generalVaccinationCasesBatch02, ...generalVaccinationCasesBatch03, ...generalVaccinationCasesBatch04, ...generalVaccinationCasesBatch05, ...generalVaccinationCasesBatch06, ...generalVaccinationCasesBatch07]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 
 function randomCaseId(previousId?: string): string {
