@@ -175,6 +175,7 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
       { label: "GIS — komunikat nr 2 z 03.11.2026", url: "https://www.gov.pl/web/gis/komunikat-nr-2-glownego-inspektora-sanitarnego-ws-bezplatnych-szczepien-przeciw-wirusowi-brodawczaka-ludzkiego-hpv-u-osob-doroslych-w-wieku-19-26-lat---przekazanie-dodatkowych-dawek-szczepionki-2-walentnej", sections: ["kryteria", "dostępność", "schemat"] },
       { label: "GIS — komunikat z 02.10.2026 o programie 19–26 lat", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin", "realizacja wyłącznie w POZ — nie w aptekach"] },
+      { label: "NFZ — wykaz szczepień realizowanych w aptekach 2026", url: "https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html", sections: ["HPV w wykazie szczepień aptecznych; odrębnie od bezpłatnego programu POZ 19–26 lat"] },
     ],
     learningPoints: hpvLearningPoints,
   },
