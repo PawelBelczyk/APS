@@ -4,20 +4,24 @@ import type { LearningCase } from "./learningCases";
 export const productSmPCCasesBatch08: LearningCase[] = [
   {
     id: "chpl-arexvy-current-age-indication",
-    title: "Arexvy — aktualna granica wieku",
-    competency: "ChPL · Arexvy",
+    title: "Arexvy — rejestracja a zalecenie szczepienia",
+    competency: "RSV · wskazanie rejestracyjne i ocena ryzyka",
     estimatedMinutes: 2,
-    brief: "Do apteki zgłasza się 42-letni pacjent, który pyta o szczepienie Arexvy. W starszych materiałach znalazł informację o ograniczeniu wskazania do osób od 60. roku życia.",
-    task: "Jakie wskazanie wiekowe zawiera aktualna ChPL?",
+    brief: "Do apteki zgłasza się zdrowy 42-latek. Znalazł informację, że Arexvy jest zarejestrowana od 18. roku życia, i uznał, że szczepienie jest rutynowo zalecane każdej dorosłej osobie.",
+    task: "Jak prawidłowo wyjaśnić różnicę między rejestracją a zaleceniami w Polsce?",
     options: [
-      { label: "Czynne uodparnianie osób dorosłych w wieku 18 lat i starszych", feedback: "Tak. Aktualna ChPL rozszerza wskazanie wiekowe na dorosłych od 18 lat." },
-      { label: "Wyłącznie osoby w wieku 60 lat i starsze", feedback: "To nie odpowiada aktualnej wersji ChPL, która zawiera szersze wskazanie." },
-      { label: "Dorośli od 50 lat, ale tylko z chorobami przewlekłymi", feedback: "Aktualny zapis wskazania nie ogranicza się do tej grupy." }
+      { label: "Rejestracja obejmuje dorosłych od 18 lat, ale PSO zaleca szczepienie dorosłym od 18 lat ze zwiększonym ryzykiem RSV; sam wiek rejestracyjny nie oznacza powszechnego zalecenia dla każdego.", feedback: "Prawidłowo. Wskazanie rejestracyjne i krajowe zalecenie szczepienia to dwie różne kwestie." },
+      { label: "Każda osoba od 18 lat powinna otrzymać Arexvy, niezależnie od stanu zdrowia i ryzyka.", feedback: "PSO nie formułuje powszechnego zalecenia dla wszystkich zdrowych dorosłych." },
+      { label: "Arexvy jest zarejestrowana wyłącznie od 60. roku życia, a młodsi dorośli nie mogą jej otrzymać.", feedback: "To nieaktualna granica wskazania rejestracyjnego w UE." }
     ],
     correctOption: 0,
-    explanation: "Aktualna ChPL Arexvy wskazuje czynne uodparnianie osób dorosłych w wieku 18 lat i starszych w celu zapobiegania chorobie dolnych dróg oddechowych wywoływanej przez RSV. Szczepionkę należy stosować zgodnie z oficjalnymi zaleceniami. Źródło: ChPL Arexvy, pkt 4.1 (wersja zaktualizowana 18.08.2026).",
-    takeaway: "Sprawdzaj datę i wersję ChPL — historyczne ograniczenie wieku nie musi odpowiadać aktualnemu wskazaniu.",
-    boundary: "Wskazanie rejestracyjne nie jest równoznaczne z krajowym programem refundacji ani zaleceniem szczepienia każdej osoby dorosłej."
+    explanation: "Aktualna ChPL Arexvy, pkt 4.1, obejmuje czynne uodparnianie dorosłych od 18. roku życia. Jednocześnie PSO 2026 zaleca szczepienie osobom od 18 lat ze zwiększonym ryzykiem zachorowania na RSV. PZH wymienia m.in. przewlekłe choroby płuc (w tym POChP i astmę), niewydolność serca, cukrzycę, immunosupresję i przewlekłą chorobę nerek jako czynniki ryzyka ciężkiego przebiegu.",
+    takeaway: "Wskazanie w ChPL ≠ automatyczne zalecenie dla każdego dorosłego. Uwzględnij ryzyko pacjenta i PSO.",
+    boundary: "Pytanie dotyczy rozróżnienia rejestracji i zaleceń, a nie samodzielnej kwalifikacji ani indywidualnej decyzji o szczepieniu.",
+    sources: [
+      { label: "ChPL Arexvy, pkt 4.1", url: "https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf" },
+      { label: "PZH — RSV: zalecenia i grupy ryzyka", url: "https://szczepienia.pzh.gov.pl/szczepionki/rsv-2/" }
+    ]
   },
   {
     id: "chpl-arexvy-repeat-dose",
@@ -52,6 +56,7 @@ export const productSmPCCasesBatch08: LearningCase[] = [
     explanation: "ChPL dopuszcza jednoczesne podawanie Arexvy ze szczepionką mRNA przeciw COVID-19, skoniugowaną szczepionką przeciw pneumokokom, rekombinowaną szczepionką przeciw półpaścowi z adiuwantem oraz wymienionymi inaktywowanymi szczepionkami przeciw grypie. Jeśli podawane są we wstrzyknięciu, należy użyć różnych miejsc. Źródło: ChPL Arexvy, pkt 4.5.",
     takeaway: "Koadministracja oznacza osobne miejsca podania, nigdy wspólną strzykawkę.",
     boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne."
+    sources: [{"label":"ChPL Arexvy, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf"}],
   },
   {
     id: "chpl-arexvy-pregnancy-lactation",

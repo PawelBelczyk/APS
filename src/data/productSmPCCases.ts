@@ -93,20 +93,24 @@ export const productSmPCCases: LearningCase[] = [
   },
   {
     id: "chpl-abrysvo-pregnancy-window",
-    title: "Abrysvo — dokładne okno w ciąży",
-    competency: "ChPL konkretnego preparatu · wskazanie i dawkowanie",
+    title: "Abrysvo w ciąży — zakres ChPL a optymalny termin",
+    competency: "RSV · szczepienie matki i ochrona niemowlęcia",
     estimatedMinutes: 2,
-    brief: "Pacjentka w ciąży pyta o szczepienie Abrysvo. Jest w 23. tygodniu ciąży i chce przyjąć preparat podczas dzisiejszej wizyty.",
-    task: "Jaki przedział dawkowania podaje ChPL?",
+    brief: "Pacjentka jest w 25. tygodniu ciąży. Pyta, czy Abrysvo można podać już teraz, skoro ChPL dopuszcza szczepienie od 24. tygodnia.",
+    task: "Które wyjaśnienie prawidłowo rozróżnia zapis ChPL i zalecany optymalny termin?",
     options: [
-      { label: "Jedna dawka 0,5 ml między 24. a 36. tygodniem ciąży.", feedback: "To okno i dawkę określa ChPL Abrysvo." },
-      { label: "Jedna dawka w dowolnym momencie ciąży, bez ograniczenia tygodnia.", feedback: "ChPL określa konkretny przedział tygodni ciąży." },
-      { label: "Dwie dawki: jedną w pierwszym, drugą w trzecim trymestrze.", feedback: "ChPL opisuje pojedynczą dawkę w określonym oknie ciąży." },
+      { label: "ChPL dopuszcza podanie w 24.–36. tygodniu, a PZH wskazuje 32.–36. tydzień jako optymalny termin według rekomendacji towarzystw naukowych.", feedback: "Prawidłowo. Zakres rejestracyjny jest szerszy niż optymalny przedział wskazywany w rekomendacjach." },
+      { label: "ChPL dopuszcza szczepienie wyłącznie od 32. tygodnia; wcześniejsze podanie jest przeciwwskazane.", feedback: "To nie jest zakres wskazany w ChPL. 32.–36. tydzień to optymalny termin w rekomendacjach, nie dolna granica rejestracyjna." },
+      { label: "Abrysvo można podać w dowolnym tygodniu ciąży, ponieważ przeciwciała przechodzą przez łożysko.", feedback: "ChPL określa konkretny przedział 24.–36. tygodnia." }
     ],
     correctOption: 0,
-    explanation: "W celu ochrony niemowlęcia ChPL Abrysvo wskazuje jedną dawkę 0,5 ml między 24. a 36. tygodniem ciąży. Wiek ciążowy jest elementem wskazania i dawkowania, a nie informacją opcjonalną. Źródło: ChPL Abrysvo, pkt 4.1 i 4.2.",
-    takeaway: "Dla Abrysvo w ciąży zapamiętaj: jedna dawka 0,5 ml, 24.–36. tydzień.",
-    boundary: "To odczytanie ChPL, nie indywidualna decyzja o terminie szczepienia. Należy uwzględnić aktualne oficjalne zalecenia i ocenę pacjentki.",
+    explanation: "ChPL Abrysvo, pkt 4.1–4.2, określa pojedynczą dawkę 0,5 ml między 24. a 36. tygodniem ciąży. PZH podaje, że zgodnie z rekomendacjami towarzystw naukowych optymalny termin to 32.–36. tydzień, aby zapewnić czas na przezłożyskowy transfer przeciwciał. Nie należy utożsamiać granic rejestracyjnych z optymalnym terminem rekomendowanym.",
+    takeaway: "Abrysvo w ciąży: ChPL 24.–36. tydzień; optymalnie według PZH 32.–36. tydzień.",
+    boundary: "To rozróżnienie nie zastępuje indywidualnego ustalenia terminu przez osobę kwalifikującą do szczepienia.",
+    sources: [
+      { label: "ChPL Abrysvo, pkt 4.1–4.2", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf" },
+      { label: "PZH — szczepienia przeciw RSV", url: "https://szczepienia.pzh.gov.pl/szczepionki/rsv-2/" }
+    ]
   },
   {
     id: "chpl-abrysvo-adult-dose",
@@ -141,6 +145,7 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo zaleca zachowanie minimum dwutygodniowego odstępu między podaniem Abrysvo a szczepionką Tdap. W tym samym punkcie dopuszcza jednoczesne podawanie wybranych szczepionek przeciw grypie i szczepionek mRNA przeciw COVID-19 w opisanych warunkach. Źródło: ChPL Abrysvo, pkt 4.5.",
     takeaway: "Odstęp sprawdzaj dla konkretnej pary szczepionek — nie stosuj ogólnej zasady do wszystkich preparatów.",
     boundary: "Pytanie sprawdza zapis ChPL. W konkretnej sytuacji klinicznej należy uwzględnić aktualne zalecenia i właściwą ścieżkę kwalifikacji.",
+    sources: [{"label":"ChPL Abrysvo, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
   },
   {
     id: "chpl-abrysvo-fever",
@@ -158,6 +163,7 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo zaleca odroczenie szczepienia u osób z ostrą chorobą przebiegającą z gorączką. Jednocześnie niewielkie zakażenie, takie jak przeziębienie, nie powinno samo w sobie stanowić powodu odroczenia. Źródło: ChPL Abrysvo, pkt 4.4.",
     takeaway: "Nie utożsamiaj lekkiego przeziębienia z ostrą chorobą przebiegającą z gorączką.",
     boundary: "Ocenę stanu pacjenta należy przeprowadzić indywidualnie; pytanie nie zastępuje kwalifikacji ani oceny objawów alarmowych.",
+    sources: [{"label":"ChPL Abrysvo, pkt 4.4","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
   },
   {
     id: "chpl-abrysvo-influenza-coadministration",
@@ -175,5 +181,6 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo dopuszcza jednoczesne podanie ze standardową dawką sezonowej szczepionki przeciw grypie z adiuwantem albo z wysoką dawką bez adiuwantu. W tym samym punkcie opisano również jednoczesne podawanie szczepionek mRNA przeciw COVID-19 w określonych kombinacjach. Źródło: ChPL Abrysvo, pkt 4.5.",
     takeaway: "Nie stosuj ogólnego zakazu koadministracji — odczytaj dokładnie kombinacje wymienione w ChPL produktu.",
     boundary: "Pytanie dotyczy wyłącznie kombinacji wymienionych w ChPL Abrysvo. Nie rozszerzaj wniosku na wszystkie preparaty przeciw grypie ani wszystkie szczepionki.",
+    sources: [{"label":"ChPL Abrysvo, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
   },
 ];
