@@ -148,3 +148,9 @@
   font-size: 12px;
   line-height: 1.55;
 }
+
+.academy-skip-link{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 14px;border-radius:8px;background:#24312d;color:#fff;font-size:13px;font-weight:700}
+.academy-skip-link:focus{top:12px}
+.academy-progress-summary{margin:0 0 12px;color:#66736a;font-size:13px}
+.academy-module-copy small:last-child{color:#8b5a3e;font-weight:650}
+.academy-module:focus-visible,.academy-primary:focus-visible,.academy-back:focus-visible,.academy-source-list summary:focus-visible{outline:3px solid #df762f;outline-offset:3px}
