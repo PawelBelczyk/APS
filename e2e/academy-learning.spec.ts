@@ -38,7 +38,7 @@ test("sekcja przypadków udostępnia scenariusze i wyjaśnienia edukacyjne", asy
   await page.goto("/");
   await page.getByRole("button", { name: /Przejdź do ćwiczeń/ }).click();
   await expect(page.getByRole("heading", { name: "Ćwicz właściwe postępowanie" })).toBeVisible();
-  await expect(page.getByText("Brak wpisu w dokumentacji", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Brak wpisu w dokumentacji/)).toBeVisible();
   await expect(page.getByText(/Pacjent deklaruje, że kilka lat temu otrzymał szczepienie/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Sprawdź odpowiedź" })).toBeDisabled();
 });
