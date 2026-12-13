@@ -30,8 +30,8 @@ test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async
   await academy.getByRole("button", { name: "Powtórz trudne (1)" }).click();
 
   await expect(academy.getByText("Tryb powtórki:", { exact: false })).toBeVisible();
-  await expect(academy.getByRole("button", { name: /Brak wpisu w dokumentacji/ })).toBeVisible();
-  await expect(academy.getByRole("button", { name: /ChPL niewłaściwego produktu/ })).toHaveCount(0);
+  await expect(academy.getByText(/Brak wpisu w dokumentacji/)).toBeVisible();
+  await expect(academy.getByText(/ChPL niewłaściwego produktu/)).toHaveCount(0);
 
   await academy.getByRole("radio").nth(2).check();
   await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
