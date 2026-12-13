@@ -251,3 +251,53 @@
   .academy-question-header { margin-bottom:15px; }
   .academy-question-screen .academy-game-option { min-height:50px; padding:10px; font-size:13px; }
 }
+
+
+/* Mobile/PWA finishing touches for the single-question game. */
+html {
+  min-height: 100%;
+  background: #fff8f1;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100vh;
+  min-height: 100svh;
+  overscroll-behavior-y: contain;
+}
+.academy-single-screen {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: max(10px, env(safe-area-inset-top));
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+}
+.academy-question-screen .academy-game-option {
+  min-height: 52px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.academy-question-screen .academy-game-check,
+.academy-question-screen .academy-game-next {
+  min-height: 50px;
+  touch-action: manipulation;
+}
+.academy-question-screen .academy-game-more summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 380px) {
+  .academy-single-screen {
+    width: calc(100% - 20px);
+  }
+  .academy-question-caption {
+    font-size: 9px;
+    letter-spacing: .06em;
+  }
+  .academy-question-screen .academy-game-story {
+    font-size: 14px;
+  }
+  .academy-question-screen .academy-game-option {
+    font-size: 13px;
+    line-height: 1.4;
+  }
+}
