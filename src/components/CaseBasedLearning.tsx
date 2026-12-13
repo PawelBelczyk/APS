@@ -22,6 +22,7 @@ export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(learningCases[0].id);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [reasoning, setReasoning] = useState("");
   const [reviewMode, setReviewMode] = useState(false);
   const [progress, setProgress] = useState(readProgress);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
@@ -48,6 +49,7 @@ export default function CaseBasedLearning() {
     setSelectedId(id);
     setSelectedOption(null);
     setChecked(false);
+    setReasoning("");
   }
 
   function toggleReviewMode() {
@@ -119,6 +121,21 @@ export default function CaseBasedLearning() {
             </label>
           ))}
         </fieldset>
+        <section className="academy-case-reasoning" aria-labelledby="academy-case-reasoning-title">
+          <label htmlFor="academy-case-reasoning-input" id="academy-case-reasoning-title">
+            Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?
+          </label>
+          <textarea
+            id="academy-case-reasoning-input"
+            value={reasoning}
+            onChange={(event) => setReasoning(event.target.value)}
+            disabled={checked}
+            maxLength={500}
+            rows={3}
+            placeholder="Zapisz krótko, które informacje z przypadku wpłynęły na Twoją decyzję…"
+          />
+          <small>To ćwiczenie refleksji — treść pozostaje w tej sesji i nie jest oceniana automatycznie.</small>
+        </section>
         <div className="academy-case-actions">
           <button
             className="game-primary academy-case-submit"
@@ -141,6 +158,12 @@ export default function CaseBasedLearning() {
 
         {checked && selectedOption !== null && (
           <div className={isCorrect ? "academy-case-feedback is-correct" : "academy-case-feedback is-review"} role="status" aria-live="polite">
+            {reasoning.trim() && (
+              <div className="academy-case-feedback-section academy-case-self-reflection">
+                <b>Twoje uzasadnienie</b>
+                <p>{reasoning.trim()}</p>
+              </div>
+            )}
             <strong>{isCorrect ? "Dobrze — wybrano właściwy krok." : "To dobry moment, żeby utrwalić właściwe postępowanie."}</strong>
             <div className="academy-case-feedback-section">
               <b>Co oznacza Twoja odpowiedź?</b>

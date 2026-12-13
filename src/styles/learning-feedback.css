@@ -22,3 +22,48 @@
 .academy-case-feedback.is-review .academy-case-feedback-section>p{
   color:#786b5b;
 }
+
+.academy-case-reasoning{
+  display:grid;
+  gap:7px;
+  margin:16px 0;
+  padding:13px;
+  border:1px solid #dfe7dc;
+  border-radius:12px;
+  background:#f7faf6;
+}
+.academy-case-reasoning label{
+  color:#344b38;
+  font-size:13px;
+  font-weight:700;
+  line-height:1.5;
+}
+.academy-case-reasoning textarea{
+  width:100%;
+  min-height:76px;
+  resize:vertical;
+  border:1px solid #cbd7ca;
+  border-radius:8px;
+  padding:10px 12px;
+  color:#26352a;
+  background:#fff;
+  font:inherit;
+  font-size:13px;
+  line-height:1.55;
+}
+.academy-case-reasoning textarea:focus-visible{
+  outline:2px solid #477b50;
+  outline-offset:2px;
+}
+.academy-case-reasoning textarea:disabled{
+  opacity:.8;
+  background:#f1f4ef;
+}
+.academy-case-reasoning small{
+  color:#657366;
+  font-size:11px;
+  line-height:1.5;
+}
+.academy-case-self-reflection{
+  margin-bottom:10px;
+}
