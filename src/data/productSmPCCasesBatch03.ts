@@ -30,16 +30,16 @@ export const productSmPCCasesBatch03: LearningCase[] = [
   },
   {
     id:"chpl-bexsero-coadministration", title:"Bexsero — jednoczesne podanie innych szczepionek", competency:"ChPL · interakcje", estimatedMinutes:2,
-    brief:"Nastolatek ma podczas jednej wizyty otrzymać Bexsero oraz szczepionki zawierające antygeny błonicy, tężca, krztuśca i HPV. Rodzic pyta, czy można podać szczepionki tego samego dnia.",
+    brief:"Nastolatek ma podczas jednej wizyty otrzymać Bexsero oraz szczepionki zawierające antygeny błonicy, tężca, krztuśca i WZW B. Rodzic pyta, czy można podać szczepionki tego samego dnia.",
     task:"Która odpowiedź najlepiej odzwierciedla ChPL Bexsero?",
     options:[
       {label:"Bexsero można podawać jednocześnie z wymienionymi w ChPL antygenami/szczepionkami, w różne miejsca ciała; można rozważyć oddzielne wizyty ze względu na częstsze reakcje, np. gorączkę.",feedback:"Prawidłowo. ChPL dopuszcza określone koadministracje, ale zwraca uwagę na większą częstość reakcji."},
       {label:"Bexsero nie wolno podawać z żadną inną szczepionką podczas tej samej wizyty.",feedback:"ChPL wymienia szereg szczepionek, z którymi Bexsero może być podawane jednocześnie."},
       {label:"Wszystkie szczepionki można zmieszać w jednej strzykawce.",feedback:"Szczepionek nie wolno mieszać w jednej strzykawce; wymagane są oddzielne miejsca podania."}
     ], correctOption:0,
-    explanation:"ChPL wymienia m.in. antygeny błonicy, tężca, krztuśca, WZW B, HPV? Nie — HPV nie jest w wymienionej liście. Bexsero może być podawane z określonymi szczepionkami rutynowymi, a jednoczesne podanie może zwiększać częstość gorączki i tkliwości. Jeśli podawane jednocześnie, należy użyć różnych miejsc wstrzyknięcia. Źródło: ChPL Bexsero, pkt 4.5.",
+    explanation:"ChPL wymienia m.in. antygeny błonicy, tężca, krztuśca, WZW B, HPV? Nie — HPV nie jest w wymienionej liście. Bexsero może być podawane jednocześnie m.in. ze szczepionkami zawierającymi antygeny błonicy, tężca, krztuśca oraz WZW B. Jednoczesne podanie może zwiększać częstość gorączki i tkliwości. Jeśli szczepionki podawane są jednocześnie, należy użyć różnych miejsc wstrzyknięcia. Źródło: ChPL Bexsero, pkt 4.5.",
     takeaway:"Koadministracja Bexsero jest możliwa tylko z preparatami wymienionymi w ChPL; osobne miejsca podania.",
-    boundary:"Szczepionka przeciw HPV nie jest wymieniona w przytoczonej liście koadministracji Bexsero. Nie zakładaj, że każda kombinacja była badana."
+    boundary:"Nie zakładaj, że każda kombinacja szczepionek była badana; ChPL wymienia konkretne antygeny i preparaty."
   },
   {
     id:"chpl-bexsero-minor-infection", title:"Bexsero — łagodne przeziębienie", competency:"ChPL · środki ostrożności", estimatedMinutes:2,
