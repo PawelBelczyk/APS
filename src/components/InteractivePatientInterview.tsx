@@ -4,6 +4,7 @@ import { getAvailableLearningInterviewQuestionIds, learningCaseInterviews } from
 type Props = {
   caseId: string;
   onComplete: () => void;
+  completed: boolean;
 };
 
 const evidenceLabels = {
@@ -12,7 +13,7 @@ const evidenceLabels = {
   conflicting: "Informacje sprzeczne",
 } as const;
 
-export default function InteractivePatientInterview({ caseId, onComplete }: Props) {
+export default function InteractivePatientInterview({ caseId, onComplete, completed }: Props) {
   const interview = learningCaseInterviews[caseId];
   const [askedIds, setAskedIds] = useState<string[]>([]);
   const [unlockedIds, setUnlockedIds] = useState<string[]>(interview?.openingQuestionIds ?? []);
@@ -21,6 +22,7 @@ export default function InteractivePatientInterview({ caseId, onComplete }: Prop
   if (!interview) return null;
 
   const activeQuestion = activeQuestionId ? interview.questions[activeQuestionId] : null;
+  const askedQuestions = askedIds.map((id) => interview.questions[id]).filter(Boolean);
   const availableQuestions = getAvailableLearningInterviewQuestionIds(interview, askedIds, unlockedIds);
 
   function askQuestion(id: string) {
@@ -39,7 +41,17 @@ export default function InteractivePatientInterview({ caseId, onComplete }: Prop
         <p>Sam wybierasz kolejność. Odpowiedź pacjenta może odblokować pytania uzupełniające.</p>
       </div>
 
-      {activeQuestion && (
+      {completed ? (
+        <div className="learning-interview-transcript" aria-label="Przebieg rozmowy">
+          {askedQuestions.map((question) => (
+            <div className="learning-interview-reply" key={question.id}>
+              <span>{question.prompt}</span>
+              <p>„{question.response}”</p>
+              <small>{evidenceLabels[question.evidence]}</small>
+            </div>
+          ))}
+        </div>
+      ) : activeQuestion && (
         <div className="learning-interview-reply" role="status" aria-live="polite">
           <span>ODPOWIEDŹ PACJENTA</span>
           <p>„{activeQuestion.response}”</p>
@@ -47,7 +59,7 @@ export default function InteractivePatientInterview({ caseId, onComplete }: Prop
         </div>
       )}
 
-      {availableQuestions.length > 0 ? (
+      {!completed && availableQuestions.length > 0 ? (
         <div className="learning-interview-questions" aria-label="Dostępne pytania">
           {availableQuestions.map((id) => (
             <button type="button" key={id} onClick={() => askQuestion(id)}>
@@ -55,17 +67,19 @@ export default function InteractivePatientInterview({ caseId, onComplete }: Prop
             </button>
           ))}
         </div>
-      ) : (
+      ) : !completed ? (
         <p className="learning-interview-complete" role="status">
           Nie ma już dostępnych pytań w tej ścieżce. Możesz podjąć decyzję na podstawie zebranych informacji i wskazanych braków.
         </p>
-      )}
+      ) : null}
 
       <div className="learning-interview-footer">
         <small>Zadane pytania: {askedIds.length} · Nieujawnione informacje nie są traktowane jako odpowiedź „nie”.</small>
-        <button type="button" className="game-primary" disabled={askedIds.length === 0} onClick={onComplete}>
-          Zakończ rozmowę i podejmij decyzję
-        </button>
+        {!completed && (
+          <button type="button" className="game-primary" disabled={askedIds.length === 0} onClick={onComplete}>
+            Zakończ rozmowę i podejmij decyzję
+          </button>
+        )}
       </div>
     </section>
   );
