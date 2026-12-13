@@ -46,6 +46,9 @@ export function validateQualificationAlgorithm(
     if (questionIds.has(question.id)) {
       issues.push({ code: "duplicate-question-id", path: `${path}.id`, message: `Powtórzony identyfikator pytania: ${question.id}.` });
     }
+    if (!isNonEmpty(question.id)) {
+      issues.push({ code: "empty-question-id", path: `${path}.id`, message: "Pytanie musi mieć identyfikator." });
+    }
     questionIds.add(question.id);
     questions.set(question.id, question);
 
@@ -129,6 +132,9 @@ export function validateQualificationAlgorithm(
     if (ruleIds.has(rule.id)) {
       issues.push({ code: "duplicate-rule-id", path: `${path}.id`, message: `Powtórzony identyfikator reguły: ${rule.id}.` });
     }
+    if (!isNonEmpty(rule.id)) {
+      issues.push({ code: "empty-rule-id", path: `${path}.id`, message: "Reguła musi mieć identyfikator." });
+    }
     ruleIds.add(rule.id);
 
     if (!Array.isArray(rule.when) || rule.when.length === 0) {
@@ -168,9 +174,20 @@ export function validateQualificationAlgorithm(
     issues.push({ code: "missing-verification-checklist", path: "alwaysVerify", message: "Algorytm musi zawierać listę kontroli przed decyzją." });
   }
   if (!Array.isArray(algorithm.sources) || algorithm.sources.length === 0
-    || algorithm.sources.some((source) => !isNonEmpty(source.label) || !isNonEmpty(source.url) || !Array.isArray(source.sections))) {
+    || algorithm.sources.some((source) => !isNonEmpty(source.label) || !isNonEmpty(source.url) || !Array.isArray(source.sections) || source.sections.length === 0 || source.sections.some((section) => !isNonEmpty(section)))) {
     issues.push({ code: "missing-source-metadata", path: "sources", message: "Algorytm musi wskazywać źródła i zakresy weryfikacji." });
   }
+  algorithm.sources?.forEach((source, index) => {
+    if (!isNonEmpty(source.url)) return;
+    try {
+      const parsed = new URL(source.url);
+      if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
+        issues.push({ code: "invalid-source-url", path: `sources[${index}].url`, message: "Źródło musi wskazywać adres HTTP lub HTTPS." });
+      }
+    } catch {
+      issues.push({ code: "invalid-source-url", path: `sources[${index}].url`, message: "Adres źródła ma nieprawidłowy format." });
+    }
+  });
 
   return issues;
 }
