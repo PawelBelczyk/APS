@@ -76,7 +76,7 @@ export default function CaseBasedLearning() {
       saveLearningProgress(next);
       return next;
     });
-  }, [selectedId]);
+  }, [activeCase]);
 
   function checkAnswer() {
     if (selectedOption === null || checked) return;
