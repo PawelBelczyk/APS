@@ -135,7 +135,7 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       ...commonAlwaysVerify,
       "Schemat 3-dawkowy Gardasil 9: 0, 2, 6 miesięcy; dawka 2 co najmniej 1 miesiąc po dawce 1, dawka 3 co najmniej 3 miesiące po dawce 2; wszystkie w ciągu roku.",
       "W schemacie 2-dawkowym Gardasil 9 ChPL dopuszcza 5–13 miesięcy; w polskim programie dziecięcym odstęp wynosi 6–12 miesięcy. Jeśli druga dawka została podana przed 5. miesiącem, ChPL wymaga trzeciej dawki.",
-      "Program bezpłatny dla dorosłych 19–26 lat dotyczy Cervarix i jest realizowany wyłącznie w POZ. Apteczny wykaz szczepień HPV jest odrębnym kanałem świadczenia i finansowania; nie przenoś do apteki zasad dostaw i finansowania programu POZ.",
+      "Program bezpłatny dla dorosłych 19–26 lat dotyczy Cervarix i jest realizowany wyłącznie w POZ, nie w aptekach. Apteczny wykaz szczepień HPV jest odrębnym kanałem świadczenia i finansowania; nie przenoś do apteki zasad dostaw i finansowania programu POZ.",
       "Nie ma danych potwierdzających wymienność Gardasil 9 z preparatami dwuwalentnymi lub czterowalentnymi. Wcześniejszy cykl innym preparatem wymaga weryfikacji.",
       "Gardasil 9: karmienie piersią jest dopuszczalne według ChPL.",
     ],
