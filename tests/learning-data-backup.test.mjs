@@ -4,6 +4,7 @@ import {
   createLearningProgressBackup,
   LEARNING_BACKUP_FORMAT,
   parseLearningProgressBackup,
+  restoreLearningProgressBackup,
 } from "../src/features/progress/learningDataBackup.ts";
 import { LEARNING_PROGRESS_STORAGE_KEY } from "../src/features/progress/learningProgress.ts";
 import { LEARNING_TRACK_PROGRESS_STORAGE_KEY } from "../src/features/progress/learningTrackProgress.ts";
@@ -97,4 +98,67 @@ test("backup import accepts a valid export and rejects unknown or unsafe formats
   const unsupported = JSON.parse(serialized);
   unsupported.version = 2;
   assert.equal(parseLearningProgressBackup(JSON.stringify(unsupported)), null);
+});
+
+
+test("restore replaces all learning stores with validated backup values", () => {
+  const values = new Map([
+    [LEARNING_PROGRESS_STORAGE_KEY, "old-scenarios"],
+    [LEARNING_TRACK_PROGRESS_STORAGE_KEY, "old-tracks"],
+    [LEARNING_CASE_PROGRESS_STORAGE_KEY, "old-cases"],
+  ]);
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: (key) => values.delete(key),
+  };
+  const backup = parseLearningProgressBackup(
+    createLearningProgressBackup({ getItem: () => null }),
+  );
+
+  restoreLearningProgressBackup(storage, backup);
+
+  assert.deepEqual(
+    JSON.parse(values.get(LEARNING_PROGRESS_STORAGE_KEY)),
+    { version: 1, scenarios: {} },
+  );
+  assert.deepEqual(
+    JSON.parse(values.get(LEARNING_TRACK_PROGRESS_STORAGE_KEY)),
+    { version: 2, tracks: {}, completedLessons: {} },
+  );
+  assert.deepEqual(
+    JSON.parse(values.get(LEARNING_CASE_PROGRESS_STORAGE_KEY)),
+    { version: 1, cases: {} },
+  );
+});
+
+test("restore rolls back earlier writes when browser storage rejects a later write", () => {
+  const values = new Map([
+    [LEARNING_PROGRESS_STORAGE_KEY, "old-scenarios"],
+    [LEARNING_TRACK_PROGRESS_STORAGE_KEY, "old-tracks"],
+    [LEARNING_CASE_PROGRESS_STORAGE_KEY, "old-cases"],
+  ]);
+  let rejectNextTrackWrite = true;
+  const storage = {
+    getItem: (key) => values.get(key) ?? null,
+    setItem: (key, value) => {
+      if (key === LEARNING_TRACK_PROGRESS_STORAGE_KEY && rejectNextTrackWrite) {
+        rejectNextTrackWrite = false;
+        throw new Error("quota exceeded");
+      }
+      values.set(key, value);
+    },
+    removeItem: (key) => values.delete(key),
+  };
+  const backup = parseLearningProgressBackup(
+    createLearningProgressBackup({ getItem: () => null }),
+  );
+
+  assert.throws(
+    () => restoreLearningProgressBackup(storage, backup),
+    /quota exceeded/,
+  );
+  assert.equal(values.get(LEARNING_PROGRESS_STORAGE_KEY), "old-scenarios");
+  assert.equal(values.get(LEARNING_TRACK_PROGRESS_STORAGE_KEY), "old-tracks");
+  assert.equal(values.get(LEARNING_CASE_PROGRESS_STORAGE_KEY), "old-cases");
 });
