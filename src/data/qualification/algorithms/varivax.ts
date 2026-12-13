@@ -228,6 +228,7 @@ export const varivaxVaccineAlgorithms: QualificationAlgorithm[] = [
     alwaysVerify: [
       "Aktualna polska ChPL Varivax, produkt 42067, punkty 4.1–4.6 i 6.4–6.6.",
       "Varivax jest żywą szczepionką Oka/Merck; dawka po rekonstytucji: 0,5 ml.",
+      "W opakowaniu Varivax ampułko-strzykawka zawiera rozpuszczalnik, a nie gotową szczepionkę. Całą zawartość PFS należy dodać do fiolki z proszkiem i zrekonstytuować zgodnie z pkt 6.6; nie podawać zawartości PFS bezpośrednio.",
       "Osoby od 13 lat: 2 dawki w odstępie 4–8 tygodni; jeśli odstęp przekroczył 8 tygodni, drugą dawkę podać możliwie szybko.",
       "Nie przenoś schematu Varilrix na Varivax. Oba produkty mają odrębne ChPL.",
       "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, określone nowotwory układu krwiotwórczego/chłonnego, leczenie immunosupresyjne, nieleczoną czynną gruźlicę oraz nadwrażliwość na składniki/neomycynę. Wywiad rodzinny dziedzicznego niedoboru odporności wymaga potwierdzenia prawidłowej czynności układu immunologicznego.",

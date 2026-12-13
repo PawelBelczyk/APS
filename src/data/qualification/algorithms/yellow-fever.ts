@@ -16,7 +16,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     vaccine: "Żółta gorączka",
     product: "Stamaril",
     version: "1.0.0",
-    checkedAt: "2026-12-01",
+    checkedAt: "2026-12-13",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Przed użyciem należy zweryfikować aktualne wymagania GIS, kompetencje personelu i możliwość prawidłowego udokumentowania szczepienia w Międzynarodowej Książeczce Szczepień. Algorytm nie nadaje punktowi żadnych uprawnień.",
     questions: [
@@ -219,6 +219,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     alwaysVerify: [
       "Aktualna polska ChPL Stamaril, produkt 6380, punkty 4.1–4.6 i 6.4–6.6.",
       "Stamaril jest żywą szczepionką 17D-204; dawka po rekonstytucji: 0,5 ml.",
+      "ChPL Sanofi Polska 12.2024 opisuje prezentację Stamaril: proszek w fiolce i rozpuszczalnik w ampułko-strzykawce. W tej prezentacji PFS zawiera rozpuszczalnik, nie gotową szczepionkę: dodaj go do fiolki, zrekonstytuuj, a następnie pobierz przygotowaną zawiesinę zgodnie z pkt 6.6. Zużyj natychmiast po rekonstytucji. Nasadka PFS może zawierać pochodną naturalnej gumy lateksowej; sprawdź dokładne opakowanie, ponieważ instrukcje i ryzyko lateksu dotyczą konkretnej prezentacji.",
       "Dorośli: jedna dawka podstawowa; podać co najmniej 10 dni przed przyjazdem do obszaru ryzyka.",
       "Certyfikat po pierwszej dawce staje się ważny po 10 dniach; zgodnie z IHR jest co do zasady ważny dożywotnio. Nie powtarzaj dawki rutynowo bez wskazania.",
       "ChPL Stamaril pkt 4.1 wymaga podania szczepionki w centrum szczepień przeciw żółtej gorączce zatwierdzonym przez WHO przez wykwalifikowany i przeszkolony personel. Przed szczepieniem potwierdź status centrum oraz możliwość wystawienia Międzynarodowego Świadectwa Szczepienia; nie uznawaj samej zdolności technicznej apteki za wystarczającą.",
@@ -235,6 +236,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
       "To algorytm przesiewowy do treningu, nie substytut konsultacji medycyny podróży ani ostatecznej kwalifikacji przez uprawniony personel w punkcie spełniającym aktualne wymagania organizacyjne i dokumentacyjne.",
     ],
     sources: [
+      {
+        label: "Sanofi Polska — ChPL Stamaril 12.2024, prezentacja z PFS",
+        url: "https://www.campus.sanofi/dam/jcr%3A6234ea51-2f9b-4868-af1c-c300dc19209c/Stamaril_ChPL_12.2024.2025-01-17-16-16-46.pdf",
+        sections: ["4.1–4.6", "6.1", "6.3–6.6"],
+      },
       {
         label: "URPL — ChPL Stamaril, produkt 6380",
         url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/6380/characteristic",
