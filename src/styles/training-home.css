@@ -161,14 +161,14 @@
   }
 }
 
-.training-progress-export-actions {
+.training-progress-export > .training-progress-export-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
 }
 
 @media (max-width: 560px) {
-  .training-progress-export-actions {
+  .training-progress-export > .training-progress-export-actions {
     display: grid;
     grid-template-columns: 1fr;
   }
