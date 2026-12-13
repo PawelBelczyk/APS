@@ -34,11 +34,11 @@ Legenda:
 |---:|---|---|---|
 | 1 | `additional-vaccines.ts` | Havrix, Engerix B, Twinrix, Typhim Vi, Vivotif | **A.** Są bezpośrednie źródła produktowe RPL dla Havrix, Engerix B, Typhim Vi i Vivotif oraz dokumentacja GSK/EMA dla Twinrix. Zachować rozdział preparatu iniekcyjnego i doustnego żywego; zweryfikować aktualność wersji, pełne schematy, interakcje antybiotyków/leków przeciwmalarycznych i mapowanie każdej reguły do odpowiedniego punktu ChPL. |
 | 2 | `avaxim.ts` | Avaxim 160 | **A.** Bezpośredni wpis RPL/ChPL i materiały PZH. Zweryfikować schemat podstawowy/przypominający, serologię, ciążę i postępowanie po niekompletnym cyklu punkt po punkcie względem aktualnej ChPL. |
-| 3 | `covid19.ts` | Spikevax XFG 50 µg/0,5 ml, sezon 2026/2027 | **A-/B.** Aktualny komunikat MZ nr 39 i EMA product information są podpięte; dodać bezpośredni polski dokument ChPL do źródeł algorytmu. Rozdzielić warstwę programu MZ od ChPL i od zaleceń klinicznych. Nie przedstawiać wywiadu APS jako obowiązkowego kwestionariusza MZ. |
+| 3 | `covid19.ts` | Spikevax XFG 50 µg/0,5 ml, sezon 2026/2027 | **A-/B.** Aktualny komunikat MZ nr 39 i bezpośrednia aktualna angielska EMA product information dla Spikevax XFG są podpięte. Przed zmianą na polski PDF potwierdzić, że dokument obejmuje wariant XFG (nie tylko starszy JN.1). Rozdzielić warstwę programu MZ od ChPL i od zaleceń klinicznych. Moduł prawidłowo zaznacza, że formalny kwestionariusz przesiewowy nie obowiązuje; nie przedstawiać wywiadu APS jako obowiązkowego formularza MZ. |
 | 4 | `engerix-renal.ts` | Engerix B 20 µg — wariant dla PChN/dializoterapii | **A-/B.** Bezpośrednia ChPL Engerix B oraz źródła specjalistyczne. To nakładka dawkowania, nie samodzielny algorytm kwalifikacji — wymaga jawnego połączenia z bazową ścieżką Engerix B i niezależnej weryfikacji dokładnego schematu oraz kontroli odpowiedzi serologicznej. |
 | 5 | `fendrix.ts` | Fendrix | **A.** Polska i angielska ChPL EMA. Zweryfikować populację docelową, schemat 4 dawek, wskazanie w niewydolności nerek i ograniczenia dowodów poza grupą docelową. |
 | 6 | `hepatitis-b-variants.ts` | Euvax B 20 µg, HBVaxPro 10 µg/ml, HBVaxPro 40 µg/ml | **A.** Każdy produkt ma osobne źródło ChPL: Euvax B w RPL, HBVaxPro 10 i 40 µg/ml w polskiej dokumentacji EMA. Zweryfikować aktualność wersji, schematy, dawki, wiek i grupy szczególne; nie przenosić dawkowania między produktami. |
-| 7 | `hpv.ts` | Gardasil 9, Cervarix | **A-/B.** Gardasil 9 ma polską ChPL EMA; Cervarix jest obecnie wskazany w kodzie przez angielską ChPL, mimo dostępności polskiej wersji EMA. Dodać polski link. Osobno mapować wskazanie, schemat i program finansowania Cervarix 19–26 lat; finansowanie nie może być utożsamiane z rejestracją Gardasil 9. |
+| 7 | `hpv.ts` | Gardasil 9, Cervarix | **A-/B.** Gardasil 9 ma polską ChPL EMA; Cervarix był wskazany przez angielską ChPL, a PR #99 dodaje aktualną polską wersję EMA z 09.07.2026. Osobno mapować wskazanie, schemat i program finansowania Cervarix 19–26 lat; finansowanie nie może być utożsamiane z rejestracją Gardasil 9. |
 | 8 | `influenza.ts` | Influvac, Vaxigrip, Efluelda 2026/2027; Fluarix Tetra historycznie | **A-/B.** Aktywne trzy produkty mają bezpośrednie sezonowe PDF ChPL PZH. Usunąć stare/pośrednie źródła z części wspólnej. Fluarix Tetra nie figuruje w wykazie PZH na 2026/2027 — oznaczyć wyłącznie jako historyczny materiał, usunąć z aktywnego katalogu aptecznego i dodać jawny test regresyjny. |
 | 9 | `kzm.ts` | FSME-IMMUN, Encepur | **A-/B.** Są bezpośrednie wpisy RPL dla obu produktów i źródła PZH. Audytować oddzielnie wiek, dawki, schematy przyspieszone, przypominające i zasady kontynuacji po zmianie produktu. |
 | 10 | `live-vaccines.ts` | Priorix + wspólna warstwa szczepionek żywych | **A-/B.** Priorix ma ChPL GSK i RPL. Wspólne reguły dotyczące ciąży, immunosupresji, preparatów krwi i odstępów muszą być sprawdzone osobno dla każdego produktu żywego; nie zakładać, że wspólna reguła jest identyczna dla wszystkich szczepionek. |
@@ -63,10 +63,10 @@ Legenda:
 ### P0 — mapowanie reguł i źródeł
 
 1. Pneumokoki: po PR #98 potwierdzić cztery bezpośrednie polskie ChPL i niezależnie przejść wszystkie kombinacje historii szczepień oraz odstępy.
-2. HPV: podmienić angielski odnośnik Cervarix na polską ChPL EMA, dostępną dla produktu.
-3. COVID-19: podpiąć bezpośrednią polską ChPL Spikevax XFG obok komunikatu MZ i obecnego źródła EMA.
+2. HPV: po PR #99 potwierdzić polską ChPL Cervarix i aktualne rozdzielenie wskazania rejestracyjnego od programu finansowania.
+3. COVID-19: potwierdzić, że używana wersja EMA product information obejmuje XFG i aktualne prezentacje; nie zastępować jej starszym dokumentem wariantowym.
 4. Pertussis: ogólny moduł krztuścowy wymaga jasnego określenia produktów, do których odnoszą się reguły, i ich ChPL.
-5. Grypa: utrzymać tylko trzy aktywne produkty sezonu 2026/2027; Fluarix Tetra pozostawić wyłącznie jako historyczny materiał edukacyjny.
+5. Grypa: po PR #95 utrzymać trzy aktywne produkty sezonu 2026/2027; Fluarix Tetra pozostaje wyłącznie materiałem historycznym.
 
 ### P1 — mapowanie reguła → źródło
 
