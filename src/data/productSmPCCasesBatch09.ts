@@ -87,7 +87,7 @@ export const productSmPCCasesBatch09: LearningCase[] = [
       { label: "Szczepienie jest możliwe tylko po zastosowaniu antybiotyku.", feedback: "Nie. Antybiotyk nie jest warunkiem podania szczepionki." }
     ],
     correctOption: 0,
-    explanation: "ChPL Engerix B wskazuje, że szczepienie należy odroczyć w okresie ostrych chorób przebiegających z gorączką, natomiast łagodne infekcje nie stanowią przeciwwskazania. Źródło: ChPL Engerix B 10 µg, pkt 4.3; analogiczny zapis w ChPL Engerix B 20 µg należy sprawdzić dla stosowanego wariantu.",
+    explanation: "ChPL Engerix B wskazuje, że szczepienie należy odroczyć w okresie ostrych chorób przebiegających z gorączką, natomiast łagodne infekcje nie stanowią przeciwwskazania. Źródło: ChPL Engerix B 20 µg, pkt 4.3.",
     takeaway: "Nie utożsamiaj lekkiego kataru z ostrą chorobą przebiegającą z gorączką.",
     boundary: "Przypadek zakłada łagodne objawy i brak gorączki. Stan pacjenta oraz właściwą ChPL należy ocenić indywidualnie."
   },
