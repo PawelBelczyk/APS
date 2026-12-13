@@ -123,7 +123,7 @@ export default function CaseBasedLearning() {
         </fieldset>
         <section className="academy-case-reasoning" aria-labelledby="academy-case-reasoning-title">
           <label htmlFor="academy-case-reasoning-input" id="academy-case-reasoning-title">
-            **Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?**
+            Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?
           </label>
           <textarea
             id="academy-case-reasoning-input"
