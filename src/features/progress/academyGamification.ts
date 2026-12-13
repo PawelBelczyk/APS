@@ -32,7 +32,7 @@ export function readGamification(): AcademyGamification {
 }
 
 export function awardAcademyXp(current: AcademyGamification, amount: number, date = new Date()): AcademyGamification {
-  const day = date.toISOString().slice(0, 10);
+  const day = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
   return {
     version: 1,
     xpByDay: { ...current.xpByDay, [day]: (current.xpByDay[day] ?? 0) + amount },
@@ -40,10 +40,10 @@ export function awardAcademyXp(current: AcademyGamification, amount: number, dat
 }
 
 export function getAcademyStats(progress: AcademyGamification, date = new Date()) {
-  const today = date.toISOString().slice(0, 10);
+  const today = [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
   const yesterdayDate = new Date(date);
   yesterdayDate.setUTCDate(yesterdayDate.getUTCDate() - 1);
-  const yesterday = yesterdayDate.toISOString().slice(0, 10);
+  const yesterday = [yesterdayDate.getUTCFullYear(), String(yesterdayDate.getUTCMonth() + 1).padStart(2, "0"), String(yesterdayDate.getUTCDate()).padStart(2, "0")].join("-");
   const activeDays = Object.keys(progress.xpByDay).filter((day) => progress.xpByDay[day] > 0).sort();
   let streak = 0;
   let cursor = activeDays.includes(today) ? today : yesterday;
@@ -51,7 +51,7 @@ export function getAcademyStats(progress: AcademyGamification, date = new Date()
     streak += 1;
     const previous = new Date(`${cursor}T00:00:00.000Z`);
     previous.setUTCDate(previous.getUTCDate() - 1);
-    cursor = previous.toISOString().slice(0, 10);
+    cursor = [previous.getUTCFullYear(), String(previous.getUTCMonth() + 1).padStart(2, "0"), String(previous.getUTCDate()).padStart(2, "0")].join("-");
   }
   return {
     totalXp: Object.values(progress.xpByDay).reduce((sum, value) => sum + value, 0),
