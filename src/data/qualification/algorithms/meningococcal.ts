@@ -183,7 +183,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
       ...(config.availabilityQuestion
         ? [{
             id: q("market-availability-unconfirmed"),
-            when: [{ questionId: q("market-availability"), answer: "no" }],
+            when: [{ questionId: q("market-availability"), answer: "no" as const }],
             outcome: "verify_eligibility" as const,
             explanation: "Nie potwierdzono aktualnej dostępności produktu w polskiej dystrybucji. Nie traktuj pozwolenia ani ChPL jako dowodu bieżącej dostępności aptecznej.",
             source: "NIZP PZH — lista szczepionek i aktualnych ChPL; aktualna weryfikacja dystrybucji.",
@@ -205,7 +205,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
-          ...(config.availabilityQuestion ? [{ questionId: q("market-availability"), answer: "yes" }] : []),
+          ...(config.availabilityQuestion ? [{ questionId: q("market-availability"), answer: "yes" as const }] : []),
         ],
         outcome: config.forceVerifyOnly ? "verify_eligibility" : "proceed_to_full_assessment",
         explanation: config.forceVerifyOnly
