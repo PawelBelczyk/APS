@@ -24,8 +24,8 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
     productId: config.productId,
     vaccine: config.serogroup === "B" ? "Meningokoki B (MenB)" : "Meningokoki ACWY",
     product: config.product,
-    version: "1.0.0",
-    checkedAt: "2026-12-01",
+    version: "1.1.0",
+    checkedAt: "2026-12-13",
     status: "draft_requires_pharmacist_review",
     indicationSummary: `Produktowa ścieżka przesiewowa ${config.product} dla dorosłych. Wskazanie i potrzeba dawek przypominających zależą od indywidualnego ryzyka, historii szczepień i aktualnych zaleceń. Nie obejmuje profilaktyki antybiotykowej po bliskim kontakcie z przypadkiem inwazyjnej choroby meningokokowej.`,
     questions: [
@@ -266,8 +266,10 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo; szczepienie podstawowe należy ukończyć miesiąc przed ryzykiem ekspozycji. Dawki przypominające zależą od zaleceń krajowych.",
     booster: "ChPL pozwala na dawkę przypominającą po wcześniejszym szczepieniu Menveo, inną skoniugowaną lub nieskoniugowaną szczepionką meningokokową; konieczność i czas określają zalecenia krajowe.",
     ageData: "Dane są ograniczone w wieku 56–65 lat; brak danych powyżej 65 lat.",
-    route: "Po rekonstytucji jedna dawka 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga rekonstytucji dwóch składników.",
-    special: [],
+    route: "Domięśniowo 0,5 ml w mięsień naramienny; przygotowanie zależy od prezentacji opakowania.",
+    special: [
+      "Menveo ma różne prezentacje: proszek w fiolce z rozpuszczalnikiem w fiolce (wymaga rekonstytucji) oraz gotowy roztwór do wstrzykiwań w fiolce (nie wymaga rekonstytucji). Sprawdź dokładne opakowanie i nazwę prezentacji; nie rekonstytuuj gotowego roztworu.",
+    ],
   }),
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-nimenrix-adults",
@@ -279,6 +281,8 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     booster: "U dorosłych ChPL wymaga indywidualnej oceny po wcześniejszych szczepieniach meningokokowych; dodatkowa dawka może być potrzebna przy określonych grupach ryzyka i historii szczepień.",
     ageData: "ChPL obejmuje osoby od 6 tygodni; apteczna ścieżka APS ograniczona do dorosłych ≥18 lat.",
     route: "Wyłącznie domięśniowo; nie podawać dożylnie, podskórnie ani śródskórnie. Produkt wymaga rekonstytucji zgodnie z ChPL.",
-    special: [],
+    special: [
+      "Nimenrix jest dostępny jako proszek w fiolce z rozpuszczalnikiem w fiolce lub w ampułko-strzykawce. W prezentacji PFS strzykawka zawiera rozpuszczalnik, nie gotową szczepionkę: całą zawartość należy dodać do fiolki z proszkiem i zrekonstytuować zgodnie z pkt 6.6. Nie podawaj zawartości PFS bezpośrednio; sprawdź dokładne opakowanie.",
+    ],
   }),
 ];
