@@ -73,6 +73,14 @@ export default function TrainingHome() {
             <div><p className="academy-eyebrow">ZASTOSUJ WIEDZĘ</p><h2>Przypadki z praktyki</h2><p>Przeanalizuj sytuację, wybierz najlepszy krok i poznaj uzasadnienie.</p></div>
             <button className="academy-primary" type="button" onClick={() => setView("cases")}>Przejdź do ćwiczeń <span aria-hidden="true">→</span></button>
           </section>
+
+          <details className="academy-source-list">
+            <summary>Oficjalne źródła i dokumenty</summary>
+            <a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer">NFZ — wykaz szczepień realizowanych w aptekach w 2026 r.</a>
+            <a href="https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2026-rok" target="_blank" rel="noreferrer">GIS — Program Szczepień Ochronnych 2026</a>
+            <a href="https://rejestrymedyczne.ezdrowie.gov.pl/rpl/search/public" target="_blank" rel="noreferrer">Rejestr Produktów Leczniczych — aktualne ChPL</a>
+            <p>Przed wykorzystaniem informacji sprawdź datę, wersję dokumentu i to, czy dotyczy właściwego produktu. Materiały APS mają charakter edukacyjny.</p>
+          </details>
         </section>
       )}
 
