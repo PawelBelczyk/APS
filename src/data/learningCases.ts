@@ -3,7 +3,13 @@ export type LearningCaseOption = {
   feedback: string;
 };
 
-export type LearningCaseSource = {\n  label: string;\n  url: string;\n};\n\nexport type LearningCase = {\n  sources?: LearningCaseSource[];
+export type LearningCaseSource = {
+  label: string;
+  url: string;
+};
+
+export type LearningCase = {
+  sources?: LearningCaseSource[];
   id: string;
   title: string;
   competency: string;
