@@ -12,9 +12,18 @@ test("Shingrix uses the current EU vial presentation, not US prefilled-syringe i
   assert.ok(algorithm.sources.some((source) => source.url.includes("ema.europa.eu") && source.sections.includes("6.6")));
 });
 
-test("Shingrix keeps pregnancy and prior-dose history as review gates", () => {
+test("Shingrix keeps pregnancy, prior-dose history, and younger-adult risk as review gates", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
   assert.ok(algorithm);
   assert.equal(evaluateAlgorithm(algorithm, { "pregnancy-shingrix": "yes" }).outcome, "defer_and_reassess");
   assert.equal(evaluateAlgorithm(algorithm, { "shingrix-dose-history": "yes" }).outcome, "verify_eligibility");
+  assert.equal(
+    evaluateAlgorithm(algorithm, {
+      "age-50-plus": "no",
+      "age-18-49": "yes",
+      "increased-zoster-risk": "no",
+      immunosuppression: "yes",
+    }).outcome,
+    "verify_eligibility",
+  );
 });
