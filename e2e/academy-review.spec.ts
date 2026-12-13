@@ -1,5 +1,9 @@
 import { test, expect } from "@playwright/test";
 
+async function openCaseExercises(page) {
+  await page.locator(".training-section-disclosure").nth(1).locator("summary").click();
+}
+
 test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async ({ page }) => {
   await page.addInitScript(() => {
     window.localStorage.setItem("aps.learning-case-progress.v1", JSON.stringify({
@@ -20,6 +24,7 @@ test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async
   });
 
   await page.goto("/");
+  await openCaseExercises(page);
   const academy = page.locator(".academy-case-learning");
   await expect(academy.getByText("Powtórz trudne (1)")).toBeVisible();
   await academy.getByRole("button", { name: "Powtórz trudne (1)" }).click();
@@ -33,6 +38,7 @@ test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async
   await expect(academy.getByText("Dobrze — właściwie rozpoznano problem.")).toBeVisible();
 
   await page.reload();
+  await openCaseExercises(page);
   await expect(academy.getByText("Powtórz trudne (1)")).toBeVisible();
   await academy.getByRole("button", { name: "Powtórz trudne (1)" }).click();
   await expect(academy.getByText("Tryb powtórki:", { exact: false })).toBeVisible();
