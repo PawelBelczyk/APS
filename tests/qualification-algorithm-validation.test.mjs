@@ -27,6 +27,24 @@ function fixture() {
   };
 }
 
+
+test("wymaga kompletnego metadanych algorytmu i nie pozwala podnieść statusu walidacji", () => {
+  const value = fixture();
+  value.id = " ";
+  value.version = "";
+  value.pathway = "unknown";
+  value.vaccineType = "experimental";
+  value.status = "clinically_validated";
+  value.indicationSummary = " ";
+  const codes = validateQualificationAlgorithm(value).map((issue) => issue.code);
+  assert.ok(codes.includes("missing-algorithm-id"));
+  assert.ok(codes.includes("missing-algorithm-version"));
+  assert.ok(codes.includes("invalid-algorithm-pathway"));
+  assert.ok(codes.includes("invalid-vaccine-type"));
+  assert.ok(codes.includes("invalid-algorithm-status"));
+  assert.ok(codes.includes("missing-indication-summary"));
+});
+
 test("wymaga identyfikatorów pytań i reguł", () => {
   const value = fixture();
   value.questions[0].id = " ";
