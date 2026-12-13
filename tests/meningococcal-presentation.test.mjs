@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
+import { qualificationAlgorithms, evaluateAlgorithm } from "../src/data/qualificationAlgorithms.ts";
 
 test("Both Menveo presentations require reconstitution and PFS is solvent", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
@@ -58,4 +58,25 @@ test("NeisVac-C NFZ scope warning links to the official 2026 NFZ list", () => {
     source.url.includes("szczepienia-w-aptece-2026")
     && source.sections.some((section) => section.includes("brak monowalentnego MenC"))
   ));
+});
+
+test("NeisVac-C never proceeds as a standard NFZ pharmacy service", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  const answers = {
+    "meningococcal-c-neisvac-c-adults-adult-18-plus": "yes",
+    "meningococcal-c-neisvac-c-adults-indication": "yes",
+    "meningococcal-c-neisvac-c-adults-dose-history": "no",
+    "meningococcal-c-neisvac-c-adults-persistent-risk": "no",
+    "meningococcal-c-neisvac-c-adults-complement-risk": "no",
+    "meningococcal-c-neisvac-c-adults-immunosuppression": "no",
+    "meningococcal-c-neisvac-c-adults-pregnancy": "no",
+    "meningococcal-c-neisvac-c-adults-component-allergy": "no",
+    "meningococcal-c-neisvac-c-adults-bleeding-risk": "no",
+    "meningococcal-c-neisvac-c-adults-exposure": "no",
+    "acute-severe-illness": "no",
+    "severe-allergy-to-product": "no",
+    "uncertain-allergy-history": "no",
+  };
+  assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "verify_eligibility");
 });
