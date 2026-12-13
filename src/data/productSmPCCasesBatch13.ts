@@ -11,7 +11,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Dokładnie 7 dni.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:0,
     explanation:"Po otrzymaniu immunoglobuliny lub przetoczeniu krwi szczepienie Varilrix należy odroczyć na co najmniej 3 miesiące. Biernie nabyte przeciwciała mogą osłabić odpowiedź immunologiczną. ChPL, pkt 4.5.", takeaway:"Po immunoglobulinie lub transfuzji odczekaj co najmniej 3 miesiące.", boundary:"W razie wątpliwości trzeba ustalić rodzaj i termin preparatu krwiopochodnego.",
-    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-salicylates", title:"Varilrix — salicylany po szczepieniu", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -22,7 +22,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"ChPL nie zawiera takiego zalecenia.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:1,
     explanation:"Przez 6 tygodni po szczepieniu przeciw ospie wietrznej należy unikać podawania pochodnych kwasu salicylowego. ChPL przywołuje doniesienia o zespole Reye’a podczas naturalnej ospy wietrznej. ChPL, pkt 4.5.", takeaway:"Po Varilrix ChPL zaleca 6 tygodni unikania pochodnych kwasu salicylowego.", boundary:"Pacjent nie powinien samodzielnie odstawiać przewlekle przyjmowanego leku; wymaga to uzgodnienia z lekarzem.",
-    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-coadministration", title:"Varilrix — jednocześnie z innymi szczepionkami", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -33,7 +33,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Można podać je podczas tej samej wizyty, w różne miejsca ciała.",feedback:"Prawidłowo. Koadministracja może być możliwa; szczepionki podaje się w różne miejsca."}
     ], correctOption:2,
     explanation:"U osób zdrowych Varilrix może być podawany jednocześnie z wymienionymi w ChPL szczepionkami, m.in. MMR, dTpa, HBV i skoniugowaną szczepionką przeciw pneumokokom. Różne szczepionki w postaci wstrzyknięć podaje się w różne miejsca ciała. ChPL, pkt 4.5.", takeaway:"Koadministracja może być możliwa; szczepionki podaje się w różne miejsca.", boundary:"Sprawdź ChPL obu produktów i aktualne zalecenia; nie uogólniaj listy na każdy preparat.",
-    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-measles-spacing", title:"Varilrix — odstęp od szczepionki zawierającej odrę", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -44,7 +44,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Co najmniej 6 miesięcy.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:0,
     explanation:"Jeżeli szczepionka zawierająca wirusa odry nie może być podana jednocześnie z Varilrix, ChPL zaleca zachowanie co najmniej jednego miesiąca przerwy. ChPL, pkt 4.5.", takeaway:"Varilrix i szczepionka zawierająca wirusa odry: razem albo w odstępie co najmniej miesiąca.", boundary:"To zapis ChPL Varilrix; sprawdź także dokumentację drugiego produktu.",
-    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-tuberculin-test", title:"Varilrix — próba tuberkulinowa", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -55,18 +55,18 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Termin nie ma znaczenia.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:1,
     explanation:"Próbę tuberkulinową należy wykonać przed podaniem Varilrix lub równocześnie z nim. Żywe szczepionki mogą czasowo zmniejszać wrażliwość skóry na tuberkulinę do 6 tygodni, co może dać fałszywie ujemny wynik. ChPL, pkt 4.5.", takeaway:"Próba tuberkulinowa: przed Varilrix lub tego samego dnia; nie w kolejnych 6 tygodniach.", boundary:"Dotyczy próby tuberkulinowej opisanej w ChPL; dalszą diagnostykę prowadzi właściwy personel.",
-    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.5. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-contact-high-risk", title:"Varilrix — kontakt z osobą z grupy wysokiego ryzyka", competency:"ChPL · Varilrix", estimatedMinutes:2,
-    brief:"Po szczepieniu Varilrix u pacjenta pojawiła się wysypka. W domu mieszka osoba z ciężkim niedoborem odporności, która nie przebyła ospy.", task:"Jaką informację o kontaktach po szczepieniu zawiera ChPL?",
+    brief:"Pacjent został zaszczepiony Varilrix i nie wystąpiła u niego wysypka. W domu mieszka osoba podatna na ospę wietrzną z ciężkim niedoborem odporności.", task:"Jaką informację o kontaktach po szczepieniu zawiera ChPL?",
     options:[
       {label:"Przeniesienie wirusa szczepionkowego jest niemożliwe.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."},
       {label:"Wystarczy unikać kontaktu przez 24 godziny.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."},
-      {label:"Unikać kontaktu z podatnymi osobami z grup wysokiego ryzyka do 6 tygodni po szczepieniu.",feedback:"Prawidłowo. Po Varilrix uwzględnij szczególną ostrożność wobec podatnych osób wysokiego ryzyka przez 6 tygodni."}
+      {label:"Osoby zaszczepione powinny starać się unikać kontaktu z podatnymi osobami z grup wysokiego ryzyka przez 6 tygodni, także gdy nie mają wysypki.",feedback:"Prawidłowo. Zalecenie ostrożności dotyczy osób zaszczepionych również bez wysypki."}
     ], correctOption:2,
-    explanation:"Przeniesienie szczepu Oka występowało niezwykle rzadko, ale nie można go wykluczyć. ChPL zaleca unikanie kontaktu z podatnymi osobami z grup wysokiego ryzyka do 6 tygodni po szczepieniu. ChPL, pkt 4.4.", takeaway:"Po Varilrix uwzględnij szczególną ostrożność wobec podatnych osób wysokiego ryzyka przez 6 tygodni.", boundary:"Nie oznacza to automatycznej izolacji od wszystkich domowników; nieunikniony kontakt wymaga indywidualnej oceny ryzyka.",
-    sources:[{label:"ChPL Varilrix, pkt 4.4. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    explanation:"Przeniesienie szczepu Oka występowało niezwykle rzadko, ale nie można go wykluczyć także od osoby zaszczepionej bez wysypki. Dlatego ChPL zaleca, aby osoby zaszczepione starały się unikać kontaktu z podatnymi osobami z grup wysokiego ryzyka do 6 tygodni po szczepieniu. ChPL, pkt 4.4.", takeaway:"Po Varilrix uwzględnij szczególną ostrożność wobec podatnych osób wysokiego ryzyka przez 6 tygodni.", boundary:"Nie oznacza to automatycznej izolacji od wszystkich domowników; nieunikniony kontakt wymaga indywidualnej oceny ryzyka.",
+    sources:[{label:"ChPL Varilrix, pkt 4.4. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-neomycin-contact-allergy", title:"Varilrix — kontaktowe zapalenie skóry po neomycynie", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -77,7 +77,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Neomycyna nie ma związku z Varilrix.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:1,
     explanation:"Varilrix zawiera śladowe ilości neomycyny. Nadwrażliwość na neomycynę jest przeciwwskazaniem, jednak kontaktowe zapalenie skóry po neomycynie w wywiadzie nie stanowi przeciwwskazania według ChPL. ChPL, pkt 2 i 4.3.", takeaway:"Kontaktowe zapalenie skóry po neomycynie nie jest automatycznie przeciwwskazaniem.", boundary:"Trzeba ustalić charakter wcześniejszej reakcji; podejrzenie ciężkiej reakcji alergicznej wymaga konsultacji.",
-    sources:[{label:"ChPL Varilrix, pkt 2 i 4.3. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 2 i 4.3. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-breastfeeding", title:"Varilrix — karmienie piersią", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -88,7 +88,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Zasadniczo nie zaleca się stosowania; możliwość szczepienia ocenia się indywidualnie u kobiety narażonej i bez potwierdzonej odporności.",feedback:"Prawidłowo. W laktacji Varilrix zasadniczo nie jest zalecany; wyjątkową sytuację ocenia się indywidualnie."}
     ], correctOption:2,
     explanation:"Brak danych dotyczących stosowania Varilrix w laktacji. Ze względu na teoretyczne ryzyko przeniesienia szczepu wirusa z matki na niemowlę zasadniczo nie zaleca się stosowania. Możliwość zaszczepienia kobiety narażonej i bez potwierdzonej odporności należy oceniać indywidualnie. ChPL, pkt 4.6.", takeaway:"W laktacji Varilrix zasadniczo nie jest zalecany; wyjątkową sytuację ocenia się indywidualnie.", boundary:"Nie podejmuj decyzji wyłącznie na podstawie samego faktu karmienia.",
-    sources:[{label:"ChPL Varilrix, pkt 4.6. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.6. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-coagulation-route", title:"Varilrix — zaburzenia krzepnięcia i droga podania", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -99,7 +99,7 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Doustną po rozpuszczeniu proszku.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:0,
     explanation:"Varilrix może być podawany podskórnie lub domięśniowo. U osób z zaburzeniami krzepnięcia, np. małopłytkowością, ChPL wskazuje podanie podskórne. ChPL, pkt 4.2.", takeaway:"Zaburzenia krzepnięcia: dla Varilrix ChPL wskazuje drogę podskórną.", boundary:"Indywidualne ryzyko krwawienia i sposób wykonania iniekcji należy ocenić zgodnie z procedurą placówki.",
-    sources:[{label:"ChPL Varilrix, pkt 4.2. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.2. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
   {
     id:"chpl-varilrix-disinfectant-evaporation", title:"Varilrix — środek dezynfekujący przed podaniem", competency:"ChPL · Varilrix", estimatedMinutes:2,
@@ -110,6 +110,6 @@ export const productSmPCCasesBatch13: LearningCase[] = [
       {label:"Zmyć środek wodą i natychmiast podać szczepionkę.",feedback:"To nie odpowiada zapisowi ChPL Varilrix."}
     ], correctOption:1,
     explanation:"Przed podaniem Varilrix należy poczekać, aż alkohol lub inny środek dezynfekujący wyparuje ze skóry, ponieważ może on inaktywować atenuowane wirusy zawarte w szczepionce. ChPL, pkt 4.4.", takeaway:"Przed podaniem Varilrix środek dezynfekujący musi wyparować.", boundary:"Przygotowanie szczepionki wykonuj zgodnie z aktualną ChPL i procedurą punktu szczepień.",
-    sources:[{label:"ChPL Varilrix, pkt 4.4. (GSK, 2026)",url:"https://pl.gsk.com/media/0h5n0bno/varilrix-chpl-ia-026-27_02_2026.pdf" }]
+    sources:[{label:"ChPL Varilrix, pkt 4.4. (GSK, 2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf" }]
   },
 ];
