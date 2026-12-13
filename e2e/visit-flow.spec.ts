@@ -305,6 +305,7 @@ test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji",
   expect(savedProgress.tracks["patient-interview"].correctAnswers).toBe(1);
 
   await page.reload();
+  await openCurriculum(page);
   await expect(
     page.locator(".training-curriculum-item").first().getByText("Quiz: 1 / 1 poprawnych"),
   ).toBeVisible();
