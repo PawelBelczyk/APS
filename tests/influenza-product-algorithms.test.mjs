@@ -9,12 +9,19 @@ test("2026/2027 Influvac, Vaxigrip and Efluelda are separate product pathways", 
   assert.ok(influvac);
   assert.ok(vaxigrip);
   assert.ok(efluelda);
+  const fluarix = qualificationAlgorithms.find((item) => item.id === "influenza-fluarix-tetra-adults");
+  assert.ok(fluarix);
+  assert.match(fluarix.product, /archiwalny/);
+  assert.ok(fluarix.alwaysVerify.some((item) => /nie znajduje się w wykazie/.test(item)));
   assert.equal(influvac.product, "Influvac 2026/2027");
   assert.equal(vaxigrip.product, "Vaxigrip 2026/2027");
   assert.equal(efluelda.product, "Efluelda 2026/2027");
   assert.ok(influvac.alwaysVerify.some((item) => item.includes("15 µg HA")));
   assert.ok(vaxigrip.alwaysVerify.some((item) => item.includes("15 µg HA")));
   assert.ok(efluelda.alwaysVerify.some((item) => item.includes("60 µg HA")));
+  for (const algorithm of [influvac, vaxigrip, efluelda]) {
+    assert.ok(algorithm.sources.some((source) => source.url.includes("/wp-content/uploads/2026/08/")));
+  }
 });
 
 test("Efluelda is restricted to adults 60+ and routes pregnancy/allergy for review", () => {
