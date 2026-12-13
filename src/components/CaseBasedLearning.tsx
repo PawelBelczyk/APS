@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 import { productSmPCCases } from "../data/productSmPCCases";
+import { productSmPCCasesBatch02 } from "../data/productSmPCCasesBatch02";
 
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases];
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02];
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
