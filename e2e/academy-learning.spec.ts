@@ -29,9 +29,9 @@ test("farmaceuta przechodzi lekcje, sprawdza wiedzę i zapisuje postęp", async 
   await expect(page.getByRole("button", { name: "Moduł ukończony ✓" })).toBeDisabled();
 
   await page.getByRole("button", { name: "Wróć do modułów" }).click();
-  await expect(page.getByRole("button", { name: /1\/3 ukończone/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /3\/3 ukończone/ })).toBeVisible();
   await page.reload();
-  await expect(page.getByRole("button", { name: /1\/3 ukończone/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /3\/3 ukończone/ })).toBeVisible();
 });
 
 test("sekcja przypadków udostępnia scenariusze i wyjaśnienia edukacyjne", async ({ page }) => {
