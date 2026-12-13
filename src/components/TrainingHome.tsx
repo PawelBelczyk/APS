@@ -44,7 +44,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const [backupStatus, setBackupStatus] = useState("");
-  const [activeArea, setActiveArea] = useState<"learning" | "simulation" | "progress">("simulation");
   const backupFileInputRef = useRef<HTMLInputElement>(null);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
@@ -79,13 +78,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </div>
       </div>
 
-      <nav className="academy-primary-nav" aria-label="Główne obszary akademii">
-        <button type="button" className={activeArea === "learning" ? "is-active" : ""} aria-current={activeArea === "learning" ? "page" : undefined} onClick={() => setActiveArea("learning")}><strong>Nauka</strong></button>
-        <button type="button" className={activeArea === "simulation" ? "is-active" : ""} aria-current={activeArea === "simulation" ? "page" : undefined} onClick={() => setActiveArea("simulation")}><strong>Symulacja</strong></button>
-        <button type="button" className={activeArea === "progress" ? "is-active" : ""} aria-current={activeArea === "progress" ? "page" : undefined} onClick={() => setActiveArea("progress")}><strong>Postępy</strong></button>
-      </nav>
-
-      {activeArea === "simulation" && <>
+      <>
       <section className="training-quick-start" aria-labelledby="training-quick-start-title">
         <h2 id="training-quick-start-title">Przećwicz rozmowę z pacjentem</h2>
         <p>Wybierz przypadek i przejdź przez niego krok po kroku.</p>
@@ -93,9 +86,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij trening <span>→</span></button>
         </div>
       </section>
-      </>}
+      </>
 
-      {activeArea === "learning" && <>
+      <>
       <details className="training-section-disclosure">
         <summary><span>Lekcje i podstawy</span><small>{totalLessonCount} krótkich lekcji</small></summary>
       <section className="training-curriculum" aria-labelledby="training-curriculum-title">
@@ -252,7 +245,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
 
       </>}
 
-      {activeArea === "progress" && <>
+      <details className="training-section-disclosure training-progress-disclosure"><summary><span>Moje postępy</span><small>Wyniki, powtórki i kopia danych</small></summary>
       {reviewPatients.length > 0 && (
         <section className="training-review-card" aria-labelledby="training-review-title">
           <div>
@@ -365,6 +358,8 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
       </section>
 
       </>}
+
+      </details>
 
       <p className="training-home-note">To ćwiczenie edukacyjne. Czas treningu nie jest limitem kwalifikacji ani wykonania świadczenia. W praktyce niezbędne czynności, obserwacja i dokumentacja muszą zmieścić się w organizacji pracy punktu, bez pomijania wymagań bezpieczeństwa.</p>
     </section>
