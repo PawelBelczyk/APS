@@ -270,6 +270,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/3071/characteristic",
     notes: [
       "Euvax B 20 µg jest produktem dla dorosłych/młodzieży od 16 lat; nie myl go z Euvax B 10 µg/0,5 ml przeznaczonym dla dzieci.",
+      "Euvax B 20 µg jest dostarczany jako 1 ml fiolka jednodawkowa, nie jako ampułko-strzykawka. Przed użyciem wstrząśnij fiolką i sprawdź wygląd zawiesiny zgodnie z pkt 6.6 ChPL.",
       "ChPL wskazuje pozostałości tiomersalu w produkcie końcowym; uwzględnij wywiad nadwrażliwości.",
       "Nie przenoś na Euvax B 20 µg danych o zamiennym dokańczaniu cyklu Engerix B 10 µg preparatem Euvax B 10 µg; ChPL opisuje te dane wyłącznie dla dawki 10 µg.",
       "U pacjentów z zaawansowaną PChN lub dializowanych Kalendarz szczepień dorosłych NIZP PZH 2026 opisuje cztery dawki Euvax B w miesiącach 0, 1, 2 i 12; nie przenoś schematu Engerix B 0, 1, 2 i 6 na Euvax B.",
@@ -288,6 +289,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf",
     notes: [
       "HBVaxPro 10 µg/ml jest dawką dla dorosłych i młodzieży od 16 lat; nie myl go z HBVaxPro 5 µg/0,5 ml przeznaczonym dla dzieci.",
+      "HBVaxPro 10 µg/ml ma prezentacje w fiolce 1 ml oraz w ampułko-strzykawce 1 ml. ChPL ostrzega o naturalnej gumie lateksowej w elementach opakowania bezpośredniego; nie pomijaj pytania o lateks, a przy wątpliwości sprawdź dokładne opakowanie.",
       "HBVaxPro może dokończyć cykl rozpoczęty inną szczepionką przeciw WZW B.",
       "ChPL wskazuje, że u osób z zaburzoną odpornością należy rozważyć dodatkową dawkę, jeśli anti-HBs jest poniżej 10 IU/l.",
       "Opakowanie bezpośrednie HBVaxPro 10 µg zawiera gumę lateksową, która może powodować ciężkie reakcje alergiczne. Uwzględnij ostrzeżenie ChPL/ulotki i zweryfikuj charakter reakcji.",
@@ -307,6 +309,7 @@ export const hepatitisBVariantAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf",
     notes: [
       "HBVaxPro 40 µg/ml jest wskazany wyłącznie dla dorosłych pacjentów przed dializą i dializowanych; nie używaj go jako standardowej dawki dla zdrowych dorosłych.",
+      "HBVaxPro 40 µg/ml jest dostarczany jako 1 ml fiolka jednodawkowa, nie jako ampułko-strzykawka. Oznakowanie opakowania ostrzega o lateksie w zamknięciu fiolki; zachowaj pytanie o nadwrażliwość na lateks.",
       "Schemat podstawowy: 3 dawki 1 ml w miesiącach 0, 1 i 6.",
       "Należy rozważyć dawkę przypominającą u pacjentów, u których anti-HBs jest poniżej 10 j.m./l; regularnie monitoruj odpowiedź zgodnie z zaleceniami dla dializowanych.",
       "Nie wybieraj HBVaxPro 40 µg/ml u osoby bez wskazania predializacyjnego/dializacyjnego; przed pełną oceną wymagaj udokumentowanego planu monitorowania anty-HBs.",
