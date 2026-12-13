@@ -33,7 +33,6 @@ export default function CaseBasedLearning() {
   const [checked, setChecked] = useState(false);
   const [interviewComplete, setInterviewComplete] = useState(false);
   const [progress, setProgress] = useState(readProgress);
-  const [streak, setStreak] = useState(0);
   const [gamification, setGamification] = useState(readGamification);
   const academyStats = getAcademyStats(gamification);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
@@ -62,7 +61,6 @@ export default function CaseBasedLearning() {
   function checkAnswer() {
     if (selectedOption === null || checked || !canAnswer) return;
     setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
-    setStreak((current) => isCorrect ? current + 1 : 0);
     if (isCorrect) {
       setGamification((current) => {
         const next = awardAcademyXp(current, 10);
