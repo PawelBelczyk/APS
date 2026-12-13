@@ -73,29 +73,24 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
     <section className="training-home">
       <div className="training-home-heading">
         <div>
-          <span className="game-eyebrow">AKADEMIA APS · PRAKTYCZNA EDUKACJA FARMACEUTY</span>
-          <h1>Akademia szczepień dla farmaceutów</h1>
-          <p>Krótka nauka, realistyczne przypadki i bezpieczne ćwiczenie rozmowy z pacjentem.</p>
-        </div>
-        <div className="training-time">
-          <strong>10–15</strong>
-          <span>min treningu</span>
+          <span className="game-eyebrow">AKADEMIA APS</span>
+          <h1>Trening szczepień</h1>
+          <p>Ćwicz rozmowę z pacjentem na przykładach.</p>
         </div>
       </div>
 
       <nav className="academy-primary-nav" aria-label="Główne obszary akademii">
-        <button type="button" className={activeArea === "learning" ? "is-active" : ""} aria-current={activeArea === "learning" ? "page" : undefined} onClick={() => setActiveArea("learning")}><strong>Nauka</strong><small>Lekcje i quizy</small></button>
-        <button type="button" className={activeArea === "simulation" ? "is-active" : ""} aria-current={activeArea === "simulation" ? "page" : undefined} onClick={() => setActiveArea("simulation")}><strong>Symulacja</strong><small>Rozmowa i decyzja</small></button>
-        <button type="button" className={activeArea === "progress" ? "is-active" : ""} aria-current={activeArea === "progress" ? "page" : undefined} onClick={() => setActiveArea("progress")}><strong>Moje postępy</strong><small>Wyniki i powtórki</small></button>
+        <button type="button" className={activeArea === "learning" ? "is-active" : ""} aria-current={activeArea === "learning" ? "page" : undefined} onClick={() => setActiveArea("learning")}><strong>Nauka</strong></button>
+        <button type="button" className={activeArea === "simulation" ? "is-active" : ""} aria-current={activeArea === "simulation" ? "page" : undefined} onClick={() => setActiveArea("simulation")}><strong>Symulacja</strong></button>
+        <button type="button" className={activeArea === "progress" ? "is-active" : ""} aria-current={activeArea === "progress" ? "page" : undefined} onClick={() => setActiveArea("progress")}><strong>Postępy</strong></button>
       </nav>
 
       {activeArea === "simulation" && <>
       <section className="training-quick-start" aria-labelledby="training-quick-start-title">
-        <span className="training-kicker">ZACZNIJ TUTAJ</span>
-        <h2 id="training-quick-start-title">Od czego chcesz zacząć?</h2>
-        <p>Wybierz symulację albo najpierw przejrzyj krótkie lekcje. Całość odbywa się na fikcyjnych przypadkach.</p>
+        <h2 id="training-quick-start-title">Przećwicz rozmowę z pacjentem</h2>
+        <p>Wybierz przypadek i przejdź przez niego krok po kroku.</p>
         <div className="training-quick-actions">
-          <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij symulację <span>→</span></button>
+          <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij trening <span>→</span></button>
         </div>
       </section>
       </>}
