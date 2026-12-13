@@ -89,7 +89,7 @@ export default function CaseBasedLearning() {
 
       <nav className="academy-case-navigation" aria-label="Nawigacja po przypadkach">
         <button type="button" className="academy-review-next" disabled={visibleCasePosition <= 0} onClick={() => selectCase(visibleCases[visibleCasePosition - 1]?.id ?? activeCase.id)}>← Poprzedni</button>
-        <strong>Przypadek {visibleCasePosition + 1} z {visibleCases.length}</strong>
+        <strong>Przypadek {visibleCasePosition + 1} z {visibleCases.length}: {activeCase.title}</strong>
         <button type="button" className="academy-review-next" disabled={visibleCasePosition >= visibleCases.length - 1} onClick={() => selectCase(visibleCases[visibleCasePosition + 1]?.id ?? activeCase.id)}>Następny →</button>
       </nav>
 
