@@ -55,22 +55,8 @@ export const productSmPCCasesBatch08: LearningCase[] = [
     correctOption: 0,
     explanation: "ChPL dopuszcza jednoczesne podawanie Arexvy ze szczepionką mRNA przeciw COVID-19, skoniugowaną szczepionką przeciw pneumokokom, rekombinowaną szczepionką przeciw półpaścowi z adiuwantem oraz wymienionymi inaktywowanymi szczepionkami przeciw grypie. Jeśli podawane są we wstrzyknięciu, należy użyć różnych miejsc. Źródło: ChPL Arexvy, pkt 4.5.",
     takeaway: "Koadministracja oznacza osobne miejsca podania, nigdy wspólną strzykawkę.",
-    boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne."id: "chpl-arexvy-coadministration",
-    title: "Arexvy — szczepienia podczas jednej wizyty",
-    competency: "ChPL · Arexvy",
-    estimatedMinutes: 2,
-    brief: "Pacjent chce podczas jednej wizyty otrzymać Arexvy oraz szczepionkę przeciw grypie, przeciw COVID-19 i rekombinowaną szczepionkę przeciw półpaścowi.",
-    task: "Które postępowanie jest zgodne z ChPL Arexvy?",
-    options: [
-      { label: "Jednoczesne podanie jest dopuszczone dla wymienionych szczepionek; preparaty iniekcyjne należy podać w różne miejsca", feedback: "Tak. ChPL wymienia te grupy szczepionek i wymaga różnych miejsc wstrzyknięcia." },
-      { label: "Wszystkie szczepionki trzeba zmieszać w jednej strzykawce", feedback: "Nie. Jednoczesne podanie nie oznacza mieszania preparatów." },
-      { label: "Każda z tych szczepionek wymaga zachowania co najmniej 4 tygodni odstępu", feedback: "Nie. ChPL dopuszcza jednoczesne podawanie wskazanych szczepionek." }
-    ],
-    correctOption: 0,
-    explanation: "ChPL dopuszcza jednoczesne podawanie Arexvy ze szczepionką mRNA przeciw COVID-19, skoniugowaną szczepionką przeciw pneumokokom, rekombinowaną szczepionką przeciw półpaścowi z adiuwantem oraz wymienionymi inaktywowanymi szczepionkami przeciw grypie. Jeśli podawane są we wstrzyknięciu, należy użyć różnych miejsc. Źródło: ChPL Arexvy, pkt 4.5.",
-    takeaway: "Koadministracja oznacza osobne miejsca podania, nigdy wspólną strzykawkę.",
-    boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne.",
-    sources: [{ label: "ChPL Arexvy, pkt 4.5", url: "https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf" }]
+    boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne."
+    sources: [{"label":"ChPL Arexvy, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf"}],
   },
   {
     id: "chpl-arexvy-pregnancy-lactation",
