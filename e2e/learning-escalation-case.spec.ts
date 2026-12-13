@@ -28,7 +28,7 @@ test("case-based learning explains the correct answer after an incorrect choice"
   await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
 
   await expect(academy.getByText("Właściwy krok:")).toBeVisible();
-  await expect(academy.getByText("Pacjent zgłasza wcześniejsze szczepienie, ale preparat i data pozostają niepotwierdzone.")).toBeVisible();
+  await expect(academy.getByText("Brak wpisu w dostępnych dokumentach nie dowodzi, że zdarzenie nie miało miejsca.")).toBeVisible();
   await expect(academy.getByText("Co oznacza Twoja odpowiedź?")).toBeVisible();
   await expect(academy.getByText("Jak postąpić w praktyce?")).toBeVisible();
 });
