@@ -9,7 +9,10 @@ test("2026/2027 Influvac, Vaxigrip and Efluelda are separate product pathways", 
   assert.ok(influvac);
   assert.ok(vaxigrip);
   assert.ok(efluelda);
-  assert.equal(qualificationAlgorithms.some((item) => item.id === "influenza-fluarix-tetra-adults"), false);
+  const fluarix = qualificationAlgorithms.find((item) => item.id === "influenza-fluarix-tetra-adults");
+  assert.ok(fluarix);
+  assert.match(fluarix.product, /archiwalny/);
+  assert.ok(fluarix.alwaysVerify.some((item) => /nie znajduje się w wykazie/.test(item)));
   assert.equal(influvac.product, "Influvac 2026/2027");
   assert.equal(vaxigrip.product, "Vaxigrip 2026/2027");
   assert.equal(efluelda.product, "Efluelda 2026/2027");
