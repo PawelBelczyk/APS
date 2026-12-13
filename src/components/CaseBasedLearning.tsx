@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
+import { algorithmLearningCases } from "../data/algorithmLearningCases";
+
+const allLearningCases = [...learningCases, ...algorithmLearningCases];
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
@@ -21,8 +24,8 @@ function readProgress() {
 }
 
 function randomCaseId(excludeId?: string) {
-  const available = learningCases.filter((item) => item.id !== excludeId);
-  const pool = available.length ? available : learningCases;
+  const available = allLearningCases.filter((item) => item.id !== excludeId);
+  const pool = available.length ? available : allLearningCases;
   return pool[Math.floor(Math.random() * pool.length)].id;
 }
 
@@ -35,7 +38,7 @@ export default function CaseBasedLearning() {
   const [progress, setProgress] = useState(readProgress);
   const [gamification, setGamification] = useState(readGamification);
   const academyStats = getAcademyStats(gamification);
-  const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
+  const activeCase = allLearningCases.find((item) => item.id === selectedId) ?? allLearningCases[0];
   const summary = summarizeLearningCaseProgress(progress);
   const isCorrect = selectedOption === activeCase.correctOption;
   const interviewRequired = Boolean(learningCaseInterviews[activeCase.id]);
@@ -85,9 +88,9 @@ export default function CaseBasedLearning() {
       </div>
 
       <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${learningCases.length} przypadków`}>
-        <span style={{ width: `${(summary.attemptedCases / learningCases.length) * 100}%` }} />
+        <span style={{ width: `${(summary.attemptedCases / allLearningCases.length) * 100}%` }} />
       </div>
-      <p className="academy-game-count">{summary.attemptedCases} z {learningCases.length} przypadków poznanych · poprawna odpowiedź = 10 XP</p>
+      <p className="academy-game-count">{summary.attemptedCases} z {allLearningCases.length} przypadków poznanych · poprawna odpowiedź = 10 XP</p>
 
       <article className="academy-game-card">
         <div className="academy-game-category">{activeCase.competency}</div>
