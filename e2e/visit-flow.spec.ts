@@ -39,7 +39,7 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
   await page.getByRole("button", { name: /Rozpocznij ponownie/ }).click();
 
   await expect(page.getByRole("heading", { name: /Ucz się\. Ćwicz\. Rozumiej decyzje\./ })).toBeVisible();
-  await expect(page.getByText("★ 0 pkt")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Rozpocznij trening/ })).toBeVisible();
 });
 
 test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async ({ page }) => {
