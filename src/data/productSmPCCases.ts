@@ -145,7 +145,8 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo zaleca zachowanie minimum dwutygodniowego odstępu między podaniem Abrysvo a szczepionką Tdap. W tym samym punkcie dopuszcza jednoczesne podawanie wybranych szczepionek przeciw grypie i szczepionek mRNA przeciw COVID-19 w opisanych warunkach. Źródło: ChPL Abrysvo, pkt 4.5.",
     takeaway: "Odstęp sprawdzaj dla konkretnej pary szczepionek — nie stosuj ogólnej zasady do wszystkich preparatów.",
     boundary: "Pytanie sprawdza zapis ChPL. W konkretnej sytuacji klinicznej należy uwzględnić aktualne zalecenia i właściwą ścieżkę kwalifikacji.",
-    sources: [{ label: "ChPL Abrysvo, pkt 4.5", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf" }],\n  },
+    sources: [{"label":"ChPL Abrysvo, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
+  },
   {
     id: "chpl-abrysvo-fever",
     title: "Abrysvo przy przeziębieniu i gorączce",
@@ -162,7 +163,8 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo zaleca odroczenie szczepienia u osób z ostrą chorobą przebiegającą z gorączką. Jednocześnie niewielkie zakażenie, takie jak przeziębienie, nie powinno samo w sobie stanowić powodu odroczenia. Źródło: ChPL Abrysvo, pkt 4.4.",
     takeaway: "Nie utożsamiaj lekkiego przeziębienia z ostrą chorobą przebiegającą z gorączką.",
     boundary: "Ocenę stanu pacjenta należy przeprowadzić indywidualnie; pytanie nie zastępuje kwalifikacji ani oceny objawów alarmowych.",
-    sources: [{ label: "ChPL Abrysvo, pkt 4.4", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf" }],\n  },
+    sources: [{"label":"ChPL Abrysvo, pkt 4.4","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
+  },
   {
     id: "chpl-abrysvo-influenza-coadministration",
     title: "Abrysvo i szczepienie przeciw grypie podczas jednej wizyty",
@@ -179,5 +181,6 @@ export const productSmPCCases: LearningCase[] = [
     explanation: "ChPL Abrysvo dopuszcza jednoczesne podanie ze standardową dawką sezonowej szczepionki przeciw grypie z adiuwantem albo z wysoką dawką bez adiuwantu. W tym samym punkcie opisano również jednoczesne podawanie szczepionek mRNA przeciw COVID-19 w określonych kombinacjach. Źródło: ChPL Abrysvo, pkt 4.5.",
     takeaway: "Nie stosuj ogólnego zakazu koadministracji — odczytaj dokładnie kombinacje wymienione w ChPL produktu.",
     boundary: "Pytanie dotyczy wyłącznie kombinacji wymienionych w ChPL Abrysvo. Nie rozszerzaj wniosku na wszystkie preparaty przeciw grypie ani wszystkie szczepionki.",
-    sources: [{ label: "ChPL Abrysvo, pkt 4.5", url: "https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf" }],\n  },
+    sources: [{"label":"ChPL Abrysvo, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/abrysvo-epar-product-information_pl.pdf"}],
+  },
 ];
