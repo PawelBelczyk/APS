@@ -108,21 +108,4 @@ export const productSmPCCasesBatch09: LearningCase[] = [
     takeaway: "Engerix B u dorosłych podaje się domięśniowo w mięsień naramienny — nie w pośladek, nie śródskórnie i nigdy dożylnie.",
     boundary: "Nie oceniaj skuteczności wcześniejszej dawki wyłącznie na podstawie miejsca wkłucia. Dalsze postępowanie wymaga oceny historii szczepień i ewentualnych badań zgodnie z zaleceniami."
   },
-  {
-    id: "chpl-engerixb-hbig-separate-sites",
-    title: "Engerix B i immunoglobulina anty-HBs — dwa miejsca",
-    competency: "ChPL · Engerix B",
-    estimatedMinutes: 2,
-    brief: "W ramach postępowania po możliwym narażeniu na HBV lekarz zlecił pierwszą dawkę Engerix B oraz immunoglobulinę anty-HBs podczas tej samej wizyty.",
-    task: "Jak należy rozmieścić oba wstrzyknięcia zgodnie z ChPL?",
-    options: [
-      { label: "Podać je w dwa różne miejsca wstrzyknięcia.", feedback: "Tak. ChPL dopuszcza jednoczesne podanie, ale wymaga dwóch różnych miejsc." },
-      { label: "Zmieszać oba preparaty w jednej strzykawce.", feedback: "Nie. To odrębne produkty i nie należy ich mieszać." },
-      { label: "Podać oba preparaty w to samo miejsce, aby ułatwić obserwację reakcji.", feedback: "Nie. ChPL wskazuje dwa różne miejsca podania." }
-    ],
-    correctOption: 0,
-    explanation: "W przypadku stwierdzonego lub przypuszczalnego bezpośredniego narażenia na HBV ChPL Engerix B dopuszcza podanie pierwszej dawki szczepionki równocześnie z immunoglobuliną ludzką przeciw HBV. Wstrzyknięcia muszą być wykonane w dwa różne miejsca. Opisane postępowanie wymaga pilnej oceny i realizacji zgodnie z właściwymi procedurami poekspozycyjnymi. Źródło: ChPL Engerix B 20 µg, pkt 4.2 i 4.5.",
-    takeaway: "Engerix B i HBIg mogą być podane jednocześnie, ale w dwa różne miejsca.",
-    boundary: "To nie jest instrukcja samodzielnego prowadzenia profilaktyki poekspozycyjnej. Narażenie na HBV wymaga pilnego postępowania według aktualnych procedur."
-  }
 ];
