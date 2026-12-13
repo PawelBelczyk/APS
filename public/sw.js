@@ -1,4 +1,5 @@
-const CACHE_NAME = "akademia-aps-shell-v2";
+const CACHE_NAME = "akademia-aps-shell-v3";
+const CACHE_PREFIX = "akademia-aps-shell-";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/aps.svg"];
 
 self.addEventListener("install", (event) => {
@@ -13,7 +14,7 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((key) => key.startsWith("akademia-aps-shell-") && key !== CACHE_NAME)
+          .filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME)
           .map((key) => caches.delete(key)),
       ),
     ),
@@ -29,35 +30,36 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then((response) => {
+      (async () => {
+        try {
+          const response = await fetch(request);
           if (response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("/", copy));
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put("/", response.clone());
           }
           return response;
-        })
-        .catch(async () => (await caches.match("/")) || (await caches.match("/index.html"))),
+        } catch {
+          return (await caches.match("/")) || (await caches.match("/index.html"));
+        }
+      })(),
     );
     return;
   }
 
-  const isStaticAsset = ["script", "style", "image", "font", "worker"].includes(request.destination);
-  if (!isStaticAsset) return;
+  const isAppAsset = ["script", "style", "image", "font", "worker"].includes(request.destination);
+  if (!isAppAsset) return;
 
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE_NAME);
       try {
         const response = await fetch(request);
-        if (response.ok) {
-          await cache.put(request, response.clone());
-        }
+        if (response.ok) await cache.put(request, response.clone());
         return response;
       } catch {
         const cached = await cache.match(request);
         if (cached) return cached;
-        throw new Error("Zasób nie jest dostępny online ani w pamięci offline.");
+        throw new Error("Ten zasób nie jest dostępny offline.");
       }
     })(),
   );

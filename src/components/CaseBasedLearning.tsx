@@ -1,4 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import {
+  loadLearningProgress,
+  markQuestionSeen,
+  recordQuestionAnswer,
+  saveLearningProgress,
+  selectNextQuestion,
+} from "../features/learning-engine";
 import { learningCases } from "../data/learningCases";
 import { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
 import { productSmPCCasesBatch12 } from "../data/productSmPCCasesBatch12";
@@ -54,21 +61,32 @@ const excludedMarginalCaseIds = new Set([
 const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...productSmPCCasesBatch16, ...productSmPCCasesBatch17, ...generalVaccinationCases, ...generalVaccinationCasesBatch02, ...generalVaccinationCasesBatch03, ...generalVaccinationCasesBatch04, ...generalVaccinationCasesBatch05, ...generalVaccinationCasesBatch06, ...generalVaccinationCasesBatch07]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 
-function randomCaseId(previousId?: string): string {
-  const availableCases = allLearningCases.filter((item) => item.id !== previousId);
-  const candidates = availableCases.length > 0 ? availableCases : allLearningCases;
-  return candidates[Math.floor(Math.random() * candidates.length)]?.id ?? "";
-}
-
 export default function CaseBasedLearning() {
-  const [selectedId, setSelectedId] = useState(() => randomCaseId());
+  const [learningProgress, setLearningProgress] = useState(() => loadLearningProgress());
+  const [selectedId, setSelectedId] = useState(() => selectNextQuestion(allLearningCases, learningProgress)?.id ?? allLearningCases[0]?.id ?? "");
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const activeCase = allLearningCases.find((item) => item.id === selectedId) ?? allLearningCases[0];
   const isCorrect = selectedOption === activeCase.correctOption;
 
+  useEffect(() => {
+    if (!activeCase) return;
+    setLearningProgress((current) => markQuestionSeen(current, activeCase));
+  }, [activeCase]);
+
+  useEffect(() => {
+    saveLearningProgress(learningProgress);
+  }, [learningProgress]);
+
+  function checkAnswer() {
+    if (selectedOption === null || checked) return;
+    setChecked(true);
+    setLearningProgress((current) => recordQuestionAnswer(current, activeCase.id, selectedOption === activeCase.correctOption));
+  }
+
   function chooseAnotherCase() {
-    setSelectedId(randomCaseId(activeCase.id));
+    const nextCase = selectNextQuestion(allLearningCases, learningProgress);
+    if (nextCase) setSelectedId(nextCase.id);
     setSelectedOption(null);
     setChecked(false);
   }
@@ -116,7 +134,7 @@ export default function CaseBasedLearning() {
         </div>
 
         {!checked ? (
-          <button className="academy-primary academy-game-check" type="button" disabled={selectedOption === null} onClick={() => setChecked(true)}>
+          <button className="academy-primary academy-game-check" type="button" disabled={selectedOption === null} onClick={checkAnswer}>
             Sprawdź odpowiedź
           </button>
         ) : (
