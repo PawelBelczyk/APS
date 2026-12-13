@@ -16,3 +16,18 @@ test("Nimenrix prefilled syringe is solvent, not ready-to-inject vaccine", () =>
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("strzykawka zawiera rozpuszczalnik, nie gotową szczepionkę")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("nimenrix-epar-product-information_pl.pdf") && source.sections.some((section) => section.includes("6.6"))));
 });
+
+test("NeisVac-C has a distinct adult MenC pathway and a direct Polish SmPC source", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  assert.equal(algorithm.product, "NeisVac-C");
+  assert.equal(algorithm.productId, "neisvac-c-21699");
+  assert.ok(algorithm.indicationSummary.includes("wyłącznie przeciw serogrupie C"));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jedna dawka 0,5 ml")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("nie określa potrzeby dawek przypominających")));
+  assert.ok(algorithm.sources.some((source) =>
+    source.url === "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21699/characteristic"
+    && source.sections.includes("4.1–4.6")
+  ));
+  assert.ok(algorithm.questions.some((question) => question.text.includes("serogrupie C")));
+});
