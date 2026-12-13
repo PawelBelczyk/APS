@@ -10,9 +10,9 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
       vaccineType: "inactivated",
       productId: "influenza-seasonal-product-family",
     vaccine: "Grypa — dorośli",
-    product: "Influvac / Vaxigrip / Efluelda — zależnie od sezonu i wskazań",
-    version: "0.3.0",
-    checkedAt: "2026-11-29",
+    product: "Influvac / Vaxigrip / Efluelda 2026/2027 — zależnie od wskazań",
+    version: "0.4.0",
+    checkedAt: "2026-12-13",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Coroczne szczepienie przeciw grypie jest zalecane wszystkim osobom od ukończenia 6. miesiąca życia, jeśli nie występują przeciwwskazania. Ten algorytm obejmuje wstępny przesiew dorosłych w aptece. W sezonie 2026/2027 w Polsce stosowane są inaktywowane szczepionki podawane we wstrzyknięciu. U osób ≥60 lat preferuje się preparat wysokodawkowy, jeśli jest dostępny i odpowiedni; brak HD-IIV nie powinien niepotrzebnie opóźniać szczepienia preparatem odpowiednim dla wieku.",
     questions: [
@@ -215,19 +215,9 @@ const influenzaBaseAlgorithm: QualificationAlgorithm = {
         sections: ["kwalifikacja", "apteki", "recepta", "sezon szczepień"],
       },
       {
-        label: "URPL — ChPL Influvac",
-        url: "https://leki.urpl.gov.pl/files/83_Influvac.pdf",
-        sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "6.4", "6.6"],
-      },
-      {
-        label: "ChPL Vaxigrip — dokumentacja produktu",
-        url: "https://www.gdziepolek.pl/produkty/136797/vaxigrip-iniekcja/charakterystyka-produktu",
-        sections: ["4.1", "4.2", "4.3", "4.4", "6.4", "6.6"],
-      },
-      {
-        label: "ChPL Efluelda 2026/2027",
-        url: "https://www.chpl.com.pl/informacja-o-produkcie-Efluelda-2026-2027-49983775.html",
-        sections: ["4.1", "4.2", "4.3", "4.4", "6.4", "6.6"],
+        label: "NIZP PZH — wykaz ChPL szczepionek, w tym aktualne dokumenty sezonowe 2026/2027",
+        url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
+        sections: ["Influvac 2026/2027", "Vaxigrip 2026/2027", "Efluelda 2026/2027"],
       },
     ],
     learningPoints: [
@@ -320,19 +310,6 @@ export const influenzaAlgorithms: QualificationAlgorithm[] = [
       "Podanie domięśniowo lub podskórnie; preferowane miejsce IM u dorosłych to mięsień naramienny.",
       "ChPL 2026/2027 wymienia możliwe pozostałości jaj, neomycyny, formaldehydu i octoxynolu-9 — sprawdź alergie na konkretne składniki.",
       "ChPL Vaxigrip dopuszcza stosowanie w ciąży; standardowa dawka może być podana w każdym trymestrze zgodnie z zaleceniami.",
-    ],
-  }),
-  buildInfluenzaProductAlgorithm({
-    id: "influenza-fluarix-tetra-adults",
-    product: "Fluarix Tetra — produkt sezonowy, aktualna wersja do potwierdzenia",
-    productId: "fluarix-tetra-40227",
-    chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/40227/characteristic",
-    notes: [
-      "Fluarix Tetra jest czterowalentną inaktywowaną szczepionką typu split virion; ChPL URPL obejmuje dorosłych i dzieci od ukończenia 6. miesiąca życia.",
-      "U dorosłych schemat ChPL: jedna dawka 0,5 ml domięśniowo. Nie przenoś pediatrycznego schematu dwóch dawek na dorosłych.",
-      "Rejestracja produktu i istnienie ChPL nie potwierdzają dostępności handlowej ani dostępności w konkretnej aptece. Przed użyciem potwierdź, że opakowanie jest dopuszczone do obrotu i odpowiada bieżącemu sezonowi 2026/2027.",
-      "Nie używaj archiwalnej wersji składu szczepów z sezonu 2025/2026 do opisu ani kwalifikacji preparatu sezonu 2026/2027. Odczytaj skład z opakowania i aktualnej dokumentacji produktu.",
-      "Sprawdź w ChPL pozostałości procesu wytwarzania, w tym białka jaja kurzego, formaldehyd i gentamycynę, oraz indywidualnie oceń zgłoszoną nadwrażliwość.",
     ],
   }),
   buildInfluenzaProductAlgorithm({
