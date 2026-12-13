@@ -43,7 +43,7 @@ Status wszystkich pozycji: **OCZEKUJE NA PRZEGLĄD PRODUKTOWY I NIEZALEŻNĄ REC
 | `pneumococci.ts` | PCV/PPSV — produkty, sekwencje i odstępy | Oczekuje |
 | `polio.ts` | Polio — produkty i schematy | Oczekuje |
 | `rsv.ts` | RSV — produkt, populacja, schemat i sezonowość | Oczekuje |
-| `shingles.ts` | Shingrix — wskazania, dwie postacie/konfiguracje opakowania i przygotowanie | Oczekuje |
+| `shingles.ts` | Shingrix — wskazania, unijna prezentacja fiolkowa i rekonstytucja; wykluczyć przenoszenie instrukcji z dokumentacji USA | Oczekuje |
 | `td.ts` | Błonica/tężec — produkty i schematy | Oczekuje |
 | `tdap-ipv.ts` | Tdap-IPV — produkt, wskazania i schemat | Oczekuje |
 | `tetana.ts` | Tetana — produkt i zastosowanie | Oczekuje |
