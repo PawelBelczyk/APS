@@ -240,6 +240,7 @@ export const varicellaVaccineAlgorithms: QualificationAlgorithm[] = [
     alwaysVerify: [
       "Aktualna polska ChPL Varilrix, produkt 9225, punkty 4.1–4.6 i 6.6.",
       "Varilrix jest żywą, atenuowaną szczepionką Oka; jedna dawka po rekonstytucji to 0,5 ml.",
+      "W polskiej ChPL prezentacja fiolkowa zawiera proszek, a ampułko-strzykawka zawiera wyłącznie rozpuszczalnik. Zawartość PFS należy przenieść do fiolki i zrekonstytuować proszek zgodnie z pkt 6.6; nie podawać zawartości PFS bezpośrednio.",
       "Dorośli: 2 dawki; druga po co najmniej 6 tygodniach, bezwzględne minimum 4 tygodnie.",
       "Nie przenoś schematu Varilrix na Varivax; sprawdź odrębną ChPL wybranego produktu.",
       "ChPL dopuszcza podanie jednej dawki Varilrix po jednej dawce innej szczepionki zawierającej wirus ospy i odwrotnie — potwierdź dokumentację.",
