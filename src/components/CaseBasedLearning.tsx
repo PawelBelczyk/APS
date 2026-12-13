@@ -43,110 +43,36 @@ const excludedMarginalCaseIds = new Set([
 ]);
 const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...productSmPCCasesBatch16, ...productSmPCCasesBatch17, ...generalVaccinationCases, ...generalVaccinationCasesBatch02]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
-import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
-import { learningCaseInterviews } from "../data/learningCaseInterviews";
-import InteractivePatientInterview from "./InteractivePatientInterview";
-import {
-  createEmptyLearningCaseProgress,
-  LEARNING_CASE_PROGRESS_STORAGE_KEY,
-  parseLearningCaseProgress,
-  recordLearningCaseAnswer,
-  summarizeLearningCaseProgress,
-} from "../features/progress/learningCaseProgress";
-
-function readProgress() {
-  if (typeof window === "undefined") return createEmptyLearningCaseProgress();
-  try {
-    return parseLearningCaseProgress(window.localStorage.getItem(LEARNING_CASE_PROGRESS_STORAGE_KEY));
-  } catch {
-    return createEmptyLearningCaseProgress();
-  }
-}
-
-function randomCaseId(excludeId?: string) {
-  const available = allLearningCases.filter((item) => item.id !== excludeId);
-  const pool = available.length ? available : allLearningCases;
-  return pool[Math.floor(Math.random() * pool.length)].id;
-}
 
 export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(() => randomCaseId());
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
-  const [reasoning, setReasoning] = useState("");
   const [checked, setChecked] = useState(false);
-  const [interviewComplete, setInterviewComplete] = useState(false);
-  const [progress, setProgress] = useState(readProgress);
-  const [gamification, setGamification] = useState(readGamification);
-  const academyStats = getAcademyStats(gamification);
   const activeCase = allLearningCases.find((item) => item.id === selectedId) ?? allLearningCases[0];
-  const summary = summarizeLearningCaseProgress(progress);
   const isCorrect = selectedOption === activeCase.correctOption;
-  const interviewRequired = Boolean(learningCaseInterviews[activeCase.id]);
-  const interviewPending = Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete;
-  const canAnswer = !interviewPending;
-
-  useEffect(() => {
-    try {
-      window.localStorage.setItem(LEARNING_CASE_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
-    } catch {
-      // Learning remains available if browser storage is disabled.
-    }
-  }, [progress]);
 
   function chooseAnotherCase() {
     setSelectedId(randomCaseId(activeCase.id));
     setSelectedOption(null);
-    setReasoning("");
     setChecked(false);
-    setInterviewComplete(false);
-  }
-
-  function checkAnswer() {
-    if (selectedOption === null || checked || !canAnswer) return;
-    setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
-    if (isCorrect) {
-      setGamification((current) => {
-        const next = awardAcademyXp(current, 10);
-        saveGamification(next);
-        return next;
-      });
-    }
-    setChecked(true);
   }
 
   return (
-    <section className="academy-case-game" aria-labelledby="academy-case-title">
-      <div className="academy-game-topline">
-        <div>
-          <span className="academy-game-eyebrow">WYZWANIE PRAKTYCZNE</span>
-          <h2 id="academy-case-title">Co zrobisz w aptece?</h2>
+    <section className="academy-question-screen" aria-labelledby="academy-case-title">
+      <header className="academy-question-header">
+        <div className="academy-question-brand">
+          <span className="academy-logo-mark">+</span>
+          <strong>APS Academy</strong>
         </div>
-        <div className="academy-game-stats" aria-live="polite">
-          <span title="Łączna liczba punktów">⭐ {academyStats.totalXp} XP</span>
-          <span title="Dni nauki z rzędu">🔥 {academyStats.streak}</span>
-        </div>
-      </div>
-
-      <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${allLearningCases.length} przypadków`}>
-        <span style={{ width: `${(summary.attemptedCases / allLearningCases.length) * 100}%` }} />
-      </div>
-      <p className="academy-game-count">{summary.attemptedCases} z {allLearningCases.length} przypadków poznanych · poprawna odpowiedź = 10 XP</p>
+        <span className="academy-question-caption">NAUKA SZCZEPIEŃ</span>
+      </header>
 
       <article className="academy-game-card">
         <div className="academy-game-category">{activeCase.competency}</div>
-        <h3>{activeCase.title}</h3>
+        <h1 id="academy-case-title">{activeCase.title}</h1>
         <p className="academy-game-story">{activeCase.brief}</p>
+        <h2 className="academy-question-task">{activeCase.task}</h2>
 
-        {interviewRequired && (
-          <InteractivePatientInterview key={activeCase.id} caseId={activeCase.id}
-            completed={interviewComplete}
-            onComplete={() => setInterviewComplete(true)}
-          />
-        )}
-
-        <h4>{activeCase.task}</h4>
-        <label className="academy-reasoning-label" htmlFor="academy-case-reasoning">Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?</label>
-        <textarea id="academy-case-reasoning" className="academy-reasoning-input" value={reasoning} disabled={checked} maxLength={500} onChange={(event) => setReasoning(event.target.value)} placeholder="Twoje uzasadnienie (opcjonalnie)…" />
         <div className="academy-game-options" role="group" aria-label="Wybierz odpowiedź">
           {activeCase.options.map((option, index) => {
             const stateClass = checked
@@ -161,7 +87,7 @@ export default function CaseBasedLearning() {
                 type="button"
                 className={`academy-game-option${stateClass}`}
                 key={option.label}
-                disabled={checked || !canAnswer}
+                disabled={checked}
                 onClick={() => setSelectedOption(index)}
               >
                 <span className="academy-game-option-letter">{String.fromCharCode(65 + index)}</span>
@@ -174,22 +100,22 @@ export default function CaseBasedLearning() {
         </div>
 
         {!checked ? (
-          <button className="academy-primary academy-game-check" type="button" disabled={selectedOption === null || !canAnswer} onClick={checkAnswer}>
-            Sprawdź
+          <button className="academy-primary academy-game-check" type="button" disabled={selectedOption === null} onClick={() => setChecked(true)}>
+            Sprawdź odpowiedź
           </button>
         ) : (
           <div className={isCorrect ? "academy-game-feedback is-correct" : "academy-game-feedback is-wrong"} role="status" aria-live="polite">
             <div className="academy-game-feedback-title">
-              <strong>{isCorrect ? "Świetnie! +10 XP" : "Dobra lekcja — spróbuj zapamiętać"}</strong>
-              <span>{isCorrect ? "🎉" : "💡"}</span>
+              <strong>{isCorrect ? "Dobrze!" : "Nie tym razem. Zapamiętaj:"}</strong>
+              <span>{isCorrect ? "✓" : "💡"}</span>
             </div>
             <p>{activeCase.options[selectedOption!].feedback}</p>
             <div className="academy-game-explanation">
-              <strong>Zapamiętaj</strong>
+              <strong>Najważniejsze</strong>
               <p>{activeCase.takeaway}</p>
             </div>
             <details className="academy-game-more">
-              <summary>Dlaczego tak?</summary>
+              <summary>Pełne wyjaśnienie i źródła</summary>
               <p>{activeCase.explanation}</p>
               <small>{activeCase.boundary}</small>
               {activeCase.sources?.length ? (
@@ -202,11 +128,12 @@ export default function CaseBasedLearning() {
               ) : null}
             </details>
             <button className="academy-primary academy-game-next" type="button" onClick={chooseAnotherCase}>
-              Losuj następny przypadek →
+              Następne pytanie →
             </button>
           </div>
         )}
       </article>
+      <p className="academy-question-disclaimer">Materiał edukacyjny. Nie zastępuje aktualnej ChPL ani procedur zawodowych.</p>
     </section>
   );
 }
