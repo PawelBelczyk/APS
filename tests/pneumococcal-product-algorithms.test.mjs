@@ -211,3 +211,13 @@ test("An 18-year-old is not incorrectly routed as a child or into 19–49 interv
   assert.equal(under18.outcome, "medical_review");
   assert.ok(under18.matchedRuleIds.includes("pneumo-under-19"));
 });
+
+test("PCV15 history pathway is backed by the current Polish Vaxneuvance SmPC", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "pneumococci-adults");
+  assert.ok(algorithm);
+  assert.ok(algorithm.sources.some((source) =>
+    source.url === "https://www.ema.europa.eu/pl/documents/product-information/vaxneuvance-epar-product-information_pl.pdf"
+    && source.sections.some((section) => section.includes("dorośli"))
+  ));
+  assert.ok(algorithm.questions.some((question) => question.id === "prior-pcv15"));
+});
