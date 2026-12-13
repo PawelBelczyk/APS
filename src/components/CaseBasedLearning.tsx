@@ -29,6 +29,7 @@ function randomCaseId(excludeId?: string) {
 export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(() => randomCaseId());
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
+  const [reasoning, setReasoning] = useState("");
   const [checked, setChecked] = useState(false);
   const [interviewComplete, setInterviewComplete] = useState(false);
   const [progress, setProgress] = useState(readProgress);
@@ -39,7 +40,8 @@ export default function CaseBasedLearning() {
   const summary = summarizeLearningCaseProgress(progress);
   const isCorrect = selectedOption === activeCase.correctOption;
   const interviewRequired = Boolean(learningCaseInterviews[activeCase.id]);
-  const canAnswer = !interviewRequired || interviewComplete;
+  const interviewPending = Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete;
+  const canAnswer = !interviewPending;
 
   useEffect(() => {
     try {
@@ -52,6 +54,7 @@ export default function CaseBasedLearning() {
   function chooseAnotherCase() {
     setSelectedId(randomCaseId(activeCase.id));
     setSelectedOption(null);
+    setReasoning("");
     setChecked(false);
     setInterviewComplete(false);
   }
@@ -94,15 +97,15 @@ export default function CaseBasedLearning() {
         <p className="academy-game-story">{activeCase.brief}</p>
 
         {interviewRequired && (
-          <InteractivePatientInterview
-            key={activeCase.id}
-            caseId={activeCase.id}
+          <InteractivePatientInterview key={activeCase.id} caseId={activeCase.id}
             completed={interviewComplete}
             onComplete={() => setInterviewComplete(true)}
           />
         )}
 
         <h4>{activeCase.task}</h4>
+        <label className="academy-reasoning-label" htmlFor="academy-case-reasoning">Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?</label>
+        <textarea id="academy-case-reasoning" className="academy-reasoning-input" value={reasoning} disabled={checked} maxLength={500} onChange={(event) => setReasoning(event.target.value)} placeholder="Twoje uzasadnienie (opcjonalnie)…" />
         <div className="academy-game-options" role="group" aria-label="Wybierz odpowiedź">
           {activeCase.options.map((option, index) => {
             const stateClass = checked
