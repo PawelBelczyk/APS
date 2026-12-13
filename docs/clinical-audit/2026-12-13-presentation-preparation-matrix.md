@@ -21,6 +21,19 @@ Dokument porządkuje wyłącznie **prezentacje opakowań i przygotowanie produkt
 | **Menveo** | Proszek w fiolce + roztwór w fiolce albo PFS | PFS zawiera składnik roztworowy, nie gotową szczepionkę | Tak, w obu prezentacjach | Wymieszaj składniki zgodnie z pkt 6.6; nie podawaj PFS bezpośrednio. EMA PL ChPL: https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf |
 | **Nimenrix** | Proszek w fiolce + rozpuszczalnik w fiolce albo PFS | PFS zawiera rozpuszczalnik | Tak, w obu prezentacjach | Nie podawaj zawartości PFS bezpośrednio; użyj jej do rekonstytucji fiolki z proszkiem. EMA PL ChPL: https://www.ema.europa.eu/pl/documents/product-information/nimenrix-epar-product-information_pl.pdf |
 
+
+## Dodatkowe porównanie — szczepionki przeciw WZW B
+
+Te produkty są gotowymi zawiesinami do podania. Ich PFS nie jest rozpuszczalnikiem i nie służy do rekonstytucji.
+
+| Produkt | Prezentacja i rola opakowania | Przygotowanie | Ważna uwaga |
+|---|---|---|---|
+| **Euvax B 20 µg** | 1 ml zawiesiny w fiolce jednodawkowej; ChPL nie opisuje PFS | Wstrząsnąć fiolką i obejrzeć zawiesinę; bez rekonstytucji | Nie przenoś prezentacji ani schematu HBVaxPro/Engerix na Euvax B. RPL ChPL: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/3071/characteristic |
+| **Engerix B 20 µg** | 1 ml gotowej zawiesiny w PFS w aktualnej polskiej prezentacji | Bez rekonstytucji; sprawdzić wygląd, zamocować igłę zgodnie z ChPL | Elementy PFS opisane jako guma syntetyczna; nie przenoś ostrzeżenia o lateksie z HBVaxPro. RPL ChPL: https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/19604/characteristic |
+| **Fendrix** | 0,5 ml gotowej zawiesiny w PFS | Bez rekonstytucji; energicznie wstrząsnąć, sprawdzić wygląd i podać zgodnie z ChPL | Elementy PFS opisane jako guma syntetyczna; nie mylić z PFS zawierającymi rozpuszczalnik. EMA PL ChPL: https://www.ema.europa.eu/pl/documents/product-information/fendrix-epar-product-information_pl.pdf |
+| **HBVaxPro 10 µg/ml** | 1 ml gotowej zawiesiny: fiolka albo PFS | Bez rekonstytucji; wstrząsnąć przed użyciem | ChPL zawiera ostrzeżenie o naturalnej gumie lateksowej w elementach opakowania bezpośredniego. Zachowaj pytanie o lateks i sprawdź konkretną prezentację. EMA PL ChPL: https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf |
+| **HBVaxPro 40 µg/ml** | 1 ml gotowej zawiesiny w fiolce jednodawkowej; ChPL nie opisuje PFS | Bez rekonstytucji; wstrząsnąć przed użyciem | Oznakowanie opakowania ostrzega o lateksie w zamknięciu fiolki. Produkt jest przeznaczony dla dorosłych przed dializą i dializowanych. EMA PL ChPL: https://www.ema.europa.eu/pl/documents/product-information/hbvaxpro-epar-product-information_pl.pdf |
+
 ## Reguły implementacyjne APS
 
 1. **Nie wnioskuj z samego skrótu PFS.** Każdy produkt ma jawnie opisaną rolę PFS: gotowa szczepionka, rozpuszczalnik lub składnik adiuwantowy.
