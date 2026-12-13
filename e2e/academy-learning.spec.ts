@@ -25,8 +25,8 @@ test("farmaceuta przechodzi lekcje, sprawdza wiedzę i zapisuje postęp", async 
   await page.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
   await expect(page.getByText("Dobra odpowiedź.")).toBeVisible();
   await expect(page.getByText(/finansowanie usługi farmaceuty od odpłatności/)).toBeVisible();
-  await page.getByRole("button", { name: "Oznacz lekcję jako ukończoną" }).click();
-  await expect(page.getByRole("button", { name: "Lekcja ukończona ✓" })).toBeDisabled();
+  await page.getByRole("button", { name: "Ukończ moduł" }).click();
+  await expect(page.getByRole("button", { name: "Moduł ukończony ✓" })).toBeDisabled();
 
   await page.getByRole("button", { name: "Wróć do modułów" }).click();
   await expect(page.getByRole("button", { name: /1\/3 ukończone/ })).toBeVisible();
