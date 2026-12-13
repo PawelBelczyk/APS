@@ -38,7 +38,7 @@ Legenda:
 | 4 | `engerix-renal.ts` | Engerix B 20 µg — wariant dla PChN/dializoterapii | **A-/B.** Bezpośrednia ChPL Engerix B oraz źródła specjalistyczne. To nakładka dawkowania, nie samodzielny algorytm kwalifikacji — wymaga jawnego połączenia z bazową ścieżką Engerix B i niezależnej weryfikacji dokładnego schematu oraz kontroli odpowiedzi serologicznej. |
 | 5 | `fendrix.ts` | Fendrix | **A.** Polska i angielska ChPL EMA. Zweryfikować populację docelową, schemat 4 dawek, wskazanie w niewydolności nerek i ograniczenia dowodów poza grupą docelową. |
 | 6 | `hepatitis-b-variants.ts` | Euvax B 20 µg, HBVaxPro 10 µg/ml, HBVaxPro 40 µg/ml | **A.** Każdy produkt ma osobne źródło ChPL: Euvax B w RPL, HBVaxPro 10 i 40 µg/ml w polskiej dokumentacji EMA. Zweryfikować aktualność wersji, schematy, dawki, wiek i grupy szczególne; nie przenosić dawkowania między produktami. |
-| 7 | `hpv.ts` | Gardasil 9, Cervarix | **A-/B.** Gardasil 9 ma polską ChPL EMA; Cervarix był wskazany przez angielską ChPL, a PR #99 dodaje aktualną polską wersję EMA z 09.07.2026. Osobno mapować wskazanie, schemat i program finansowania Cervarix 19–26 lat; finansowanie nie może być utożsamiane z rejestracją Gardasil 9. |
+| 7 | `hpv.ts` | Gardasil 9, Cervarix | **A-/B.** Gardasil 9 ma polską ChPL EMA; Cervarix był wskazany przez angielską ChPL, a PR #99 dodaje aktualną polską wersję EMA z 09.07.2026. Osobno mapować wskazanie, schemat i program finansowania Cervarix 19–26 lat; PR #101 zmienia wynik zainteresowania finansowaniem na `verify_eligibility`, aby nie sugerować automatycznego przyznania świadczenia. Finansowanie nie może być utożsamiane z rejestracją Gardasil 9. |
 | 8 | `influenza.ts` | Influvac, Vaxigrip, Efluelda 2026/2027; Fluarix Tetra historycznie | **A-/B.** Aktywne trzy produkty mają bezpośrednie sezonowe PDF ChPL PZH. Usunąć stare/pośrednie źródła z części wspólnej. Fluarix Tetra nie figuruje w wykazie PZH na 2026/2027 — oznaczyć wyłącznie jako historyczny materiał, usunąć z aktywnego katalogu aptecznego i dodać jawny test regresyjny. |
 | 9 | `kzm.ts` | FSME-IMMUN, Encepur | **A-/B.** Są bezpośrednie wpisy RPL dla obu produktów i źródła PZH. Audytować oddzielnie wiek, dawki, schematy przyspieszone, przypominające i zasady kontynuacji po zmianie produktu. |
 | 10 | `live-vaccines.ts` | Priorix + wspólna warstwa szczepionek żywych | **A-/B.** Priorix ma ChPL GSK i RPL. Wspólne reguły dotyczące ciąży, immunosupresji, preparatów krwi i odstępów muszą być sprawdzone osobno dla każdego produktu żywego; nie zakładać, że wspólna reguła jest identyczna dla wszystkich szczepionek. |
@@ -63,7 +63,7 @@ Legenda:
 ### P0 — mapowanie reguł i źródeł
 
 1. Pneumokoki: po PR #98 potwierdzić cztery bezpośrednie polskie ChPL; po PR #100 niezależnie zweryfikować granicę wieku 18/19 lat oraz wszystkie kombinacje historii szczepień i odstępy.
-2. HPV: po PR #99 potwierdzić polską ChPL Cervarix i aktualne rozdzielenie wskazania rejestracyjnego od programu finansowania.
+2. HPV: po PR #99 potwierdzić polską ChPL Cervarix, a po PR #101 sprawdzić, że program finansowania pozostaje osobną weryfikacją i nie daje automatycznej akceptacji.
 3. COVID-19: potwierdzić, że używana wersja EMA product information obejmuje XFG i aktualne prezentacje; nie zastępować jej starszym dokumentem wariantowym.
 4. Pertussis: ogólny moduł krztuścowy wymaga jasnego określenia produktów, do których odnoszą się reguły, i ich ChPL.
 5. Grypa: po PR #95 utrzymać trzy aktywne produkty sezonu 2026/2027; Fluarix Tetra pozostaje wyłącznie materiałem historycznym.
