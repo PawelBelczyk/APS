@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
 
-test("Menveo distinguishes reconstituted and ready-to-use presentations", () => {
+test("Both Menveo presentations require reconstitution and PFS is solvent", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
   assert.ok(algorithm);
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("proszek w fiolce z roztworem w ampułko-strzykawce")));
