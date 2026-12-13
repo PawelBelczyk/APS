@@ -27,13 +27,13 @@ export default function TrainingHome() {
   const lesson = track.lessons[lessonIndex];
   const isLastLesson = lessonIndex === track.lessons.length - 1;
   const isCorrect = answer === track.knowledgeCheck.correctOption;
-  const lessonKey = `${track.id}:${lessonIndex}`;
-  const lessonCompleted = completedLessons.includes(lessonKey);
+  const trackLessonKeys = track.lessons.map((_, index) => `${track.id}:${index}`);
+  const lessonCompleted = trackLessonKeys.every((key) => completedLessons.includes(key));
   const totalLessons = learningTracks.reduce((sum, item) => sum + item.lessons.length, 0);
 
   function completeLesson() {
     if (!checked || !isCorrect || lessonCompleted) return;
-    const next = [...completedLessons, lessonKey];
+    const next = [...new Set([...completedLessons, ...trackLessonKeys])];
     setCompletedLessons(next);
     try {
       window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
@@ -163,7 +163,7 @@ export default function TrainingHome() {
                   <p><b>Granica zastosowania:</b> {track.evidenceBoundary}</p>
                   {isCorrect && (
                     <button className="academy-primary" type="button" onClick={completeLesson} disabled={lessonCompleted}>
-                      {lessonCompleted ? "Lekcja ukończona ✓" : "Oznacz lekcję jako ukończoną"}
+                      {lessonCompleted ? "Moduł ukończony ✓" : "Ukończ moduł"}
                     </button>
                   )}
                   <div className="academy-quiz-actions">
