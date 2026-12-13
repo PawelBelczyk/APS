@@ -143,7 +143,7 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       { label: "EMA — Gardasil 9, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/gardasil-9-epar-product-information_pl.pdf", sections: ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6"] },
       { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
       { label: "GIS — finansowanie HPV dla młodych dorosłych", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin", "realizacja wyłącznie w POZ — nie w aptekach"] },
-      { label: "GIS — katalog szczepień wykonywanych w aptekach 2026", url: "https://www.gov.pl/web/gis/katalog-szczepien-dostepnych-w-aptekach-poszerzony", sections: ["HPV w wykazie szczepień aptecznych; odrębnie od bezpłatnego programu POZ 19–26 lat"] },
+      { label: "NFZ — wykaz szczepień realizowanych w aptekach 2026", url: "https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html", sections: ["HPV w wykazie szczepień aptecznych; odrębnie od bezpłatnego programu POZ 19–26 lat"] },
     ],
     learningPoints: hpvLearningPoints,
   },
