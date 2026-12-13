@@ -43,7 +43,7 @@ function toLearningCase(algorithm: QualificationAlgorithm, rule: QualificationAl
 
   const scenario = conditions.map(({ question, answer }) =>
     `• ${question.text} — ${answer === "yes" ? "TAK" : answer === "no" ? "NIE" : "NIE WIEM"}`,
-  ).join("\\n");
+  ).join("\n");
 
   const { options, correctOption } = createOptions(rule.outcome, rule.id);
   return {
@@ -51,11 +51,11 @@ function toLearningCase(algorithm: QualificationAlgorithm, rule: QualificationAl
     title: algorithm.product || algorithm.vaccine,
     competency: algorithm.pathway === "post_exposure" ? "Profilaktyka poekspozycyjna" : "Rozumowanie kliniczne",
     estimatedMinutes: 2,
-    brief: `Wylosowany przypadek szkoleniowy. Preparat: ${algorithm.product || algorithm.vaccine}.\\n\\nUstalono:\\n${scenario}`,
+    brief: `Wylosowany przypadek szkoleniowy. Preparat: ${algorithm.product || algorithm.vaccine}.\n\nUstalono:\n${scenario}`,
     task: "Jaki wniosek wynika z tej reguły algorytmu?",
     options,
     correctOption,
-    explanation: `${rule.explanation}\\n\\nŹródło wskazane w algorytmie: ${rule.source}`,
+    explanation: `${rule.explanation}\n\nŹródło wskazane w algorytmie: ${rule.source}`,
     takeaway: outcomeLabels[rule.outcome],
     boundary: "To pojedyncze ćwiczenie dotyczące jednej reguły. Nie zastępuje pełnego wywiadu, oceny wszystkich reguł ani profesjonalnej kwalifikacji. Algorytm jest materiałem edukacyjnym.",
   };
