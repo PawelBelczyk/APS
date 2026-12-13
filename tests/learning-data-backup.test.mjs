@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import {
   createLearningProgressBackup,
   LEARNING_BACKUP_FORMAT,
+  parseLearningProgressBackup,
 } from "../src/features/progress/learningDataBackup.ts";
 import { LEARNING_PROGRESS_STORAGE_KEY } from "../src/features/progress/learningProgress.ts";
 import { LEARNING_TRACK_PROGRESS_STORAGE_KEY } from "../src/features/progress/learningTrackProgress.ts";
@@ -74,4 +75,26 @@ test("backup remains valid when browser storage is unavailable or corrupted", ()
   assert.deepEqual(corrupted.progress.scenarios.scenarios, {});
   assert.deepEqual(corrupted.progress.tracks.tracks, {});
   assert.deepEqual(corrupted.progress.cases.cases, {});
+});
+
+test("backup import accepts a valid export and rejects unknown or unsafe formats", () => {
+  const serialized = createLearningProgressBackup(
+    { getItem: () => null },
+    "2026-12-13T09:00:00.000Z",
+  );
+  const parsed = parseLearningProgressBackup(serialized);
+
+  assert.equal(parsed?.format, LEARNING_BACKUP_FORMAT);
+  assert.deepEqual(parsed?.progress.scenarios.scenarios, {});
+  assert.deepEqual(parsed?.progress.tracks.tracks, {});
+  assert.deepEqual(parsed?.progress.cases.cases, {});
+  assert.equal(parseLearningProgressBackup("{broken"), null);
+
+  const unsafe = JSON.parse(serialized);
+  unsafe.includesPatientData = true;
+  assert.equal(parseLearningProgressBackup(JSON.stringify(unsafe)), null);
+
+  const unsupported = JSON.parse(serialized);
+  unsupported.version = 2;
+  assert.equal(parseLearningProgressBackup(JSON.stringify(unsupported)), null);
 });

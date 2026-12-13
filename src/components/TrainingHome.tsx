@@ -1,9 +1,17 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CaseBasedLearning from "./CaseBasedLearning";
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
-import { createLearningProgressBackup } from "../features/progress/learningDataBackup";
-import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
+import {
+  createLearningProgressBackup,
+  parseLearningProgressBackup,
+} from "../features/progress/learningDataBackup";
+import { LEARNING_CASE_PROGRESS_STORAGE_KEY } from "../features/progress/learningCaseProgress";
+import {
+  getScenariosForReview,
+  LEARNING_PROGRESS_STORAGE_KEY,
+  summarizeLearningProgress,
+} from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
 import {
   createEmptyLearningTrackProgress,
@@ -37,6 +45,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const [backupStatus, setBackupStatus] = useState("");
+  const backupFileInputRef = useRef<HTMLInputElement>(null);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
   const trackProgressSummary = summarizeLearningTrackProgress(trackProgress);
@@ -258,29 +267,81 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           <strong>Zachowaj swoje postępy</strong>
           <p>Pobierz kopię quizów, ukończonych lekcji i ćwiczeń. Plik nie zawiera danych pacjentów.</p>
         </div>
-        <button
-          className="academy-review-toggle"
-          type="button"
-          onClick={() => {
+        <div className="training-progress-export-actions">
+          <button
+            className="academy-review-toggle"
+            type="button"
+            onClick={() => {
+              try {
+                const backup = createLearningProgressBackup(window.localStorage);
+                const blob = new Blob([backup], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement("a");
+                link.href = url;
+                link.download = `akademia-aps-postepy-${new Date().toISOString().slice(0, 10)}.json`;
+                document.body.append(link);
+                link.click();
+                link.remove();
+                URL.revokeObjectURL(url);
+                setBackupStatus("Kopia postępów została przygotowana do pobrania.");
+              } catch {
+                setBackupStatus("Nie udało się przygotować kopii w tej przeglądarce.");
+              }
+            }}
+          >
+            Pobierz kopię postępów
+          </button>
+          <button
+            className="academy-review-toggle"
+            type="button"
+            onClick={() => backupFileInputRef.current?.click()}
+          >
+            Przywróć kopię
+          </button>
+        </div>
+        <input
+          ref={backupFileInputRef}
+          className="visually-hidden"
+          type="file"
+          accept="application/json,.json"
+          aria-label="Wybierz kopię postępów"
+          onChange={async (event) => {
+            const input = event.currentTarget;
+            const file = input.files?.[0];
+            if (!file) return;
+
             try {
-              const backup = createLearningProgressBackup(window.localStorage);
-              const blob = new Blob([backup], { type: "application/json" });
-              const url = URL.createObjectURL(blob);
-              const link = document.createElement("a");
-              link.href = url;
-              link.download = `akademia-aps-postepy-${new Date().toISOString().slice(0, 10)}.json`;
-              document.body.append(link);
-              link.click();
-              link.remove();
-              URL.revokeObjectURL(url);
-              setBackupStatus("Kopia postępów została przygotowana do pobrania.");
+              const backup = parseLearningProgressBackup(await file.text());
+              if (!backup) {
+                setBackupStatus("Plik nie jest prawidłową kopią postępów Akademii APS.");
+                return;
+              }
+
+              if (!window.confirm("Przywrócenie zastąpi postępy zapisane obecnie w tej przeglądarce. Kontynuować?")) {
+                setBackupStatus("Przywracanie anulowano. Obecne postępy nie zostały zmienione.");
+                return;
+              }
+
+              window.localStorage.setItem(
+                LEARNING_PROGRESS_STORAGE_KEY,
+                JSON.stringify(backup.progress.scenarios),
+              );
+              window.localStorage.setItem(
+                LEARNING_TRACK_PROGRESS_STORAGE_KEY,
+                JSON.stringify(backup.progress.tracks),
+              );
+              window.localStorage.setItem(
+                LEARNING_CASE_PROGRESS_STORAGE_KEY,
+                JSON.stringify(backup.progress.cases),
+              );
+              window.location.reload();
             } catch {
-              setBackupStatus("Nie udało się przygotować kopii w tej przeglądarce.");
+              setBackupStatus("Nie udało się przywrócić kopii. Sprawdź dostępność pamięci przeglądarki.");
+            } finally {
+              input.value = "";
             }
           }}
-        >
-          Pobierz kopię postępów
-        </button>
+        />
         {backupStatus && <p role="status">{backupStatus}</p>}
       </section>
 

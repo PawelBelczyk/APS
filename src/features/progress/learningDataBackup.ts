@@ -60,3 +60,53 @@ export function createLearningProgressBackup(
 
   return JSON.stringify(backup, null, 2);
 }
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+/** Validates and normalizes a backup before it can replace browser learning progress. */
+export function parseLearningProgressBackup(
+  serialized: string,
+): LearningProgressBackup | null {
+  try {
+    const parsed: unknown = JSON.parse(serialized);
+    if (
+      !isRecord(parsed) ||
+      parsed.format !== LEARNING_BACKUP_FORMAT ||
+      parsed.version !== 1 ||
+      typeof parsed.exportedAt !== "string" ||
+      !Number.isFinite(Date.parse(parsed.exportedAt)) ||
+      parsed.includesPatientData !== false ||
+      !isRecord(parsed.progress)
+    ) {
+      return null;
+    }
+
+    const { scenarios, tracks, cases } = parsed.progress;
+    if (
+      !isRecord(scenarios) ||
+      scenarios.version !== 1 ||
+      !isRecord(tracks) ||
+      (tracks.version !== 1 && tracks.version !== 2) ||
+      !isRecord(cases) ||
+      cases.version !== 1
+    ) {
+      return null;
+    }
+
+    return {
+      format: LEARNING_BACKUP_FORMAT,
+      version: 1,
+      exportedAt: parsed.exportedAt,
+      includesPatientData: false,
+      progress: {
+        scenarios: parseLearningProgress(JSON.stringify(scenarios)),
+        tracks: parseLearningTrackProgress(JSON.stringify(tracks)),
+        cases: parseLearningCaseProgress(JSON.stringify(cases)),
+      },
+    };
+  } catch {
+    return null;
+  }
+}
