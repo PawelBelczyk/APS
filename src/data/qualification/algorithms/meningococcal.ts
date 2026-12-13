@@ -11,6 +11,7 @@ type MeningococcalProduct = {
   indicationQuestion?: string;
   indicationPurpose?: string;
   additionalSources?: QualificationAlgorithm["sources"];
+  forceVerifyOnly?: boolean;
   chplUrl: string;
   schedule: string;
   booster: string;
@@ -185,8 +186,10 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
         ],
-        outcome: "proceed_to_full_assessment",
-        explanation: `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.schedule} Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, ChPL i aktualne zalecenia. To nie jest automatyczna zgoda na podanie.`,
+        outcome: config.forceVerifyOnly ? "verify_eligibility" : "proceed_to_full_assessment",
+        explanation: config.forceVerifyOnly
+          ? `${config.product} pozostaje poza katalogiem NFZ 2026 dla szczepień w aptece. Nie przechodź do ścieżki standardowego świadczenia; potwierdź odrębną podstawę realizacji, dostępność produktu i aktualne zalecenia przed dalszym postępowaniem.`
+          : `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.schedule} Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, ChPL i aktualne zalecenia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
     ],
@@ -259,6 +262,7 @@ export const meningococcalCVaccineAlgorithms: QualificationAlgorithm[] = [
     serogroup: "C",
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21699/characteristic",
     sourceLabel: "URPL — ChPL NeisVac-C, produkt 21699",
+    forceVerifyOnly: true,
     indicationSummary: "Produktowa ścieżka edukacyjna dla dorosłych dotycząca szczepienia wyłącznie przeciw serogrupie C. Jest to ścieżka edukacyjna poza katalogiem NFZ 2026. NeisVac-C nie znajduje się w wykazie szczepień realizowanych w aptekach i finansowanych w całości lub części przez NFZ na 2026 r., który obejmuje meningokoki typu B i ACWY. Nie traktuj tej ścieżki jako świadczenia refundowanego ani produktu w podstawowym katalogu APS. Nie jest to szczepionka MenACWY ani MenB; nie wybieraj jej jako zamiennika produktu wymaganego do ochrony przed innymi serogrupami lub przed podróżą. Wskazanie musi być potwierdzone dla serogrupy C.",
     indicationQuestion: "Czy istnieje konkretne wskazanie do szczepienia przeciw serogrupie C (np. indywidualne zalecenie specjalisty lub sytuacja epidemiologiczna)?",
     indicationPurpose: "Potwierdź, że wskazanie dotyczy serogrupy C i że istnieje odrębna podstawa do realizacji szczepienia poza katalogiem NFZ 2026. NeisVac-C nie zapewnia ochrony przed A, W, Y ani B; nie wybieraj go wyłącznie z powodu podróży, jeśli zalecana jest szczepionka MenACWY.",
