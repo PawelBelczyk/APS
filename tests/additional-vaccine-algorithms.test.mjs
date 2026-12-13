@@ -486,3 +486,14 @@ test("Engerix B adult screening escalates special populations and contraindicati
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
 });
+
+
+test("Shingrix preparation checklist distinguishes vial presentation from prefilled syringe", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
+  assert.ok(algorithm);
+  const preparation = algorithm.alwaysVerify.find((item) => item.includes("dokładną postać i opakowanie Shingrix"));
+  assert.ok(preparation);
+  assert.match(preparation, /fiolkowa.*rekonstytucji/s);
+  assert.match(preparation, /ampułko-strzykawce \(PFS\) nie wymaga rekonstytucji/);
+  assert.match(preparation, /Nigdy nie przenoś instrukcji rekonstytucji między postaciami/);
+});
