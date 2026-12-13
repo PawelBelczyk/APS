@@ -44,7 +44,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const [backupStatus, setBackupStatus] = useState("");
-  const [showCurriculum, setShowCurriculum] = useState(false);
   const [activeArea, setActiveArea] = useState<"learning" | "simulation" | "progress">("simulation");
   const backupFileInputRef = useRef<HTMLInputElement>(null);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
@@ -97,13 +96,12 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         <p>Wybierz symulację albo najpierw przejrzyj krótkie lekcje. Całość odbywa się na fikcyjnych przypadkach.</p>
         <div className="training-quick-actions">
           <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij symulację <span>→</span></button>
-          <button className="training-secondary-action" type="button" aria-expanded={showCurriculum} onClick={() => setShowCurriculum((open) => !open)}>{showCurriculum ? "Ukryj lekcje" : "Przejdź do lekcji"}</button>
         </div>
       </section>
       </>}
 
       {activeArea === "learning" && <>
-      <details className="training-section-disclosure" open={showCurriculum} onToggle={(event) => setShowCurriculum(event.currentTarget.open)}>
+      <details className="training-section-disclosure">
         <summary><span>Lekcje i podstawy</span><small>{totalLessonCount} krótkich lekcji</small></summary>
       <section className="training-curriculum" aria-labelledby="training-curriculum-title">
         <div className="training-method-heading">
