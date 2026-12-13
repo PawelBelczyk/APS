@@ -60,7 +60,7 @@ async function completeAlgorithmInterview(page, beforeDecision) {
   await expect(continueToDecision).toBeVisible();
   if (beforeDecision) await beforeDecision();
   await continueToDecision.click();
-  await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Co robisz dalej?" })).toBeVisible();
 }
 
 async function runScenario(page, scenario) {
@@ -102,37 +102,37 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       name: "zbyt krótki odstęp po PCV13 — odroczenie",
       patientId: "patient-053",
       assessment: "Odroczyć i ponownie ocenić",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "stan po przeszczepieniu komórek krwiotwórczych — konsultacja",
       patientId: "patient-055",
       assessment: "Wymagana konsultacja medyczna",
-      decision: /Kieruję na konsultację/,
+      decision: /Skonsultuj przypadek/,
     },
     {
       name: "brak wystarczających danych — dodatkowa weryfikacja",
       patientId: "patient-001",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "HPV — niepełna dokumentacja cyklu wymaga weryfikacji",
       patientId: "patient-020",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "KZM — brak danych o wcześniejszych dawkach",
       patientId: "patient-017",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Priorix — planowanie ciąży po szczepieniu żywym",
       patientId: "patient-022",
       assessment: "Odroczyć i ponownie ocenić",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "RSV — Abrysvo, pacjentka w grupie wskazań",
@@ -144,37 +144,37 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       name: "RSV — Arexvy, pacjent w grupie wskazań",
       patientId: "patient-025",
       assessment: "Można przejść do pełnej oceny",
-      decision: /Kontynuuję kwalifikację do szczepienia/,
+      decision: /Kontynuuj pełną kwalifikację/,
     },
     {
       name: "półpasiec — Shingrix, pacjent spełnia przesiewowe kryteria",
       patientId: "patient-021",
       assessment: "Można przejść do pełnej oceny",
-      decision: /Kontynuuję kwalifikację do szczepienia/,
+      decision: /Kontynuuj pełną kwalifikację/,
     },
     {
       name: "Varivax — niepewna historia ospy i szczepień",
       patientId: "patient-026",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Stamaril — zgłaszana alergia na jajo bez dokumentacji wymaga weryfikacji",
       patientId: "patient-031",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Avaxim — nieustalona historia dawek WZW A",
       patientId: "patient-024",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "HBVaxPro — brak dokumentacji dawek i serologii WZW B",
       patientId: "patient-060",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
   ];
 
@@ -212,7 +212,7 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
 
 test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez udawania dokumentacji", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#training-patient").selectOption("patient-022");
+  await chooseScenario(page, "patient-022");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
 
   await page.locator(".interview-tools-disclosure > summary").click();
@@ -337,7 +337,7 @@ test("ostrzeżenie o fikcyjnych danych i edukacyjnym przeznaczeniu jest stale wi
   await expect(notice).toContainText("Nie wpisuj danych rzeczywistych pacjentów.");
   await expect(notice).toContainText("nie służą do kwalifikacji ani podejmowania decyzji klinicznych");
 
-  await page.locator("#training-patient").selectOption("patient-001");
+  await chooseScenario(page, "patient-001");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
   await expect(notice).toBeVisible();
 });
