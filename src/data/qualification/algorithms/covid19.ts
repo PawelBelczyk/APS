@@ -174,7 +174,7 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
     sources: [
       {
         label: "Ministerstwo Zdrowia — Komunikat nr 39, szczepienia COVID-19 2026/2027",
-        url: "https://www.gov.pl/web/zdrowie/komunikat-nr-39-ministra-zdrowia-w-sprawie-realizacji-szczepien-przeciw-covid-19-w-sezonie-20262028",
+        url: "https://www.gov.pl/web/zdrowie/komunikat-nr-39-ministra-zdrowia-w-sprawie-realizacji-szczepien-przeciw-covid-19-w-sezonie-20262027",
         sections: ["schemat dawkowania", "grupy ryzyka", "koadministracja", "organizacja szczepień", "e-Karta Szczepień"],
       },
       {
@@ -193,8 +193,8 @@ export const covid19Algorithms: QualificationAlgorithm[] = [
         sections: ["ChPL", "przeciwwskazania", "ostrzeżenia", "działania niepożądane"],
       },
       {
-        label: "EMA — Spikevax XFG, informacje o bezpieczeństwie i ChPL",
-        url: "https://www.ema.europa.eu/en/documents/product-information/spikevax-epar-product-information_en.pdf",
+        label: "EMA — Spikevax XFG, polska informacja o produkcie i ChPL",
+        url: "https://www.ema.europa.eu/pl/documents/product-information/spikevax-epar-product-information_pl.pdf",
         sections: ["4.2", "4.3", "4.4", "4.5", "4.8", "6.4", "6.6"],
       },
     ],
