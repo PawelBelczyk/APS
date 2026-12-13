@@ -211,3 +211,24 @@
 .academy-reasoning-input { display:block; width:100%; min-height:68px; margin-bottom:13px; padding:10px 12px; border:1px solid #e8e1da; border-radius:9px; background:#fffdfa; color:#333; font:inherit; font-size:13px; line-height:1.5; resize:vertical; }
 .academy-reasoning-input:focus { outline:2px solid #e87932; outline-offset:2px; }
 .academy-reasoning-input:disabled { color:#666; background:#f7f5f2; }
+
+
+/* Keep the active learning screen focused on the current task */
+.academy.is-playing > .academy-header,
+.academy.is-playing > .academy-footer { display:none; }
+.academy.is-playing { padding-top:10px; }
+.academy-cases-view .academy-game-topline > div:first-child .academy-game-eyebrow { display:none; }
+.academy-cases-view .academy-game-topline h2 { font-size:20px; }
+.academy-cases-view .academy-game-stats,
+.academy-cases-view .academy-game-count,
+.academy-cases-view .academy-reasoning-label,
+.academy-cases-view .academy-reasoning-input { display:none; }
+.academy-cases-view .academy-game-topline { margin-bottom:10px; }
+.academy-cases-view .academy-game-card { padding:16px; }
+.academy-cases-view .academy-game-category { margin-bottom:6px; }
+.academy-cases-view .academy-game-story { margin-bottom:12px; }
+.academy-cases-view .academy-game-card h4 { margin-bottom:9px; }
+@media (max-width:520px) {
+  .academy.is-playing { width:min(100% - 20px,760px); }
+  .academy-cases-view .academy-game-card { padding:13px; }
+}
