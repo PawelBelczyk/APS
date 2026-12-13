@@ -94,3 +94,12 @@ test("Menveo cannot proceed without documented current Polish market availabilit
   assert.ok(proceed);
   assert.ok(proceed.when.some((condition) => condition.questionId === availability.id && condition.answer === "yes"));
 });
+
+test("NeisVac-C forced verification retains its NFZ scope explanation", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
+  assert.ok(algorithm);
+  const proceed = algorithm.rules.find((rule) => rule.id === "meningococcal-c-neisvac-c-adults-proceed");
+  assert.ok(proceed);
+  assert.equal(proceed.outcome, "verify_eligibility");
+  assert.ok(proceed.explanation.includes("poza katalogiem NFZ 2026"));
+});
