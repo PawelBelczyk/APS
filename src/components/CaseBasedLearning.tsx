@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { learningCases } from "../data/learningCases";\nimport { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
+import { learningCases } from "../data/learningCases";
+import { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 import { productSmPCCases } from "../data/productSmPCCases";
 import { productSmPCCasesBatch02 } from "../data/productSmPCCasesBatch02";
@@ -180,7 +181,15 @@ export default function CaseBasedLearning() {
             <details className="academy-game-more">
               <summary>Dlaczego tak?</summary>
               <p>{activeCase.explanation}</p>
-              <small>{activeCase.boundary}</small>\n              {activeCase.sources?.length ? (\n                <div className="academy-case-sources" aria-label="Źródła">\n                  <strong>Źródła</strong>\n                  {activeCase.sources.map((source) => (\n                    <a key={source.label} href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a>\n                  ))}\n                </div>\n              ) : null}
+              <small>{activeCase.boundary}</small>
+              {activeCase.sources?.length ? (
+                <div className="academy-case-sources" aria-label="Źródła">
+                  <strong>Źródła</strong>
+                  {activeCase.sources.map((source) => (
+                    <a key={source.label} href={source.url} target="_blank" rel="noopener noreferrer">{source.label} ↗</a>
+                  ))}
+                </div>
+              ) : null}
             </details>
             <button className="academy-primary academy-game-next" type="button" onClick={chooseAnotherCase}>
               Losuj następny przypadek →
