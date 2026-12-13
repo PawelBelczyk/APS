@@ -13,11 +13,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "Kilka minut po szczepieniu pacjent zaczyna zgłaszać narastający ucisk w gardle. Pojawia się chrypka, świszczący oddech i obrzęk warg. Na skórze widoczna jest pokrzywka.",
     task: "Które rozpoznanie i sposób reakcji są najbardziej właściwe?",
     options: [
-      { label: "Podejrzenie anafilaksji — natychmiast uruchomić procedurę ratunkową.", feedback: "Tak. Szybko narastające objawy obejmujące skórę i układ oddechowy po ekspozycji mogą oznaczać anafilaksję. Nie czekaj na dalsze pogorszenie." },
       { label: "Typowy odczyn miejscowy — wystarczy chłodny okład.", feedback: "Nie. Objawy oddechowe i obrzęk poza miejscem wkłucia nie są zwykłym odczynem miejscowym." },
+      { label: "Podejrzenie anafilaksji — natychmiast uruchomić procedurę ratunkową.", feedback: "Tak. Szybko narastające objawy obejmujące skórę i układ oddechowy po ekspozycji mogą oznaczać anafilaksję. Nie czekaj na dalsze pogorszenie." },
       { label: "Reakcja lękowa — pozostawić pacjenta samego na kilka minut.", feedback: "Nie. Nie wolno przypisywać takich objawów stresowi bez pilnej oceny. Chrypka, ucisk w gardle i świsty są objawami alarmowymi." }
     ],
-    correctOption: 0,
+    correctOption: 1,
     explanation: "Materiał NIA wymienia m.in. pokrzywkę, obrzęk twarzy lub języka, świsty, duszność, chrypkę, spadek ciśnienia i omdlenie jako objawy możliwej anafilaksji. W opisanej sytuacji należy natychmiast wezwać pomoc i wdrożyć procedurę ratunkową punktu szczepień.",
     takeaway: "Narastające objawy oddechowe lub krążeniowe po szczepieniu traktuj jako stan nagły.",
     boundary: "Pytanie uczy rozpoznawania sytuacji alarmowej. Nie zastępuje szkolenia z anafilaksji ani lokalnej procedury ratunkowej.",
@@ -33,11 +33,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "U pacjenta po szczepieniu występują szybko narastająca duszność, uogólniona pokrzywka i osłabienie. Ktoś proponuje najpierw podać lek przeciwhistaminowy i poczekać na efekt.",
     task: "Które postępowanie jest właściwe w podejrzeniu anafilaksji?",
     options: [
-      { label: "Nie opóźniać leczenia ratunkowego — wezwać pomoc i podać adrenalinę zgodnie z procedurą.", feedback: "Prawidłowo. Adrenalina jest kluczowym lekiem w postępowaniu w anafilaksji; leki przeciwhistaminowe nie mogą opóźniać jej podania." },
       { label: "Podać wyłącznie lek przeciwhistaminowy i ocenić pacjenta po 30 minutach.", feedback: "Nie. Takie postępowanie opóźnia leczenie stanu bezpośredniego zagrożenia życia." },
       { label: "Podać lek przeciwgorączkowy, ponieważ objawy wystąpiły po szczepieniu.", feedback: "Nie. Lek przeciwgorączkowy nie leczy anafilaksji i nie odpowiada na objawy zagrażające drożności dróg oddechowych lub krążeniu." }
+      { label: "Nie opóźniać leczenia ratunkowego — wezwać pomoc i podać adrenalinę zgodnie z procedurą.", feedback: "Prawidłowo. Adrenalina jest kluczowym lekiem w postępowaniu w anafilaksji; leki przeciwhistaminowe nie mogą opóźniać jej podania." },
     ],
-    correctOption: 0,
+    correctOption: 2,
     explanation: "W materiale NIA dotyczącym pierwszej pomocy w aptece postępowanie w anafilaksji obejmuje wezwanie pomocy, adrenalinę, zapewnienie drożności dróg oddechowych i monitorowanie pacjenta. Nie należy zastępować adrenaliny lekiem przeciwhistaminowym ani czekać na samoistne ustąpienie objawów.",
     takeaway: "Przy podejrzeniu anafilaksji nie odkładaj adrenaliny na rzecz leków objawowych.",
     boundary: "Sposób przygotowania i podania adrenaliny musi odpowiadać aktualnej procedurze, dostępnej postaci produktu i kompetencjom personelu.",
@@ -73,11 +73,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "W zestawie ratunkowym znajdują się różne postaci adrenaliny. W sytuacji nagłej pracownik sięga po ampułko-strzykawkę opisaną jako 1 mg/10 ml i chce użyć jej domięśniowo.",
     task: "Co należy wiedzieć przed użyciem preparatu?",
     options: [
-      { label: "Nie utożsamiać różnych stężeń i postaci; roztwór 1 mg/10 ml jest przeznaczony do podania dożylnego, nie domięśniowego w ostrej anafilaksji.", feedback: "Prawidłowo. Materiał NIA wyraźnie odróżnia tę postać od preparatów stosowanych domięśniowo." },
       { label: "Każda postać adrenaliny ma takie samo stężenie, więc droga podania nie ma znaczenia.", feedback: "Nie. Pomylenie stężeń i dróg podania może doprowadzić do poważnego błędu." },
+      { label: "Nie utożsamiać różnych stężeń i postaci; roztwór 1 mg/10 ml jest przeznaczony do podania dożylnego, nie domięśniowego w ostrej anafilaksji.", feedback: "Prawidłowo. Materiał NIA wyraźnie odróżnia tę postać od preparatów stosowanych domięśniowo." },
       { label: "Preparat 1 mg/10 ml jest zawsze właściwy do podania domięśniowego, bo zawiera adrenalinę.", feedback: "Nie. Sam fakt, że substancją jest adrenalina, nie oznacza zamienności postaci i dróg podania." }
     ],
-    correctOption: 0,
+    correctOption: 1,
     explanation: "Materiał NIA rozróżnia roztwór 1 mg/ml oraz postaci 300 µg/0,3 ml lub 150 µg/0,3 ml przeznaczone do podania domięśniowego od roztworu 1 mg/10 ml, który podaje się dożylnie i którego nie zaleca się do domięśniowego leczenia ostrej reakcji anafilaktycznej. Zestaw i procedura muszą być znane personelowi przed rozpoczęciem szczepień.",
     takeaway: "Przed użyciem adrenaliny zawsze sprawdź stężenie, postać i właściwą drogę podania.",
     boundary: "To ćwiczenie zapobiega pomyleniu postaci leku. Nie jest instrukcją dawkowania ani zamiennikiem szkolenia praktycznego.",
@@ -93,11 +93,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "Po wdrożeniu procedury ratunkowej i podaniu adrenaliny pacjent mówi, że oddycha już łatwiej. Chce wrócić do domu, zanim przyjedzie zespół ratownictwa medycznego.",
     task: "Jak powinien postąpić personel punktu szczepień?",
     options: [
-      { label: "Kontynuować nadzór, monitorować oddech, tętno i świadomość oraz przekazać pacjenta zespołowi ratownictwa medycznego.", feedback: "Tak. Poprawa objawów nie kończy postępowania w stanie nagłym; NIA zaleca monitorowanie do przybycia służb ratunkowych." },
       { label: "Pozwolić pacjentowi wyjść, jeśli subiektywnie czuje się lepiej.", feedback: "Nie. Chwilowa poprawa nie jest podstawą do zakończenia nadzoru po podejrzeniu anafilaksji." },
       { label: "Zakończyć obserwację i ograniczyć się do zapisania zdarzenia w dokumentacji.", feedback: "Nie. Dokumentacja jest ważna, ale nie zastępuje dalszej opieki i przekazania pacjenta zespołowi ratunkowemu." }
+      { label: "Kontynuować nadzór, monitorować oddech, tętno i świadomość oraz przekazać pacjenta zespołowi ratownictwa medycznego.", feedback: "Tak. Poprawa objawów nie kończy postępowania w stanie nagłym; NIA zaleca monitorowanie do przybycia służb ratunkowych." },
     ],
-    correctOption: 0,
+    correctOption: 2,
     explanation: "W materiale NIA wskazano monitorowanie oddechu, tętna i poziomu świadomości do czasu przybycia służb ratunkowych. W przypadku utrzymywania się lub nawrotu objawów należy kontynuować działania zgodnie z procedurą i poleceniami dyspozytora lub zespołu ratownictwa.",
     takeaway: "Poprawa po interwencji nie oznacza, że pacjent może samodzielnie opuścić punkt szczepień.",
     boundary: "Materiał edukacyjny nie określa czasu obserwacji szpitalnej. O dalszym postępowaniu decyduje zespół medyczny.",
@@ -133,11 +133,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "Pacjent zgłasza dolegliwość, która pojawiła się kilka dni po szczepieniu. Jest przekonany, że szczepionka na pewno ją spowodowała i oczekuje jednoznacznego potwierdzenia.",
     task: "Które wyjaśnienie jest najbardziej rzetelne?",
     options: [
-      { label: "Zdarzenie po szczepieniu może być NOP w rozumieniu definicji czasowej, ale sam związek czasowy nie dowodzi przyczynowości.", feedback: "Prawidłowo. GIS podkreśla, że zdarzenie może być reakcją organizmu, skutkiem błędu podania albo koincydencją niezwiązaną ze szczepieniem." },
       { label: "Każdy objaw występujący po szczepieniu jest na pewno spowodowany szczepionką.", feedback: "Nie. Następstwo czasowe nie przesądza o związku przyczynowo-skutkowym." },
+      { label: "Zdarzenie po szczepieniu może być NOP w rozumieniu definicji czasowej, ale sam związek czasowy nie dowodzi przyczynowości.", feedback: "Prawidłowo. GIS podkreśla, że zdarzenie może być reakcją organizmu, skutkiem błędu podania albo koincydencją niezwiązaną ze szczepieniem." },
       { label: "Jeżeli objaw nie wystąpił bezpośrednio po podaniu, nie może być NOP.", feedback: "Nie. Definicja GIS obejmuje określony okres po szczepieniu, a nie wyłącznie pierwsze minuty." }
     ],
-    correctOption: 0,
+    correctOption: 1,
     explanation: "GIS opisuje NOP jako niepożądany objaw chorobowy występujący w określonym czasie po szczepieniu. Wśród możliwych przyczyn wymienia indywidualną reakcję organizmu, nieprawidłowe podanie oraz koincydencję. Związek czasowy jest podstawą do oceny zdarzenia, ale sam nie dowodzi, że szczepionka była jego przyczyną.",
     takeaway: "„Po szczepieniu” nie znaczy automatycznie „z powodu szczepienia”.",
     boundary: "To pytanie dotyczy definicji i komunikacji. Ocena konkretnego zdarzenia wymaga danych klinicznych i właściwej ścieżki zgłoszenia.",
@@ -153,11 +153,11 @@ export const generalVaccinationCasesBatch03: LearningCase[] = [
     brief: "Pacjent po szczepieniu zgłasza niepokojący objaw i pyta farmaceutę, czy może samodzielnie zgłosić podejrzenie działania niepożądanego. Farmaceuta chce też wiedzieć, czy sam ma obowiązek wysłać zgłoszenie NOP do sanepidu w ciągu 24 godzin.",
     task: "Która odpowiedź prawidłowo rozróżnia ścieżki zgłaszania opisane przez GIS?",
     options: [
-      { label: "Lekarz lub felczer ma obowiązek zgłoszenia podejrzenia NOP do PSSE w ciągu 24 godzin; pacjent lub pracownik medyczny może też samodzielnie zgłosić podejrzenie działania niepożądanego do URPL.", feedback: "Tak. To rozróżnia ustawowy obowiązek lekarza lub felczera od możliwości bezpośredniego zgłoszenia do URPL." },
       { label: "Wyłącznie farmaceuta wykonujący szczepienie może zgłosić NOP, a pacjent nie ma takiej możliwości.", feedback: "Nie. GIS opisuje możliwość bezpośredniego zgłoszenia podejrzenia działania niepożądanego przez pacjenta lub pracownika medycznego do URPL." },
       { label: "Każdy pracownik apteki ma taki sam ustawowy obowiązek zgłoszenia do PSSE w ciągu 24 godzin jak lekarz.", feedback: "Nie. GIS wskazuje obowiązek zgłoszenia do PSSE w ciągu 24 godzin po stronie lekarza lub felczera. Nie należy bez podstawy przypisywać go każdemu pracownikowi apteki." }
+      { label: "Lekarz lub felczer ma obowiązek zgłoszenia podejrzenia NOP do PSSE w ciągu 24 godzin; pacjent lub pracownik medyczny może też samodzielnie zgłosić podejrzenie działania niepożądanego do URPL.", feedback: "Tak. To rozróżnia ustawowy obowiązek lekarza lub felczera od możliwości bezpośredniego zgłoszenia do URPL." },
     ],
-    correctOption: 0,
+    correctOption: 2,
     explanation: "Według GIS lekarz lub felczer ma obowiązek zgłosić podejrzenie lub rozpoznanie NOP do właściwej PSSE w ciągu 24 godzin. Jednocześnie pacjent lub pracownik medyczny może samodzielnie zgłosić podejrzenie działania niepożądanego szczepionki do URPL; możliwe jest także zgłoszenie do producenta. W praktyce farmaceuta powinien udokumentować zgłoszone informacje i wskazać pacjentowi właściwą ścieżkę, nie przedstawiając nieistniejącego obowiązku jako faktu.",
     takeaway: "Nie myl obowiązku lekarza lub felczera z możliwością zgłoszenia do URPL przez pacjenta albo pracownika medycznego.",
     boundary: "To podsumowanie informacji GIS, a nie indywidualna porada prawna. W razie wątpliwości należy sprawdzić aktualne przepisy i procedury obowiązujące w punkcie.",
