@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
+import { learningCaseInterviews } from "../data/learningCaseInterviews";
+import InteractivePatientInterview from "./InteractivePatientInterview";
 import {
   createEmptyLearningCaseProgress,
   LEARNING_CASE_PROGRESS_STORAGE_KEY,
@@ -22,6 +24,7 @@ export default function CaseBasedLearning() {
   const [selectedId, setSelectedId] = useState(learningCases[0].id);
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [interviewComplete, setInterviewComplete] = useState(false);
   const [reviewMode, setReviewMode] = useState(false);
   const [progress, setProgress] = useState(readProgress);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
@@ -101,8 +104,11 @@ export default function CaseBasedLearning() {
           {reviewMode && reviewPosition >= 0 && <span>Powtórka {reviewPosition + 1}/{reviewQueue.length}</span>}
         </div>
         <p className="academy-case-brief">{activeCase.brief}</p>
+        {learningCaseInterviews[activeCase.id] && !interviewComplete && (
+          <InteractivePatientInterview caseId={activeCase.id} onComplete={() => setInterviewComplete(true)} />
+        )}
         <h3>{activeCase.task}</h3>
-        <fieldset className="academy-case-options" disabled={checked}>
+        <fieldset className="academy-case-options" disabled={checked || (Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete)}>
           <legend className="visually-hidden">Wybierz najlepszą odpowiedź</legend>
           {activeCase.options.map((option, index) => (
             <label className={selectedOption === index ? "academy-case-option is-selected" : "academy-case-option"} key={option.label}>
@@ -123,7 +129,7 @@ export default function CaseBasedLearning() {
           <button
             className="game-primary academy-case-submit"
             type="button"
-            disabled={selectedOption === null || checked}
+            disabled={selectedOption === null || checked || (Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete)}
             onClick={() => {
               if (selectedOption === null) return;
               setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
