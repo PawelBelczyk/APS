@@ -1,9 +1,15 @@
 import { useState } from "react";
 import CaseBasedLearning from "./CaseBasedLearning";
 import { learningTracks } from "../data/learningCurriculum";
+import {
+  awardAcademyXp,
+  DAILY_XP_GOAL,
+  getAcademyStats,
+  readGamification,
+  saveGamification,
+} from "../features/progress/academyGamification";
 
 type View = "home" | "lesson" | "cases";
-
 const PROGRESS_KEY = "aps-academy-completed-lessons-v1";
 
 function readCompletedLessons(): string[] {
@@ -22,6 +28,7 @@ export default function TrainingHome() {
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [completedLessons, setCompletedLessons] = useState<string[]>(readCompletedLessons);
+  const [gamification, setGamification] = useState(readGamification);
 
   const track = learningTracks.find((item) => item.id === trackId) ?? learningTracks[0];
   const lesson = track.lessons[lessonIndex];
@@ -30,6 +37,18 @@ export default function TrainingHome() {
   const trackLessonKeys = track.lessons.map((_, index) => `${track.id}:${index}`);
   const lessonCompleted = trackLessonKeys.every((key) => completedLessons.includes(key));
   const totalLessons = learningTracks.reduce((sum, item) => sum + item.lessons.length, 0);
+  const stats = getAcademyStats(gamification);
+  const nextTrack = learningTracks.find((item) =>
+    !item.lessons.every((_, index) => completedLessons.includes(`${item.id}:${index}`))
+  );
+
+  function award(amount: number) {
+    setGamification((current) => {
+      const next = awardAcademyXp(current, amount);
+      saveGamification(next);
+      return next;
+    });
+  }
 
   function completeLesson() {
     if (!checked || !isCorrect || lessonCompleted) return;
@@ -40,6 +59,7 @@ export default function TrainingHome() {
     } catch {
       // Progress remains available for the current session.
     }
+    award(20);
   }
 
   function openTrack(id: string) {
@@ -70,39 +90,65 @@ export default function TrainingHome() {
           <span className="academy-logo-mark">+</span>
           <strong>APS Academy</strong>
         </button>
+        <div className="academy-header-stats" aria-label="Twoje postępy">
+          <span>🔥 {stats.streak}</span>
+          <span>⭐ {stats.totalXp} XP</span>
+        </div>
       </header>
 
       {view === "home" && (
         <section className="academy-home">
-          <h1>Nauka szczepień dla farmaceutów</h1>
-          <p className="academy-intro">Wybierz temat i ucz się w krótkich lekcjach.</p>
-          <p className="academy-progress-summary" aria-live="polite">
-            Postęp: {completedLessons.length} z {totalLessons} lekcji
-          </p>
-          <div className="academy-module-list">
-            {learningTracks.map((item) => {
-              const done = item.lessons.filter((_, index) => completedLessons.includes(`${item.id}:${index}`)).length;
+          <div className="academy-welcome">
+            <span className="academy-game-eyebrow">TWOJA ŚCIEŻKA NAUKI</span>
+            <h1>Małe kroki. Wielka wiedza.</h1>
+            <p>Ucz się szczepień po trochu, kiedy masz chwilę.</p>
+          </div>
+
+          <section className="academy-daily-goal" aria-label="Dzienny cel nauki">
+            <div className="academy-daily-goal-copy">
+              <strong>Dzisiejszy cel</strong>
+              <span>{Math.min(stats.todayXp, DAILY_XP_GOAL)} / {DAILY_XP_GOAL} XP</span>
+            </div>
+            <div className="academy-game-progress">
+              <span style={{ width: `${Math.min(100, (stats.todayXp / DAILY_XP_GOAL) * 100)}%` }} />
+            </div>
+            <small>{stats.todayXp >= DAILY_XP_GOAL ? "Cel wykonany! Świetna robota 🎉" : "Jedna krótka lekcja wystarczy, żeby zacząć."}</small>
+          </section>
+
+          <div className="academy-home-actions">
+            <button className="academy-primary academy-continue" type="button" onClick={() => openTrack((nextTrack ?? learningTracks[0]).id)}>
+              {nextTrack ? "Kontynuuj naukę" : "Powtórz materiał"} <span aria-hidden="true">→</span>
+            </button>
+            <button className="academy-case-shortcut" type="button" onClick={() => setView("cases")}>
+              🎲 Losowy przypadek
+            </button>
+          </div>
+
+          <div className="academy-path-heading">
+            <h2>Ścieżka nauki</h2>
+            <span>{completedLessons.length}/{totalLessons} lekcji</span>
+          </div>
+          <div className="academy-path">
+            {learningTracks.map((item, index) => {
+              const done = item.lessons.filter((_, lessonNumber) => completedLessons.includes(`${item.id}:${lessonNumber}`)).length;
+              const completed = done === item.lessons.length;
+              const active = !completed && item.id === (nextTrack?.id ?? "");
               return (
-                <button className="academy-module" type="button" key={item.id} onClick={() => openTrack(item.id)}>
-                  <span className="academy-module-copy">
+                <button className={`academy-path-item${completed ? " is-done" : ""}${active ? " is-next" : ""}`} type="button" key={item.id} onClick={() => openTrack(item.id)}>
+                  <span className="academy-path-node">{completed ? "✓" : index + 1}</span>
+                  <span className="academy-path-copy">
                     <strong>{item.title}</strong>
-                    <small>{item.purpose}</small>
-                    <small>{done === item.lessons.length ? "Ukończono" : `${done}/${item.lessons.length} lekcji`}</small>
+                    <small>{completed ? "Ukończono" : item.purpose}</small>
+                    <span className="academy-path-progress"><i style={{ width: `${(done / item.lessons.length) * 100}%` }} /></span>
                   </span>
-                  <span className="academy-module-arrow" aria-hidden="true">→</span>
+                  <span className="academy-path-arrow" aria-hidden="true">›</span>
                 </button>
               );
             })}
-            <button className="academy-module academy-cases-link" type="button" onClick={() => setView("cases")}>
-              <span className="academy-module-copy">
-                <strong>Przypadki z praktyki</strong>
-                <small>Ćwicz podejmowanie decyzji na przykładach.</small>
-              </span>
-              <span className="academy-module-arrow" aria-hidden="true">→</span>
-            </button>
           </div>
+
           <details className="academy-source-list">
-            <summary>Źródła</summary>
+            <summary>Źródła edukacyjne</summary>
             <a href="https://www.nfz.gov.pl/aktualnosci/aktualnosci-centrali/szczepienia-w-aptece-2026-pelna-lista-szczepien-dla-doroslych-finansowanych-przez-nfz,8892.html" target="_blank" rel="noreferrer">NFZ — szczepienia w aptekach 2026</a>
             <a href="https://www.gov.pl/web/gis/program-szczepien-ochronnych-na-2026-rok" target="_blank" rel="noreferrer">GIS — PSO 2026</a>
             <a href="https://rejestrymedyczne.ezdrowie.gov.pl/rpl/search/public" target="_blank" rel="noreferrer">Rejestr Produktów Leczniczych — ChPL</a>
@@ -112,14 +158,15 @@ export default function TrainingHome() {
 
       {view === "lesson" && (
         <section className="academy-learning">
-          <button className="academy-back" type="button" onClick={backToHome}>← Moduły</button>
-          <h1>{track.title}</h1>
+          <button className="academy-back" type="button" onClick={backToHome}>← Ścieżka</button>
+          <div className="academy-lesson-topline">
+            <span>{track.title}</span>
+            <span>⭐ {stats.totalXp} XP</span>
+          </div>
           <div className="academy-lesson-progress" aria-label={`Lekcja ${lessonIndex + 1} z ${track.lessons.length}`}>
             <span style={{ width: `${((lessonIndex + 1) / (track.lessons.length + 1)) * 100}%` }} />
           </div>
-          <p className="academy-step-label">
-            Lekcja {lessonIndex + 1} z {track.lessons.length}{lessonCompleted ? " · Ukończono" : ""}
-          </p>
+          <p className="academy-step-label">Lekcja {lessonIndex + 1} z {track.lessons.length}{lessonCompleted ? " · Ukończono ✓" : ""}</p>
           <article className="academy-lesson-card">
             <h2>{lesson.title}</h2>
             <p>{lesson.explanation}</p>
@@ -138,6 +185,7 @@ export default function TrainingHome() {
             </div>
           ) : (
             <section className="academy-quiz">
+              <span className="academy-game-eyebrow">SZYBKI SPRAWDZIAN</span>
               <h2>{track.knowledgeCheck.question}</h2>
               <div className="academy-answers">
                 {track.knowledgeCheck.options.map((option, index) => (
@@ -150,18 +198,18 @@ export default function TrainingHome() {
               <button className="academy-primary" type="button" disabled={answer === null || checked} onClick={() => setChecked(true)}>Sprawdź</button>
               {checked && (
                 <div className={isCorrect ? "academy-feedback is-correct" : "academy-feedback"}>
-                  <strong>{isCorrect ? "Dobra odpowiedź." : "Spróbuj jeszcze raz."}</strong>
+                  <strong>{isCorrect ? "Świetnie! +20 XP 🎉" : "Jeszcze jedna próba — dasz radę!"}</strong>
                   <p><b>Prawidłowa odpowiedź:</b> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
                   <p>{track.knowledgeCheck.explanation}</p>
                   <p><b>Ważne:</b> {track.evidenceBoundary}</p>
                   {isCorrect && (
                     <button className="academy-primary" type="button" onClick={completeLesson} disabled={lessonCompleted}>
-                      {lessonCompleted ? "Moduł ukończony ✓" : "Zakończ moduł"}
+                      {lessonCompleted ? "Moduł ukończony ✓" : "Odbierz 20 XP"}
                     </button>
                   )}
                   <div className="academy-quiz-actions">
                     <button className="academy-back" type="button" onClick={() => { setAnswer(null); setChecked(false); }}>Powtórz quiz</button>
-                    <button className="academy-back" type="button" onClick={backToHome}>Moduły</button>
+                    <button className="academy-back" type="button" onClick={backToHome}>Ścieżka nauki</button>
                   </div>
                 </div>
               )}
@@ -172,7 +220,7 @@ export default function TrainingHome() {
 
       {view === "cases" && (
         <section className="academy-learning academy-cases-view">
-          <button className="academy-back" type="button" onClick={backToHome}>← Moduły</button>
+          <button className="academy-back" type="button" onClick={backToHome}>← Ścieżka</button>
           <CaseBasedLearning />
         </section>
       )}
