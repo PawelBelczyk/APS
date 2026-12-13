@@ -10,6 +10,7 @@ import { productSmPCCasesBatch06 } from "../data/productSmPCCasesBatch06";
 import { productSmPCCasesBatch07 } from "../data/productSmPCCasesBatch07";
 import { productSmPCCasesBatch08 } from "../data/productSmPCCasesBatch08";
 import { productSmPCCasesBatch09 } from "../data/productSmPCCasesBatch09";
+import { productSmPCCasesBatch10 } from "../data/productSmPCCasesBatch10";
 
 // W aktywnej grze zostają szczepienia istotne w typowej praktyce aptecznej.
 // Produkty podróżne i rzadkie wskazania pozostają w repozytorium, ale nie są losowane.
@@ -29,7 +30,7 @@ const excludedMarginalCaseIds = new Set([
   "chpl-verorab-prep-schedule", "chpl-verorab-pep-rig-window", "chpl-verorab-previously-vaccinated", "chpl-verorab-immunocompromised",
   "chpl-rabipur-two-dose-prep", "chpl-rabipur-immunosuppressed-prep", "chpl-rabipur-pep-immunoglobulin-window", "chpl-rabipur-reconstitution-immediate",
 ]);
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09]
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
