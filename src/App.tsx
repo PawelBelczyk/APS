@@ -18,7 +18,7 @@ export default function App() {
   const visit = useVisit(patient, patientFactsOverrides, setPatientFactsOverrides);
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
-    algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
+    algorithmAllAnswered, algorithmEvaluation, phase, setPhase, conversationIndex,
     choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
     decide, reset,
     selectPatient, recordAnswer,
@@ -81,7 +81,6 @@ export default function App() {
           onContinue={() => setPhase("decision")}
         /> : <VisitConversationStage
           patient={patient}
-          asked={asked}
           conversationIndex={conversationIndex}
           onGoBack={visit.goBackToPreviousQuestion}
           onContinue={visit.continueConversation}
