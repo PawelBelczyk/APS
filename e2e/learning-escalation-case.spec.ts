@@ -1,5 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+async function completePatientInterview(academy) {
+  const questions = academy.locator(".learning-interview-questions button");
+  let remaining = await questions.count();
+  let asked = 0;
+  while (remaining > 0 && asked < 20) {
+    await questions.first().click();
+    asked += 1;
+    remaining = await questions.count();
+  }
+  await expect(academy.getByRole("button", { name: "Zakończ rozmowę i podejmij decyzję" })).toBeEnabled();
+  await academy.getByRole("button", { name: "Zakończ rozmowę i podejmij decyzję" }).click();
+  await expect(academy.locator('[aria-label="Przebieg rozmowy"]')).toBeVisible();
+}
+
 test("case-based learning teaches escalation after a reported severe prior reaction", async ({ page }) => {
   await page.goto("/");
   await page.locator(".training-section-disclosure").nth(1).locator("summary").click();
@@ -10,6 +24,7 @@ test("case-based learning teaches escalation after a reported severe prior react
   }
 
   await expect(academy.getByText("Ciężka reakcja po wcześniejszym szczepieniu")).toBeVisible();
+  await completePatientInterview(academy);
   await academy.getByRole("radio").nth(2).check();
   await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
 
@@ -24,6 +39,7 @@ test("case-based learning explains the correct answer after an incorrect choice"
   await page.locator(".training-section-disclosure").nth(1).locator("summary").click();
 
   const academy = page.locator(".academy-case-learning");
+  await completePatientInterview(academy);
   await academy.getByRole("radio").nth(0).check();
   await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
 
