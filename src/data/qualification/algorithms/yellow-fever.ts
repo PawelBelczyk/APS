@@ -237,6 +237,11 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     ],
     sources: [
       {
+        label: "Sanofi Polska — ChPL Stamaril 12.2024, prezentacja z PFS",
+        url: "https://www.campus.sanofi/dam/jcr%3A6234ea51-2f9b-4868-af1c-c300dc19209c/Stamaril_ChPL_12.2024.2025-01-17-16-16-46.pdf",
+        sections: ["4.1–4.6", "6.1", "6.3–6.6"],
+      },
+      {
         label: "URPL — ChPL Stamaril, produkt 6380",
         url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/6380/characteristic",
         sections: ["4.1–4.6", "6.4–6.6"],
