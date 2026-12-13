@@ -493,7 +493,7 @@ test("Shingrix preparation checklist keeps EU vial and prefilled-syringe present
   assert.ok(algorithm);
   const preparation = algorithm.alwaysVerify.find((item) => item.includes("Polska ChPL Shingrix obejmuje odrębne prezentacje"));
   assert.ok(preparation);
-  assert.match(preparation, /dwie fiolki.*wymagają rekonstytucji/s);
+  assert.match(preparation, /w dwóch fiolkach.*wymagają rekonstytucji/s);
   assert.match(preparation, /ampułko-strzykawce.*nie wymaga rekonstytucji/s);
   assert.match(preparation, /Nigdy nie przenoś instrukcji z jednej prezentacji na drugą/);
   assert.ok(algorithm.sources.some((source) => source.url.includes("pl.gsk.com") && source.sections.some((section) => section.includes("6.6"))));
