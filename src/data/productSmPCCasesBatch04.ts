@@ -117,7 +117,8 @@ export const productSmPCCasesBatch04: LearningCase[] = [
     ], correctOption:0,
     explanation:"Dzieci od 12. miesiąca życia, młodzież i dorośli powinni otrzymać dwie dawki Varilrix. Drugą dawkę należy podać po co najmniej 6 tygodniach; w żadnym wypadku odstęp nie powinien być krótszy niż 4 tygodnie. Źródło: ChPL Varilrix, pkt 4.2.",
     takeaway:"Varilrix: 2 dawki; zalecane minimum 6 tygodni, nigdy poniżej 4 tygodni.",
-    boundary:"Schematy powinny być zgodne z oficjalnymi zaleceniami. Nie skracaj odstępu poniżej minimum z ChPL."
+    boundary:"Schematy powinny być zgodne z oficjalnymi zaleceniami. Nie skracaj odstępu poniżej minimum z ChPL.",
+    sources:[{label:"ChPL Varilrix, pkt 4.2 (GSK, wersja 20.08.2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf"}]
   },
   {
     id:"chpl-varilrix-pregnancy", title:"Varilrix — ciąża", competency:"ChPL · przeciwwskazania", estimatedMinutes:2,
@@ -130,20 +131,22 @@ export const productSmPCCasesBatch04: LearningCase[] = [
     ], correctOption:0,
     explanation:"Ciąża jest przeciwwskazaniem do podania Varilrix. Ponadto należy unikać zajścia w ciążę przez miesiąc po zaszczepieniu. Źródło: ChPL Varilrix, pkt 4.3 i 4.6.",
     takeaway:"Varilrix: nie podawać w ciąży; unikać ciąży przez miesiąc po szczepieniu.",
-    boundary:"To produktowa informacja ChPL. W razie ciąży lub jej planowania potrzebna jest indywidualna ocena i postępowanie zgodne z zaleceniami."
+    boundary:"To produktowa informacja ChPL. W razie ciąży lub jej planowania potrzebna jest indywidualna ocena i postępowanie zgodne z zaleceniami.",
+    sources:[{label:"ChPL Varilrix, pkt 4.3 i 4.6 (GSK, wersja 20.08.2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf"}]
   },
   {
     id:"chpl-varilrix-immunodeficiency", title:"Varilrix — ciężki niedobór odporności", competency:"ChPL · przeciwwskazania", estimatedMinutes:2,
-    brief:"Pacjent leczony aktualnie silną terapią immunosupresyjną pyta o szczepienie Varilrix.",
+    brief:"Pacjent otrzymuje obecnie ogólnoustrojowe leczenie immunosupresyjne i pyta o szczepienie żywą szczepionką Varilrix.",
     task:"Który zapis ChPL ma tu kluczowe znaczenie?",
     options:[
-      {label:"Ciężki niedobór odporności i trwające lub niedawne leczenie immunosupresyjne należą do sytuacji przeciwwskazanych.",feedback:"Prawidłowo. ChPL wymienia ciężki niedobór odporności i określone terapie immunosupresyjne wśród przeciwwskazań."},
+      {label:"Ciężki niedobór odporności oraz trwające lub niedawne leczenie ogólnoustrojowe o działaniu immunosupresyjnym, w tym duże dawki kortykosteroidów, mogą stanowić przeciwwskazanie.",feedback:"Prawidłowo. ChPL wymienia te sytuacje, ale rozróżnia je od stosowania miejscowych lub małych dawek kortykosteroidów."},
       {label:"Varilrix jest szczepionką inaktywowaną, więc można go podawać bez względu na immunosupresję.",feedback:"Varilrix zawiera żywy, atenuowany wirus ospy wietrznej."},
       {label:"Wystarczy podać połowę dawki i nie ma potrzeby dalszej oceny.",feedback:"ChPL nie przewiduje takiego rozwiązania."}
     ], correctOption:0,
-    explanation:"Varilrix jest żywą szczepionką. ChPL wymienia ciężki humoralny lub komórkowy niedobór odporności oraz trwające lub niedawne leczenie immunosupresyjne, w tym duże dawki kortykosteroidów, wśród przeciwwskazań. Źródło: ChPL Varilrix, pkt 2 i 4.3.",
-    takeaway:"Varilrix jest żywy — ciężka immunosupresja może stanowić przeciwwskazanie.",
-    boundary:"Nie oceniaj samodzielnie stopnia immunosupresji na podstawie samej nazwy leku. Konieczna jest weryfikacja terapii i konsultacja zgodna z zakresem kompetencji."
+    explanation:"Varilrix jest żywą szczepionką. ChPL wymienia ciężki humoralny lub komórkowy niedobór odporności oraz trwające lub niedawne leczenie immunosupresyjne, w tym duże dawki kortykosteroidów. Jednocześnie wskazuje, że leczenie miejscowe lub małe dawki pozajelitowe kortykosteroidów (np. w profilaktyce astmy lub terapii zastępczej) nie stanowią same w sobie przeciwwskazania. Źródło: ChPL Varilrix, pkt 4.3.",
+    takeaway:"Varilrix jest żywy — ciężki niedobór odporności i określone terapie immunosupresyjne mogą stanowić przeciwwskazanie; nie każda ekspozycja na kortykosteroidy oznacza to samo.",
+    boundary:"Nie oceniaj samodzielnie stopnia immunosupresji na podstawie samej nazwy leku. Zweryfikuj rodzaj, dawkę i czas terapii; przy wątpliwościach potrzebna jest konsultacja.",
+    sources:[{label:"ChPL Varilrix, pkt 4.3 (GSK, wersja 20.08.2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf"}]
   },
   {
     id:"chpl-varilrix-postexposure", title:"Varilrix — po kontakcie z ospą", competency:"ChPL · profilaktyka poekspozycyjna", estimatedMinutes:2,
@@ -154,8 +157,9 @@ export const productSmPCCasesBatch04: LearningCase[] = [
       {label:"Wyłącznie do 12 godzin od kontaktu.",feedback:"ChPL wskazuje okno do 72 godzin."},
       {label:"Do 14 dni od kontaktu, bez względu na stan odporności.",feedback:"Takiego okna ChPL Varilrix nie podaje."}
     ], correctOption:0,
-    explanation:"ChPL wskazuje zastosowanie Varilrix w ramach profilaktyki poekspozycyjnej u zdrowych, podatnych na ospę wietrzną osób, jeśli szczepienie zostanie zastosowane w ciągu 72 godzin od kontaktu. Źródło: ChPL Varilrix, pkt 4.1.",
+    explanation:"ChPL wskazuje zastosowanie Varilrix w ramach profilaktyki poekspozycyjnej u zdrowych, podatnych na ospę wietrzną osób, jeśli szczepienie zostanie zastosowane w ciągu 72 godzin od kontaktu. ChPL zaznacza jednak, że odporność uzyskana po szczepieniu w tym oknie może być ograniczona. Źródło: ChPL Varilrix, pkt 4.1 i 4.4.",
     takeaway:"Varilrix: ChPL wymienia okno do 72 godzin po kontakcie.",
-    boundary:"Nie oznacza to, że każda osoba po ekspozycji kwalifikuje się do szczepienia. Uwzględnij przeciwwskazania, status odporności i oficjalne zalecenia."
+    boundary:"Nie oznacza to, że każda osoba po ekspozycji kwalifikuje się do szczepienia ani że ochrona będzie pełna. Uwzględnij przeciwwskazania, status odporności i oficjalne zalecenia.",
+    sources:[{label:"ChPL Varilrix, pkt 4.1 i 4.4 (GSK, wersja 20.08.2026)",url:"https://pl.gsk.com/media/3lfjnyrp/varilrix-chpl-ii-1757-one-pfs-20_08_2026.pdf"}]
   }
 ];
