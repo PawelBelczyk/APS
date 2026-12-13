@@ -266,9 +266,9 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     schedule: "Dorośli: jedna dawka 0,5 ml domięśniowo; szczepienie podstawowe należy ukończyć miesiąc przed ryzykiem ekspozycji. Dawki przypominające zależą od zaleceń krajowych.",
     booster: "ChPL pozwala na dawkę przypominającą po wcześniejszym szczepieniu Menveo, inną skoniugowaną lub nieskoniugowaną szczepionką meningokokową; konieczność i czas określają zalecenia krajowe.",
     ageData: "Dane są ograniczone w wieku 56–65 lat; brak danych powyżej 65 lat.",
-    route: "Domięśniowo 0,5 ml w mięsień naramienny; przygotowanie zależy od prezentacji opakowania.",
+    route: "Po rekonstytucji 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga połączenia proszku z roztworem.",
     special: [
-      "Menveo ma różne prezentacje: proszek w fiolce z rozpuszczalnikiem w fiolce (wymaga rekonstytucji) oraz gotowy roztwór do wstrzykiwań w fiolce (nie wymaga rekonstytucji). Sprawdź dokładne opakowanie i nazwę prezentacji; nie rekonstytuuj gotowego roztworu.",
+      "Menveo ma dwie prezentacje wymagające rekonstytucji: proszek w fiolce z roztworem w fiolce oraz proszek w fiolce z roztworem w ampułko-strzykawce. W prezentacji PFS strzykawka zawiera składnik roztworowy, nie gotową szczepionkę; dodaj go do fiolki z proszkiem i postępuj zgodnie z pkt 6.6. Nie podawaj zawartości PFS bezpośrednio; sprawdź dokładne opakowanie.",
     ],
   }),
   buildMeningococcalAlgorithm({
