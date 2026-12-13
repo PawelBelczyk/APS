@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import CaseBasedLearning from "./CaseBasedLearning";
 import type { PatientCase } from "../data/cases/shared";
 import type { LearningProgress } from "../features/progress/learningProgress";
+import { createLearningProgressBackup } from "../features/progress/learningDataBackup";
 import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
 import {
@@ -35,6 +36,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [knowledgeAnswers, setKnowledgeAnswers] = useState<Record<string, number>>({});
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
+  const [backupStatus, setBackupStatus] = useState("");
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
   const trackProgressSummary = summarizeLearningTrackProgress(trackProgress);
@@ -250,6 +252,37 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </div>
         <small>Dane są zapisywane lokalnie w tej przeglądarce. Nie są wysyłane na serwer.</small>
       </section>}
+
+      <section className="training-progress-export" aria-label="Kopia zapasowa postępów">
+        <div>
+          <strong>Zachowaj swoje postępy</strong>
+          <p>Pobierz kopię quizów, ukończonych lekcji i ćwiczeń. Plik nie zawiera danych pacjentów.</p>
+        </div>
+        <button
+          className="academy-review-toggle"
+          type="button"
+          onClick={() => {
+            try {
+              const backup = createLearningProgressBackup(window.localStorage);
+              const blob = new Blob([backup], { type: "application/json" });
+              const url = URL.createObjectURL(blob);
+              const link = document.createElement("a");
+              link.href = url;
+              link.download = `akademia-aps-postepy-${new Date().toISOString().slice(0, 10)}.json`;
+              document.body.append(link);
+              link.click();
+              link.remove();
+              URL.revokeObjectURL(url);
+              setBackupStatus("Kopia postępów została przygotowana do pobrania.");
+            } catch {
+              setBackupStatus("Nie udało się przygotować kopii w tej przeglądarce.");
+            }
+          }}
+        >
+          Pobierz kopię postępów
+        </button>
+        {backupStatus && <p role="status">{backupStatus}</p>}
+      </section>
 
       <div className="training-method">
         <div className="training-method-heading">
