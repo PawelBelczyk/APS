@@ -40,4 +40,4 @@ Nie sprawdzają, czy kliniczna treść każdej reguły jest prawidłowa, czy źr
 
 ## Status
 
-Zmiana znajduje się w PR #52. Nie została scalona z `main`.
+Zmiana została scalona z `main` w PR #52 dnia 2026-12-12 (merge commit `63a41fb484d56469d592788ca3c0b0b4a72c2e54`).
