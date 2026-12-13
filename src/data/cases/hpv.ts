@@ -31,7 +31,7 @@ export const hpvPatients: PatientCase[] = [
   }),
   makeExpandedCase({
     id: "patient-037",
-    expectedOutcome: "proceed", name: "Kacper Wójcik", age: 24,
+    expectedOutcome: "need_more_information", name: "Kacper Wójcik", age: 24,
     vaccine: "Szczepienie przeciw HPV — Cervarix",
     qualificationAlgorithmId: "cervarix",
     questionnaireId: "general", questionnaireTitle: "Szczepienie HPV — młody dorosły",
