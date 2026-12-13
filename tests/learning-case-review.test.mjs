@@ -33,3 +33,13 @@ test("adaptive review handles empty progress and invalid thresholds", () => {
   const progress = recordLearningCaseAnswer(empty, learningCases[0].id, false);
   assert.deepEqual(getLearningCasesForReview(learningCases, progress, 0), []);
 });
+
+test("case-based learning asks learners to articulate reasoning before revealing feedback", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const source = await readFile(new URL("../src/components/CaseBasedLearning.tsx", import.meta.url), "utf8");
+  assert.match(source, /Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok/);
+  assert.match(source, /value={reasoning}/);
+  assert.match(source, /disabled={checked}/);
+  assert.match(source, /Twoje uzasadnienie/);
+  assert.match(source, /maxLength={500}/);
+});
