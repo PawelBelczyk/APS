@@ -1,5 +1,9 @@
-import TrainingHome from "./components/TrainingHome";
+import CaseBasedLearning from "./components/CaseBasedLearning";
 
 export default function App() {
-  return <TrainingHome />;
+  return (
+    <main className="academy academy-single-screen" id="main-content">
+      <CaseBasedLearning />
+    </main>
+  );
 }
