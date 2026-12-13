@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { learningCases } from "../data/learningCases";
 import { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
 import { productSmPCCasesBatch12 } from "../data/productSmPCCasesBatch12";
