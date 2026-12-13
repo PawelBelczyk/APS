@@ -37,4 +37,5 @@ test("Menveo availability is explicitly flagged for verification", () => {
   assert.ok(algorithm);
   assert.match(algorithm.product, /dostępność do potwierdzenia/);
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("oznacza Menveo jako aktualnie niedostępne")));
+  assert.ok(algorithm.sources.some((source) => source.url.includes("/szczepionki/meningokoki/") && source.sections.includes("Menveo — aktualnie niedostępna")));
 });
