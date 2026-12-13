@@ -69,7 +69,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "prior-ppsv23", evidenceRequirement: "documented" as const,
           text: "Czy pacjent otrzymał PPSV23 (Pneumovax 23)?",
-          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a u wybranych dorosłych 19–49 lat z wysokim ryzykiem po co najmniej 8 tygodniach. PCV13 może być w Polsce substytutem PCV15 po PPSV23 w określonych sytuacjach; krótszy odstęp 8 tygodni dotyczy wybranych grup wysokiego ryzyka 19–49 lat. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
+          purpose: "Po PPSV23 PCV20/PCV21 rozważa się zwykle po co najmniej 12 miesiącach, a u wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR po co najmniej 8 tygodniach. PCV13 może być w Polsce substytutem PCV15 po PPSV23 w określonych sytuacjach; krótszy odstęp 8 tygodni dotyczy wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR; dla wieku 50+ przy odstępie krótszym niż rok wymagana jest indywidualna weryfikacja. Powtórna PPSV23 nie jest rutynowa — ChPL dopuszcza ją u wybranych pacjentów po co najmniej 3 latach. Ustal datę i docelowy preparat.",
           showWhen: { questionId: "any-pneumo-vaccine", answer: "yes" },
         },
         {
@@ -99,7 +99,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         {
           id: "interval-8w-pneumo", evidenceRequirement: "documented" as const,
           text: "Jeśli nie minęło 12 miesięcy: czy minęło co najmniej 8 tygodni od poprzedniej dawki?",
-          purpose: "Dla sekwencji PCV13 → PPSV23 PSO 2027 wskazuje co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka. Po PPSV23 wybrane grupy wysokiego ryzyka 19–49 lat mogą rozważyć PCV20/PCV21 lub PCV13 jako substytut PCV15 po co najmniej 8 tygodniach; dla pozostałych wymagany jest zwykle rok. Zawsze uwzględnij docelowy preparat.",
+          purpose: "Dla sekwencji PCV13 → PPSV23 PSO 2027 wskazuje co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka. Po PPSV23 wybrani dorośli 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR mogą rozważyć PCV20/PCV21 lub PCV13 jako substytut PCV15 po co najmniej 8 tygodniach; dla pozostałych wymagany jest zwykle rok. Wiek 50 lat i osoby 51–64 lata wymagają indywidualnej weryfikacji przy odstępie krótszym niż rok. Zawsze uwzględnij docelowy preparat.",
           showWhen: { questionId: "interval-12m-pneumo", answer: "no" },
         },
         {
@@ -285,7 +285,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         "Pełna historia szczepień: PCV10, PCV13, PCV15, PCV20, PCV21 i PPSV23 — nazwa preparatu, data i kolejność dawek.",
         "Dokładne czynniki ryzyka, w szczególności niedobór odporności, implant ślimakowy, wyciek PMR i przeszczepienie komórek krwiotwórczych.",
         "Po przeszczepieniu komórek krwiotwórczych obowiązuje odrębny schemat wielodawkowy — konsultacja specjalistyczna.",
-        "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka i 1 rok u osób ≥50 lat. Po wcześniejszym PCV13 PCV20/PCV21 można rozważyć po co najmniej 8 tygodniach u wybranych grup wysokiego ryzyka; po wcześniejszym PPSV23 przed PCV20/PCV21 lub PCV13 stosowaną jako substytut PCV15 zachowaj co najmniej 12 miesięcy.",
+        "PSO 2027: PCV13 → PPSV23 — co najmniej 8 tygodni u dorosłych 19–49 lat z grup ryzyka i 1 rok u osób ≥50 lat. Po PPSV23 standardowo zachowaj ≥1 rok przed PCV20/PCV21 lub PCV13 stosowaną jako substytut PCV15; rekomendacja MP 22.07.2026 dopuszcza ≥8 tygodni u wybranych dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR. Dla wieku 50+ przy odstępie krótszym niż rok wymagana jest indywidualna weryfikacja.",
         "U osób ≥50 lat z wybranymi czynnikami wysokiego ryzyka PSO 2027 wskazuje 1 rok, natomiast rekomendacja ekspercka MP 2026 dopuszcza 8 tygodni; przy takim przypadku algorytm wymaga indywidualnej weryfikacji klinicznej zamiast automatycznej decyzji.",
         "Po pełnym schemacie PCV13 + PPSV23 nie planuj rutynowo kolejnej dawki; wybrane zalecenia ACIP/MP dopuszczają rozważenie PCV20 po ≥5 latach, ale wymaga to indywidualnej oceny i nie jest rutynowym schematem PSO 2027.",
         "Refundacja PCV13, uprawnienie pacjenta, kod recepty i kryteria rozpoznania — sprawdź w aktualnym wykazie refundacyjnym; nie zakładaj refundacji na podstawie samego wieku.",
@@ -465,9 +465,22 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-12m-pneumo", answer: "no" },
           { questionId: "interval-8w-pneumo", answer: "yes" },
         ],
-        outcome: "defer_and_reassess",
-        explanation: "Po wcześniejszym PPSV23 zalecany odstęp przed PCV20/PCV21 wynosi co najmniej 12 miesięcy. Rekomendacja ekspercka MP z 22.07.2026 nie ustanawia wyjątku 8-tygodniowego dla tej sekwencji; nie przenoś skróconego odstępu z sekwencji po PCV13.",
-        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+        outcome: "proceed_to_full_assessment",
+        explanation: "Rekomendacja ekspercka MP z 22.07.2026 dopuszcza skrócenie standardowego odstępu ≥1 roku do ≥8 tygodni u dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR — również po wcześniejszym PPSV23. Potwierdź dokładny czynnik ryzyka, datę, produkt i aktualną ChPL. Nie stosuj wyjątku do samych chorób przewlekłych bez tych szczególnych czynników ani automatycznie do osób po 50. roku życia.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026, pkt 2–3; PSO 2027, część II.B.",
+      },
+      {
+        id: "pneumo-pcv20-21-ppsv23-50plus-8w-review",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "medical_review",
+        explanation: "Dla wieku ≥50 lat PSO 2027 wskazuje standardowo odstęp 1 roku po PPSV23. Rekomendacja MP opisuje skrócenie do ≥8 tygodni dla dorosłych 19–50 lat z wybranymi czynnikami wysokiego ryzyka, co tworzy niejednoznaczność na granicy wieku 50 lat i nie rozstrzyga grupy 51–64. Nie stosuj automatycznie krótszego odstępu; wymagana jest indywidualna weryfikacja kliniczna.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026, pkt 2–3.",
       },
       {
         id: "pneumo-pcv20-21-ppsv23-50plus-under12m",
@@ -538,6 +551,20 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
         source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
       },
       {
+        id: "pneumo-pcv13-after-ppsv23-50plus-8w-review",
+        when: [
+          { questionId: "prior-ppsv23", answer: "yes" },
+          { questionId: "prior-pcv13", answer: "no" },
+          { questionId: "age-50-plus-pneumo", answer: "yes" },
+          { questionId: "high-risk-pneumo", answer: "yes" },
+          { questionId: "interval-12m-pneumo", answer: "no" },
+          { questionId: "interval-8w-pneumo", answer: "yes" },
+        ],
+        outcome: "medical_review",
+        explanation: "Dla wieku ≥50 lat PSO 2027 wskazuje standardowo odstęp 1 roku po PPSV23. Rekomendacja MP opisuje skrócenie do ≥8 tygodni dla dorosłych 19–50 lat z wybranymi czynnikami wysokiego ryzyka, co tworzy niejednoznaczność na granicy wieku 50 lat i nie rozstrzyga grupy 51–64. Nie stosuj automatycznie krótszego odstępu; wymagana jest indywidualna weryfikacja kliniczna.",
+        source: "PSO 2027, część II.B; Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026, pkt 2–3.",
+      },
+      {
         id: "pneumo-pcv13-after-ppsv23-8w-high-risk",
         when: [
           { questionId: "prior-ppsv23", answer: "yes" },
@@ -549,9 +576,9 @@ function getPneumococcalProductOverrides(config: PneumococcalProductConfig): Pne
           { questionId: "interval-12m-pneumo", answer: "no" },
           { questionId: "interval-8w-pneumo", answer: "yes" },
         ],
-        outcome: "defer_and_reassess",
-        explanation: "Po wcześniejszym PPSV23 zalecany odstęp przed PCV13 stosowaną jako substytut PCV15 wynosi co najmniej 12 miesięcy. Nie przenoś wyjątku 8-tygodniowego z sekwencji po PCV13.",
-        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026.",
+        outcome: "proceed_to_full_assessment",
+        explanation: "W polskich warunkach PCV13 może zastąpić PCV15 w schemacie po PPSV23. Rekomendacja ekspercka MP z 22.07.2026 dopuszcza skrócenie standardowego odstępu ≥1 roku do ≥8 tygodni u dorosłych 19–50 lat z niedoborem odporności, implantem ślimakowym lub wyciekiem PMR. Potwierdź dokładny czynnik ryzyka, datę, produkt i aktualną ChPL. Nie stosuj wyjątku do samych chorób przewlekłych bez tych szczególnych czynników ani automatycznie do osób po 50. roku życia.",
+        source: "Medycyna Praktyczna — rekomendacje eksperckie dla dorosłych, 22.07.2026, pkt 2–3; PSO 2027, część II.B.",
       },
       {
         id: "pneumo-pcv13-after-ppsv23-8w-not-high-risk",
