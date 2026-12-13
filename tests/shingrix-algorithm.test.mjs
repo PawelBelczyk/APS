@@ -6,7 +6,7 @@ test("Shingrix includes both EU-authorized presentations with separate preparati
   const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
   assert.ok(algorithm);
   assert.equal(algorithm.product, "Shingrix");
-  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("dwie fiolki")));
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("w dwóch fiolkach")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("ampułko-strzykawce") && item.includes("nie wymaga rekonstytucji")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Nigdy nie przenoś instrukcji z jednej prezentacji na drugą")));
   assert.ok(algorithm.sources.some((source) => source.url.includes("pl.gsk.com") && source.sections.some((section) => section.includes("6.6"))));
