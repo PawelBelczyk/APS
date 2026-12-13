@@ -97,8 +97,8 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
   productId: "engerix-b-20-19604",
   vaccine: "WZW B",
   product: "Engerix B 20 µg",
-  version: "1.1.0",
-  checkedAt: "2026-12-04",
+  version: "1.2.0",
+  checkedAt: "2026-12-13",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie osób nieuodpornionych przeciw HBV. Algorytm dotyczy dorosłego produktu Engerix B 20 µg (1 ml). Nie prowadzi profilaktyki poekspozycyjnej; ekspozycja na HBV wymaga pilnej odrębnej oceny.",
   questions: [
@@ -149,6 +149,7 @@ export const hepatitisBVaccineAlgorithms: QualificationAlgorithm[] = [{
   alwaysVerify: [
     "Przed kwalifikacją sprawdź aktualną polską ChPL Engerix B 20 µg, zwłaszcza punkty 4.1–4.6.",
     "Engerix B 20 µg: 1 ml zawiera 20 µg rekombinowanego HBsAg; produkt przeznaczony od 16. roku życia.",
+    "Engerix B 20 µg występuje jako gotowa zawiesina w fiolce, fiolce ze strzykawką do pobrania oraz w PFS. Żadna z tych prezentacji nie wymaga rekonstytucji. ChPL opisuje korek fiolki oraz nasadkę i zatyczkę tłoka PFS jako gumę syntetyczną; nie przenoś ostrzeżenia o lateksie z HBVaxPro.",
     "Standardowy schemat dorosłych: 1 ml domięśniowo w miesiącach 0, 1 i 6.",
     "Schemat przyspieszony: 0, 1, 2 miesiące; zalecana czwarta dawka po 12 miesiącach od pierwszej.",
     "Wyjątkowo u dorosłych, np. przed podróżą, gdy cyklu nie można przeprowadzić w schemacie 0, 1, 6: dawki w dniach 0, 7 i 21 oraz zalecana czwarta dawka po 12 miesiącach.",
