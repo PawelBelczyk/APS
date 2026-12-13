@@ -10,6 +10,7 @@ type MeningococcalProduct = {
   indicationSummary?: string;
   indicationQuestion?: string;
   indicationPurpose?: string;
+  additionalSources?: QualificationAlgorithm["sources"];
   chplUrl: string;
   schedule: string;
   booster: string;
@@ -213,6 +214,7 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/",
         sections: ["Meningokoki — MenB / MenACWY"],
       },
+      ...(config.additionalSources ?? []),
     ],
     learningPoints: [
       `${config.product} jest przeznaczony przeciw serogrupie ${config.serogroup}; nie zastępuje szczepień przeciw pozostałym serogrupom.`,
@@ -299,6 +301,11 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
       "Menveo ma dwie prezentacje wymagające rekonstytucji: proszek w fiolce z roztworem w fiolce oraz proszek w fiolce z roztworem w ampułko-strzykawce. W prezentacji PFS strzykawka zawiera składnik roztworowy, nie gotową szczepionkę; dodaj go do fiolki z proszkiem i postępuj zgodnie z pkt 6.6. Nie podawaj zawartości PFS bezpośrednio; sprawdź dokładne opakowanie.",
       "NIZP PZH w karcie szczepionki przeciw meningokokom oznacza Menveo jako aktualnie niedostępne, mimo że odrębna lista ChPL nadal zawiera link do dokumentacji. Nie traktuj produktu jako dostępnego bez potwierdzenia bieżącej dystrybucji."
     ],
+    additionalSources: [{
+      label: "NIZP PZH — karta meningokoków, status dostępności Menveo",
+      url: "https://szczepienia.pzh.gov.pl/szczepionki/meningokoki/?strona=7",
+      sections: ["Menveo — aktualnie niedostępna"],
+    }],
   }),
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-nimenrix-adults",
