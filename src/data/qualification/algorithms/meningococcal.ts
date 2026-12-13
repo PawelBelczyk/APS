@@ -287,7 +287,7 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   }),
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-menveo-adults",
-    product: "Menveo",
+    product: "Menveo — dostępność do potwierdzenia",
     productId: "menveo-epar",
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
@@ -297,6 +297,7 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
     route: "Po rekonstytucji 0,5 ml domięśniowo w mięsień naramienny; produkt wymaga połączenia proszku z roztworem.",
     special: [
       "Menveo ma dwie prezentacje wymagające rekonstytucji: proszek w fiolce z roztworem w fiolce oraz proszek w fiolce z roztworem w ampułko-strzykawce. W prezentacji PFS strzykawka zawiera składnik roztworowy, nie gotową szczepionkę; dodaj go do fiolki z proszkiem i postępuj zgodnie z pkt 6.6. Nie podawaj zawartości PFS bezpośrednio; sprawdź dokładne opakowanie.",
+      "NIZP PZH w karcie szczepionki przeciw meningokokom oznacza Menveo jako aktualnie niedostępne, mimo że odrębna lista ChPL nadal zawiera link do dokumentacji. Nie traktuj produktu jako dostępnego bez potwierdzenia bieżącej dystrybucji."
     ],
   }),
   buildMeningococcalAlgorithm({
