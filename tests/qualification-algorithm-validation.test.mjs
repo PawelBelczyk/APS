@@ -27,6 +27,24 @@ function fixture() {
   };
 }
 
+test("wymaga identyfikatorów pytań i reguł", () => {
+  const value = fixture();
+  value.questions[0].id = " ";
+  value.rules[0].id = "";
+  const codes = validateQualificationAlgorithm(value).map((issue) => issue.code);
+  assert.ok(codes.includes("empty-question-id"));
+  assert.ok(codes.includes("empty-rule-id"));
+});
+
+test("odrzuca nieprawidłowy adres źródła i pusty zakres sekcji", () => {
+  const value = fixture();
+  value.sources[0].url = "javascript:alert(1)";
+  value.sources[0].sections = [""];
+  const codes = validateQualificationAlgorithm(value).map((issue) => issue.code);
+  assert.ok(codes.includes("invalid-source-url"));
+  assert.ok(codes.includes("missing-source-metadata"));
+});
+
 test("akceptuje poprawną strukturę algorytmu", () => {
   assert.deepEqual(validateQualificationAlgorithm(fixture()), []);
 });
