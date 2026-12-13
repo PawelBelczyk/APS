@@ -108,6 +108,16 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         {
           id: "shingrix-immunosuppression",
           when: [
+            { questionId: "age-50-plus", answer: "yes" },
+            { questionId: "immunosuppression", answer: "yes" },
+          ],
+          outcome: "proceed_to_full_assessment",
+          explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa. U osoby w wieku co najmniej 50 lat immunosupresja nie jest automatycznym przeciwwskazaniem; ustal rodzaj leczenia i optymalny termin, ponieważ odpowiedź może być słabsza.",
+          source: "Shingrix ChPL, punkty 4.1, 4.4 i 4.5; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-immunosuppression-under-50",
+          when: [
             { questionId: "age-50-plus", answer: "no" },
             { questionId: "immunosuppression", answer: "yes" },
           ],
