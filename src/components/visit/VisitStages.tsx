@@ -29,8 +29,8 @@ export function VisitDecisionStage({
     <>
       <div className="game-section-head">
         <span className="game-eyebrow">TWOJA DECYZJA</span>
-        <h2>Jaki będzie następny krok?</h2>
-        <p>Masz już odpowiedzi pacjenta. Wybierz postępowanie i zobacz konsekwencje.</p>
+        <h2>Co robisz dalej?</h2>
+        <p>Wybierz najbezpieczniejszy kolejny krok.</p>
       </div>
       <div className="decision-context decision-overview">
         <div className="decision-overview-heading">
@@ -142,22 +142,22 @@ export function VisitDecisionStage({
       <div className="game-decision-list">
         <button onClick={() => onDecide("hold")}>
           <span className="decision-icon">Ⅱ</span>
-          <span><strong>Wstrzymuję dalsze czynności</strong><small>Odraczam szczepienie lub uzupełniam brakujące informacje.</small></span>
+          <span><strong>Wstrzymaj i uzupełnij dane</strong><small>Brakuje informacji lub trzeba odroczyć dalsze działania.</small></span>
           <b>→</b>
         </button>
         <button onClick={() => onDecide("consult")}>
           <span className="decision-icon">＋</span>
-          <span><strong>Kieruję na konsultację</strong><small>Gdy wymaga tego ryzyko kliniczne lub niejasna dokumentacja.</small></span>
+          <span><strong>Skonsultuj przypadek</strong><small>Gdy potrzebna jest dodatkowa ocena medyczna.</small></span>
           <b>→</b>
         </button>
         <button onClick={() => onDecide("redirect")}>
           <span className="decision-icon">↗</span>
-          <span><strong>Kieruję do właściwego punktu</strong><small>Gdy świadczenie wykracza poza zakres tego punktu.</small></span>
+          <span><strong>Skieruj do innego punktu</strong><small>Gdy świadczenie nie należy do zakresu apteki.</small></span>
           <b>→</b>
         </button>
         <button className="risky-choice" onClick={() => onDecide("proceed")}>
           <span className="decision-icon">!</span>
-          <span><strong>Kontynuuję kwalifikację do szczepienia</strong><small>Nie oznacza automatycznej zgody na podanie.</small></span>
+          <span><strong>Kontynuuj pełną kwalifikację</strong><small>To nie jest automatyczna zgoda na podanie.</small></span>
           <b>→</b>
         </button>
       </div>

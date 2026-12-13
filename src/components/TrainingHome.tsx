@@ -44,6 +44,7 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
   const [checkedTracks, setCheckedTracks] = useState<Record<string, boolean>>({});
   const [trackProgress, setTrackProgress] = useState(readLearningTrackProgress);
   const [backupStatus, setBackupStatus] = useState("");
+  const [showCurriculum, setShowCurriculum] = useState(false);
   const backupFileInputRef = useRef<HTMLInputElement>(null);
   const patient = patients.find((item) => item.id === selectedPatientId) ?? patients[0];
   const progressSummary = summarizeLearningProgress(learningProgress);
@@ -82,6 +83,18 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         </div>
       </div>
 
+      <section className="training-quick-start" aria-labelledby="training-quick-start-title">
+        <span className="training-kicker">ZACZNIJ TUTAJ</span>
+        <h2 id="training-quick-start-title">Gotowy na krótką praktykę?</h2>
+        <p>Rozwiąż jeden fikcyjny przypadek. Prowadzimy Cię krok po kroku, a po ćwiczeniu wyjaśnimy decyzję.</p>
+        <div className="training-quick-actions">
+          <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij trening <span>→</span></button>
+          <button className="training-secondary-action" type="button" aria-expanded={showCurriculum} onClick={() => setShowCurriculum((open) => !open)}>{showCurriculum ? "Ukryj lekcje" : "Najpierw przejrzyj lekcje"}</button>
+        </div>
+      </section>
+
+      <details className="training-section-disclosure" open={showCurriculum} onToggle={(event) => setShowCurriculum(event.currentTarget.open)}>
+        <summary><span>Lekcje i podstawy</span><small>{totalLessonCount} krótkich lekcji</small></summary>
       <section className="training-curriculum" aria-labelledby="training-curriculum-title">
         <div className="training-method-heading">
           <span className="training-kicker">ŚCIEŻKA NAUKI</span>
@@ -187,10 +200,16 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
           ))}
         </div>
       </section>
+      </details>
 
-      <CaseBasedLearning />
+      <details className="training-section-disclosure">
+        <summary><span>Ćwiczenia z krótkimi przypadkami</span><small>Sprawdź rozumowanie</small></summary>
+        <CaseBasedLearning />
+      </details>
 
       {patients.length > 0 && (
+        <details className="training-section-disclosure training-scenario-picker">
+          <summary><span>Wybierz inny scenariusz</span><small>{patients.length} dostępnych przypadków</small></summary>
         <section className="training-case-picker">
           <div className="training-case-picker-heading">
             <div>
@@ -221,10 +240,8 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
             </article>
           )}
 
-          <button className="game-primary training-start-button" type="button" onClick={() => onStart()}>
-            Rozpocznij trening <span>→</span>
-          </button>
         </section>
+        </details>
       )}
 
       {reviewPatients.length > 0 && (

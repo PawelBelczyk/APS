@@ -33,6 +33,7 @@ export default function CaseBasedLearning() {
     ? learningCases.filter((item) => reviewQueue.some((review) => review.id === item.id))
     : learningCases;
   const reviewPosition = reviewQueue.findIndex((item) => item.id === activeCase.id);
+  const visibleCasePosition = visibleCases.findIndex((item) => item.id === activeCase.id);
   const accuracy = summary.attempts > 0 ? Math.round((summary.correct / summary.attempts) * 100) : null;
 
   useEffect(() => {
@@ -86,25 +87,11 @@ export default function CaseBasedLearning() {
         </p>
       )}
 
-      <div className="academy-case-tabs" role="group" aria-label="Wybierz przypadek edukacyjny">
-        {visibleCases.map((item) => {
-          const index = learningCases.findIndex((candidate) => candidate.id === item.id);
-          const itemStats = progress.cases[item.id];
-          return (
-            <button
-              type="button"
-              key={item.id}
-              className={selectedId === item.id ? "academy-case-tab is-active" : "academy-case-tab"}
-              aria-pressed={selectedId === item.id}
-              onClick={() => selectCase(item.id)}
-            >
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <strong>{item.title}</strong>
-              <small>{itemStats ? `${itemStats.correct}/${itemStats.attempts} poprawnych` : `${item.estimatedMinutes} min`}</small>
-            </button>
-          );
-        })}
-      </div>
+      <nav className="academy-case-navigation" aria-label="Nawigacja po przypadkach">
+        <button type="button" className="academy-review-next" disabled={visibleCasePosition <= 0} onClick={() => selectCase(visibleCases[visibleCasePosition - 1]?.id ?? activeCase.id)}>← Poprzedni</button>
+        <strong>Przypadek {visibleCasePosition + 1} z {visibleCases.length}: {activeCase.title}</strong>
+        <button type="button" className="academy-review-next" disabled={visibleCasePosition >= visibleCases.length - 1} onClick={() => selectCase(visibleCases[visibleCasePosition + 1]?.id ?? activeCase.id)}>Następny →</button>
+      </nav>
 
       <article className="academy-case-card">
         <div className="academy-case-meta">

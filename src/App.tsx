@@ -18,7 +18,7 @@ export default function App() {
   const visit = useVisit(patient, patientFactsOverrides, setPatientFactsOverrides);
   const {
     algorithmAnswers, setAlgorithmAnswers, activeAlgorithm,
-    algorithmAllAnswered, algorithmEvaluation, phase, setPhase, asked, conversationIndex,
+    algorithmAllAnswered, algorithmEvaluation, phase, setPhase, conversationIndex,
     choice, feedback, score, mistakes, ownVaccineEvent, progress, correctChoice, learningProgress,
     decide, reset,
     selectPatient, recordAnswer,
@@ -38,7 +38,7 @@ export default function App() {
       <div className="game-top-actions">
         <button className="resource-icon-button" type="button" aria-label="Otwórz bazę wiedzy" title="Baza wiedzy" onClick={() => setResourcePanel("knowledge")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 5.5v16M8 7h8M8 11h8"/></svg></button>
         <button className="resource-icon-button" type="button" aria-label="Otwórz materiały źródłowe" title="Materiały źródłowe" onClick={() => setResourcePanel("sources")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
-        <span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
+        <button className="game-reset" onClick={reset}>Zakończ trening</button></div>
     </header>
     <aside className="training-safety-notice" role="note" aria-label="Ważna informacja o bezpieczeństwie">
       <strong>Wyłącznie trening na fikcyjnych przypadkach.</strong> Nie wpisuj danych rzeczywistych pacjentów. Wyniki i algorytmy mają charakter edukacyjny — nie służą do kwalifikacji ani podejmowania decyzji klinicznych.
@@ -81,12 +81,10 @@ export default function App() {
           onContinue={() => setPhase("decision")}
         /> : <VisitConversationStage
           patient={patient}
-          asked={asked}
           conversationIndex={conversationIndex}
           onGoBack={visit.goBackToPreviousQuestion}
           onContinue={visit.continueConversation}
           onFinish={visit.finishConversation}
-          onTakeDecision={() => setPhase("decision")}
         />}
       </>}
       {phase === "decision" && <VisitDecisionStage

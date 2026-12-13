@@ -1,10 +1,19 @@
 import { test, expect } from "@playwright/test";
 
+async function chooseScenario(page, patientId) {
+  await page.locator(".training-scenario-picker > summary").click();
+  await page.locator("#training-patient").selectOption(patientId);
+}
+
+async function openCurriculum(page) {
+  await page.locator(".training-section-disclosure").first().locator("summary").first().click();
+}
+
 test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: /Ucz się\. Ćwicz\. Rozumiej decyzje\./ })).toBeVisible();
 
-  await page.locator("#training-patient").selectOption("patient-001");
+  await chooseScenario(page, "patient-001");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
 
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
@@ -13,7 +22,7 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
   // Zapisujemy kolejne odpowiedzi pacjenta tak długo, aż aplikacja pokaże
   // podsumowanie wywiadu. Limit chroni test przed nieskończoną pętlą.
   for (let step = 0; step < 30; step += 1) {
-    const saveAnswer = page.getByRole("button", { name: "Zapisz odpowiedź pacjenta" });
+    const saveAnswer = page.getByRole("button", { name: /Zapisz odpowiedź|Oznacz jako nieustalone/ });
     if (!(await saveAnswer.isVisible().catch(() => false))) break;
     await saveAnswer.click();
   }
@@ -22,20 +31,20 @@ test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async (
   await expect(continueToDecision).toBeVisible();
   await continueToDecision.click();
 
-  await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
-  await page.getByRole("button", { name: /Wstrzymuję dalsze czynności/ }).click();
+  await expect(page.getByRole("heading", { name: "Co robisz dalej?" })).toBeVisible();
+  await page.getByRole("button", { name: /Wstrzymaj i uzupełnij dane/ }).click();
 
   await expect(page.getByText("PODSUMOWANIE WIZYTY")).toBeVisible();
   await expect(page.getByText("WYNIK ĆWICZENIA")).toBeVisible();
   await page.getByRole("button", { name: /Rozpocznij ponownie/ }).click();
 
   await expect(page.getByRole("heading", { name: /Ucz się\. Ćwicz\. Rozumiej decyzje\./ })).toBeVisible();
-  await expect(page.getByText("★ 0 pkt")).toBeVisible();
+  await expect(page.getByRole("button", { name: /Rozpocznij trening/ })).toBeVisible();
 });
 
 test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#training-patient").selectOption("patient-002");
+  await chooseScenario(page, "patient-002");
   await expect(page.locator(".training-patient-preview")).toContainText("Marek Zieliński");
   await expect(page.locator(".training-patient-preview")).toContainText("Od wczoraj mam gorączkę");
 });
@@ -43,7 +52,7 @@ test("wybór pacjenta przed rozpoczęciem aktualizuje kartę przypadku", async (
 
 async function completeAlgorithmInterview(page, beforeDecision) {
   for (let step = 0; step < 35; step += 1) {
-    const saveAnswer = page.getByRole("button", { name: "Zapisz odpowiedź pacjenta" });
+    const saveAnswer = page.getByRole("button", { name: /Zapisz odpowiedź|Oznacz jako nieustalone/ });
     if (!(await saveAnswer.isVisible().catch(() => false))) break;
     await saveAnswer.click();
   }
@@ -51,12 +60,12 @@ async function completeAlgorithmInterview(page, beforeDecision) {
   await expect(continueToDecision).toBeVisible();
   if (beforeDecision) await beforeDecision();
   await continueToDecision.click();
-  await expect(page.getByRole("heading", { name: "Jaki będzie następny krok?" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Co robisz dalej?" })).toBeVisible();
 }
 
 async function runScenario(page, scenario) {
   await page.goto("/");
-  await page.locator("#training-patient").selectOption(scenario.patientId);
+  await chooseScenario(page, scenario.patientId);
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
   await expect(page.getByRole("heading", { name: "Porozmawiaj z pacjentem" })).toBeVisible();
   await completeAlgorithmInterview(page, async () => {
@@ -80,92 +89,92 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
       name: "ostra choroba z gorączką — odroczenie",
       patientId: "patient-002",
       assessment: "Odroczyć i ponownie ocenić",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "ciężka reakcja po wcześniejszym szczepieniu — konsultacja",
       patientId: "patient-004",
       expectedFindingGroup: "Wymagana konsultacja medyczna",
       assessment: "Wymagana konsultacja medyczna",
-      decision: /Kieruję na konsultację/,
+      decision: /Skonsultuj przypadek/,
     },
     {
       name: "zbyt krótki odstęp po PCV13 — odroczenie",
       patientId: "patient-053",
       assessment: "Odroczyć i ponownie ocenić",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "stan po przeszczepieniu komórek krwiotwórczych — konsultacja",
       patientId: "patient-055",
       assessment: "Wymagana konsultacja medyczna",
-      decision: /Kieruję na konsultację/,
+      decision: /Skonsultuj przypadek/,
     },
     {
       name: "brak wystarczających danych — dodatkowa weryfikacja",
       patientId: "patient-001",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "HPV — niepełna dokumentacja cyklu wymaga weryfikacji",
       patientId: "patient-020",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "KZM — brak danych o wcześniejszych dawkach",
       patientId: "patient-017",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Priorix — planowanie ciąży po szczepieniu żywym",
       patientId: "patient-022",
       assessment: "Odroczyć i ponownie ocenić",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "RSV — Abrysvo, pacjentka w grupie wskazań",
       patientId: "patient-056",
       assessment: "Można przejść do pełnej oceny",
-      decision: /Kontynuuję kwalifikację do szczepienia/,
+      decision: /Kontynuuj pełną kwalifikację/,
     },
     {
       name: "RSV — Arexvy, pacjent w grupie wskazań",
       patientId: "patient-025",
       assessment: "Można przejść do pełnej oceny",
-      decision: /Kontynuuję kwalifikację do szczepienia/,
+      decision: /Kontynuuj pełną kwalifikację/,
     },
     {
       name: "półpasiec — Shingrix, pacjent spełnia przesiewowe kryteria",
       patientId: "patient-021",
       assessment: "Można przejść do pełnej oceny",
-      decision: /Kontynuuję kwalifikację do szczepienia/,
+      decision: /Kontynuuj pełną kwalifikację/,
     },
     {
       name: "Varivax — niepewna historia ospy i szczepień",
       patientId: "patient-026",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Stamaril — zgłaszana alergia na jajo bez dokumentacji wymaga weryfikacji",
       patientId: "patient-031",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "Avaxim — nieustalona historia dawek WZW A",
       patientId: "patient-024",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
     {
       name: "HBVaxPro — brak dokumentacji dawek i serologii WZW B",
       patientId: "patient-060",
       assessment: "Wymagana dodatkowa weryfikacja",
-      decision: /Wstrzymuję dalsze czynności/,
+      decision: /Wstrzymaj i uzupełnij dane/,
     },
   ];
 
@@ -178,7 +187,7 @@ test.describe("regresja klinicznych ścieżek szkoleniowych", () => {
 
 test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżkę Priorix", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#training-patient").selectOption("patient-022");
+  await chooseScenario(page, "patient-022");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
 
   await page.locator(".interview-tools-disclosure > summary").click();
@@ -196,14 +205,14 @@ test("udokumentowana w wywiadzie ciężka reakcja na neomycynę blokuje ścieżk
   await expect(page.locator(".algorithm-decision-summary strong").first()).toHaveText(
     "Przeciwwskazanie — nie podawać",
   );
-  await page.getByRole("button", { name: /Kieruję na konsultację/ }).click();
+  await page.getByRole("button", { name: /Skonsultuj przypadek/ }).click();
   await expect(page.locator(".visit-summary-strip")).toContainText("Prawidłowy");
 });
 
 
 test("profil pacjentki zapisuje laktację i datowany produkt krwiopochodny bez udawania dokumentacji", async ({ page }) => {
   await page.goto("/");
-  await page.locator("#training-patient").selectOption("patient-022");
+  await chooseScenario(page, "patient-022");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
 
   await page.locator(".interview-tools-disclosure > summary").click();
@@ -277,6 +286,7 @@ test("powtórka uruchamia dokładnie tego pacjenta, którego wskazano na liście
 test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji", async ({ page }) => {
   await page.goto("/");
 
+  await openCurriculum(page);
   const module = page.locator(".training-curriculum-item").first();
   await module.getByText("Otwórz moduł").click();
   await module.getByRole("radio").nth(1).check();
@@ -295,6 +305,7 @@ test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji",
   expect(savedProgress.tracks["patient-interview"].correctAnswers).toBe(1);
 
   await page.reload();
+  await openCurriculum(page);
   await expect(
     page.locator(".training-curriculum-item").first().getByText("Quiz: 1 / 1 poprawnych"),
   ).toBeVisible();
@@ -303,6 +314,7 @@ test("quiz Academy zapisuje wynik i odtwarza go po ponownym otwarciu aplikacji",
 
 test("postęp przeczytanych lekcji zapisuje się lokalnie i odtwarza po ponownym wejściu", async ({ page }) => {
   await page.goto("/");
+  await openCurriculum(page);
   const firstModule = page.locator(".training-curriculum-details").first();
   await firstModule.locator("summary").click();
 
@@ -313,6 +325,7 @@ test("postęp przeczytanych lekcji zapisuje się lokalnie i odtwarza po ponownym
 
   await page.reload();
   await expect(page.locator(".training-track-overview")).toContainText("Lekcje: 1 /");
+  await openCurriculum(page);
   await page.locator(".training-curriculum-details").first().locator("summary").click();
   await expect(page.locator(".training-lesson").first().getByRole("button", { name: /Przeczytana/ })).toHaveAttribute("aria-pressed", "true");
 });
@@ -325,7 +338,7 @@ test("ostrzeżenie o fikcyjnych danych i edukacyjnym przeznaczeniu jest stale wi
   await expect(notice).toContainText("Nie wpisuj danych rzeczywistych pacjentów.");
   await expect(notice).toContainText("nie służą do kwalifikacji ani podejmowania decyzji klinicznych");
 
-  await page.locator("#training-patient").selectOption("patient-001");
+  await chooseScenario(page, "patient-001");
   await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
   await expect(notice).toBeVisible();
 });
