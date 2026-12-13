@@ -119,3 +119,21 @@ h3{font:700 13px Manrope;color:#445248;margin:0 0 8px}
   html:focus-within{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Persistent notice: synthetic cases only; never enter real patient information. */
+.training-safety-notice{
+  margin:0 auto 14px;
+  padding:11px 14px;
+  border:1px solid #e8c99e;
+  border-left:4px solid #c87522;
+  border-radius:9px;
+  background:#fff8e9;
+  color:#664b2c;
+  font-size:12px;
+  line-height:1.55;
+}
+.training-safety-notice strong{font-weight:800}
+@media(max-width:600px){
+  .training-safety-notice{font-size:11px;padding:10px 11px}
+}
