@@ -316,3 +316,16 @@ test("postęp przeczytanych lekcji zapisuje się lokalnie i odtwarza po ponownym
   await page.locator(".training-curriculum-details").first().locator("summary").click();
   await expect(page.locator(".training-lesson").first().getByRole("button", { name: /Przeczytana/ })).toHaveAttribute("aria-pressed", "true");
 });
+
+
+test("ostrzeżenie o fikcyjnych danych i edukacyjnym przeznaczeniu jest stale widoczne", async ({ page }) => {
+  await page.goto("/");
+  const notice = page.getByRole("note", { name: "Ważna informacja o bezpieczeństwie" });
+  await expect(notice).toContainText("Wyłącznie trening na fikcyjnych przypadkach.");
+  await expect(notice).toContainText("Nie wpisuj danych rzeczywistych pacjentów.");
+  await expect(notice).toContainText("nie służą do kwalifikacji ani podejmowania decyzji klinicznych");
+
+  await page.locator("#training-patient").selectOption("patient-001");
+  await page.getByRole("button", { name: /Rozpocznij trening/ }).click();
+  await expect(notice).toBeVisible();
+});
