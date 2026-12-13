@@ -90,4 +90,21 @@ export const learningCases: LearningCase[] = [
     takeaway: "Umiejętność rozpoznania granicy własnej wiedzy jest elementem bezpieczeństwa zawodowego.",
     boundary: "To scenariusz kompetencyjny. Nie zastępuje konsultacji, ChPL ani procedur obowiązujących w placówce.",
   },
+  {
+    id: "reported-severe-reaction",
+    title: "Ciężka reakcja po wcześniejszym szczepieniu",
+    competency: "Bezpieczeństwo i konsultacja",
+    estimatedMinutes: 4,
+    brief: "Pacjent mówi, że po wcześniejszym szczepieniu wystąpiła u niego ciężka reakcja. Nie ma przy sobie dokumentacji. Nie potrafi dokładnie podać nazwy preparatu ani opisać całego przebiegu zdarzenia.",
+    task: "Jaki powinien być następny krok farmaceuty w tej sytuacji?",
+    options: [
+      { label: "Kontynuować kwalifikację, ponieważ brak dokumentacji oznacza, że reakcji nie można potwierdzić.", feedback: "Brak dokumentu nie unieważnia zgłoszenia pacjenta i nie jest podstawą do automatycznego uznania sytuacji za bezpieczną." },
+      { label: "Samodzielnie uznać, że pacjent ma trwałe przeciwwskazanie do wszystkich szczepionek.", feedback: "Nie można rozpoznać przyczyny ani zakresu przeciwwskazania na podstawie krótkiej, niezweryfikowanej relacji." },
+      { label: "Nie rozstrzygać kwalifikacji automatycznie; zebrać opis zdarzenia i skierować pacjenta do konsultacji lekarskiej.", feedback: "To zachowuje bezpieczeństwo: zgłoszona ciężka reakcja wymaga wyjaśnienia, a nie zgadywania ani automatycznej decyzji aptecznej." },
+    ],
+    correctOption: 2,
+    explanation: "Ustal, o jaki produkt mogło chodzić, jakie objawy wystąpiły, kiedy się zaczęły, jak długo trwały i czy potrzebne było leczenie. Zapisz, że są to informacje zgłoszone przez pacjenta, a nie potwierdzone dokumentacją. Przy zgłoszonej ciężkiej reakcji nie podejmuj samodzielnie automatycznej decyzji o kwalifikacji — potrzebna jest konsultacja lekarska.",
+    takeaway: "Ciężka reakcja po wcześniejszej dawce oznacza: zatrzymaj automatyczne rozstrzygnięcie, zbierz szczegóły i skieruj do konsultacji lekarskiej.",
+    boundary: "Ćwiczenie nie diagnozuje anafilaksji ani nie ustala trwałego przeciwwskazania. Ocenę należy oprzeć na dokumentacji, aktualnej ChPL właściwego produktu i konsultacji lekarskiej.",
+  },
 ];
