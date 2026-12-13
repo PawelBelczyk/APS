@@ -11,13 +11,14 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   vaccineType: "recombinant",
   productId: "fendrix-eu-0299",
   vaccine: "WZW B",
-  product: "Fendrix",
-  version: "1.1.0",
-  checkedAt: "2026-12-04",
+  product: "Fendrix — dostępność w Polsce do potwierdzenia",
+  version: "1.2.0",
+  checkedAt: "2026-12-13",
   status: "draft_requires_pharmacist_review",
   indicationSummary: "Czynne uodparnianie przeciw HBV u osób od 15. roku życia z niewydolnością nerek, w tym przygotowywanych do hemodializy i hemodializowanych. Moduł APS obejmuje wyłącznie dorosłych i kieruje tę szczególną populację do indywidualnej oceny.",
   questions: [
     ...commonQuestions.filter((question) => question.id !== "previous-dose"),
+    { id: "fendrix-market-availability", evidenceRequirement: "documented", text: "Czy potwierdzono aktualną dostępność Fendrix w polskiej dystrybucji?", purpose: "Fendrix nie występuje na liście potencjalnie dostępnych szczepionek PZH z 24.11.2026. Pozwolenie UE i polska ChPL nie potwierdzają faktycznego wprowadzenia do obrotu ani bieżących dostaw. Potwierdź dostępność u hurtowni przed rozważeniem produktu." },
     { id: "fendrix-adult-18-plus", evidenceRequirement: "patient_reported_allowed", text: "Czy pacjent ukończył 18 lat?", purpose: "Apteczna ścieżka APS dotyczy dorosłych; ChPL Fendrix obejmuje osoby od 15 lat." },
     { id: "fendrix-renal-indication", evidenceRequirement: "documented", text: "Czy pacjent ma rozpoznaną niewydolność nerek?", purpose: "To podstawowe wskazanie rejestracyjne Fendrix. Ustal stadium PChN, eGFR, dokumentację i plan leczenia nefrologicznego." },
     { id: "fendrix-dialysis", evidenceRequirement: "documented", text: "Czy pacjent jest przygotowywany do hemodializy lub jest hemodializowany?", purpose: "To szczególna grupa wskazana w ChPL; odpowiedź określa kontekst monitorowania anty-HBs i dawek przypominających." },
@@ -34,6 +35,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   rules: [
     ...commonRules,
     { id: "fendrix-under-18", when: [{ questionId: "fendrix-adult-18-plus", answer: "no" }], outcome: "medical_review", explanation: "Zakończ apteczną ścieżkę dla dorosłych. ChPL obejmuje osoby od 15 lat, ale wymaga odrębnej ścieżki.", source: "Katalog szczepień aptecznych dla dorosłych; ChPL Fendrix, punkt 4.1." },
+    { id: "fendrix-market-availability-unconfirmed", when: [{ questionId: "fendrix-market-availability", answer: "no" }], outcome: "verify_eligibility", explanation: "Nie potwierdzono aktualnej dostępności Fendrix w polskiej dystrybucji. Nie przedstawiaj produktu jako dostępnego w aptece na podstawie samego pozwolenia UE lub ChPL; zweryfikuj dostawy przed kontynuacją.", source: "NIZP PZH — lista szczepionek i ChPL, aktualizacja 24.11.2026; EMA — Fendrix EPAR." },
     { id: "fendrix-no-renal-indication", when: [{ questionId: "fendrix-renal-indication", answer: "no" }], outcome: "verify_eligibility", explanation: "Nie potwierdzono wskazania rejestracyjnego Fendrix. Nie wybieraj tego produktu bez rozpoznanej niewydolności nerek.", source: "ChPL Fendrix, punkt 4.1." },
     { id: "fendrix-renal-plan-missing", when: [{ questionId: "fendrix-renal-plan", answer: "no" }], outcome: "medical_review", explanation: "Fendrix jest przeznaczony dla osób z niewydolnością nerek, ale przed pełną oceną musi być udokumentowany plan czterech dawek 0–1–2–6 i monitorowania anty-HBs.", source: "ChPL Fendrix, punkty 4.1, 4.2 i 4.4." },
     { id: "fendrix-prior-doses", when: [{ questionId: "fendrix-prior-doses", answer: "yes" }], outcome: "verify_eligibility", explanation: "Odtwórz dokumentację i rozróżnij dwie sytuacje: niepełny cykl rozpoczęty Fendrix należy dokończyć Fendrix; po zakończonym cyklu podstawowym Fendrix lub inną rekombinowaną szczepionką HBV Fendrix może być zastosowany jako dawka przypominająca. Ustal wskazanie i plan monitorowania anty-HBs.", source: "ChPL Fendrix, punkt 4.2." },
@@ -46,6 +48,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
     { id: "fendrix-exposure", when: [{ questionId: "fendrix-exposure", answer: "yes" }], outcome: "medical_review", explanation: "Przerwij rutynową ścieżkę i pilnie skieruj do oceny PEP HBV; może być potrzebna immunoglobulina HBIg oraz szczepienie w różne miejsca ciała.", source: "ChPL Fendrix, punkty 4.2 i 4.5." },
     { id: "fendrix-proceed", when: [
       { questionId: "fendrix-adult-18-plus", answer: "yes" },
+      { questionId: "fendrix-market-availability", answer: "yes" },
       { questionId: "fendrix-renal-indication", answer: "yes" },
       { questionId: "fendrix-renal-plan", answer: "yes" },
       { questionId: "fendrix-prior-doses", answer: "no" },
@@ -64,6 +67,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   ],
   alwaysVerify: [
     "Przed kwalifikacją sprawdź aktualną polską wersję ChPL Fendrix w dokumentacji EMA/URPL, zwłaszcza punkty 4.1–4.6.",
+    "Dostępność rynkowa: Fendrix nie jest wymieniony na liście potencjalnie dostępnych szczepionek PZH z 24.11.2026. Przed rozważeniem produktu potwierdź aktualną dystrybucję i stan u hurtowni; nie utożsamiaj pozwolenia UE z dostępnością apteczną.",
     "Fendrix zawiera 20 µg HBsAg w 0,5 ml z adiuwantem AS04C; jest wskazany od 15. roku życia wyłącznie u osób z niewydolnością nerek, w tym przygotowywanych do hemodializy i hemodializowanych.",
     "Schemat podstawowy: cztery dawki 0,5 ml w miesiącach 0, 1, 2 i 6.",
     "Niepełny cykl podstawowy rozpoczęty Fendrix należy dokończyć Fendrix; nie przełączaj automatycznie na inną szczepionkę HBV.",
@@ -82,6 +86,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
   sources: [
     { label: "EMA — Fendrix, polska ChPL (aktualizacja 10.07.2026)", url: "https://www.ema.europa.eu/pl/documents/product-information/fendrix-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.4–6.6"] },
     { label: "EMA — Fendrix, EPAR Product Information (aktualizacja 10.07.2026)", url: "https://www.ema.europa.eu/en/documents/product-information/fendrix-epar-product-information_en.pdf", sections: ["4.1–4.6"] },
+    { label: "NIZP PZH — lista szczepionek i aktualnych ChPL", url: "https://szczepienia.pzh.gov.pl/dla-lekarzy/lista-szczepionek-oraz-chpl-do-pobrania-2/", sections: ["WZW B — Engerix B, Euvax B, HBVaxPRO, Twinrix; Fendrix niewymieniony w wersji 24.11.2026"] },
   ],
   learningPoints: [
     "Fendrix nie jest ogólną szczepionką HBV dla każdego dorosłego — jego wskazanie dotyczy niewydolności nerek.",

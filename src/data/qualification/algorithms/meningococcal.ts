@@ -12,6 +12,9 @@ type MeningococcalProduct = {
   indicationPurpose?: string;
   additionalSources?: QualificationAlgorithm["sources"];
   forceVerifyOnly?: boolean;
+  forceVerifyExplanation?: string;
+  availabilityQuestion?: string;
+  availabilityPurpose?: string;
   chplUrl: string;
   schedule: string;
   booster: string;
@@ -48,6 +51,14 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         text: config.indicationQuestion ?? "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
         purpose: config.indicationPurpose ?? "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
       },
+      ...(config.availabilityQuestion
+        ? [{
+            id: q("market-availability"),
+            evidenceRequirement: "documented" as const,
+            text: config.availabilityQuestion,
+            purpose: config.availabilityPurpose ?? "Potwierdź aktualną dostępność produktu w polskiej dystrybucji przed dalszą oceną.",
+          }]
+        : []),
       {
         id: q("dose-history"),
         evidenceRequirement: "documented",
@@ -169,6 +180,15 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         explanation: "Bliski kontakt z przypadkiem inwazyjnej choroby meningokokowej wymaga pilnej oceny potrzeby chemioprofilaktyki antybiotykowej i nadzoru. Nie opóźniaj profilaktyki w oczekiwaniu na szczepienie.",
         source: "Aktualne zalecenia zdrowia publicznego dotyczące kontaktów z inwazyjną chorobą meningokokową.",
       },
+      ...(config.availabilityQuestion
+        ? [{
+            id: q("market-availability-unconfirmed"),
+            when: [{ questionId: q("market-availability"), answer: "no" as const }],
+            outcome: "verify_eligibility" as const,
+            explanation: "Nie potwierdzono aktualnej dostępności produktu w polskiej dystrybucji. Nie traktuj pozwolenia ani ChPL jako dowodu bieżącej dostępności aptecznej.",
+            source: "NIZP PZH — lista szczepionek i aktualnych ChPL; aktualna weryfikacja dystrybucji.",
+          }]
+        : []),
       {
         id: q("proceed"),
         when: [
@@ -185,10 +205,11 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
+          ...(config.availabilityQuestion ? [{ questionId: q("market-availability"), answer: "yes" as const }] : []),
         ],
         outcome: config.forceVerifyOnly ? "verify_eligibility" : "proceed_to_full_assessment",
         explanation: config.forceVerifyOnly
-          ? `${config.product} pozostaje poza katalogiem NFZ 2026 dla szczepień w aptece. Nie przechodź do ścieżki standardowego świadczenia; potwierdź odrębną podstawę realizacji, dostępność produktu i aktualne zalecenia przed dalszym postępowaniem.`
+          ? (config.forceVerifyExplanation ?? `${config.product} wymaga odrębnej weryfikacji przed dalszym postępowaniem.`)
           : `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.schedule} Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, ChPL i aktualne zalecenia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
@@ -263,6 +284,7 @@ export const meningococcalCVaccineAlgorithms: QualificationAlgorithm[] = [
     chplUrl: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21699/characteristic",
     sourceLabel: "URPL — ChPL NeisVac-C, produkt 21699",
     forceVerifyOnly: true,
+    forceVerifyExplanation: "NeisVac-C jest poza katalogiem NFZ 2026 dla szczepień realizowanych w aptekach. Nie przechodź do standardowej ścieżki świadczenia; potwierdź odrębną podstawę realizacji, dostępność produktu i aktualne zalecenia.",
     indicationSummary: "Produktowa ścieżka edukacyjna dla dorosłych dotycząca szczepienia wyłącznie przeciw serogrupie C. Jest to ścieżka edukacyjna poza katalogiem NFZ 2026. NeisVac-C nie znajduje się w wykazie szczepień realizowanych w aptekach i finansowanych w całości lub części przez NFZ na 2026 r., który obejmuje meningokoki typu B i ACWY. Nie traktuj tej ścieżki jako świadczenia refundowanego ani produktu w podstawowym katalogu APS. Nie jest to szczepionka MenACWY ani MenB; nie wybieraj jej jako zamiennika produktu wymaganego do ochrony przed innymi serogrupami lub przed podróżą. Wskazanie musi być potwierdzone dla serogrupy C.",
     indicationQuestion: "Czy istnieje konkretne wskazanie do szczepienia przeciw serogrupie C (np. indywidualne zalecenie specjalisty lub sytuacja epidemiologiczna)?",
     indicationPurpose: "Potwierdź, że wskazanie dotyczy serogrupy C i że istnieje odrębna podstawa do realizacji szczepienia poza katalogiem NFZ 2026. NeisVac-C nie zapewnia ochrony przed A, W, Y ani B; nie wybieraj go wyłącznie z powodu podróży, jeśli zalecana jest szczepionka MenACWY.",
@@ -299,6 +321,8 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-menveo-adults",
     product: "Menveo — dostępność do potwierdzenia",
+    availabilityQuestion: "Czy potwierdzono aktualną dostępność Menveo w polskiej dystrybucji?",
+    availabilityPurpose: "Karta szczepionki przeciw meningokokom NIZP PZH oznacza Menveo jako aktualnie niedostępne, mimo że lista ChPL zawiera dokumentację. Potwierdź bieżące dostawy u hurtowni i rzeczywistą dostępność w aptece; nie wystarcza samo pozwolenie ani link do ChPL.",
     productId: "menveo-epar",
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
