@@ -119,6 +119,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
           id: "shingrix-immunosuppression-under-50",
           when: [
             { questionId: "age-50-plus", answer: "no" },
+            { questionId: "increased-zoster-risk", answer: "no" },
             { questionId: "immunosuppression", answer: "yes" },
           ],
           outcome: "verify_eligibility",
@@ -144,11 +145,12 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
         "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
         "Daty obu dawek i dokumentacja szczepień. Standardowy odstęp wynosi 2–6 miesięcy; u osób z niedoborem odporności lub gdy szybsze ukończenie cyklu jest korzystne, druga dawka może być podana po 1–2 miesiącach zgodnie z ChPL.",
-        "Aktualna dokumentacja EMA dla UE (wersja z 20.10.2026) opisuje Shingrix jako proszek i zawiesinę w dwóch fiolkach; oba składniki należy połączyć przez rekonstytucję zgodnie z punktem 6.6. Nie przenoś do polskiego modułu instrukcji dotyczących amerykańskiej prezentacji PFS. Przed przygotowaniem sprawdź rzeczywiste opakowanie i aktualną polską ChPL; jeśli produkt lub jego składniki są niejasne, wstrzymaj przygotowanie.",
+        "Polska ChPL Shingrix obejmuje odrębne prezentacje: (1) proszek i zawiesinę w dwóch fiolkach — wymagają rekonstytucji zgodnie z punktem 6.6; (2) zawiesinę w ampułko-strzykawce — nie wymaga rekonstytucji, ale wymaga sprawdzenia wyglądu i montażu igły zgodnie z własną instrukcją w punkcie 6.6. Przed przygotowaniem sprawdź nazwę postaci i rzeczywiste opakowanie. Nigdy nie przenoś instrukcji z jednej prezentacji na drugą; przy niezgodności lub niejasności wstrzymaj przygotowanie.",
         "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
       ],
       sources: [
-        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1–4.6", "6.1", "6.3–6.6"] },
+        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu (prezentacja fiolkowa)", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1–4.6", "6.1", "6.3–6.6"] },
+        { label: "GSK Polska — ChPL Shingrix: prezentacja fiolkowa i ampułko-strzykawka", url: "https://pl.gsk.com/media/yrpn5pd2/shingrix-druki-pl-h-4336-vr-243671-18_12_2025.pdf", sections: ["4.1–4.6", "6.1–6.6; oddzielne instrukcje dla prezentacji fiolkowej i ampułko-strzykawki"] },
         { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
       ],
     }
