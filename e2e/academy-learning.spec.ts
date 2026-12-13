@@ -1,59 +1,57 @@
 import { test, expect } from "@playwright/test";
 
-test("strona startowa przedstawia moduły, zakres edukacji i źródła", async ({ page }) => {
+test("gra otwiera pojedyncze losowe pytanie z trzema odpowiedziami", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1, name: "Ucz się szczepień krok po kroku." })).toBeVisible();
-  await expect(page.locator(".academy-safety")).toContainText("Materiał edukacyjny");
-  await expect(page.getByRole("heading", { name: "Moduły nauki" })).toBeVisible();
-  await expect(page.getByRole("button", { name: /Szczepienia w aptece — zakres 2026/ })).toBeVisible();
-  await page.getByText("Oficjalne źródła i dokumenty").click();
-  await expect(page.getByRole("link", { name: /NFZ — wykaz szczepień/ })).toBeVisible();
-  await expect(page.getByRole("link", { name: /Rejestr Produktów Leczniczych/ })).toBeVisible();
-});
-
-test("farmaceuta przechodzi lekcje, sprawdza wiedzę i zapisuje postęp", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Szczepienia w aptece — zakres 2026/ }).click();
-
-  await expect(page.getByRole("heading", { name: "Co obejmuje katalog apteczny w 2026 roku" })).toBeVisible();
-  await page.getByRole("button", { name: /Następna lekcja/ }).click();
-  await expect(page.getByRole("heading", { name: "Usługa farmaceuty a koszt preparatu" })).toBeVisible();
-  await page.getByRole("button", { name: /Następna lekcja/ }).click();
-  await expect(page.getByRole("heading", { name: "Weryfikuj aktualny wykaz" })).toBeVisible();
-
-  await page.getByRole("radio").nth(1).check();
-  await page.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
-  await expect(page.getByText("Dobra odpowiedź.")).toBeVisible();
-  await expect(page.getByText(/finansowanie usługi farmaceuty od odpłatności/)).toBeVisible();
-  await page.getByRole("button", { name: "Ukończ moduł" }).click();
-  await expect(page.getByRole("button", { name: "Moduł ukończony ✓" })).toBeDisabled();
-
-  await page.getByRole("button", { name: "Wróć do modułów" }).click();
-  await expect(page.getByRole("button", { name: /3\/3 ukończone/ })).toBeVisible();
-  await page.reload();
-  await expect(page.getByRole("button", { name: /3\/3 ukończone/ })).toBeVisible();
-});
-
-test("sekcja przypadków udostępnia scenariusze i wyjaśnienia edukacyjne", async ({ page }) => {
-  await page.goto("/");
-  await page.getByRole("button", { name: /Przejdź do ćwiczeń/ }).click();
-  await expect(page.getByRole("heading", { name: "Ćwicz właściwe postępowanie" })).toBeVisible();
-  await expect(page.getByText(/Brak wpisu w dokumentacji/)).toBeVisible();
-  await expect(page.getByText(/Pacjent deklaruje, że kilka lat temu otrzymał szczepienie/)).toBeVisible();
+  await expect(page.locator(".academy-question-screen")).toBeVisible();
+  await expect(page.locator("#academy-case-title")).toBeVisible();
+  await expect(page.locator(".academy-question-task")).toBeVisible();
+  await expect(page.locator(".academy-game-option")).toHaveCount(3);
   await expect(page.getByRole("button", { name: "Sprawdź odpowiedź" })).toBeDisabled();
 });
 
-test("nawigacja klawiaturą i układ mobilny pozostają dostępne", async ({ page }) => {
+test("odpowiedź pokazuje informację zwrotną i pozwala przejść do następnego pytania", async ({ page }) => {
   await page.goto("/");
-  const skipLink = page.getByRole("link", { name: "Przejdź do głównej treści" });
-  await page.keyboard.press("Tab");
-  await expect(skipLink).toBeFocused();
-  await expect(skipLink).toBeVisible();
-  await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/#main-content$/);
+  await page.locator(".academy-game-option").first().click();
+  await page.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
 
-  await page.setViewportSize({ width: 375, height: 812 });
-  await expect(page.getByRole("heading", { level: 1, name: "Ucz się szczepień krok po kroku." })).toBeVisible();
-  const hasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
-  expect(hasHorizontalOverflow).toBe(false);
+  await expect(page.getByRole("status")).toBeVisible();
+  await expect(page.getByText("Najważniejsze")).toBeVisible();
+  await expect(page.getByText("Pełne wyjaśnienie i źródła")).toBeVisible();
+
+  await page.getByRole("button", { name: /Następne pytanie/ }).click();
+  await expect(page.locator(".academy-game-option")).toHaveCount(3);
+  await expect(page.getByRole("button", { name: "Sprawdź odpowiedź" })).toBeDisabled();
+});
+
+test("ekran gry mieści się na telefonie i ma duże cele dotykowe", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 780 });
+  await page.goto("/");
+
+  await expect(page.locator(".academy-question-screen")).toBeVisible();
+  const measurements = await page.evaluate(() => ({
+    viewportWidth: window.innerWidth,
+    documentWidth: document.documentElement.scrollWidth,
+    optionHeights: Array.from(document.querySelectorAll(".academy-game-option")).map((element) =>
+      Math.round(element.getBoundingClientRect().height),
+    ),
+    checkHeight: Math.round(document.querySelector(".academy-game-check")?.getBoundingClientRect().height ?? 0),
+  }));
+
+  expect(measurements.documentWidth).toBeLessThanOrEqual(measurements.viewportWidth);
+  expect(measurements.optionHeights).toHaveLength(3);
+  expect(measurements.optionHeights.every((height) => height >= 44)).toBe(true);
+  expect(measurements.checkHeight).toBeGreaterThanOrEqual(44);
+});
+
+test("odpowiedzi i przebieg nauki zapisują się lokalnie", async ({ page }) => {
+  await page.goto("/");
+  await page.locator(".academy-game-option").first().click();
+  await page.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
+
+  await expect.poll(() =>
+    page.evaluate(() => {
+      const raw = localStorage.getItem("aps-academy-learning-progress-v1");
+      return raw ? JSON.parse(raw).history.length : 0;
+    }),
+  ).toBe(1);
 });
