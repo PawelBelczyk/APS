@@ -240,9 +240,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
             </article>
           )}
 
-          <button className="game-primary training-start-button" type="button" onClick={() => onStart()}>
-            Rozpocznij trening <span>→</span>
-          </button>
         </section>
         </details>
       )}
