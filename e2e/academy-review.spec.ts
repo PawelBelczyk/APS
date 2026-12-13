@@ -11,7 +11,7 @@ async function completePatientInterview(academy) {
   }
   await expect(academy.getByRole("button", { name: "Zakończ rozmowę i podejmij decyzję" })).toBeEnabled();
   await academy.getByRole("button", { name: "Zakończ rozmowę i podejmij decyzję" }).click();
-  await expect(academy.getByText("Przebieg rozmowy")).toBeVisible();
+  await expect(academy.locator('[aria-label="Przebieg rozmowy"]')).toBeVisible();
 }
 
 async function openCaseExercises(page) {
