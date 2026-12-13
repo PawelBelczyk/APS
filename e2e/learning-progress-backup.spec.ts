@@ -52,21 +52,20 @@ test(
     });
     page.on("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Przywróć kopię" }).click();
+    const restoreNavigation = page.waitForNavigation();
     await page.getByLabel("Wybierz kopię postępów").setInputFiles(filePath!);
+    await restoreNavigation;
 
     await expect(
       page.getByRole("button", { name: "Przywróć kopię" }),
     ).toBeVisible();
-    await expect
-      .poll(() =>
-        page.evaluate(() => {
-          const saved = JSON.parse(
-            localStorage.getItem("aps.learning-progress.v1") ?? "{}",
-          );
-          return saved.scenarios?.["sample-scenario"]?.attempts;
-        }),
-      )
-      .toBe(3);
+    const restoredAttempts = await page.evaluate(() => {
+      const saved = JSON.parse(
+        localStorage.getItem("aps.learning-progress.v1") ?? "{}",
+      );
+      return saved.scenarios?.["sample-scenario"]?.attempts;
+    });
+    expect(restoredAttempts).toBe(3);
   },
 );
 

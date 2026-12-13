@@ -48,7 +48,7 @@ Wszystkie poniższe punkty muszą zostać sprawdzone przed ogłoszeniem publiczn
 
 Audyt inwentarza algorytmów z 2026-12-01 wskazał m.in.:
 - wspólny model ciężkiej reakcji po szczepieniu wymaga rozdzielenia reakcji o nieustalonej etiologii od potwierdzonej nadwrażliwości na konkretny składnik;
-- dziesięć modułów dodatkowych było szkieletem generowanym szablonowo, bez identyfikacji konkretnego produktu i reguł produktowo-specyficznych;
+- historyczny audyt z 2026-12-01 wskazał dziesięć modułów dodatkowych jako szkielety generowane szablonowo. Późniejsze zmiany rozbudowały część modułów i dodały testy produktowe; nie wolno traktować tamtej liczby jako aktualnego inwentarza. Każdy algorytm nadal wymaga osobnego sprawdzenia aktualnej ChPL, źródeł, reguł, przypadków brzegowych i niezależnej recenzji;
 - rodziny produktów (m.in. grypa, KZM, HPV, RSV, pneumokoki i Tdap) wymagają odrębnego sprawdzenia ChPL i schematów;
 - historia szczepień musi rozróżniać produkt, datę, dawkę, źródło potwierdzenia i kompletność danych;
 - szczepionki żywe wymagają osobnej oceny przeciwwskazań i odstępów;
@@ -77,7 +77,7 @@ Zmiana ChPL, PSO, przepisów lub zasad realizacji świadczenia powinna uruchamia
 |---|---|
 | Aplikacja edukacyjna i ścieżki nauki | Rozwijane |
 | Lokalny zapis postępów i kopie zapasowe | Wdrożone; wymaga dalszych testów użytkowych |
-| Automatyczne testy i build | Skonfigurowane w CI |
+| Automatyczne testy i build | Skonfigurowane w CI; lint obejmuje całe `src/`, formatowanie nadal ma ograniczony zakres plików |
 | Niezależna walidacja treści klinicznych | Nieukończona |
 | Niezależna ocena prawna/regulacyjna | Nieukończona |
 | Testy bezpieczeństwa i prywatności przed publikacją | Nieukończone |
