@@ -226,16 +226,25 @@ export function InterviewQuestion(props: InterviewQuestionProps) {
             {currentQuestion.purpose}
           </div>
 
-          <div className="interview-answer-prompt">Jak zapisujesz tę odpowiedź?</div>
+          <div className="interview-answer-prompt">Zapisz odpowiedź</div>
           <div className="algorithm-answer-options contextual-answer-options" role="group" aria-label="Zapis informacji z rozmowy">
-            <button type="button" onClick={() => onSaveInformation(patientResponse.answer)}>
-              <strong>Zapisz odpowiedź pacjenta</strong>
-              <small>Pacjent potwierdził informację. Dodaj ją do wywiadu.</small>
-            </button>
-            <button type="button" onClick={() => onSaveInformation("unknown")}>
-              <strong>Nie mam tej informacji</strong>
-              <small>Oznacz jako nieustaloną i wróć do niej później.</small>
-            </button>
+            {patientResponse.answer === "unknown" ? (
+              <button type="button" onClick={() => onSaveInformation("unknown")}>
+                <strong>Oznacz jako nieustalone</strong>
+                <small>Wrócisz do tej informacji, gdy będzie można ją potwierdzić.</small>
+              </button>
+            ) : (
+              <>
+                <button type="button" onClick={() => onSaveInformation(patientResponse.answer)}>
+                  <strong>Zapisz odpowiedź</strong>
+                  <small>Dodaj informację przekazaną przez pacjenta.</small>
+                </button>
+                <button type="button" onClick={() => onSaveInformation("unknown")}>
+                  <strong>Nie wiem / do sprawdzenia</strong>
+                  <small>Nie zgaduj — pozostaw informację nieustaloną.</small>
+                </button>
+              </>
+            )}
           </div>
 
           {isEditing && (
