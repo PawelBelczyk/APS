@@ -32,17 +32,17 @@ Legenda:
 
 | # | Moduł | Produkty / zakres | Ocena źródeł i konkretne zadanie |
 |---:|---|---|---|
-| 1 | `additional-vaccines.ts` | Havrix, Engerix B, Twinrix, Typhim Vi, Vivotif | **A-/B.** Są bezpośrednie źródła produktowe RPL dla Havrix, Engerix B, Typhim Vi i Vivotif oraz dokumentacja GSK/EMA dla Twinrix. Zachować rozdział preparatu iniekcyjnego i doustnego żywego; zweryfikować aktualność wersji, pełne schematy, interakcje antybiotyków/leków przeciwmalarycznych i mapowanie każdej reguły do odpowiedniego punktu ChPL. |
+| 1 | `additional-vaccines.ts` | Havrix, Engerix B, Twinrix, Typhim Vi, Vivotif | **A.** Są bezpośrednie źródła produktowe RPL dla Havrix, Engerix B, Typhim Vi i Vivotif oraz dokumentacja GSK/EMA dla Twinrix. Zachować rozdział preparatu iniekcyjnego i doustnego żywego; zweryfikować aktualność wersji, pełne schematy, interakcje antybiotyków/leków przeciwmalarycznych i mapowanie każdej reguły do odpowiedniego punktu ChPL. |
 | 2 | `avaxim.ts` | Avaxim 160 | **A.** Bezpośredni wpis RPL/ChPL i materiały PZH. Zweryfikować schemat podstawowy/przypominający, serologię, ciążę i postępowanie po niekompletnym cyklu punkt po punkcie względem aktualnej ChPL. |
 | 3 | `covid19.ts` | Spikevax XFG 50 µg/0,5 ml, sezon 2026/2027 | **A-/B.** Aktualny komunikat MZ nr 39 i EMA product information są podpięte; dodać bezpośredni polski dokument ChPL do źródeł algorytmu. Rozdzielić warstwę programu MZ od ChPL i od zaleceń klinicznych. Nie przedstawiać wywiadu APS jako obowiązkowego kwestionariusza MZ. |
 | 4 | `engerix-renal.ts` | Engerix B 20 µg — wariant dla PChN/dializoterapii | **A-/B.** Bezpośrednia ChPL Engerix B oraz źródła specjalistyczne. To nakładka dawkowania, nie samodzielny algorytm kwalifikacji — wymaga jawnego połączenia z bazową ścieżką Engerix B i niezależnej weryfikacji dokładnego schematu oraz kontroli odpowiedzi serologicznej. |
 | 5 | `fendrix.ts` | Fendrix | **A.** Polska i angielska ChPL EMA. Zweryfikować populację docelową, schemat 4 dawek, wskazanie w niewydolności nerek i ograniczenia dowodów poza grupą docelową. |
-| 6 | `hepatitis-b-variants.ts` | Euvax B 20 µg, HBVaxPro 10 µg/ml, HBVaxPro 40 µg/ml | **C.** Obecne źródła są głównie ogólnym indeksem PZH i PSO; brak osobnych bezpośrednich ChPL w źródłach każdego produktu. Dodać trzy konkretne dokumenty produktowe i zweryfikować schematy, dawki, wiek oraz grupy szczególne bez przenoszenia dawkowania między produktami. |
+| 6 | `hepatitis-b-variants.ts` | Euvax B 20 µg, HBVaxPro 10 µg/ml, HBVaxPro 40 µg/ml | **A.** Każdy produkt ma osobne źródło ChPL: Euvax B w RPL, HBVaxPro 10 i 40 µg/ml w polskiej dokumentacji EMA. Zweryfikować aktualność wersji, schematy, dawki, wiek i grupy szczególne; nie przenosić dawkowania między produktami. |
 | 7 | `hpv.ts` | Gardasil 9, Cervarix | **A-/B.** Gardasil 9 ma polską ChPL EMA; Cervarix jest obecnie wskazany w kodzie przez angielską ChPL, mimo dostępności polskiej wersji EMA. Dodać polski link. Osobno mapować wskazanie, schemat i program finansowania Cervarix 19–26 lat; finansowanie nie może być utożsamiane z rejestracją Gardasil 9. |
 | 8 | `influenza.ts` | Influvac, Vaxigrip, Efluelda 2026/2027; Fluarix Tetra historycznie | **A-/B.** Aktywne trzy produkty mają bezpośrednie sezonowe PDF ChPL PZH. Usunąć stare/pośrednie źródła z części wspólnej. Fluarix Tetra nie figuruje w wykazie PZH na 2026/2027 — oznaczyć wyłącznie jako historyczny materiał, usunąć z aktywnego katalogu aptecznego i dodać jawny test regresyjny. |
 | 9 | `kzm.ts` | FSME-IMMUN, Encepur | **A-/B.** Są bezpośrednie wpisy RPL dla obu produktów i źródła PZH. Audytować oddzielnie wiek, dawki, schematy przyspieszone, przypominające i zasady kontynuacji po zmianie produktu. |
 | 10 | `live-vaccines.ts` | Priorix + wspólna warstwa szczepionek żywych | **A-/B.** Priorix ma ChPL GSK i RPL. Wspólne reguły dotyczące ciąży, immunosupresji, preparatów krwi i odstępów muszą być sprawdzone osobno dla każdego produktu żywego; nie zakładać, że wspólna reguła jest identyczna dla wszystkich szczepionek. |
-| 11 | `meningococcal.ts` | Bexsero, Trumenba, MenQuadfi, Menveo, Nimenrix | **C.** Źródło modułu to głównie ogólny indeks PZH. Dodać bezpośrednią polską ChPL każdego z pięciu produktów. Rozdzielić MenB od MenACWY, wiek, dawki, boostery, grupy ryzyka i postępowanie po niepełnym cyklu. |
+| 11 | `meningococcal.ts` | Bexsero, Trumenba, MenQuadfi, Menveo, Nimenrix | **A.** Kod zawiera odrębne bezpośrednie odnośniki do ChPL dla Bexsero, Trumenba, MenQuadfi, Menveo i Nimenrix oraz ogólny indeks PZH. Zweryfikować aktualność i poprawność wszystkich pięciu linków, a następnie osobno audytować MenB i MenACWY, wiek, dawki, boostery, grupy ryzyka i postępowanie po niepełnym cyklu. |
 | 12 | `mmr-vaxpro.ts` | M-M-RVAXPRO | **A.** Polska ChPL EMA i źródło PZH. Zweryfikować produktowo wszystkie reguły szczepionki żywej, zwłaszcza preparaty krwi/immunoglobuliny, ciążę, ciężki niedobór odporności i reakcje alergiczne. |
 | 13 | `pertussis.ts` | Dorosłe szczepienia przeciw krztuścowi/Tdap | **B/C.** Moduł nie identyfikuje konkretnego produktu, a źródła są ogólne (PSO/PZH). Dodać ChPL produktów, które mają być obsługiwane, i rozdzielić różnice między nimi; osobno sprawdzić ciążę, dawki przypominające i historię niepełną. |
 | 14 | `pneumococci.ts` | PCV20, PCV21, PCV13, PPSV23 | **B.** PCV20 ma polską ChPL; PCV21/PCV13/PPSV23 mają w module odwołania EPAR, ale nie wszędzie bezpośredni polski dokument produktu. Dodać aktualne polskie ChPL dla każdego preparatu. To moduł o dużej liczbie reguł i sekwencji — priorytetowa niezależna weryfikacja wszystkich odstępów i kombinacji historii dawek względem PSO 2027. |
@@ -50,24 +50,23 @@ Legenda:
 | 16 | `rsv.ts` | Abrysvo, Arexvy | **A.** Abrysvo ma polską ChPL EMA; PR #96 dodaje polską ChPL Arexvy i opis dwóch odrębnych prezentacji, obie wymagające rekonstytucji. Zweryfikować osobno wskazanie ciążowe Abrysvo, wskazania dorosłych, brak wskazania ciążowego Arexvy i brak rutynowego boostera. |
 | 17 | `shingles.ts` | Shingrix | **A.** PR #94 koryguje prezentacje: fiolka/fiolka i ampułko-strzykawka; instrukcje przygotowania są różne. Po scaleniu wymaga ponownego audytu wskazania 18–49 lat, grup ryzyka PSO, schematu dawek, ciąży i historii półpaśca. |
 | 18 | `td.ts` | Clodivac (dT) | **A.** Bezpośrednia ChPL RPL i źródło PZH. Zweryfikować dawki przypominające, historię szczepień, ciążę, reakcje neurologiczne i rozdzielenie rutynowego boostera od PEP. |
-| 19 | `tdap-ipv.ts` | Adacel Polio, Boostrix Polio | **C.** Moduł ma dwa produkty, ale źródła są głównie ogólnym indeksem PZH. Dodać osobne ChPL i zweryfikować dawki, wiek, przeciwwskazania, ciąże oraz różnice w składzie i wskazaniach. |
+| 19 | `tdap-ipv.ts` | Adacel Polio, Boostrix Polio | **A.** Oba produkty mają osobne bezpośrednie linki RPL do ChPL (Adacel Polio i Boostrix Polio). Zweryfikować aktualność dokumentów, różnice w dawkowaniu, wieku, przeciwwskazaniach, ciąży i składzie. |
 | 20 | `tetana.ts` | Tetana | **A.** Bezpośrednia ChPL RPL i PZH. Sprawdzić, czy zakres produktu i jego wskazania są rozdzielone od rutynowego dT/Tdap i od profilaktyki poekspozycyjnej. |
 | 21 | `tetanus-post-exposure.ts` | Profilaktyka poekspozycyjna tężca — szczepionki i LIT | **B/C.** Źródła obejmują PSO i artykuł specjalistyczny, ale nie tworzą kompletnego mapowania na ChPL konkretnych preparatów i immunoglobuliny. Trzymać poza rutynową ścieżką apteczną; nie rozszerzać bez osobnego audytu eksperckiego. |
-| 22 | `typhoid-whole-cell.ts` | Ty, TyT | **C.** Źródła są głównie ogólnym indeksem PZH. Dodać bezpośrednie ChPL i sprawdzić aktualną dostępność/rejestrację, produkt, dawki i miejsce w katalogu aptecznym. Nie przenosić schematów między Ty, TyT, Typhim Vi i Vivotif. |
+| 22 | `typhoid-whole-cell.ts` | Ty, TyT | **A.** Ty i TyT mają osobne bezpośrednie linki RPL do ChPL. Zweryfikować aktualność rejestracji i dostępność handlową, dokładne schematy i miejsce w katalogu aptecznym. Nie przenosić schematów między Ty, TyT, Typhim Vi i Vivotif. |
 | 23 | `varicella.ts` | Varilrix | **A.** Bezpośrednia ChPL RPL i aktualny dokument GSK. Zweryfikować produktowo żywe szczepienie, preparaty krwi, ciążę, salicylany, niedobór odporności i schemat dwóch dawek. |
 | 24 | `varivax.ts` | Varivax | **A-/B.** Bezpośrednia ChPL RPL i źródło PZH. Dodać mapowanie do aktualnej polskiej wersji dokumentu, jeżeli jest dostępna; sprawdzić oddzielnie preparaty krwi, salicylany, ciążę i rodzinne niedobory odporności. |
 | 25 | `yellow-fever.ts` | Stamaril | **A-/B.** Bezpośrednia ChPL RPL, lista ośrodków GIS, PZH i WHO. Zweryfikować produktowo przeciwwskazania, wiek ≥60 lat, choroby grasicy, alergię na jajo, podróż, termin 10 dni i wymagania ośrodka uprawnionego do wydania ICVP. |
 
 ## Najważniejsze luki do usunięcia
 
-### P0 — bezpośrednie ChPL i separacja produktów
+### P0 — mapowanie reguł i źródeł
 
-1. Meningokoki: pięć produktów, obecnie brak bezpośrednich ChPL w module.
-2. Tdap-IPV: Adacel Polio i Boostrix Polio — brak bezpośrednich ChPL.
-3. WZW B: Euvax B i dwa stężenia HBVaxPro — brak osobnych bezpośrednich ChPL.
-4. Dur brzuszny: Ty i TyT — brak bezpośrednich ChPL; nie łączyć z Typhim Vi/Vivotif.
-5. Pneumokoki: dodać bezpośrednie polskie ChPL PCV21, PCV13 i PPSV23; ponownie przejść wszystkie kombinacje historii szczepień.
-6. Grypa: utrzymać tylko trzy aktywne produkty sezonu 2026/2027; Fluarix Tetra pozostawić wyłącznie jako historyczny materiał edukacyjny.
+1. Pneumokoki: uzupełnić bezpośrednie polskie ChPL dla PCV21, PCV13 i PPSV23; ponownie przejść wszystkie kombinacje historii szczepień.
+2. HPV: podmienić angielski odnośnik Cervarix na polską ChPL EMA, dostępną dla produktu.
+3. COVID-19: podpiąć bezpośrednią polską ChPL Spikevax XFG obok komunikatu MZ i obecnego źródła EMA.
+4. Pertussis: ogólny moduł krztuścowy wymaga jasnego określenia produktów, do których odnoszą się reguły, i ich ChPL.
+5. Grypa: utrzymać tylko trzy aktywne produkty sezonu 2026/2027; Fluarix Tetra pozostawić wyłącznie jako historyczny materiał edukacyjny.
 
 ### P1 — mapowanie reguła → źródło
 
