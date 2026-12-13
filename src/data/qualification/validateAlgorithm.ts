@@ -7,6 +7,7 @@ export type AlgorithmValidationIssue = {
 };
 
 const validAnswers = new Set<ScreeningAnswer>(["yes", "no", "unknown"]);
+const validEvidenceRequirements = new Set(["patient_reported_allowed", "documented"]);
 const validOutcomes = new Set([
   "do_not_vaccinate",
   "defer_and_reassess",
@@ -48,6 +49,9 @@ export function validateQualificationAlgorithm(
     questionIds.add(question.id);
     questions.set(question.id, question);
 
+    if (!validEvidenceRequirements.has(question.evidenceRequirement)) {
+      issues.push({ code: "invalid-evidence-requirement", path: "questions[" + index + "].evidenceRequirement", message: "Pytanie musi jawnie określać wymagany poziom potwierdzenia informacji." });
+    }
     if (!isNonEmpty(question.text)) {
       issues.push({ code: "empty-question-text", path: `${path}.text`, message: "Pytanie musi mieć treść." });
     }

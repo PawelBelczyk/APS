@@ -16,8 +16,8 @@ function fixture() {
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Test fixture only.",
     questions: [
-      { id: "root", text: "Czy?", purpose: "Test." },
-      { id: "child", text: "Czy nadal?", purpose: "Test.", showWhen: { questionId: "root", answer: "yes" } },
+      { id: "root", evidenceRequirement: "patient_reported_allowed", text: "Czy?", purpose: "Test." },
+      { id: "child", evidenceRequirement: "documented", text: "Czy nadal?", purpose: "Test.", showWhen: { questionId: "root", answer: "yes" } },
     ],
     rules: [
       { id: "rule-1", when: [{ questionId: "root", answer: "yes" }], outcome: "verify_eligibility", explanation: "Verify.", source: "Test source" },
@@ -37,6 +37,18 @@ test("odrzuca zastępczy identyfikator produktu", () => {
   assert.ok(
     validateQualificationAlgorithm(value).some((issue) => issue.code === "placeholder-product-id"),
   );
+});
+
+test("wymaga jawnego poziomu potwierdzenia dla każdego pytania", () => {
+  const value = fixture();
+  delete value.questions[0].evidenceRequirement;
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "invalid-evidence-requirement"));
+});
+
+test("odrzuca nieobsługiwany poziom potwierdzenia", () => {
+  const value = fixture();
+  value.questions[0].evidenceRequirement = "inferred";
+  assert.ok(validateQualificationAlgorithm(value).some((issue) => issue.code === "invalid-evidence-requirement"));
 });
 
 test("wymaga nazwy produktu", () => {
