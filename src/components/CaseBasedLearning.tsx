@@ -9,7 +9,6 @@ import {
   recordLearningCaseAnswer,
   summarizeLearningCaseProgress,
 } from "../features/progress/learningCaseProgress";
-import { getLearningCasesForReview } from "../features/progress/learningCaseReview";
 
 function readProgress() {
   if (typeof window === "undefined") return createEmptyLearningCaseProgress();
@@ -20,180 +19,131 @@ function readProgress() {
   }
 }
 
+function randomCaseId(excludeId?: string) {
+  const available = learningCases.filter((item) => item.id !== excludeId);
+  const pool = available.length ? available : learningCases;
+  return pool[Math.floor(Math.random() * pool.length)].id;
+}
+
 export default function CaseBasedLearning() {
-  const [selectedId, setSelectedId] = useState(learningCases[0].id);
+  const [selectedId, setSelectedId] = useState(() => randomCaseId());
   const [selectedOption, setSelectedOption] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
   const [interviewComplete, setInterviewComplete] = useState(false);
-  const [reasoning, setReasoning] = useState("");
-  const [reviewMode, setReviewMode] = useState(false);
   const [progress, setProgress] = useState(readProgress);
+  const [streak, setStreak] = useState(0);
   const activeCase = learningCases.find((item) => item.id === selectedId) ?? learningCases[0];
   const summary = summarizeLearningCaseProgress(progress);
-  const stats = progress.cases[activeCase.id];
   const isCorrect = selectedOption === activeCase.correctOption;
-  const reviewQueue = getLearningCasesForReview(learningCases, progress);
-  const visibleCases = reviewMode
-    ? learningCases.filter((item) => reviewQueue.some((review) => review.id === item.id))
-    : learningCases;
-  const reviewPosition = reviewQueue.findIndex((item) => item.id === activeCase.id);
-  const visibleCasePosition = visibleCases.findIndex((item) => item.id === activeCase.id);
-  const accuracy = summary.attempts > 0 ? Math.round((summary.correct / summary.attempts) * 100) : null;
+  const interviewRequired = Boolean(learningCaseInterviews[activeCase.id]);
+  const canAnswer = !interviewRequired || interviewComplete;
 
   useEffect(() => {
     try {
       window.localStorage.setItem(LEARNING_CASE_PROGRESS_STORAGE_KEY, JSON.stringify(progress));
     } catch {
-      // The cases remain available if browser storage is disabled.
+      // Learning remains available if browser storage is disabled.
     }
   }, [progress]);
 
-  function selectCase(id: string) {
-    setSelectedId(id);
+  function chooseAnotherCase() {
+    setSelectedId(randomCaseId(activeCase.id));
     setSelectedOption(null);
     setChecked(false);
     setInterviewComplete(false);
-    setReasoning("");
   }
 
-  function toggleReviewMode() {
-    if (!reviewMode && reviewQueue.length > 0) {
-      selectCase(reviewQueue[0].id);
-    }
-    setReviewMode((current) => !current);
-  }
-
-  function moveToNextReviewCase() {
-    if (reviewQueue.length === 0) return;
-    const next = reviewQueue[(reviewPosition + 1) % reviewQueue.length];
-    selectCase(next.id);
+  function checkAnswer() {
+    if (selectedOption === null || checked || !canAnswer) return;
+    setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
+    setStreak((current) => isCorrect ? current + 1 : 0);
+    setChecked(true);
   }
 
   return (
-    <section className="academy-case-learning" aria-labelledby="academy-case-title">
-      <div className="academy-case-heading">
+    <section className="academy-case-game" aria-labelledby="academy-case-title">
+      <div className="academy-game-topline">
         <div>
-          <span className="training-kicker">NAUKA PRZEZ PRZYPADKI</span>
-          <h2 id="academy-case-title">Ćwicz właściwe postępowanie</h2>
-          <p>Przeczytaj sytuację, wybierz najlepszy kolejny krok i sprawdź, jak wykorzystać tę wiedzę w aptece.</p>
+          <span className="academy-game-eyebrow">WYZWANIE PRAKTYCZNE</span>
+          <h2 id="academy-case-title">Co zrobisz w aptece?</h2>
         </div>
-        <div className="academy-case-summary" aria-live="polite">
-          <strong>{summary.attemptedCases}/{learningCases.length}</strong>
-          <span>przypadków przećwiczonych</span>
-          <small>{summary.correct}/{summary.attempts} poprawnych odpowiedzi{accuracy === null ? "" : ` · ${accuracy}%`}</small>
-          <button type="button" className="academy-review-toggle" onClick={toggleReviewMode} disabled={reviewQueue.length === 0 && !reviewMode}>
-            {reviewMode ? "Pokaż wszystkie" : `Powtórz trudne (${reviewQueue.length})`}
-          </button>
+        <div className="academy-game-stats" aria-live="polite">
+          <span title="Poprawne odpowiedzi">⭐ {summary.correct * 10} pkt</span>
+          <span title="Seria poprawnych odpowiedzi">🔥 {streak}</span>
         </div>
       </div>
 
-      {reviewMode && (
-        <p className="academy-review-note" role="status">
-          <strong>Tryb powtórki:</strong> wracasz do przypadków, w których wcześniej najtrudniej było wybrać właściwy krok.
-        </p>
-      )}
+      <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${learningCases.length} przypadków`}>
+        <span style={{ width: `${(summary.attemptedCases / learningCases.length) * 100}%` }} />
+      </div>
+      <p className="academy-game-count">{summary.attemptedCases} z {learningCases.length} przypadków poznanych · losuj kolejny bez powtarzania poprzedniego</p>
 
-      <nav className="academy-case-navigation" aria-label="Nawigacja po przypadkach">
-        <button type="button" className="academy-review-next" disabled={visibleCasePosition <= 0} onClick={() => selectCase(visibleCases[visibleCasePosition - 1]?.id ?? activeCase.id)}>← Poprzedni</button>
-        <strong>Przypadek {visibleCasePosition + 1} z {visibleCases.length}: {activeCase.title}</strong>
-        <button type="button" className="academy-review-next" disabled={visibleCasePosition >= visibleCases.length - 1} onClick={() => selectCase(visibleCases[visibleCasePosition + 1]?.id ?? activeCase.id)}>Następny →</button>
-      </nav>
+      <article className="academy-game-card">
+        <div className="academy-game-category">{activeCase.competency}</div>
+        <h3>{activeCase.title}</h3>
+        <p className="academy-game-story">{activeCase.brief}</p>
 
-      <article className="academy-case-card">
-        <div className="academy-case-meta">
-          <span>{activeCase.competency}</span>
-          <span>{activeCase.estimatedMinutes} min</span>
-          {stats && <span>Próby: {stats.attempts}</span>}
-          {reviewMode && reviewPosition >= 0 && <span>Powtórka {reviewPosition + 1}/{reviewQueue.length}</span>}
-        </div>
-        <p className="academy-case-brief">{activeCase.brief}</p>
-        {learningCaseInterviews[activeCase.id] && (
-          <InteractivePatientInterview key={activeCase.id} caseId={activeCase.id} completed={interviewComplete} onComplete={() => setInterviewComplete(true)} />
-        )}
-        <h3>{activeCase.task}</h3>
-        <fieldset className="academy-case-options" disabled={checked || (Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete)}>
-          <legend className="visually-hidden">Wybierz najlepszą odpowiedź</legend>
-          {activeCase.options.map((option, index) => (
-            <label className={selectedOption === index ? "academy-case-option is-selected" : "academy-case-option"} key={option.label}>
-              <input
-                type="radio"
-                name={`academy-case-${activeCase.id}`}
-                checked={selectedOption === index}
-                onChange={() => {
-                  setSelectedOption(index);
-                  setChecked(false);
-                }}
-              />
-              <span>{option.label}</span>
-            </label>
-          ))}
-        </fieldset>
-        <section className="academy-case-reasoning" aria-labelledby="academy-case-reasoning-title">
-          <label htmlFor="academy-case-reasoning-input" id="academy-case-reasoning-title">
-            Zanim sprawdzisz odpowiedź: dlaczego wybierasz ten krok?
-          </label>
-          <textarea
-            id="academy-case-reasoning-input"
-            value={reasoning}
-            onChange={(event) => setReasoning(event.target.value)}
-            disabled={checked}
-            maxLength={500}
-            rows={3}
-            placeholder="Zapisz krótko, które informacje z przypadku wpłynęły na Twoją decyzję…"
+        {interviewRequired && (
+          <InteractivePatientInterview
+            key={activeCase.id}
+            caseId={activeCase.id}
+            completed={interviewComplete}
+            onComplete={() => setInterviewComplete(true)}
           />
-          <small>To ćwiczenie refleksji — treść pozostaje w tej sesji i nie jest oceniana automatycznie.</small>
-        </section>
-        <div className="academy-case-actions">
-          <button
-            className="game-primary academy-case-submit"
-            type="button"
-            disabled={selectedOption === null || checked || (Boolean(learningCaseInterviews[activeCase.id]) && !interviewComplete)}
-            onClick={() => {
-              if (selectedOption === null) return;
-              setProgress((current) => recordLearningCaseAnswer(current, activeCase.id, isCorrect));
-              setChecked(true);
-            }}
-          >
-            Sprawdź odpowiedź
-          </button>
-          {reviewMode && reviewQueue.length > 1 && (
-            <button type="button" className="academy-review-next" onClick={moveToNextReviewCase}>
-              Następny trudny przypadek →
-            </button>
-          )}
+        )}
+
+        <h4>{activeCase.task}</h4>
+        <div className="academy-game-options" role="group" aria-label="Wybierz odpowiedź">
+          {activeCase.options.map((option, index) => {
+            const stateClass = checked
+              ? index === activeCase.correctOption
+                ? " is-correct"
+                : selectedOption === index
+                  ? " is-wrong"
+                  : ""
+              : selectedOption === index ? " is-selected" : "";
+            return (
+              <button
+                type="button"
+                className={`academy-game-option${stateClass}`}
+                key={option.label}
+                disabled={checked || !canAnswer}
+                onClick={() => setSelectedOption(index)}
+              >
+                <span className="academy-game-option-letter">{String.fromCharCode(65 + index)}</span>
+                <span>{option.label}</span>
+                {checked && index === activeCase.correctOption && <span className="academy-game-option-mark">✓</span>}
+                {checked && selectedOption === index && !isCorrect && <span className="academy-game-option-mark">×</span>}
+              </button>
+            );
+          })}
         </div>
 
-        {checked && selectedOption !== null && (
-          <div className={isCorrect ? "academy-case-feedback is-correct" : "academy-case-feedback is-review"} role="status" aria-live="polite">
-            {reasoning.trim() && (
-              <div className="academy-case-feedback-section academy-case-self-reflection">
-                <b>Twoje uzasadnienie</b>
-                <p>{reasoning.trim()}</p>
-              </div>
-            )}
-            <strong>{isCorrect ? "Dobrze — wybrano właściwy krok." : "To dobry moment, żeby utrwalić właściwe postępowanie."}</strong>
-            <div className="academy-case-feedback-section">
-              <b>Co oznacza Twoja odpowiedź?</b>
-              <p>{activeCase.options[selectedOption].feedback}</p>
+        {!checked ? (
+          <button className="academy-primary academy-game-check" type="button" disabled={selectedOption === null || !canAnswer} onClick={checkAnswer}>
+            Sprawdź
+          </button>
+        ) : (
+          <div className={isCorrect ? "academy-game-feedback is-correct" : "academy-game-feedback is-wrong"} role="status" aria-live="polite">
+            <div className="academy-game-feedback-title">
+              <strong>{isCorrect ? "Świetnie! +10 punktów" : "Dobra lekcja — spróbuj zapamiętać"}</strong>
+              <span>{isCorrect ? "🎉" : "💡"}</span>
             </div>
-            {!isCorrect && (
-              <div className="academy-case-feedback-section academy-case-correct-answer">
-                <b>Właściwy krok:</b>
-                <p>{activeCase.options[activeCase.correctOption].label}</p>
-                <p>{activeCase.options[activeCase.correctOption].feedback}</p>
-              </div>
-            )}
-            <div className="academy-case-feedback-section">
-              <b>Jak postąpić w praktyce?</b>
+            <p>{activeCase.options[selectedOption!].feedback}</p>
+            <div className="academy-game-explanation">
+              <strong>Zapamiętaj</strong>
               <p>{activeCase.takeaway}</p>
             </div>
-            <div className="academy-case-feedback-section">
-              <b>Dlaczego?</b>
+            <details className="academy-game-more">
+              <summary>Dlaczego tak?</summary>
               <p>{activeCase.explanation}</p>
-            </div>
+              <small>{activeCase.boundary}</small>
+            </details>
+            <button className="academy-primary academy-game-next" type="button" onClick={chooseAnotherCase}>
+              Losuj następny przypadek →
+            </button>
           </div>
         )}
-        <p className="academy-case-boundary"><strong>Ważne:</strong> {activeCase.boundary}</p>
       </article>
     </section>
   );
