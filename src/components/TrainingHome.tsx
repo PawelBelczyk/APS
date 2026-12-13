@@ -203,9 +203,9 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         <CaseBasedLearning />
       </details>
 
-      </>}
+      </>
 
-      {activeArea === "simulation" && <>
+      <>
       {patients.length > 0 && (
         <details className="training-section-disclosure training-scenario-picker">
           <summary><span>Wybierz inny scenariusz</span><small>{patients.length} dostępnych przypadków</small></summary>
