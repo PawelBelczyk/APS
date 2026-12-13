@@ -6,7 +6,7 @@ async function chooseScenario(page, patientId) {
 }
 
 async function openCurriculum(page) {
-  await page.locator(".training-section-disclosure").first().locator("summary").click();
+  await page.locator(".training-section-disclosure").first().locator("summary").first().click();
 }
 
 test("farmaceuta przechodzi wizytę od wyboru pacjenta do podsumowania", async ({ page }) => {
