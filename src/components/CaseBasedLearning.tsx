@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
-import { algorithmLearningCases } from "../data/algorithmLearningCases";
+import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 
-const allLearningCases = [...learningCases, ...algorithmLearningCases];
+const allLearningCases = [...learningCases, ...algorithmReasoningCases];
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
@@ -87,7 +87,7 @@ export default function CaseBasedLearning() {
         </div>
       </div>
 
-      <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${learningCases.length} przypadków`}>
+      <div className="academy-game-progress" aria-label={`Przećwiczono ${summary.attemptedCases} z ${allLearningCases.length} przypadków`}>
         <span style={{ width: `${(summary.attemptedCases / allLearningCases.length) * 100}%` }} />
       </div>
       <p className="academy-game-count">{summary.attemptedCases} z {allLearningCases.length} przypadków poznanych · poprawna odpowiedź = 10 XP</p>
