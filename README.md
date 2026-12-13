@@ -69,7 +69,9 @@ Kod jest organizowany według odpowiedzialności:
 - `src/components` — komponenty interfejsu;
 - `src/App.tsx` — kompozycja głównego widoku.
 
-Szczegóły decyzji architektonicznych: [ARCHITECTURE.md](./src/ARCHITECTURE.md).\n\nKryteria gotowości do publicznego wydania edukacyjnego: [RELEASE_READINESS.md](./docs/RELEASE_READINESS.md).
+Szczegóły decyzji architektonicznych: [ARCHITECTURE.md](./src/ARCHITECTURE.md).
+
+Kryteria gotowości do publicznego wydania edukacyjnego: [RELEASE_READINESS.md](./docs/RELEASE_READINESS.md).
 
 ## Źródła i weryfikacja merytoryczna
 
