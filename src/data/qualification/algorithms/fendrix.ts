@@ -69,6 +69,7 @@ export const fendrixAlgorithm: QualificationAlgorithm = {
     "Przed kwalifikacją sprawdź aktualną polską wersję ChPL Fendrix w dokumentacji EMA/URPL, zwłaszcza punkty 4.1–4.6.",
     "Dostępność rynkowa: Fendrix nie jest wymieniony na liście potencjalnie dostępnych szczepionek PZH z 24.11.2026. Przed rozważeniem produktu potwierdź aktualną dystrybucję i stan u hurtowni; nie utożsamiaj pozwolenia UE z dostępnością apteczną.",
     "Fendrix zawiera 20 µg HBsAg w 0,5 ml z adiuwantem AS04C; jest wskazany od 15. roku życia wyłącznie u osób z niewydolnością nerek, w tym przygotowywanych do hemodializy i hemodializowanych.",
+    "Fendrix jest gotową zawiesiną 0,5 ml w ampułko-strzykawce; nie wymaga rekonstytucji. Przed użyciem energicznie wstrząśnij, obejrzyj przed i po wstrząśnięciu i nie podawaj przy nieprawidłowym wyglądzie. Nasadka i zatyczka tłoka PFS są z gumy syntetycznej; nie przenoś ostrzeżenia o lateksie z HBVaxPro.",
     "Schemat podstawowy: cztery dawki 0,5 ml w miesiącach 0, 1, 2 i 6.",
     "Niepełny cykl podstawowy rozpoczęty Fendrix należy dokończyć Fendrix; nie przełączaj automatycznie na inną szczepionkę HBV.",
     "Po zakończonym pełnym cyklu podstawowym Fendrix lub inną rekombinowaną szczepionką HBV, Fendrix może być zastosowany jako dawka przypominająca zgodnie z lokalnymi zaleceniami i planem utrzymania ochronnego anty-HBs.",
