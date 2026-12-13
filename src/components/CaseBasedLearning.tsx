@@ -83,7 +83,7 @@ export default function CaseBasedLearning() {
 
       {reviewMode && (
         <p className="academy-review-note" role="status">
-          Powtarzasz przypadki, w których wcześniej najtrudniej było wybrać właściwy krok.
+          <strong>Tryb powtórki:</strong> wracasz do przypadków, w których wcześniej najtrudniej było wybrać właściwy krok.
         </p>
       )}
 
