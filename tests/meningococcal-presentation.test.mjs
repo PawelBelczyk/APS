@@ -20,7 +20,9 @@ test("Nimenrix prefilled syringe is solvent, not ready-to-inject vaccine", () =>
 test("NeisVac-C has a distinct adult MenC pathway and a direct Polish SmPC source", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-c-neisvac-c-adults");
   assert.ok(algorithm);
-  assert.equal(algorithm.product, "NeisVac-C");
+  assert.match(algorithm.product, /^NeisVac-C/);
+  assert.ok(algorithm.indicationSummary.includes("poza katalogiem NFZ 2026"));
+  assert.ok(algorithm.indicationSummary.includes("meningokoki typu B i ACWY"));
   assert.equal(algorithm.productId, "neisvac-c-21699");
   assert.ok(algorithm.indicationSummary.includes("wyłącznie przeciw serogrupie C"));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("jedna dawka 0,5 ml")));
