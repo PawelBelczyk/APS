@@ -488,12 +488,13 @@ test("Engerix B adult screening escalates special populations and contraindicati
 });
 
 
-test("Shingrix preparation checklist distinguishes vial presentation from prefilled syringe", () => {
+test("Shingrix preparation checklist keeps EU vial and prefilled-syringe presentations separate", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "shingrix");
   assert.ok(algorithm);
-  const preparation = algorithm.alwaysVerify.find((item) => item.includes("dokładną postać i opakowanie Shingrix"));
+  const preparation = algorithm.alwaysVerify.find((item) => item.includes("Polska ChPL Shingrix obejmuje odrębne prezentacje"));
   assert.ok(preparation);
-  assert.match(preparation, /fiolkowa.*rekonstytucji/s);
-  assert.match(preparation, /ampułko-strzykawce \(PFS\) nie wymaga rekonstytucji/);
-  assert.match(preparation, /Nigdy nie przenoś instrukcji rekonstytucji między postaciami/);
+  assert.match(preparation, /w dwóch fiolkach.*wymagają rekonstytucji/s);
+  assert.match(preparation, /ampułko-strzykawce.*nie wymaga rekonstytucji/s);
+  assert.match(preparation, /Nigdy nie przenoś instrukcji z jednej prezentacji na drugą/);
+  assert.ok(algorithm.sources.some((source) => source.url.includes("pl.gsk.com") && source.sections.some((section) => section.includes("6.6"))));
 });

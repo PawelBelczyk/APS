@@ -1504,8 +1504,8 @@ test("Shingrix uwzględnia ryzyko u młodych dorosłych, immunosupresję i przeb
   youngImmunosuppressed["increased-zoster-risk"] = "no";
   youngImmunosuppressed.immunosuppression = "yes";
   result = evaluateAlgorithm(algorithm, youngImmunosuppressed);
-  assert.equal(result.outcome, "proceed_to_full_assessment");
-  assert.ok(result.matchedRuleIds.includes("shingrix-immunosuppression"));
+  assert.equal(result.outcome, "verify_eligibility");
+  assert.ok(result.matchedRuleIds.includes("shingrix-immunosuppression-under-50"));
 
   const pastZoster = base();
   pastZoster["age-50-plus"] = "yes";

@@ -8,8 +8,8 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       productId: "shingrix",
       vaccine: "Półpasiec",
       product: "Shingrix",
-      version: "0.2.0",
-      checkedAt: "2026-11-29",
+      version: "0.3.0",
+      checkedAt: "2026-12-13",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Szczepionka rekombinowana, z adiuwantem. ChPL obejmuje dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca; PSO 2027 zaleca szczepienie wszystkim osobom po ukończeniu 50 lat oraz osobom od 18 lat z grup ryzyka. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach może być zmieniony zgodnie z ChPL.",
       questions: [
@@ -107,9 +107,23 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         },
         {
           id: "shingrix-immunosuppression",
-          when: [{ questionId: "immunosuppression", answer: "yes" }],
+          when: [
+            { questionId: "age-50-plus", answer: "yes" },
+            { questionId: "immunosuppression", answer: "yes" },
+          ],
           outcome: "proceed_to_full_assessment",
-          explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa. Immunosupresja nie jest automatycznym przeciwwskazaniem i może stanowić wskazanie do szczepienia; ustal rodzaj leczenia i optymalny termin, ponieważ odpowiedź może być słabsza.",
+          explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa. U osoby w wieku co najmniej 50 lat immunosupresja nie jest automatycznym przeciwwskazaniem; ustal rodzaj leczenia i optymalny termin, ponieważ odpowiedź może być słabsza.",
+          source: "Shingrix ChPL, punkty 4.1, 4.4 i 4.5; PSO 2027, część II.B.",
+        },
+        {
+          id: "shingrix-immunosuppression-under-50",
+          when: [
+            { questionId: "age-50-plus", answer: "no" },
+            { questionId: "increased-zoster-risk", answer: "no" },
+            { questionId: "immunosuppression", answer: "yes" },
+          ],
+          outcome: "verify_eligibility",
+          explanation: "Shingrix jest szczepionką rekombinowaną, niezawierającą żywego wirusa, więc immunosupresja nie jest automatycznym przeciwwskazaniem. Sama deklaracja immunosupresji nie potwierdza jednak wskazania u osoby poniżej 50 lat: udokumentuj konkretną chorobę lub terapię zwiększającą ryzyko półpaśca i zweryfikuj termin szczepienia oraz aktualną ChPL.",
           source: "Shingrix ChPL, punkty 4.1, 4.4 i 4.5; PSO 2027, część II.B.",
         },
         {
@@ -131,11 +145,12 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
         "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
         "Daty obu dawek i dokumentacja szczepień. Standardowy odstęp wynosi 2–6 miesięcy; u osób z niedoborem odporności lub gdy szybsze ukończenie cyklu jest korzystne, druga dawka może być podana po 1–2 miesiącach zgodnie z ChPL.",
-        "Przed przygotowaniem sprawdź dokładną postać i opakowanie Shingrix na etykiecie oraz właściwą ChPL. Postać fiolkowa (proszek + zawiesina) wymaga rekonstytucji zgodnie z punktem 6.6; gotowa zawiesina w ampułko-strzykawce (PFS) nie wymaga rekonstytucji. Nigdy nie przenoś instrukcji rekonstytucji między postaciami. Jeśli postać produktu jest niejasna, wstrzymaj przygotowanie i wyjaśnij ją przed kontynuacją.",
+        "Polska ChPL Shingrix obejmuje odrębne prezentacje: (1) proszek i zawiesinę w dwóch fiolkach — wymagają rekonstytucji zgodnie z punktem 6.6; (2) zawiesinę w ampułko-strzykawce — nie wymaga rekonstytucji, ale wymaga sprawdzenia wyglądu i montażu igły zgodnie z własną instrukcją w punkcie 6.6. Przed przygotowaniem sprawdź nazwę postaci i rzeczywiste opakowanie. Nigdy nie przenoś instrukcji z jednej prezentacji na drugą; przy niezgodności lub niejasności wstrzymaj przygotowanie.",
         "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
       ],
       sources: [
-        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu (prezentacja fiolkowa)", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1–4.6", "6.1", "6.3–6.6"] },
+        { label: "GSK Polska — ChPL Shingrix: prezentacja fiolkowa i ampułko-strzykawka", url: "https://pl.gsk.com/media/yrpn5pd2/shingrix-druki-pl-h-4336-vr-243671-18_12_2025.pdf", sections: ["4.1–4.6", "6.1–6.6; oddzielne instrukcje dla prezentacji fiolkowej i ampułko-strzykawki"] },
         { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
       ],
     }
