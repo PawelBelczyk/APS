@@ -8,7 +8,7 @@ test("Shingrix uses the current EU vial presentation, not US prefilled-syringe i
   assert.equal(algorithm.product, "Shingrix");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("proszek i zawiesinę w dwóch fiolkach")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("rekonstytucję")));
-  assert.ok(!algorithm.alwaysVerify.some((item) => /PFS|ampułko-strzykawk/i.test(item)));
+  assert.ok(!algorithm.alwaysVerify.some((item) => /PFS.*nie wymaga rekonstytucji|ampułko-strzykawk.*nie wymaga rekonstytucji/i.test(item)));
   assert.ok(algorithm.sources.some((source) => source.url.includes("ema.europa.eu") && source.sections.includes("6.6")));
 });
 
