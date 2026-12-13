@@ -41,5 +41,5 @@ test("case-based learning asks learners to articulate reasoning before revealing
   assert.match(source, /value={reasoning}/);
   assert.match(source, /disabled={checked}/);
   assert.match(source, /Twoje uzasadnienie/);
-  assert.match(source, /maxLength={500}/);
+  assert.match(source, /maxLength=\{500\}/);
 });
