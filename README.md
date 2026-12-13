@@ -17,7 +17,7 @@ Aplikacja wykorzystuje odrębny silnik scenariuszy i reguł szkoleniowych. Wynik
 - uwzględnianie brakujących i niepewnych informacji — „nie wiem” nie jest traktowane jak „nie”;
 - rozróżnianie reguł wspólnych od wymagań konkretnego produktu i jego ChPL;
 - krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji;
-- lokalny zapis postępów treningowych w przeglądarce i możliwość pobrania kopii zapasowej w formacie JSON (bez danych pacjentów).
+- lokalny zapis postępów treningowych w przeglądarce i możliwość pobrania i przywrócenia kopii zapasowej w formacie JSON (bez danych pacjentów).
 
 ## Technologie
 
