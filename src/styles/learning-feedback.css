@@ -155,3 +155,72 @@
 .learning-interview-transcript .learning-interview-reply{
   border-left-color:#8b9b8d;
 }
+
+
+/* Evidence-based adaptive learning progress. */
+.academy-mastery-overview,
+.academy-case-mastery{
+  display:grid;
+  gap:10px;
+  margin:14px 0;
+  padding:13px 15px;
+  border:1px solid #e0e7de;
+  border-radius:12px;
+  background:#f8faf7;
+}
+.academy-mastery-overview-heading{
+  display:grid;
+  gap:3px;
+}
+.academy-mastery-overview-heading strong{
+  color:#344b38;
+  font-size:13px;
+}
+.academy-mastery-overview-heading span,
+.academy-case-mastery span{
+  color:#68756b;
+  font-size:11px;
+  line-height:1.5;
+}
+.academy-mastery-overview ul,
+.academy-case-wrong-options ul{
+  display:grid;
+  gap:7px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.academy-mastery-overview li{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:space-between;
+  gap:8px;
+  color:#435247;
+  font-size:12px;
+}
+.academy-mastery-overview li strong{
+  color:#795d42;
+}
+.academy-case-mastery{
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  margin:12px 0 16px;
+}
+.academy-case-mastery>div{
+  display:grid;
+  align-content:start;
+  gap:3px;
+}
+.academy-case-mastery strong{
+  color:#344b38;
+  font-size:13px;
+}
+.academy-case-mastery .academy-case-wrong-options{
+  grid-column:1/-1;
+  padding-top:9px;
+  border-top:1px solid #e0e7de;
+}
+.academy-case-wrong-options li{
+  color:#6b5b4b;
+  font-size:11px;
+  line-height:1.5;
+}
