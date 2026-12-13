@@ -12,6 +12,9 @@ type MeningococcalProduct = {
   indicationPurpose?: string;
   additionalSources?: QualificationAlgorithm["sources"];
   forceVerifyOnly?: boolean;
+  forceVerifyExplanation?: string;
+  availabilityQuestion?: string;
+  availabilityPurpose?: string;
   chplUrl: string;
   schedule: string;
   booster: string;
@@ -48,6 +51,14 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         text: config.indicationQuestion ?? "Czy istnieje wskazanie do szczepienia, np. zwiększone ryzyko inwazyjnej choroby meningokokowej, podróż, wymaganie administracyjne lub zalecenie specjalisty?",
         purpose: config.indicationPurpose ?? "Ustal konkretny czynnik ryzyka, kraj/region podróży, charakter ekspozycji i aktualne oficjalne zalecenia. Nie kwalifikuj wyłącznie na podstawie ogólnej chęci szczepienia bez określenia wskazania.",
       },
+      ...(config.availabilityQuestion
+        ? [{
+            id: q("market-availability"),
+            evidenceRequirement: "documented" as const,
+            text: config.availabilityQuestion,
+            purpose: config.availabilityPurpose ?? "Potwierdź aktualną dostępność produktu w polskiej dystrybucji przed dalszą oceną.",
+          }]
+        : []),
       {
         id: q("dose-history"),
         evidenceRequirement: "documented",
@@ -169,6 +180,15 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
         explanation: "Bliski kontakt z przypadkiem inwazyjnej choroby meningokokowej wymaga pilnej oceny potrzeby chemioprofilaktyki antybiotykowej i nadzoru. Nie opóźniaj profilaktyki w oczekiwaniu na szczepienie.",
         source: "Aktualne zalecenia zdrowia publicznego dotyczące kontaktów z inwazyjną chorobą meningokokową.",
       },
+      ...(config.availabilityQuestion
+        ? [{
+            id: q("market-availability-unconfirmed"),
+            when: [{ questionId: q("market-availability"), answer: "no" }],
+            outcome: "verify_eligibility" as const,
+            explanation: "Nie potwierdzono aktualnej dostępności produktu w polskiej dystrybucji. Nie traktuj pozwolenia ani ChPL jako dowodu bieżącej dostępności aptecznej.",
+            source: "NIZP PZH — lista szczepionek i aktualnych ChPL; aktualna weryfikacja dystrybucji.",
+          }]
+        : []),
       {
         id: q("proceed"),
         when: [
@@ -185,10 +205,11 @@ function buildMeningococcalAlgorithm(config: MeningococcalProduct): Qualificatio
           { questionId: "acute-severe-illness", answer: "no" },
           { questionId: "severe-allergy-to-product", answer: "no" },
           { questionId: "uncertain-allergy-history", answer: "no" },
+          ...(config.availabilityQuestion ? [{ questionId: q("market-availability"), answer: "yes" }] : []),
         ],
         outcome: config.forceVerifyOnly ? "verify_eligibility" : "proceed_to_full_assessment",
         explanation: config.forceVerifyOnly
-          ? `${config.product} pozostaje poza katalogiem NFZ 2026 dla szczepień w aptece. Nie przechodź do ścieżki standardowego świadczenia; potwierdź odrębną podstawę realizacji, dostępność produktu i aktualne zalecenia przed dalszym postępowaniem.`
+          ? (config.forceVerifyExplanation ?? `${config.product} wymaga odrębnej weryfikacji przed dalszym postępowaniem.`)
           : `Wstępny przesiew nie wykazał opisanych przeszkód. ${config.product}: ${config.schedule} Przejdź do pełnej oceny farmaceutycznej, potwierdź wskazanie, historię szczepień, ChPL i aktualne zalecenia. To nie jest automatyczna zgoda na podanie.`,
         source: `ChPL ${config.product} 4.1–4.6.`,
       },
@@ -299,6 +320,8 @@ export const meningococcalACWYVaccineAlgorithms: QualificationAlgorithm[] = [
   buildMeningococcalAlgorithm({
     id: "meningococcal-acwy-menveo-adults",
     product: "Menveo — dostępność do potwierdzenia",
+    availabilityQuestion: "Czy potwierdzono aktualną dostępność Menveo w polskiej dystrybucji?",
+    availabilityPurpose: "Karta szczepionki przeciw meningokokom NIZP PZH oznacza Menveo jako aktualnie niedostępne, mimo że lista ChPL zawiera dokumentację. Potwierdź bieżące dostawy u hurtowni i rzeczywistą dostępność w aptece; nie wystarcza samo pozwolenie ani link do ChPL.",
     productId: "menveo-epar",
     serogroup: "ACWY",
     chplUrl: "https://www.ema.europa.eu/pl/documents/product-information/menveo-epar-product-information_pl.pdf",
