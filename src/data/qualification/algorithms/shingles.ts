@@ -8,8 +8,8 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
       productId: "shingrix",
       vaccine: "Półpasiec",
       product: "Shingrix",
-      version: "0.2.0",
-      checkedAt: "2026-11-29",
+      version: "0.3.0",
+      checkedAt: "2026-12-13",
       status: "draft_requires_pharmacist_review",
       indicationSummary: "Szczepionka rekombinowana, z adiuwantem. ChPL obejmuje dorosłych od 50 lat oraz od 18 lat u osób ze zwiększonym ryzykiem półpaśca; PSO 2027 zaleca szczepienie wszystkim osobom po ukończeniu 50 lat oraz osobom od 18 lat z grup ryzyka. Schemat obejmuje dwie dawki; odstęp standardowy wynosi 2 miesiące, a w określonych sytuacjach może być zmieniony zgodnie z ChPL.",
       questions: [
@@ -131,11 +131,11 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
         "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
         "Daty obu dawek i dokumentacja szczepień. Standardowy odstęp wynosi 2–6 miesięcy; u osób z niedoborem odporności lub gdy szybsze ukończenie cyklu jest korzystne, druga dawka może być podana po 1–2 miesiącach zgodnie z ChPL.",
-        "Przed przygotowaniem sprawdź dokładną postać i opakowanie Shingrix na etykiecie oraz właściwą ChPL. Postać fiolkowa (proszek + zawiesina) wymaga rekonstytucji zgodnie z punktem 6.6; gotowa zawiesina w ampułko-strzykawce (PFS) nie wymaga rekonstytucji. Nigdy nie przenoś instrukcji rekonstytucji między postaciami. Jeśli postać produktu jest niejasna, wstrzymaj przygotowanie i wyjaśnij ją przed kontynuacją.",
+        "Aktualna dokumentacja EMA dla UE (wersja z 20.10.2026) opisuje Shingrix jako proszek i zawiesinę w dwóch fiolkach; oba składniki należy połączyć przez rekonstytucję zgodnie z punktem 6.6. Nie przenoś do polskiego modułu instrukcji dotyczących amerykańskiej prezentacji PFS. Przed przygotowaniem sprawdź rzeczywiste opakowanie i aktualną polską ChPL; jeśli produkt lub jego składniki są niejasne, wstrzymaj przygotowanie.",
         "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
       ],
       sources: [
-        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+        { label: "EMA — Shingrix EPAR i aktualna dokumentacja produktu", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/shingrix", sections: ["4.1–4.6", "6.1", "6.3–6.6"] },
         { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["część II.B — szczepienia zalecane dorosłych, półpasiec"] },
       ],
     }
