@@ -146,6 +146,13 @@ export default function CaseBasedLearning() {
               <b>Co oznacza Twoja odpowiedź?</b>
               <p>{activeCase.options[selectedOption].feedback}</p>
             </div>
+            {!isCorrect && (
+              <div className="academy-case-feedback-section academy-case-correct-answer">
+                <b>Właściwy krok:</b>
+                <p>{activeCase.options[activeCase.correctOption].label}</p>
+                <p>{activeCase.options[activeCase.correctOption].feedback}</p>
+              </div>
+            )}
             <div className="academy-case-feedback-section">
               <b>Jak postąpić w praktyce?</b>
               <p>{activeCase.takeaway}</p>
