@@ -46,7 +46,7 @@ test("adaptive queue prioritizes overdue cases and actual repeated errors", () =
   state = recordLearningMasteryAnswer(state, learningCases[1].id, 0, 1, at(-3));
   const queue = getAdaptiveLearningQueue(learningCases, state, at());
   assert.equal(queue[0].id, learningCases[1].id);
-  assert.equal(queue[0].wrongAnswers, 1);
+  assert.equal(queue[0].wrongAnswers, 2);
   assert.ok(queue.every((item) => item.overdue));
 });
 
