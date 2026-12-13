@@ -53,6 +53,10 @@ Status wszystkich pozycji: **OCZEKUJE NA PRZEGLĄD PRODUKTOWY I NIEZALEŻNĄ REC
 | `varivax.ts` | Varivax — produkt i schemat | Oczekuje |
 | `yellow-fever.ts` | Stamaril — wskazania, przeciwwskazania i szczególne grupy | Oczekuje |
 
+## Powiązany audyt źródeł
+
+Wstępna inwentaryzacja źródeł i luk dla wszystkich 25 modułów znajduje się w [module source audit](2026-12-13-module-source-audit.md). Jest to audyt zakresu i dostępności źródeł, nie walidacja kliniczna.
+
 ## Warunki zmiany statusu
 
 Pozycja może zostać oznaczona jako „przejrzana do celów edukacyjnych” dopiero po dołączeniu:
