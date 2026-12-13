@@ -71,21 +71,17 @@ export default function CaseBasedLearning() {
 
   useEffect(() => {
     if (!activeCase) return;
-    setLearningProgress((current) => {
-      const next = markQuestionSeen(current, activeCase);
-      saveLearningProgress(next);
-      return next;
-    });
+    setLearningProgress((current) => markQuestionSeen(current, activeCase));
   }, [activeCase]);
+
+  useEffect(() => {
+    saveLearningProgress(learningProgress);
+  }, [learningProgress]);
 
   function checkAnswer() {
     if (selectedOption === null || checked) return;
     setChecked(true);
-    setLearningProgress((current) => {
-      const next = recordQuestionAnswer(current, activeCase.id, selectedOption === activeCase.correctOption);
-      saveLearningProgress(next);
-      return next;
-    });
+    setLearningProgress((current) => recordQuestionAnswer(current, activeCase.id, selectedOption === activeCase.correctOption));
   }
 
   function chooseAnotherCase() {
