@@ -2,7 +2,6 @@ import type { PatientCase } from "../../data/cases/shared";
 
 type Props = {
   patient: PatientCase;
-  asked: string[];
   conversationIndex: number;
   onGoBack: () => void;
   onContinue: () => void;
@@ -11,17 +10,12 @@ type Props = {
 
 export function VisitConversationStage({
   patient,
-  asked,
   conversationIndex,
   onGoBack,
   onContinue,
   onFinish,
 }: Props) {
   const question = patient.interviewQuestions[conversationIndex];
-  const progress = patient.interviewQuestions.length > 0
-    ? (asked.length / patient.interviewQuestions.length) * 100
-    : 0;
-
   return (
     <>
       <div className="game-section-head">
@@ -38,9 +32,6 @@ export function VisitConversationStage({
             {Math.min(conversationIndex + 1, patient.interviewQuestions.length)} /{" "}
             {patient.interviewQuestions.length}
           </strong>
-        </div>
-        <div className="conversation-track">
-          <i style={{ width: `${progress}%` }} />
         </div>
         <div className="pharmacist-prompt">
           <span>FARMACEUTA</span>
