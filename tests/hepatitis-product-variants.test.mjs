@@ -38,13 +38,15 @@ test("Avaxim screening escalates its product-specific risks", () => {
 test("Fendrix is registered only as a renal-indication HBV pathway", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-fendrix-renal-adults");
   assert.ok(algorithm);
-  assert.equal(algorithm.product, "Fendrix");
+  assert.match(algorithm.product, /^Fendrix/);
   assert.equal(algorithm.productId, "fendrix-eu-0299");
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("0, 1, 2 i 6")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("niewydolnością nerek")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("Niepełny cykl podstawowy rozpoczęty Fendrix")));
   assert.ok(algorithm.alwaysVerify.some((item) => item.includes("inną rekombinowaną szczepionką HBV, Fendrix może być zastosowany jako dawka przypominająca")));
   assert.ok(algorithm.questions.some((item) => item.id === "fendrix-dialysis"));
+  assert.equal(algorithm.questions.find((item) => item.id === "fendrix-market-availability")?.evidenceRequirement, "documented");
+  assert.ok(algorithm.sources.some((source) => source.url.includes("lista-szczepionek-oraz-chpl") && source.sections.some((section) => section.includes("Fendrix niewymieniony"))));
   assert.equal(algorithm.questions.find((item) => item.id === "fendrix-renal-indication")?.evidenceRequirement, "documented");
   assert.equal(algorithm.questions.find((item) => item.id === "fendrix-dialysis")?.evidenceRequirement, "documented");
 });
@@ -52,6 +54,7 @@ test("Fendrix is registered only as a renal-indication HBV pathway", () => {
 test("Fendrix screening routes renal and other special-population cases for review", () => {
   const algorithm = qualificationAlgorithms.find((item) => item.id === "hepatitis-b-fendrix-renal-adults");
   const cases = [
+    ["fendrix-market-availability", "no", "verify_eligibility"],
     ["fendrix-adult-18-plus", "no", "medical_review"],
     ["fendrix-renal-indication", "no", "verify_eligibility"],
     ["fendrix-renal-indication", "yes", "verify_eligibility"],
@@ -71,6 +74,7 @@ test("Fendrix screening routes renal and other special-population cases for revi
   renalAnswers["fendrix-adult-18-plus"] = "yes";
   renalAnswers["fendrix-renal-indication"] = "yes";
   renalAnswers["fendrix-renal-plan"] = "yes";
+  renalAnswers["fendrix-market-availability"] = "yes";
   assert.equal(evaluateAlgorithm(algorithm, renalAnswers).outcome, "proceed_to_full_assessment");
     assert.equal(result.outcome, expectedOutcome, questionId);
   }
