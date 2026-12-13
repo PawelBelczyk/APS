@@ -213,3 +213,32 @@ export function validateQualificationAlgorithm(
 
   return issues;
 }
+
+
+/**
+ * Registry-level checks that cannot be performed while validating one algorithm.
+ * This is a structural safeguard, not a clinical validation.
+ */
+export function validateQualificationAlgorithmRegistry(
+  algorithms: readonly QualificationAlgorithm[],
+): AlgorithmValidationIssue[] {
+  const issues: AlgorithmValidationIssue[] = [];
+  if (!Array.isArray(algorithms) || algorithms.length === 0) {
+    return [{ code: "empty-algorithm-registry", path: "algorithms", message: "Rejestr algorytmów nie może być pusty." }];
+  }
+
+  const seenIds = new Set<string>();
+  algorithms.forEach((algorithm, index) => {
+    if (!isNonEmpty(algorithm.id)) return;
+    if (seenIds.has(algorithm.id)) {
+      issues.push({
+        code: "duplicate-algorithm-id",
+        path: `algorithms[${index}].id`,
+        message: `Powtórzony identyfikator algorytmu: ${algorithm.id}.`,
+      });
+    }
+    seenIds.add(algorithm.id);
+  });
+
+  return issues;
+}
