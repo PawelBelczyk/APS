@@ -43,6 +43,7 @@ test("adaptive queue prioritizes overdue cases and actual repeated errors", () =
   state = recordLearningMasteryAnswer(state, learningCases[0].id, 0, 2, at(-5));
   state = recordLearningMasteryAnswer(state, learningCases[1].id, 1, 1, at(-5));
   state = recordLearningMasteryAnswer(state, learningCases[1].id, 0, 1, at(-4));
+  state = recordLearningMasteryAnswer(state, learningCases[1].id, 0, 1, at(-3));
   const queue = getAdaptiveLearningQueue(learningCases, state, at());
   assert.equal(queue[0].id, learningCases[1].id);
   assert.equal(queue[0].wrongAnswers, 1);
@@ -73,6 +74,10 @@ test("invalid or corrupted persisted mastery data is safely discarded", () => {
   const valid = recordLearningMasteryAnswer(createEmptyLearningMasteryState(), learningCases[0].id, 0, 2, at());
   const restored = parseLearningMasteryState(JSON.stringify(valid), learningCases);
   assert.deepEqual(restored, valid);
-  const corrupted = JSON.stringify({ ...valid, cases: { unknown: valid.cases[learningCases[0].id] } });
-  assert.deepEqual(parseLearningMasteryState(corrupted, learningCases), createEmptyLearningMasteryState());
+  const corrupted = JSON.stringify({ ...valid, cases: {
+    ...valid.cases,
+    unknown: valid.cases[learningCases[0].id],
+    "product-monograph-mismatch": { attempts: -1 },
+  } });
+  assert.deepEqual(parseLearningMasteryState(corrupted, learningCases), valid);
 });
