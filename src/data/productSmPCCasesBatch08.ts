@@ -55,7 +55,7 @@ export const productSmPCCasesBatch08: LearningCase[] = [
     correctOption: 0,
     explanation: "ChPL dopuszcza jednoczesne podawanie Arexvy ze szczepionką mRNA przeciw COVID-19, skoniugowaną szczepionką przeciw pneumokokom, rekombinowaną szczepionką przeciw półpaścowi z adiuwantem oraz wymienionymi inaktywowanymi szczepionkami przeciw grypie. Jeśli podawane są we wstrzyknięciu, należy użyć różnych miejsc. Źródło: ChPL Arexvy, pkt 4.5.",
     takeaway: "Koadministracja oznacza osobne miejsca podania, nigdy wspólną strzykawkę.",
-    boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne."
+    boundary: "Nie rozszerzaj tej listy na szczepionki niewymienione w ChPL — dla nich dane dotyczące jednoczesnego podawania mogą nie być dostępne.",
     sources: [{"label":"ChPL Arexvy, pkt 4.5","url":"https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf"}],
   },
   {
