@@ -10,7 +10,11 @@ import {
   LEARNING_PROGRESS_STORAGE_KEY,
 } from "../features/progress/learningProgress";
 import { LEARNING_CASE_PROGRESS_STORAGE_KEY } from "../features/progress/learningCaseProgress";
-import { getScenariosForReview, summarizeLearningProgress } from "../features/progress/learningProgress";
+import {
+  getScenariosForReview,
+  LEARNING_PROGRESS_STORAGE_KEY,
+  summarizeLearningProgress,
+} from "../features/progress/learningProgress";
 import { learningTracks } from "../data/learningCurriculum";
 import {
   createEmptyLearningTrackProgress,
