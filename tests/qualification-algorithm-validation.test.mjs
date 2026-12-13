@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateQualificationAlgorithm } from "../src/data/qualification/validateAlgorithm.ts";
+import { validateQualificationAlgorithm, validateQualificationAlgorithmRegistry } from "../src/data/qualification/validateAlgorithm.ts";
 import { qualificationAlgorithms } from "../src/data/qualificationAlgorithms.ts";
 
 function fixture() {
@@ -27,6 +27,19 @@ function fixture() {
   };
 }
 
+
+
+test("rejestr algorytmów musi być niepusty i mieć unikalne identyfikatory", () => {
+  assert.equal(validateQualificationAlgorithmRegistry([])[0].code, "empty-algorithm-registry");
+  const duplicate = fixture();
+  const issues = validateQualificationAlgorithmRegistry([fixture(), duplicate]);
+  assert.ok(issues.some((issue) => issue.code === "duplicate-algorithm-id"));
+  assert.deepEqual(validateQualificationAlgorithmRegistry([fixture(), { ...fixture(), id: "another-id" }]), []);
+});
+
+test("rejestr produkcyjny nie zawiera powtórzonych identyfikatorów algorytmów", () => {
+  assert.deepEqual(validateQualificationAlgorithmRegistry(qualificationAlgorithms), []);
+});
 
 test("wymaga kompletnego metadanych algorytmu i nie pozwala podnieść statusu walidacji", () => {
   const value = fixture();
