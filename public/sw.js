@@ -1,4 +1,4 @@
-const CACHE_NAME = "akademia-aps-shell-v1";
+const CACHE_NAME = "akademia-aps-shell-v2";
 const APP_SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/aps.svg"];
 
 self.addEventListener("install", (event) => {
@@ -46,14 +46,19 @@ self.addEventListener("fetch", (event) => {
   if (!isStaticAsset) return;
 
   event.respondWith(
-    caches.match(request).then(async (cached) => {
-      if (cached) return cached;
-      const response = await fetch(request);
-      if (response.ok) {
-        const copy = response.clone();
-        await caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+      try {
+        const response = await fetch(request);
+        if (response.ok) {
+          await cache.put(request, response.clone());
+        }
+        return response;
+      } catch {
+        const cached = await cache.match(request);
+        if (cached) return cached;
+        throw new Error("Zasób nie jest dostępny online ani w pamięci offline.");
       }
-      return response;
-    }),
+    })(),
   );
 });
