@@ -4,6 +4,7 @@ import { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
 import { productSmPCCasesBatch12 } from "../data/productSmPCCasesBatch12";
 import { productSmPCCasesBatch13 } from "../data/productSmPCCasesBatch13";
 import { productSmPCCasesBatch14 } from "../data/productSmPCCasesBatch14";
+import { productSmPCCasesBatch15 } from "../data/productSmPCCasesBatch15";
 import { generalVaccinationCases } from "../data/generalVaccinationCases";
 import { generalVaccinationCasesBatch02 } from "../data/generalVaccinationCasesBatch02";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
@@ -21,10 +22,6 @@ import { productSmPCCasesBatch10 } from "../data/productSmPCCasesBatch10";
 // W aktywnej grze zostają szczepienia istotne w typowej praktyce aptecznej.
 // Produkty podróżne i rzadkie wskazania pozostają w repozytorium, ale nie są losowane.
 const excludedMarginalCaseIds = new Set([
-  // Meningokoki — szczepienia specjalistyczne / wybrane grupy ryzyka.
-  "chpl-bexsero-adult-schedule", "chpl-bexsero-over50", "chpl-bexsero-coadministration", "chpl-bexsero-minor-infection",
-  "chpl-nimenrix-adult-dose", "chpl-nimenrix-tetanus", "chpl-nimenrix-booster-prior-meningococcal", "chpl-nimenrix-groups",
-  "chpl-menquadfi-adult-single-dose", "chpl-menquadfi-serogroup-coverage", "chpl-menquadfi-complement-inhibitor", "chpl-menquadfi-men-a-booster",
   // Szczepienia typowo związane z podróżami: WZW A / skojarzone WZW A+B, dur, żółta gorączka.
   "chpl-havrix-adult-age-dose", "chpl-havrix-booster-window", "chpl-havrix-travel-timing", "chpl-havrix-mild-infection",
   "chpl-twinrix-adult-indication", "chpl-twinrix-standard-schedule", "chpl-twinrix-accelerated", "chpl-twinrix-postexposure",
@@ -36,7 +33,7 @@ const excludedMarginalCaseIds = new Set([
   "chpl-verorab-prep-schedule", "chpl-verorab-pep-rig-window", "chpl-verorab-previously-vaccinated", "chpl-verorab-immunocompromised",
   "chpl-rabipur-two-dose-prep", "chpl-rabipur-immunosuppressed-prep", "chpl-rabipur-pep-immunoglobulin-window", "chpl-rabipur-reconstitution-immediate",
 ]);
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...generalVaccinationCases, ...generalVaccinationCasesBatch02]
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...generalVaccinationCases, ...generalVaccinationCasesBatch02]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
