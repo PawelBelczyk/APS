@@ -80,3 +80,17 @@ test("NeisVac-C never proceeds as a standard NFZ pharmacy service", () => {
   };
   assert.equal(evaluateAlgorithm(algorithm, answers).outcome, "verify_eligibility");
 });
+
+test("Menveo cannot proceed without documented current Polish market availability", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
+  assert.ok(algorithm);
+  const availability = algorithm.questions.find((question) => question.id === "meningococcal-acwy-menveo-adults-market-availability");
+  assert.ok(availability);
+  assert.equal(availability.evidenceRequirement, "documented");
+  const noAvailability = algorithm.rules.find((rule) => rule.id === "meningococcal-acwy-menveo-adults-market-availability-unconfirmed");
+  assert.ok(noAvailability);
+  assert.equal(noAvailability.outcome, "verify_eligibility");
+  const proceed = algorithm.rules.find((rule) => rule.id === "meningococcal-acwy-menveo-adults-proceed");
+  assert.ok(proceed);
+  assert.ok(proceed.when.some((condition) => condition.questionId === availability.id && condition.answer === "yes"));
+});
