@@ -40,6 +40,9 @@ export default function App() {
         <button className="resource-icon-button" type="button" aria-label="Otwórz materiały źródłowe" title="Materiały źródłowe" onClick={() => setResourcePanel("sources")}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/></svg></button>
         <span className="game-score">★ {score} pkt</span><button className="game-reset" onClick={reset}>Nowa wizyta ↻</button></div>
     </header>
+    <aside className="training-safety-notice" role="note" aria-label="Ważna informacja o bezpieczeństwie">
+      <strong>Wyłącznie trening na fikcyjnych przypadkach.</strong> Nie wpisuj danych rzeczywistych pacjentów. Wyniki i algorytmy mają charakter edukacyjny — nie służą do kwalifikacji ani podejmowania decyzji klinicznych.
+    </aside>
     {phase !== "welcome" && <div className="game-progress" role="progressbar" aria-label="Postęp wizyty" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress}% ukończono`}><div style={{ width: progress + "%" }} /></div>}
     {phase === "welcome" && <TrainingHome
       patients={patients}
