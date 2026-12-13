@@ -10,9 +10,7 @@ test(
     await page.getByRole("button", { name: "Pobierz kopię postępów" }).click();
     const download = await downloadPromise;
 
-    expect(download.suggestedFilename()).toMatch(
-      /^akademia-aps-postepy-\d{4}-\d{2}-\d{2}\.json$/,
-    );
+    expect(download.suggestedFilename()).toMatch(/^akademia-aps-postepy-\d{4}-\d{2}-\d{2}\.json$/);
     const filePath = await download.path();
     expect(filePath).not.toBeNull();
 
