@@ -35,7 +35,7 @@ test("Akademia tworzy lokalną powtórkę na podstawie słabych wyników", async
 
   await academy.getByRole("radio").nth(2).check();
   await academy.getByRole("button", { name: "Sprawdź odpowiedź" }).click();
-  await expect(academy.getByText("Dobrze — właściwie rozpoznano problem.")).toBeVisible();
+  await expect(academy.getByText("Dobrze — wybrano właściwy krok.")).toBeVisible();
 
   await page.reload();
   await openCaseExercises(page);

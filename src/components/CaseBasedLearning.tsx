@@ -68,8 +68,8 @@ export default function CaseBasedLearning() {
       <div className="academy-case-heading">
         <div>
           <span className="training-kicker">NAUKA PRZEZ PRZYPADKI</span>
-          <h2 id="academy-case-title">Podejmuj decyzje na podstawie dowodów</h2>
-          <p>Krótkie scenariusze rozwijają analizę informacji, ocenę źródeł i rozpoznawanie granic pewności. Każdy kończy się omówieniem odpowiedzi.</p>
+          <h2 id="academy-case-title">Ćwicz właściwe postępowanie</h2>
+          <p>Przeczytaj sytuację, wybierz najlepszy kolejny krok i sprawdź, jak wykorzystać tę wiedzę w aptece.</p>
         </div>
         <div className="academy-case-summary" aria-live="polite">
           <strong>{summary.attemptedCases}/{learningCases.length}</strong>
@@ -83,7 +83,7 @@ export default function CaseBasedLearning() {
 
       {reviewMode && (
         <p className="academy-review-note" role="status">
-          Tryb powtórki: pokazujesz przypadki, w których dotychczasowa skuteczność jest niższa niż 80%. Najpierw wyświetlane są najtrudniejsze.
+          <strong>Tryb powtórki:</strong> wracasz do przypadków, w których wcześniej najtrudniej było wybrać właściwy krok.
         </p>
       )}
 
@@ -141,13 +141,22 @@ export default function CaseBasedLearning() {
 
         {checked && selectedOption !== null && (
           <div className={isCorrect ? "academy-case-feedback is-correct" : "academy-case-feedback is-review"} role="status" aria-live="polite">
-            <strong>{isCorrect ? "Dobrze — właściwie rozpoznano problem." : "Warto przeanalizować ten przypadek ponownie."}</strong>
-            <p>{activeCase.options[selectedOption].feedback}</p>
-            <p>{activeCase.explanation}</p>
-            <div><b>Zapamiętaj:</b> {activeCase.takeaway}</div>
+            <strong>{isCorrect ? "Dobrze — wybrano właściwy krok." : "To dobry moment, żeby utrwalić właściwe postępowanie."}</strong>
+            <div className="academy-case-feedback-section">
+              <b>Co oznacza Twoja odpowiedź?</b>
+              <p>{activeCase.options[selectedOption].feedback}</p>
+            </div>
+            <div className="academy-case-feedback-section">
+              <b>Jak postąpić w praktyce?</b>
+              <p>{activeCase.takeaway}</p>
+            </div>
+            <div className="academy-case-feedback-section">
+              <b>Dlaczego?</b>
+              <p>{activeCase.explanation}</p>
+            </div>
           </div>
         )}
-        <p className="academy-case-boundary"><strong>Granica zastosowania:</strong> {activeCase.boundary}</p>
+        <p className="academy-case-boundary"><strong>Ważne:</strong> {activeCase.boundary}</p>
       </article>
     </section>
   );
