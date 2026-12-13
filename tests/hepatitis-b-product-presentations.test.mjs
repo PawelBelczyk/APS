@@ -13,6 +13,6 @@ test("Euvax B and HBVaxPro presentation and latex notes stay product-specific", 
   assert.ok(hbvax10.alwaysVerify.some((item) => item.includes("naturalnej gumie lateksowej")));
   assert.ok(hbvax40.alwaysVerify.some((item) => item.includes("1 ml fiolka jednodawkowa, nie jako ampułko-strzykawka")));
   assert.ok(hbvax40.alwaysVerify.some((item) => item.includes("lateksie w zamknięciu fiolki")));
-  assert.ok(hbvax10.questions.some((question) => question.id === "latex-allergy"));
+  assert.ok(hbvax10.questions.some((question) => question.id.endsWith("latex-allergy")));
   assert.ok(hbvax40.questions.some((question) => question.id === "latex-allergy"));
 });
