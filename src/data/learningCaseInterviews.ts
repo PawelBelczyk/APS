@@ -67,3 +67,11 @@ export const learningCaseInterviews: Record<string, LearningCaseInterview> = {
     }
   }
 };
+
+export function getAvailableLearningInterviewQuestionIds(
+  interview: LearningCaseInterview,
+  askedIds: string[],
+  unlockedIds: string[],
+): string[] {
+  return unlockedIds.filter((id) => Boolean(interview.questions[id]) && !askedIds.includes(id));
+}
