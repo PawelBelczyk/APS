@@ -10,14 +10,14 @@ Aplikacja wykorzystuje odrębny silnik scenariuszy i reguł szkoleniowych. Wynik
 
 ## Główne założenia
 
-- sześć ścieżek kompetencyjnych obejmujących wywiad, historię szczepień, bezpieczeństwo, wiedzę o preparatach, rozumowanie kliniczne i kompleksową symulację;
+- siedem ścieżek nauki, w tym aktualny zakres szczepień aptecznych na 2026 r., wywiad, historię szczepień, bezpieczeństwo, ChPL, rozumowanie i symulację;
 - krótkie lekcje z punktami do zapamiętania i pytaniami kontrolnymi;
 - realistyczne scenariusze pacjentów i rozmowy w warunkach aptecznych;
 - rozdzielenie profilu pacjenta, historii szczepień, reguł kwalifikacji i interfejsu;
 - uwzględnianie brakujących i niepewnych informacji — „nie wiem” nie jest traktowane jak „nie”;
 - rozróżnianie reguł wspólnych od wymagań konkretnego produktu i jego ChPL;
 - krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji;
-- lokalny zapis postępów treningowych w przeglądarce i możliwość pobrania i przywrócenia kopii zapasowej w formacie JSON (bez danych pacjentów).
+- lokalny zapis postępów w ćwiczeniach przypadków w przeglądarce; aplikacja nie wymaga ręcznego zapisywania odpowiedzi.
 
 ## Technologie
 
@@ -73,7 +73,7 @@ Szczegóły decyzji architektonicznych: [ARCHITECTURE.md](./src/ARCHITECTURE.md)
 
 ## Źródła i weryfikacja merytoryczna
 
-Aplikacja udostępnia materiały i odnośniki do źródeł instytucjonalnych oraz dokumentacji produktów. Informacje kliniczne wymagają sprawdzenia w aktualnej ChPL, obowiązujących przepisach, PSO i procedurach właściwych dla danego świadczenia.
+Aplikacja udostępnia odnośniki do oficjalnego wykazu NFZ szczepień aptecznych na 2026 r., Programu Szczepień Ochronnych GIS oraz Rejestru Produktów Leczniczych. Informacje kliniczne wymagają sprawdzenia w aktualnej ChPL, obowiązujących przepisach, PSO i procedurach właściwych dla danego świadczenia.
 
 Rejestr algorytmów i udokumentowane luki można znaleźć w katalogu [docs/clinical-audit](./docs/clinical-audit). Audyty w repozytorium są dokumentacją procesu rozwoju, a nie zatwierdzeniem klinicznym.
 
