@@ -4,8 +4,9 @@ import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 import { productSmPCCases } from "../data/productSmPCCases";
 import { productSmPCCasesBatch02 } from "../data/productSmPCCasesBatch02";
 import { productSmPCCasesBatch03 } from "../data/productSmPCCasesBatch03";
+import { productSmPCCasesBatch04 } from "../data/productSmPCCasesBatch04";
 
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03];
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04];
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
 import InteractivePatientInterview from "./InteractivePatientInterview";
