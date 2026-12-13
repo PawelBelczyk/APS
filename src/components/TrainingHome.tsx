@@ -6,9 +6,6 @@ import {
   createLearningProgressBackup,
   parseLearningProgressBackup,
 } from "../features/progress/learningDataBackup";
-import {
-  LEARNING_PROGRESS_STORAGE_KEY,
-} from "../features/progress/learningProgress";
 import { LEARNING_CASE_PROGRESS_STORAGE_KEY } from "../features/progress/learningCaseProgress";
 import {
   getScenariosForReview,
