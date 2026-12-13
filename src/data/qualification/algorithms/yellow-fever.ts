@@ -16,7 +16,7 @@ export const yellowFeverVaccineAlgorithms: QualificationAlgorithm[] = [
     vaccine: "Żółta gorączka",
     product: "Stamaril",
     version: "1.0.0",
-    checkedAt: "2026-12-01",
+    checkedAt: "2026-12-13",
     status: "draft_requires_pharmacist_review",
     indicationSummary: "Produktowa ścieżka przesiewowa dla żywej szczepionki Stamaril u dorosłych podróżujących lub narażonych na wirusa żółtej gorączki. Przed użyciem należy zweryfikować aktualne wymagania GIS, kompetencje personelu i możliwość prawidłowego udokumentowania szczepienia w Międzynarodowej Książeczce Szczepień. Algorytm nie nadaje punktowi żadnych uprawnień.",
     questions: [
