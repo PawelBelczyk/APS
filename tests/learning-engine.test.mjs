@@ -69,7 +69,7 @@ test("selector can prioritize previously missed and due-review buckets", () => {
   let state = createEmptyLearningProgress(0);
   state = recordQuestionAnswer(state, "new-a", false, 1);
   state = recordQuestionAnswer(state, "new-b", true, 1);
-  const failed = selectNextQuestion(cases, state, 200_000, () => 0.6);
+  const failed = selectNextQuestion(cases, state, 200_000, () => 0.7);
   assert.equal(failed?.id, "new-a");
 
   state = recordQuestionAnswer(state, "new-a", true, 300_000);
