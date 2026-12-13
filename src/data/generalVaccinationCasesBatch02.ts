@@ -3,7 +3,6 @@ import type { LearningCase } from "./learningCases";
 const nia = "https://www.nia.gov.pl/szczepienia-w-aptece/";
 const pzh = "https://szczepienia.pzh.gov.pl/kwalifikacja-do-szczepienia/";
 const gisPharmacy = "https://www.gov.pl/web/gis/szczepienia-zalecane-w-aptekach-bezpieczna-i-wygodna-forma-profilaktyki";
-const gisTasks = "https://www.gov.pl/web/gis/zadania-osoby-wykonujacej-szczepienie-ochronne";
 
 /** Praktyczne zasady wspólne dla szczepień wykonywanych w aptece. */
 export const generalVaccinationCasesBatch02: LearningCase[] = [
