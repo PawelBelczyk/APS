@@ -4,17 +4,43 @@ import { learningTracks } from "../data/learningCurriculum";
 
 type View = "home" | "lesson" | "cases";
 
+const PROGRESS_KEY = "aps-academy-completed-lessons-v1";
+
+function readCompletedLessons(): string[] {
+  try {
+    const saved = JSON.parse(window.localStorage.getItem(PROGRESS_KEY) ?? "[]");
+    return Array.isArray(saved) ? saved.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
 export default function TrainingHome() {
   const [view, setView] = useState<View>("home");
   const [trackId, setTrackId] = useState(learningTracks[0].id);
   const [lessonIndex, setLessonIndex] = useState(0);
   const [answer, setAnswer] = useState<number | null>(null);
   const [checked, setChecked] = useState(false);
+  const [completedLessons, setCompletedLessons] = useState<string[]>(readCompletedLessons);
 
   const track = learningTracks.find((item) => item.id === trackId) ?? learningTracks[0];
   const lesson = track.lessons[lessonIndex];
   const isLastLesson = lessonIndex === track.lessons.length - 1;
   const isCorrect = answer === track.knowledgeCheck.correctOption;
+  const lessonKey = `${track.id}:${lessonIndex}`;
+  const lessonCompleted = completedLessons.includes(lessonKey);
+  const totalLessons = learningTracks.reduce((sum, item) => sum + item.lessons.length, 0);
+
+  function completeLesson() {
+    if (!checked || !isCorrect || lessonCompleted) return;
+    const next = [...completedLessons, lessonKey];
+    setCompletedLessons(next);
+    try {
+      window.localStorage.setItem(PROGRESS_KEY, JSON.stringify(next));
+    } catch {
+      // Progress remains available for the current session.
+    }
+  }
 
   function openTrack(id: string) {
     setTrackId(id);
@@ -37,7 +63,8 @@ export default function TrainingHome() {
   }
 
   return (
-    <main className="academy">
+    <main className="academy" id="main-content">
+      <a className="academy-skip-link" href="#main-content">Przejdź do głównej treści</a>
       <header className="academy-header">
         <a className="academy-logo" href="/" onClick={(event) => { event.preventDefault(); backToModules(); }}>
           <span className="academy-logo-mark">+</span>
@@ -59,11 +86,12 @@ export default function TrainingHome() {
           <div className="academy-section-heading">
             <div><h2>Moduły nauki</h2><p>Każdy moduł kończy się krótkim sprawdzianem.</p></div>
           </div>
+          <p className="academy-progress-summary" aria-live="polite">Ukończono {completedLessons.length} z {totalLessons} lekcji.</p>
           <div className="academy-module-list">
             {learningTracks.map((item, index) => (
               <button className="academy-module" type="button" key={item.id} onClick={() => openTrack(item.id)}>
                 <span className="academy-module-number">{String(index + 1).padStart(2, "0")}</span>
-                <span className="academy-module-copy"><strong>{item.title}</strong><small>{item.purpose}</small><small>{item.lessons.length} krótkie lekcje · quiz</small></span>
+                <span className="academy-module-copy"><strong>{item.title}</strong><small>{item.purpose}</small><small>{item.lessons.length} krótkie lekcje · quiz · {item.lessons.filter((_, lessonNumber) => completedLessons.includes(`${item.id}:${lessonNumber}`)).length}/{item.lessons.length} ukończone</small></span>
                 <span className="academy-module-arrow" aria-hidden="true">→</span>
               </button>
             ))}
@@ -97,7 +125,7 @@ export default function TrainingHome() {
           </details>
 
           <div className="academy-lesson-progress"><span style={{ width: `${((lessonIndex + 1) / (track.lessons.length + 1)) * 100}%` }} /></div>
-          <p className="academy-step-label">LEKCJA {lessonIndex + 1} Z {track.lessons.length}</p>
+          <p className="academy-step-label">LEKCJA {lessonIndex + 1} Z {track.lessons.length}{lessonCompleted ? " · UKOŃCZONA" : ""}</p>
           <article className="academy-lesson-card">
             <h2>{lesson.title}</h2>
             <p>{lesson.explanation}</p>
@@ -133,6 +161,11 @@ export default function TrainingHome() {
                   <p><b>Prawidłowa odpowiedź:</b> {track.knowledgeCheck.options[track.knowledgeCheck.correctOption]}</p>
                   <p>{track.knowledgeCheck.explanation}</p>
                   <p><b>Granica zastosowania:</b> {track.evidenceBoundary}</p>
+                  {isCorrect && (
+                    <button className="academy-primary" type="button" onClick={completeLesson} disabled={lessonCompleted}>
+                      {lessonCompleted ? "Lekcja ukończona ✓" : "Oznacz lekcję jako ukończoną"}
+                    </button>
+                  )}
                   <div className="academy-quiz-actions">
                     <button className="academy-back" type="button" onClick={() => { setAnswer(null); setChecked(false); }}>Spróbuj ponownie</button>
                     <button className="academy-back" type="button" onClick={backToModules}>Wróć do modułów</button>
