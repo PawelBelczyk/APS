@@ -1,7 +1,4 @@
-import {
-  LEARNING_PROGRESS_STORAGE_KEY,
-  parseLearningProgress,
-} from "./learningProgress";
+import { LEARNING_PROGRESS_STORAGE_KEY, parseLearningProgress } from "./learningProgress";
 import {
   LEARNING_TRACK_PROGRESS_STORAGE_KEY,
   parseLearningTrackProgress,
