@@ -131,7 +131,7 @@ export const shinglesAlgorithms: QualificationAlgorithm[] = [
         "Aktualna polska ChPL Shingrix, w szczególności punkty 4.1–4.4, 4.5 i 6.6.",
         "Wskazanie i ewentualne kryteria refundacji/finansowania w dniu wizyty.",
         "Daty obu dawek i dokumentacja szczepień. Standardowy odstęp wynosi 2–6 miesięcy; u osób z niedoborem odporności lub gdy szybsze ukończenie cyklu jest korzystne, druga dawka może być podana po 1–2 miesiącach zgodnie z ChPL.",
-        "Przygotowanie dwóch składników preparatu zgodnie z punktem 6.6 ChPL.",
+        "Przed przygotowaniem sprawdź dokładną postać i opakowanie Shingrix na etykiecie oraz właściwą ChPL. Postać fiolkowa (proszek + zawiesina) wymaga rekonstytucji zgodnie z punktem 6.6; gotowa zawiesina w ampułko-strzykawce (PFS) nie wymaga rekonstytucji. Nigdy nie przenoś instrukcji rekonstytucji między postaciami. Jeśli postać produktu jest niejasna, wstrzymaj przygotowanie i wyjaśnij ją przed kontynuacją.",
         "Nie utożsamiaj immunosupresji z przeciwwskazaniem do szczepionki rekombinowanej.",
       ],
       sources: [
