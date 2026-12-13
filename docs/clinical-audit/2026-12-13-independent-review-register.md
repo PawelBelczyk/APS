@@ -57,6 +57,10 @@ Status wszystkich pozycji: **OCZEKUJE NA PRZEGLĄD PRODUKTOWY I NIEZALEŻNĄ REC
 
 Wstępna inwentaryzacja źródeł i luk dla wszystkich 25 modułów znajduje się w [module source audit](2026-12-13-module-source-audit.md). Jest to audyt zakresu i dostępności źródeł, nie walidacja kliniczna.
 
+## Powiązana macierz prezentacji
+
+Szczegóły prezentacji i roli ampułko-strzykawek dla szczepionek wymagających rekonstytucji lub gotowych do podania opisano w [macierzy prezentacji i przygotowania](2026-12-13-presentation-preparation-matrix.md). Macierz nie zastępuje ChPL ani niezależnej recenzji.
+
 ## Warunki zmiany statusu
 
 Pozycja może zostać oznaczona jako „przejrzana do celów edukacyjnych” dopiero po dołączeniu:
