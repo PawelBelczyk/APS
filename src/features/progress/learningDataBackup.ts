@@ -27,7 +27,10 @@ export type LearningProgressBackup = {
   };
 };
 
-function readStorageValue(storage: LearningProgressStorage, key: string): string | null {
+function readStorageValue(
+  storage: LearningProgressStorage,
+  key: string,
+): string | null {
   try {
     return storage.getItem(key);
   } catch {
@@ -46,9 +49,15 @@ export function createLearningProgressBackup(
     exportedAt,
     includesPatientData: false,
     progress: {
-      scenarios: parseLearningProgress(readStorageValue(storage, LEARNING_PROGRESS_STORAGE_KEY)),
-      tracks: parseLearningTrackProgress(readStorageValue(storage, LEARNING_TRACK_PROGRESS_STORAGE_KEY)),
-      cases: parseLearningCaseProgress(readStorageValue(storage, LEARNING_CASE_PROGRESS_STORAGE_KEY)),
+      scenarios: parseLearningProgress(
+        readStorageValue(storage, LEARNING_PROGRESS_STORAGE_KEY),
+      ),
+      tracks: parseLearningTrackProgress(
+        readStorageValue(storage, LEARNING_TRACK_PROGRESS_STORAGE_KEY),
+      ),
+      cases: parseLearningCaseProgress(
+        readStorageValue(storage, LEARNING_CASE_PROGRESS_STORAGE_KEY),
+      ),
     },
   };
 
