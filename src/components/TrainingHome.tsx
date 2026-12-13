@@ -74,8 +74,8 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
       <div className="training-home-heading">
         <div>
           <span className="game-eyebrow">AKADEMIA APS · PRAKTYCZNA EDUKACJA FARMACEUTY</span>
-          <h1>Ucz się. Ćwicz. Rozumiej decyzje.</h1>
-          <p>Rozwijaj kompetencje potrzebne w aptecznym punkcie szczepień. Zacznij od krótkich lekcji, a następnie sprawdź wiedzę w realistycznych przypadkach.</p>
+          <h1>Akademia szczepień dla farmaceutów</h1>
+          <p>Krótka nauka, realistyczne przypadki i bezpieczne ćwiczenie rozmowy z pacjentem.</p>
         </div>
         <div className="training-time">
           <strong>10–15</strong>
@@ -85,11 +85,11 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
 
       <section className="training-quick-start" aria-labelledby="training-quick-start-title">
         <span className="training-kicker">ZACZNIJ TUTAJ</span>
-        <h2 id="training-quick-start-title">Gotowy na krótką praktykę?</h2>
-        <p>Rozwiąż jeden fikcyjny przypadek. Prowadzimy Cię krok po kroku, a po ćwiczeniu wyjaśnimy decyzję.</p>
+        <h2 id="training-quick-start-title">Od czego chcesz zacząć?</h2>
+        <p>Wybierz symulację albo najpierw przejrzyj krótkie lekcje. Całość odbywa się na fikcyjnych przypadkach.</p>
         <div className="training-quick-actions">
-          <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij trening <span>→</span></button>
-          <button className="training-secondary-action" type="button" aria-expanded={showCurriculum} onClick={() => setShowCurriculum((open) => !open)}>{showCurriculum ? "Ukryj lekcje" : "Najpierw przejrzyj lekcje"}</button>
+          <button className="game-primary" type="button" onClick={() => onStart(patient?.id)}>Rozpocznij symulację <span>→</span></button>
+          <button className="training-secondary-action" type="button" aria-expanded={showCurriculum} onClick={() => setShowCurriculum((open) => !open)}>{showCurriculum ? "Ukryj lekcje" : "Przejdź do lekcji"}</button>
         </div>
       </section>
 
@@ -354,19 +354,6 @@ export default function TrainingHome({ patients, selectedPatientId, learningProg
         />
         {backupStatus && <p role="status">{backupStatus}</p>}
       </section>
-
-      <div className="training-method">
-        <div className="training-method-heading">
-          <span className="training-kicker">JAK WYGLĄDA TRENING</span>
-          <h2>Jedna symulacja, cztery praktyczne kroki</h2>
-        </div>
-        <ol className="training-steps">
-          <li><span>01</span><div><strong>Rozmowa</strong><small>Poznaj pacjenta i ustal tylko informacje istotne dla przypadku.</small></div></li>
-          <li><span>02</span><div><strong>Ocena</strong><small>Sprawdź dane, niepewności i reguły właściwe dla szczepionki.</small></div></li>
-          <li><span>03</span><div><strong>Decyzja</strong><small>Wybierz bezpieczny kolejny krok i poznaj jego uzasadnienie.</small></div></li>
-          <li><span>04</span><div><strong>Wnioski</strong><small>Zapamiętaj praktyczne wskazówki i przejdź do kolejnego przypadku.</small></div></li>
-        </ol>
-      </div>
 
       <p className="training-home-note">To ćwiczenie edukacyjne. Czas treningu nie jest limitem kwalifikacji ani wykonania świadczenia. W praktyce niezbędne czynności, obserwacja i dokumentacja muszą zmieścić się w organizacji pracy punktu, bez pomijania wymagań bezpieczeństwa.</p>
     </section>
