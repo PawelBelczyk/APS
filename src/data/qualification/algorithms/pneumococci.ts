@@ -314,6 +314,7 @@ const pneumococciBaseAlgorithm: QualificationAlgorithm = {
         { label: "EMA — Capvaxive, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/capvaxive-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.4–6.6"] },
         { label: "EMA — Prevenar 13, polska ChPL", url: "https://www.ema.europa.eu/pl/documents/product-information/prevenar-13-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.4–6.6"] },
         { label: "EMA — Pneumovax 23", url: "https://www.ema.europa.eu/en/medicines/human/EPAR/pneumovax-23", sections: ["4.1", "4.2", "4.3", "4.4", "4.8", "6.6"] },
+        { label: "EMA — polska ChPL Vaxneuvance (PCV15), w tym wskazanie i dawkowanie dorosłych", url: "https://www.ema.europa.eu/pl/documents/product-information/vaxneuvance-epar-product-information_pl.pdf", sections: ["4.1", "4.2 — dorośli: jedna dawka 0,5 ml, nie określono potrzeby kolejnej dawki", "4.3–4.6", "6.1–6.6"] },
         { label: "URPL — polska ChPL Pneumovax 23 (RPL 21888)", url: "https://rejestrymedyczne.ezdrowie.gov.pl/api/rpl/medicinal-products/21888/characteristic", sections: ["4.1–4.6", "powtórne szczepienie po co najmniej 3 latach"] },
       ],
     };
