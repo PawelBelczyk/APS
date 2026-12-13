@@ -240,6 +240,7 @@ export const mmrVaxproAlgorithm: QualificationAlgorithm = {
   alwaysVerify: [
     "Aktualna polska ChPL M-M-RVAXPRO, produkt EU/1/06/337, punkty 4.1–4.6 i 6.4–6.6.",
     "M-M-RVAXPRO jest żywą szczepionką MMR; dawka po rekonstytucji: 0,5 ml.",
+    "ChPL opisuje prezentację fiolka/fiolka oraz fiolka/ampułko-strzykawka. Wariant PFS zawiera wyłącznie rozpuszczalnik, nie gotową szczepionkę; użyj dołączonego rozpuszczalnika do rekonstytucji fiolki z proszkiem zgodnie z pkt 6.6. Sprawdź dokładne opakowanie.",
     "Osoby od 12. miesiąca życia: jedna dawka; drugą można podać co najmniej 4 tygodnie po pierwszej zgodnie z oficjalnymi zaleceniami.",
     "Przeciwwskazania obejmują ciążę, ciężki niedobór odporności, dyskrazję krwi, białaczkę, chłoniaka i inne nowotwory układu krwiotwórczego/chłonnego, czynne nieleczone zakażenie gruźlicą, nadwrażliwość na składniki lub neomycynę oraz ciężką reakcję po wcześniejszej dawce. Rodzinny wywiad dziedzicznego niedoboru odporności wymaga potwierdzenia prawidłowej czynności układu immunologicznego.",
     "Produkt zawiera żelatynę hydrolizowaną, śladową ilość neomycyny i 14,5 mg sorbitolu na dawkę. Przy ciężkiej natychmiastowej reakcji na jaja wymaga oceny ryzyka i korzyści.",
