@@ -31,3 +31,10 @@ test("NeisVac-C has a distinct adult MenC pathway and a direct Polish SmPC sourc
   ));
   assert.ok(algorithm.questions.some((question) => question.text.includes("serogrupie C")));
 });
+
+test("Menveo availability is explicitly flagged for verification", () => {
+  const algorithm = qualificationAlgorithms.find((item) => item.id === "meningococcal-acwy-menveo-adults");
+  assert.ok(algorithm);
+  assert.match(algorithm.product, /dostępność do potwierdzenia/);
+  assert.ok(algorithm.alwaysVerify.some((item) => item.includes("oznacza Menveo jako aktualnie niedostępne")));
+});
