@@ -50,11 +50,12 @@ test("conflicting sources remain visible and are not silently reconciled", () =>
   assert.deepEqual(interview.questions.verify.followUps, []);
 });
 
-test("learning case decisions remain gated until the interview is completed", async () => {
+test("single-question screen does not require the retired interview flow", async () => {
   const { readFile } = await import("node:fs/promises");
   const source = await readFile(new URL("../src/components/CaseBasedLearning.tsx", import.meta.url), "utf8");
-  assert.match(source, /<InteractivePatientInterview key=\{activeCase.id\} caseId=\{activeCase.id\}/);
-  assert.match(source, /Boolean\(learningCaseInterviews\[activeCase.id\]\) && !interviewComplete/);
+  assert.match(source, /academy-question-screen/);
+  assert.match(source, /activeCase\.options\.map/);
+  assert.doesNotMatch(source, /InteractivePatientInterview/);
 });
 
 test("completed interview keeps the collected dialogue visible for decision review", async () => {
