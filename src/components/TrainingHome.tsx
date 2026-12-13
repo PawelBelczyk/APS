@@ -77,6 +77,7 @@ export default function TrainingHome() {
   }
 
   function backToHome() {
+    setGamification(readGamification());
     setAnswer(null);
     setChecked(false);
     setView("home");
