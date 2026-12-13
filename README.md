@@ -35,7 +35,7 @@ Wymagany Node.js obsługujący wersję Vite wykorzystywaną w projekcie.
 ```bash
 git clone https://github.com/PawelBelczyk/APS.git
 cd APS
-npm install
+npm ci
 npm run dev
 ```
 
@@ -47,7 +47,9 @@ Aplikacja będzie dostępna pod adresem wyświetlonym przez Vite w terminalu.
 # Testy logiki i algorytmów
 npm test
 
-# Testy przeglądarkowe
+# Testy przeglądarkowe — jednorazowa instalacja narzędzi
+npm install --no-save --package-lock=false @playwright/test@1.58.2
+npx playwright install chromium
 npm run test:e2e
 
 # Kontrola TypeScript i build produkcyjny
