@@ -164,10 +164,10 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
       productId: "arexvy",
       vaccine: "RSV",
       product: "Arexvy",
-      version: "0.2.0",
-      checkedAt: "2026-11-29",
+      version: "0.3.0",
+      checkedAt: "2026-12-13",
       status: "draft_requires_pharmacist_review",
-      indicationSummary: "Rekombinowana, adiuwantowana szczepionka RSV. Aktualna europejska ChPL obejmuje dorosłych od 18. roku życia. PSO 2027 zaleca szczepienie osobom od 50 lat oraz osobom od 18 lat ze zwiększonym ryzykiem RSV. Arexvy nie służy do szczepienia ciężarnych w celu ochrony niemowlęcia; to odrębne wskazanie Abrysvo.",
+      indicationSummary: "Rekombinowana, adiuwantowana szczepionka RSV. Aktualna polska ChPL obejmuje dorosłych od 18. roku życia. PSO 2027 zaleca szczepienie osobom od 50 lat oraz osobom od 18 lat ze zwiększonym ryzykiem RSV. Arexvy nie służy do szczepienia ciężarnych w celu ochrony niemowlęcia; to odrębne wskazanie Abrysvo.",
       questions: [
         ...commonQuestions,
         {
@@ -292,10 +292,11 @@ export const rsvAlgorithms: QualificationAlgorithm[] = [
         "Nie utożsamiaj wskazania Arexvy z Abrysvo — ścieżka ciążowa dotyczy innego produktu.",
         "Wiek i udokumentowane zwiększone ryzyko u osób 18–59 lat.",
         "Małopłytkowość/zaburzenia krzepnięcia i droga domięśniowa.",
-        "Rekonstytucja proszku z zawiesiną zgodnie z punktem 6.6 ChPL.",
+        "Arexvy ma dwie odrębne prezentacje: (1) fiolka proszku + fiolka zawiesiny; (2) fiolka proszku + ampułko-strzykawka z zawiesiną. W obu prezentacjach proszek i zawiesina muszą zostać połączone przed podaniem. Wariant z ampułko-strzykawką nie jest gotową dawką do bezpośredniego wstrzyknięcia — zawiesina z PFS służy do rekonstytucji proszku, a przygotowaną dawkę pobiera się i podaje zgodnie z odrębną instrukcją ChPL 6.6. Sprawdź dokładną postać, etykietę i zawartość opakowania; nie przenoś kroków między prezentacjami.",
+        "Przed podaniem sprawdź wygląd obu składników; nie rekonstytuuj produktu, jeśli występują obce cząstki lub zmieniony wygląd. Po rekonstytucji obowiązuje limit stabilności i zużycia określony w aktualnej ChPL.",
       ],
       sources: [
-        { label: "EMA — Arexvy, aktualna europejska informacja o produkcie", url: "https://www.ema.europa.eu/pl/medicines/human/EPAR/arexvy", sections: ["4.1", "4.2", "4.3", "4.4", "6.6"] },
+        { label: "EMA — Arexvy, polska ChPL (obie prezentacje)", url: "https://www.ema.europa.eu/pl/documents/product-information/arexvy-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.3–6.6; fiolka/fiolka i fiolka/ampułko-strzykawka"] },
         { label: "GIS — PSO 2027", url: "https://www.gov.pl/attachment/1ec378a8-e24d-4b17-a3a3-d9f2bba01d60", sections: ["II.B — szczepienia zalecane dorosłych, RSV"] },
       ],
     }
