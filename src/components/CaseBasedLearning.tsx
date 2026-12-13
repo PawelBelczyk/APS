@@ -32,6 +32,10 @@ const excludedMarginalCaseIds = new Set([
   "chpl-ixiaro-adult-accelerated", "chpl-ixiaro-infant-dose", "chpl-ixiaro-bleeding-disorder", "chpl-ixiaro-immunosuppression",
   "chpl-verorab-prep-schedule", "chpl-verorab-pep-rig-window", "chpl-verorab-previously-vaccinated", "chpl-verorab-immunocompromised",
   "chpl-rabipur-two-dose-prep", "chpl-rabipur-immunosuppressed-prep", "chpl-rabipur-pep-immunoglobulin-window", "chpl-rabipur-reconstitution-immediate",
+  // Preparaty o małej obserwowanej dostępności oraz pytania powielające podstawowe zakresy ochrony.
+  "chpl-menquadfi-adult-single-dose", "chpl-menquadfi-serogroup-coverage", "chpl-menquadfi-complement-inhibitor", "chpl-menquadfi-men-a-booster",
+  "meningococcal-bexsero-not-acwy", "meningococcal-acwy-not-menb", "meningococcal-menveo-age-indication",
+  "meningococcal-acwy-carrier-not-tetanus", "meningococcal-close-contact-prophylaxis",
 ]);
 const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12, ...productSmPCCasesBatch13, ...productSmPCCasesBatch14, ...productSmPCCasesBatch15, ...generalVaccinationCases, ...generalVaccinationCasesBatch02]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
