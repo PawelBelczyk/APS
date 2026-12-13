@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f4f7f5" />
+    <title>Prywatność i dane — Akademia APS</title>
+    <style>
+      :root { color-scheme: light; font-family: system-ui, sans-serif; color: #20332c; background: #f4f7f5; }
+      body { margin: 0; padding: 2rem 1rem; }
+      main { max-width: 760px; margin: 0 auto; padding: 2rem; background: #fff; border: 1px solid #dce7e1; border-radius: 16px; }
+      h1, h2 { line-height: 1.25; } p, li { line-height: 1.65; }
+      a { color: #176b4a; } .notice { padding: 1rem; background: #fff7df; border-left: 4px solid #b7791f; }
+      :focus-visible { outline: 3px solid #176b4a; outline-offset: 3px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <p><a href="/">← Wróć do Akademii APS</a></p>
+      <h1>Prywatność i dane</h1>
+      <p><strong>Akademia APS — techniczny opis działania aplikacji</strong></p>
+      <p class="notice">To opis technicznego działania aplikacji, a nie kompletna informacja prawna administratora danych. Przed publicznym wdrożeniem należy uzupełnić dane administratora, kontakt oraz informacje o dostawcy hostingu i jego logach serwerowych.</p>
+
+      <h2>Jakie dane zapisuje aplikacja?</h2>
+      <p>Aplikacja zapisuje lokalnie w pamięci przeglądarki wyłącznie postępy edukacyjne: wyniki quizów, liczbę prób, ukończone lekcje oraz identyfikatory wykorzystanych scenariuszy szkoleniowych. Dane te są przechowywane w pamięci localStorage na urządzeniu i w profilu przeglądarki, z którego korzystasz.</p>
+      <p>Informacje wpisywane lub zmieniane w profilu fikcyjnego przypadku są wykorzystywane w bieżącej sesji treningowej. Aplikacja nie powinna być używana do wprowadzania danych rzeczywistych pacjentów.</p>
+
+      <h2>Czy dane edukacyjne są wysyłane na serwer?</h2>
+      <p>Aplikacja nie ma kont użytkowników ani funkcji synchronizacji postępów. Kod aplikacji zapisuje postępy w localStorage i nie wysyła ich do usługi analitycznej ani zewnętrznego API. Przeglądarka pobiera jednak pliki aplikacji z hostingu; dostawca hostingu może przetwarzać standardowe dane techniczne żądań, np. adres IP, czas żądania i informacje o przeglądarce. Zakres takich logów zależy od wybranego dostawcy i konfiguracji wdrożenia.</p>
+
+      <h2>Kopie zapasowe</h2>
+      <p>Eksportowana kopia JSON zawiera statystyki postępów edukacyjnych, ukończone lekcje i wyniki ćwiczeń. Nie zawiera profili przypadków ani danych pacjentów. Plik pobierasz na własne urządzenie; jego dalsze przechowywanie i udostępnianie zależy od Ciebie. Przywrócenie kopii zastępuje postępy zapisane dotychczas w tej przeglądarce.</p>
+
+      <h2>Jak usunąć zapisane postępy?</h2>
+      <p>Możesz usunąć dane witryny Akademii APS w ustawieniach przeglądarki. Spowoduje to skasowanie lokalnych postępów i może wymagać ponownego pobrania zasobów aplikacji. Wcześniej pobrane kopie JSON należy usunąć osobno z urządzenia.</p>
+
+      <h2>Bezpieczeństwo i ograniczenia</h2>
+      <ul>
+        <li>Korzystaj wyłącznie z fikcyjnych przypadków szkoleniowych.</li>
+        <li>Nie wpisuj imion i nazwisk, numerów PESEL, danych kontaktowych ani informacji o zdrowiu rzeczywistych osób.</li>
+        <li>Nie używaj aplikacji na współdzielonym urządzeniu bez zabezpieczenia profilu przeglądarki.</li>
+        <li>Tryb offline może przechowywać kopie statycznych zasobów aplikacji w pamięci Service Workera; nie jest to synchronizacja ani kopia zapasowa postępów.</li>
+      </ul>
+
+      <h2>Informacje wymagane przed publicznym wdrożeniem</h2>
+      <p>Administrator / właściciel usługi: do uzupełnienia. Kontakt w sprawach prywatności: do uzupełnienia. Dostawca hostingu, lokalizacja infrastruktury, okres przechowywania logów i ewentualni podwykonawcy: do uzupełnienia po wyborze hostingu.</p>
+      <p>Data aktualizacji opisu technicznego: 13 grudnia 2026 r.</p>
+    </main>
+  </body>
+</html>

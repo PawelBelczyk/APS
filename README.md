@@ -77,6 +77,10 @@ Aplikacja udostępnia materiały i odnośniki do źródeł instytucjonalnych ora
 
 Rejestr algorytmów i udokumentowane luki można znaleźć w katalogu [docs/clinical-audit](./docs/clinical-audit). Audyty w repozytorium są dokumentacją procesu rozwoju, a nie zatwierdzeniem klinicznym.
 
+## Prywatność
+
+Opis przetwarzania danych po stronie aplikacji: [Prywatność i dane](./public/privacy.html). Dokument nie zastępuje informacji administratora i dostawcy hostingu — szczegóły wdrożenia należy uzupełnić przed publikacją.
+
 ## Ograniczenia i bezpieczeństwo
 
 - Projekt jest symulatorem edukacyjnym, a nie systemem wspomagania rzeczywistej kwalifikacji.

@@ -112,6 +112,6 @@ export default function App() {
     </section></>}
     <ResourcePanel panel={resourcePanel} activeAlgorithm={activeAlgorithm} onClose={() => setResourcePanel(null)} />
 
-    <footer className="game-disclaimer" aria-label="Informacja o przeznaczeniu aplikacji">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki.</footer>
+    <footer className="game-disclaimer" aria-label="Informacja o przeznaczeniu aplikacji">Vaccination Quest to symulator edukacyjny, nie system kwalifikacji ani instrukcja kliniczna. Nie zastępuje aktualnej ChPL, szkolenia ani procedur placówki. <a href="/privacy.html">Prywatność i dane</a>.</footer>
   </main>;
 }
