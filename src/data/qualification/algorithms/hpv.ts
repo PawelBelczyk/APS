@@ -174,7 +174,7 @@ export const hpvAlgorithms: QualificationAlgorithm[] = [
       { label: "EMA — Cervarix, polska ChPL (aktualizacja 09.07.2026)", url: "https://www.ema.europa.eu/pl/documents/product-information/cervarix-epar-product-information_pl.pdf", sections: ["4.1–4.6", "6.1", "6.4–6.6"] },
       { label: "Ministerstwo Zdrowia — zalecenia dla świadczeniodawców", url: "https://www.gov.pl/web/zdrowie/dla-swiadczeniodawcow", sections: ["I", "II"] },
       { label: "GIS — komunikat nr 2 z 03.11.2026", url: "https://www.gov.pl/web/gis/komunikat-nr-2-glownego-inspektora-sanitarnego-ws-bezplatnych-szczepien-przeciw-wirusowi-brodawczaka-ludzkiego-hpv-u-osob-doroslych-w-wieku-19-26-lat---przekazanie-dodatkowych-dawek-szczepionki-2-walentnej", sections: ["kryteria", "dostępność", "schemat"] },
-      { label: "GIS — komunikat z 02.10.2026 o programie 19–26 lat", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin"] },
+      { label: "GIS — komunikat z 02.10.2026 o programie 19–26 lat", url: "https://www.gov.pl/web/gis/komunikat-gis-bezplatne-szczepienia-przeciw-hpv-dla-osob-w-wieku-1926-lat--zasady-od-1-pazdziernika-2026-r", sections: ["kryteria", "schemat", "termin", "realizacja wyłącznie w POZ — nie w aptekach"] },
     ],
     learningPoints: hpvLearningPoints,
   },
