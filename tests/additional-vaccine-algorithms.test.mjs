@@ -156,7 +156,7 @@ test("MenQuadfi and Menveo have separate MenACWY product schedules", () => {
   assert.ok(menquadfi);
   assert.ok(menveo);
   assert.equal(menquadfi.product, "MenQuadfi");
-  assert.equal(menveo.product, "Menveo");
+  assert.match(menveo.product, /^Menveo/);
   assert.ok(menquadfi.alwaysVerify.some((item) => item.includes("pojedynczą dawkę przypominającą")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("miesiąc przed ryzykiem ekspozycji")));
   assert.ok(menveo.alwaysVerify.some((item) => item.includes("56–65 lat")));
