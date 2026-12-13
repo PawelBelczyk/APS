@@ -33,6 +33,6 @@ test("Fendrix PFS contains ready-to-use suspension, not a diluent", () => {
   assert.ok(fendrix.alwaysVerify.some((item) => item.includes("gotową zawiesiną 0,5 ml w ampułko-strzykawce")));
   assert.ok(fendrix.alwaysVerify.some((item) => item.includes("nie wymaga rekonstytucji")));
   assert.ok(fendrix.alwaysVerify.some((item) => item.includes("energicznie wstrząśnij, obejrzyj przed i po wstrząśnięciu")));
-  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("gumę syntetyczną")));
+  assert.ok(fendrix.alwaysVerify.some((item) => item.includes("z gumy syntetycznej")));
   assert.ok(fendrix.sources.some((source) => source.url.includes("fendrix-epar-product-information_pl.pdf")));
 });
