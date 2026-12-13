@@ -204,6 +204,7 @@ export const liveVaccinesAlgorithms: QualificationAlgorithm[] = [
         "Żywy charakter szczepionki — nie przenoś zasad ze szczepionek inaktywowanych.",
         "Ciąża jest przeciwwskazaniem do Priorix; po szczepieniu należy unikać zajścia w ciążę przez co najmniej 1 miesiąc.",
         "Aktualna polska ChPL Priorix (20.08.2026), punkty 2, 4.3–4.6 i 6.6.",
+        "W aktualnej polskiej prezentacji GSK Priorix proszek znajduje się w fiolce, a ampułko-strzykawka zawiera rozpuszczalnik, nie gotową szczepionkę. Całą zawartość PFS należy dodać do fiolki z proszkiem i zrekonstytuować zgodnie z pkt 6.6. Sprawdź dokładne opakowanie — nie przenoś instrukcji między prezentacjami.",
         "Priorix zawiera 334 mikrogramy fenyloalaniny i 407 mikrogramów proliny na dawkę; uwzględnij PKU i hiperprolinemię. Zawiera też PABA i polisorbat 80 — sprawdź historię nadwrażliwości na składniki.",
         "Podczas karmienia piersią oceń ryzyko i korzyści szczególnie wtedy, gdy karmione dziecko ma potwierdzony lub podejrzewany niedobór odporności (ChPL 4.6).",
         "Przy zaburzeniach OUN/drgawkach i małopłytkowości po wcześniejszej dawce MMR wymagana jest indywidualna ocena oraz właściwa obserwacja po szczepieniu (ChPL 4.4).",
