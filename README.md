@@ -17,7 +17,7 @@ Aplikacja wykorzystuje odrębny silnik scenariuszy i reguł szkoleniowych. Wynik
 - uwzględnianie brakujących i niepewnych informacji — „nie wiem” nie jest traktowane jak „nie”;
 - rozróżnianie reguł wspólnych od wymagań konkretnego produktu i jego ChPL;
 - krótkie omówienie wyniku, źródeł i zagadnień wymagających dalszej weryfikacji;
-- lokalny zapis postępów w ćwiczeniach przypadków w przeglądarce; aplikacja nie wymaga ręcznego zapisywania odpowiedzi.
+- lokalny zapis ukończonych lekcji i postępów w ćwiczeniach przypadków w przeglądarce.
 
 ## Technologie
 
@@ -56,7 +56,7 @@ npm run test:e2e
 npm run build
 ```
 
-Testy obejmują m.in. strukturę algorytmów, zależności pytań, priorytety reguł, obsługę odpowiedzi „nie wiem”, mapowanie faktów pacjenta oraz wybrane przepływy wizyty. Zielony wynik testów potwierdza zachowanie kodu względem zapisanych przypadków testowych — nie stanowi potwierdzenia poprawności klinicznej.
+Testy obejmują logikę domenową, strukturę treści edukacyjnych oraz kluczowe ścieżki użytkownika: wybór modułu, przechodzenie lekcji, sprawdzanie wiedzy, zapis postępów, dostęp do przypadków i układ mobilny. Zielony wynik testów potwierdza zachowanie kodu względem zapisanych przypadków testowych — nie stanowi potwierdzenia poprawności klinicznej.
 
 ## Architektura
 
