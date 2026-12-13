@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { learningCases } from "../data/learningCases";
 import { productSmPCCasesBatch11 } from "../data/productSmPCCasesBatch11";
+import { productSmPCCasesBatch12 } from "../data/productSmPCCasesBatch12";
 import { algorithmReasoningCases } from "../data/algorithmReasoningCases";
 import { productSmPCCases } from "../data/productSmPCCases";
 import { productSmPCCasesBatch02 } from "../data/productSmPCCasesBatch02";
@@ -31,7 +32,7 @@ const excludedMarginalCaseIds = new Set([
   "chpl-verorab-prep-schedule", "chpl-verorab-pep-rig-window", "chpl-verorab-previously-vaccinated", "chpl-verorab-immunocompromised",
   "chpl-rabipur-two-dose-prep", "chpl-rabipur-immunosuppressed-prep", "chpl-rabipur-pep-immunoglobulin-window", "chpl-rabipur-reconstitution-immediate",
 ]);
-const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11]
+const allLearningCases = [...learningCases, ...algorithmReasoningCases, ...productSmPCCases, ...productSmPCCasesBatch02, ...productSmPCCasesBatch03, ...productSmPCCasesBatch04, ...productSmPCCasesBatch05, ...productSmPCCasesBatch06, ...productSmPCCasesBatch07, ...productSmPCCasesBatch08, ...productSmPCCasesBatch09, ...productSmPCCasesBatch10, ...productSmPCCasesBatch11, ...productSmPCCasesBatch12]
   .filter((item) => !excludedMarginalCaseIds.has(item.id));
 import { awardAcademyXp, getAcademyStats, readGamification, saveGamification } from "../features/progress/academyGamification";
 import { learningCaseInterviews } from "../data/learningCaseInterviews";
