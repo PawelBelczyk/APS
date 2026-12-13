@@ -1,7 +1,15 @@
 # APS — audyt algorytmów kwalifikacji
 Data audytu: 2026-12-01
 Zakres: gałąź `main` repozytorium `PawelBelczyk/APS`
-Status: audyt kodu i kompletności źródeł; NIE jest to zatwierdzenie kliniczne ani dopuszczenie do użycia w opiece nad pacjentem.
+Status: historyczny audyt bazowy; NIE jest to zatwierdzenie kliniczne ani dopuszczenie do użycia w opiece nad pacjentem.
+
+> **Aktualizacja stanu kodu — 2026-12-13:** ten dokument jest historycznym audytem bazowym, a nie opisem bieżącej implementacji. W szczególności stwierdzenie, że 10 modułów w `additional-vaccines.ts` jest wyłącznie szablonowymi szkieletami, jest nieaktualne. Aktualny kod zawiera osobne ścieżki produktowe, m.in. Havrix Adult, Engerix B, Varilrix, Varivax, M-M-RVAXPRO, Euvax B, HBVaxPro, Clodivac, Typhim Vi, Vivotif, Stamaril, Imovax Polio, Dultavax, Bexsero, Trumenba, MenQuadfi, Menveo, Nimenrix, Adacel Polio, Boostrix Polio i Twinrix Adult. Testy `tests/additional-vaccine-algorithms.test.mjs` sprawdzają rejestrację i wybrane zachowania tych ścieżek.
+>
+> Ta aktualizacja potwierdza wyłącznie obecność bardziej szczegółowej implementacji i testów automatycznych. **Nie potwierdza**, że każda reguła jest zgodna z najnowszą ChPL, że wszystkie kombinacje dawek i odstępów są poprawne ani że algorytmy zostały niezależnie zweryfikowane klinicznie. Każdy produkt wymaga odrębnego przeglądu źródeł i testów przypadków granicznych. Nie używać tej dokumentacji jako zgody na kwalifikację pacjentów.
+>
+> Wnioski dotyczące wspólnej warstwy bezpieczeństwa również należy odczytywać według aktualnego kodu: zgłoszona ciężka reakcja po produkcie prowadzi obecnie do `medical_review` i wstrzymania podania w aptece do wyjaśnienia, a nie do automatycznego rozpoznania potwierdzonego przeciwwskazania. Chroni to rozróżnienie między podejrzeniem reakcji a potwierdzoną nadwrażliwością na składnik.
+>
+> Dalszy audyt powinien zaczynać się od bieżącego `main`, nie od historycznego stanu z 2026-12-01.
 
 ## 1. Inwentaryzacja
 
